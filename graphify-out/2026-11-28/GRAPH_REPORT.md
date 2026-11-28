@@ -1,9 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-11-28)
 
 ## Corpus Check
-- 323 files · ~549,236 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 10 file(s) not represented in the graph (top: .xml 3, .tflite 2, .webmanifest 2)
+- cluster-only mode — file stats not available
 
 ## Summary
 - 2219 nodes · 3697 edges · 204 communities (105 shown, 99 thin omitted)
@@ -161,16 +159,16 @@
 10. `public.cancelar_pre_reserva()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `public.aprovacoes_dono_por_datas()` --reads_from--> `public.aprovacoes_dono`  [EXTRACTED]
-  supabase/sql/2026-11-25_aprovacoes-dono-operador.sql → supabase/sql/2026-11-17_dono-aprova-pre-reserva.sql
-- `public.prazo_curto_de()` --reads_from--> `public.prazo_curto`  [EXTRACTED]
-  supabase/sql/2026-11-26_prazo-curto-de.sql → supabase/sql/2026-11-25_pre-reserva-vencida-prazo-curto.sql
-- `public._pre_vencida_recente()` --reads_from--> `public.auditoria`  [EXTRACTED]
-  supabase/sql/2026-11-25_pre-reserva-vencida-prazo-curto.sql → supabase/sql/2026-11-13_auditoria-e-registro-de-acessos.sql
 - `public.salvar_pix()` --writes_to--> `public.avisos_seguranca`  [EXTRACTED]
   supabase/sql/2026-11-22_revisao-diaria.sql → supabase/sql/2026-11-21_seguranca-saque.sql
 - `public._trocar_telefone_conta()` --writes_to--> `public.avisos_seguranca`  [EXTRACTED]
   supabase/sql/2026-11-22_zzz-trocar-telefone-conta.sql → supabase/sql/2026-11-21_seguranca-saque.sql
+- `public.marcar_wa()` --writes_to--> `public.alteracoes_pedidas`  [EXTRACTED]
+  supabase/sql/2026-10-30_papeis-operador-auditor.sql → supabase/sql/2026-10-30_operador-um-toque.sql
+- `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
+  supabase/sql/2026-11-15_jetski-cortesia-opcional.sql → supabase/sql/2026-11-15_jetski.sql
+- `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
+  supabase/sql/2026-11-15_jetski-lucas.sql → supabase/sql/2026-11-15_jetski.sql
 
 ## Import Cycles
 - None detected.
@@ -604,15 +602,15 @@ Nodes (3): CAT, CORS, db
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.pedidos` to `pedidos`, `public._aprovar_consulta`, `public._pre_reserva_volta`, `public.pagamentos_pp`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public.origem_reserva()` connect `public.pagamentos_pp` to `public.pedidos`, `2026-11-19_rastreio-server-side.sql`, `public`, `public.donos`, `public.pedido_oferta`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06756756756756757 - nodes in this community are weakly interconnected._
-- **Why does `public.creditos` connect `b` to `public._aprovar_consulta`, `public._pre_reserva_volta`, `public.pedidos`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `public.adicionar_lancha_pre_reserva()` connect `public.adicionar_lancha_pre_reserva` to `public.bloqueios`, `public`, `public.jetskis`, `public.donos`, `public.pagamentos_pp`?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06708595387840671 - nodes in this community are weakly interconnected._
 - **Should `dono-aprovacao/index.ts` be split into smaller, more focused modules?**
