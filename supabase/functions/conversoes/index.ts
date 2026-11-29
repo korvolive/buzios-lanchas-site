@@ -162,6 +162,9 @@ async function visitasDo(p: any, cl: any, ate: string) {
   listas.push((await db.from("rastreio_visitas").select(sel).eq("pedido", p.id).gte("criado_em", desde).lte("criado_em", ate).limit(50)).data || []);
   if (p.cliente) listas.push((await db.from("rastreio_visitas").select(sel).eq("usuario", p.cliente).gte("criado_em", desde).lte("criado_em", ate).limit(50)).data || []);
   const tel = String(cl?.whatsapp || "").replace(/\D/g, "");
+  // clique no WhatsApp do site ligado pelo banco ao número que chamou logo depois (rastreio_visitas.wa_tel8, 2026-11-29):
+  // a venda fechada no WhatsApp fica com o client_id/gclid do anúncio
+  if (tel.length >= 10) listas.push((await db.from("rastreio_visitas").select(sel).eq("wa_tel8", tel.slice(-8)).gte("criado_em", desde).lte("criado_em", ate).limit(20)).data || []);
   if (tel.length >= 10) {
     const { data: cs } = await db.from("consultas").select("chave, telefone").gte("criado_em", desde).not("chave", "is", null).limit(2000);
     const ks = (cs || []).filter((c: any) => String(c.telefone || "").replace(/\D/g, "") === tel).map((c: any) => c.chave);

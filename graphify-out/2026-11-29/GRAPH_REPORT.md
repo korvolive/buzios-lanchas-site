@@ -1,7 +1,9 @@
-# Graph Report - buzios-lanchas-site  (2026-11-28)
+# Graph Report - buzios-lanchas-site  (2026-11-29)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 325 files · ~553,519 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 10 file(s) not represented in the graph (top: .xml 3, .tflite 2, .webmanifest 2)
 
 ## Summary
 - 2221 nodes · 3698 edges · 206 communities (104 shown, 102 thin omitted)
@@ -9,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `258a16fa`
+- Built from commit: `73467faa`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -603,7 +605,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public._aprovar_consulta()` connect `public._aprovar_consulta` to `public.pedidos`, `public.pedidos`, `public.bloqueios`, `public.donos`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06756756756756757 - nodes in this community are weakly interconnected._
 - **Why does `public.creditos` connect `public.creditos` to `public._aprovar_consulta`, `public.bloqueios`?**
