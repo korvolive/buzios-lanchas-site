@@ -2649,6 +2649,9 @@
     "203": [
       "supabase_sql_2026_11_28_alerta_repasse_dono_7_dias"
     ],
+    "204": [
+      "supabase_sql_2026_11_30_comissao_vendedor_zero"
+    ],
     "205": [
       "supabase_sql_2026_11_28_gasto_meta_diario",
       "supabase_sql_2026_11_28_gasto_meta_diario_public_gravar_gasto_meta"
@@ -2859,6 +2862,7 @@
     "201": 1.0,
     "202": 1.0,
     "203": 1.0,
+    "204": 1.0,
     "205": 1.0
   },
   "gods": [
@@ -2984,7 +2988,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public._aprovar_consulta()` connect `public.bloqueios` to `public.pedidos`, `public.pedidos`, `public.donos`?",
-      "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.015) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -2994,7 +2998,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.jetski_usos` connect `public.jetskis` to `public.bloqueios`, `public.pagamentos_pp`, `public`, `public.pedidos`, `public.tg_anotacao_jetski_segura`, `2026-11-15_jetski-pedido.sql`?",
-      "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.012) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",

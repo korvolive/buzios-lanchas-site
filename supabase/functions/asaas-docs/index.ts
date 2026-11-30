@@ -82,6 +82,16 @@ const LEMBRA: Record<string, { title: string; body: string }> = {
   en: { title: "Just your ID and selfie left", body: "Open the app and tap Send ID and selfie. It takes 2 minutes and unlocks your account to get paid directly." },
   es: { title: "Solo falta el documento y la selfie", body: "Abre la app y toca Enviar documento y selfie. Toma 2 minutos y libera tu cuenta para cobrar directo." },
 };
+// vendedor/parceiro com comissão 0% e nada a receber não precisa de conta Asaas (Rodrigo 2026-11-30): sai dos avisos automáticos.
+// Sem a função no banco ainda, não tira ninguém.
+async function semDispensados<T extends { user_id: string }>(cs: T[]): Promise<T[]> {
+  if (!cs.length) return cs;
+  const { data, error } = await db.rpc("asaas_dispensados", { uids: cs.map((c) => c.user_id) });
+  if (error) { console.error("asaas_dispensados", error.message); return cs; }
+  const fora = new Set((data || []).map((x: any) => String(typeof x === "string" ? x : x?.asaas_dispensados ?? x)));
+  return cs.filter((c) => !fora.has(c.user_id));
+}
+
 async function lembrar(uids: string[]) {
   const { data: k } = await db.from("push_config").select("publica, privada").eq("id", 1).maybeSingle();
   if (!k || !uids.length) return 0;
@@ -194,7 +204,8 @@ async function modeloRej(key: string, cfg: any) {
 const janela = () => { const h = (new Date().getUTCHours() + 21) % 24; return h >= 8 && h < 21; }; // Brasília, sem horário de verão
 async function avisarRejeitados(simular: boolean) {
   const { data: cfg } = await db.from("resgate_config").select("docrej_ativo, docrej_modelo_em").eq("id", 1).maybeSingle();
-  const { data: cs } = await db.from("asaas_contas").select("user_id, nome, rejeicao_chave, rejeicao_motivo, rejeicao_em, rejeicao_proximo, rejeicao_avisos, reenvio_token").is("aprovada_em", null).limit(30);
+  const { data: cs0 } = await db.from("asaas_contas").select("user_id, nome, rejeicao_chave, rejeicao_motivo, rejeicao_em, rejeicao_proximo, rejeicao_avisos, reenvio_token").is("aprovada_em", null).limit(30);
+  const cs = await semDispensados(cs0 || []); // comissão 0% sem nada a receber: sem aviso de documento recusado (Rodrigo 2026-11-30)
   const out: any[] = [];
   let key = "", modelos: string[] | null = null;
   for (const c of cs || []) {
@@ -314,9 +325,10 @@ Deno.serve(async (req) => {
     }
     if (b.lembrar === true) {
       if (!ch) return json({ erro: "acesso" }, 403); // só o robô
-      const { data: cs } = await db.from("asaas_contas").select("user_id").is("aprovada_em", null).limit(30);
+      const { data: cs0 } = await db.from("asaas_contas").select("user_id").is("aprovada_em", null).limit(30);
+      const cs = await semDispensados(cs0 || []); // comissão 0% sem nada a receber: não precisa de conta (Rodrigo 2026-11-30)
       const falta: string[] = [];
-      for (const c of cs || []) { const s = await situacao(c.user_id); if (s.geral !== "APPROVED" && (s.docs || []).some((d: any) => d.status === "NOT_SENT" && d.link) && !(s.docs || []).some((d: any) => d.status === "REJECTED")) falta.push(c.user_id); }
+      for (const c of cs) { const s = await situacao(c.user_id); if (s.geral !== "APPROVED" && (s.docs || []).some((d: any) => d.status === "NOT_SENT" && d.link) && !(s.docs || []).some((d: any) => d.status === "REJECTED")) falta.push(c.user_id); }
       return json({ pessoas: falta.length, avisos: await lembrar(falta) });
     }
     if (b.todos === true) {
