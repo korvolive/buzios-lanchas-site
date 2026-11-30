@@ -1,9 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-11-30)
 
 ## Corpus Check
-- 326 files · ~553,272 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 10 file(s) not represented in the graph (top: .xml 3, .tflite 2, .webmanifest 2)
+- cluster-only mode — file stats not available
 
 ## Summary
 - 2243 nodes · 3747 edges · 205 communities (102 shown, 103 thin omitted)
@@ -157,7 +155,7 @@
 6. `public._ligar_passeio()` - 17 edges
 7. `prazosDono()` - 16 edges
 8. `enviarSaldos()` - 14 edges
-9. `public._ligar_passeio()` - 14 edges
+9. `public.cancelar_pre_reserva()` - 14 edges
 10. `public.cancelar_pre_reserva()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -592,14 +590,14 @@ Nodes (3): public.liberar_sinal(), public.alterar_pedido(), public.trocar_horari
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.pedidos` to `public.bloqueios`, `public.bloqueios`, `public.creditos`, `public.donos`, `public.consultas`, `public.anotacoes`, `pedidos`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.adicionar_lancha_pre_reserva()` connect `public.pagamentos_pp` to `public`, `public.mover_passeio_v2`, `public.jetskis`, `public.donos`, `public.pagamentos_pp`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `public._aprovar_consulta()` connect `public.bloqueios` to `public.pedidos`, `public.pedidos`, `public.donos`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06756756756756757 - nodes in this community are weakly interconnected._
-- **Why does `public.origem_reserva()` connect `public.donos` to `public.pedidos`, `public.pagamentos_pp`, `public.pedido_oferta`, `2026-11-21_seguranca-saque.sql`, `public.pagamentos_pp`?**
+- **Why does `public.jetski_usos` connect `public.jetskis` to `public.bloqueios`, `public.pagamentos_pp`, `public`, `public.pedidos`, `public.tg_anotacao_jetski_segura`, `2026-11-15_jetski-pedido.sql`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06708595387840671 - nodes in this community are weakly interconnected._
