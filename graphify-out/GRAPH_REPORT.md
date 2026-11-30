@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 2257 nodes · 3785 edges · 205 communities (108 shown, 97 thin omitted)
+- 2258 nodes · 3785 edges · 206 communities (108 shown, 98 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `38a928dd`
+- Built from commit: `75905f39`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -172,7 +172,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (205 total, 97 thin omitted)
+## Communities (206 total, 98 thin omitted)
 
 ### Community 0 - "paginas.mjs"
 Cohesion: 0.22
@@ -607,7 +607,7 @@ Cohesion: 0.29
 Nodes (3): public.liberar_sinal(), public.alterar_pedido(), public.trocar_horario_pedido()
 
 ## Knowledge Gaps
-- **97 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **98 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -616,12 +616,12 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.ativar_conta_cliente()` connect `public.clientes` to `public._convite_pagar`, `2026-11-15_preco-cotado-garantido.sql`, `public.pedidos`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `public.papeis_painel` connect `public.clientes` to `public.bloqueios`, `public.consultas`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06756756756756757 - nodes in this community are weakly interconnected._
-- **Why does `public.jetskis` connect `public.jetskis` to `public.donos`, `2026-11-19_jetski-repasse-metades.sql`, `public.pedidos`, `2026-11-15_jetski-pedido.sql`, `public.clientes`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Why does `public.marcar_wa()` connect `public.donos` to `2026-10-30_operador-um-toque.sql`, `public.bloqueios`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06708595387840671 - nodes in this community are weakly interconnected._
 - **Should `dono-aprovacao/index.ts` be split into smaller, more focused modules?**
