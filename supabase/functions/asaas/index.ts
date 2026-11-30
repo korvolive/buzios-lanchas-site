@@ -1005,7 +1005,7 @@ async function repassarPaypal(saldo: number) {
   for (const p of fila.sort((a: any, b: any) => a.pago - b.pago)) {
     if (p.status !== "aprovado" || SEM_REPASSE.includes(p.lancha) || !(+p.repasse_dono > 0) || ja.has(+p.id)) continue;
     if (!cob.has(+p.id)) { esperando++; continue; } // o dinheiro deste pedido ainda não caiu do PayPal
-    if (!donoLiberado(p.data, p.pago)) { esperando++; continue; } // ainda nos 7 dias de arrependimento do cliente
+    if (!donoLiberado(p.data, p.pago)) { esperando++; continue; } // sem pagamento confirmado ainda (desde 2026-11-30 o dono recebe assim que cai)
     const w = await carteira(p.lancha); if (!w) continue; // dono sem conta aprovada: fica no saldo dele e sai quando aprovar
     const v = Math.round(+p.repasse_dono * 100) / 100;
     if (v > online(p) + 0.005) { console.error("paypal repasse maior que o sinal", p.id); continue; }
@@ -1056,16 +1056,17 @@ async function avisarCartaoAtrasado() {
   return n;
 }
 
-// parte do dono de lancha (Rodrigo 2026-11-22): sai no 8º dia depois do pagamento, quando acaba o direito de arrependimento
-// do cliente (7 dias, CDC art. 49). Passeio que já está a 7 dias ou menos: sai assim que o dinheiro cai, para o dono receber antes
-// de sair. Jet ski e comissão seguem as regras deles.
+// parte do dono de lancha (Rodrigo 2026-11-30, ordem direta): caiu o dinheiro do pedido na conta da Búzios, sai para o dono
+// automático, sem esperar os 7 dias de arrependimento. Pix na hora (próxima rodada do cron); cartão e PayPal quando o valor cai
+// (caixaPedido/quandoCobre e paypalCobertos continuam garantindo isso). Cancelamento depois o Rodrigo acerta com o dono.
+// Antes (2026-11-22): sai no 8º dia depois do pagamento. Sem pagamento (montagem da cobrança): divisão já na cobrança só para
+// passeio a 7 dias ou menos, como antes; o resto sai pelo saldo assim que cai.
 const ARREPENDIMENTO_DIAS = 7;
 const hojeBRT = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
 const donoLiberaEm = (data: string, pagoEm: string | number | null) => {
-  const perto = new Date(new Date(String(data).slice(0, 10) + "T12:00:00Z").getTime() - ARREPENDIMENTO_DIAS * 864e5).toISOString().slice(0, 10);
   const t = pagoEm == null ? NaN : typeof pagoEm === "number" ? pagoEm : Date.parse(pagoEm);
-  const fimArr = isNaN(t) ? null : new Date(t - 3 * 36e5 + ARREPENDIMENTO_DIAS * 864e5).toISOString().slice(0, 10);
-  return fimArr && fimArr < perto ? fimArr : perto;
+  if (!isNaN(t)) return new Date(t - 3 * 36e5).toISOString().slice(0, 10); // pago: liberado no mesmo dia
+  return new Date(new Date(String(data).slice(0, 10) + "T12:00:00Z").getTime() - ARREPENDIMENTO_DIAS * 864e5).toISOString().slice(0, 10);
 };
 const donoLiberado = (data: string, pagoEm: string | number | null) => donoLiberaEm(data, pagoEm) <= hojeBRT();
 const primeiroPago = (rows: any[]) => rows.map((r: any) => r.pago_em).filter(Boolean).sort()[0] || null;
@@ -1090,7 +1091,7 @@ async function enviarSaldos() {
     const ja = new Set((feitos || []).map((r: any) => +r.pedido));
     for (const p of ps || []) {
       if (SEM_REPASSE.includes(p.lancha) || ja.has(+p.id)) continue;
-      if (!donoLiberado(p.data, primeiroPago(doPedido(p.id)))) { esperando++; continue; } // ainda nos 7 dias de arrependimento do cliente
+      if (!donoLiberado(p.data, primeiroPago(doPedido(p.id)))) { esperando++; continue; } // sem pagamento confirmado ainda (desde 2026-11-30 o dono recebe assim que cai)
       const w = await carteira(p.lancha); if (!w) continue; // dono ainda sem conta aprovada: fica no saldo dele
       const v = Math.round(+p.repasse_dono * 100) / 100;
       // só com o dinheiro deste pedido já no saldo (cartão: parcelas que caíram); senão espera, nunca adianta com outra venda
@@ -2026,7 +2027,7 @@ Deno.serve(async req => {
         } else if (prim && !(base.split > 0) && p.status === "aprovado" && +p.repasse_dono > 0) {
           const ct = donoU ? C.get(donoU) : null;
           const cx = base.metodo !== "paypal" ? CX.get(+p.id) : null, prev = cx ? quandoCobre(cx, +p.repasse_dono) : null;
-          const arr = !donoLiberado(p.data, base.pago_em || null); // ainda nos 7 dias de arrependimento do cliente
+          const arr = !donoLiberado(p.data, base.pago_em || null); // sem pagamento confirmado ainda (desde 2026-11-30 o dono recebe assim que cai)
           rep.push({ tipo: "dono", nome: N.get(donoU) || "Dono", valor: r2(+p.repasse_dono), como: "pendente", motivo: !ct ? "sem_conta" : !ct.aprovada_em ? "conta_analise" : arr ? "arrependimento" : base.metodo === "paypal" ? "paypal" : prev ? "aguardando_credito" : "aguardando", previsto: arr ? [donoLiberaEm(p.data, base.pago_em || null), prev && prev !== "?" ? prev : ""].sort().pop() : prev && prev !== "?" ? prev : null, ok: false });
         }
         const com = prim && p.vendedor ? r2(Math.max(0, +p.preco_cliente - +p.preco_base)) : 0;
