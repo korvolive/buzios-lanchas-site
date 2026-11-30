@@ -2638,6 +2638,9 @@
     "195": [
       "supabase_sql_2026_11_25_miss_bardot_cupom_libera_sozinha"
     ],
+    "196": [
+      "supabase_sql_2026_11_30_recusa_dono_texto_gravado"
+    ],
     "197": [
       "supabase_sql_2026_11_28_comissao_venda_direta_ate_1500",
       "supabase_sql_2026_11_28_comissao_venda_direta_ate_1500_public_teto_comissao_manual"
@@ -2865,6 +2868,7 @@
     "193": 1.0,
     "194": 1.0,
     "195": 1.0,
+    "196": 1.0,
     "197": 1.0,
     "198": 1.0,
     "199": 1.0,
@@ -2997,8 +3001,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.ativar_conta_cliente()` connect `public.clientes` to `public._convite_pagar`, `2026-11-15_preco-cotado-garantido.sql`, `public.pedidos`?",
-      "why": "High betweenness centrality (0.010) - this node is a cross-community bridge."
+      "question": "Why does `public.papeis_painel` connect `public.clientes` to `public.bloqueios`, `public.consultas`?",
+      "why": "High betweenness centrality (0.012) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3007,8 +3011,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.jetskis` connect `public.jetskis` to `public.donos`, `2026-11-19_jetski-repasse-metades.sql`, `public.pedidos`, `2026-11-15_jetski-pedido.sql`, `public.clientes`?",
-      "why": "High betweenness centrality (0.009) - this node is a cross-community bridge."
+      "question": "Why does `public.marcar_wa()` connect `public.donos` to `2026-10-30_operador-um-toque.sql`, `public.bloqueios`?",
+      "why": "High betweenness centrality (0.012) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
