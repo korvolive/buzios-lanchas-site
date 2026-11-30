@@ -164,7 +164,10 @@ async function visitasDo(p: any, cl: any, ate: string) {
   const tel = String(cl?.whatsapp || "").replace(/\D/g, "");
   // clique no WhatsApp do site ligado pelo banco ao número que chamou logo depois (rastreio_visitas.wa_tel8, 2026-11-29):
   // a venda fechada no WhatsApp fica com o client_id/gclid do anúncio
-  if (tel.length >= 10) listas.push((await db.from("rastreio_visitas").select(sel).eq("wa_tel8", tel.slice(-8)).gte("criado_em", desde).lte("criado_em", ate).limit(20)).data || []);
+  // a ligação é por horário (sem elo direto): serve só para gclid e client_id do Analytics; IP, navegador e fbc/fbp dessa visita
+  // nunca vão para a Meta junto com o telefone do cliente (revisão 30/11)
+  if (tel.length >= 10) listas.push(((await db.from("rastreio_visitas").select(sel).eq("wa_tel8", tel.slice(-8)).gte("criado_em", desde).lte("criado_em", ate).limit(20)).data || [])
+    .map((x: any) => ({ ...x, ip: null, ua: null, fbc: null, fbp: null })));
   if (tel.length >= 10) {
     const { data: cs } = await db.from("consultas").select("chave, telefone").gte("criado_em", desde).not("chave", "is", null).limit(2000);
     const ks = (cs || []).filter((c: any) => String(c.telefone || "").replace(/\D/g, "") === tel).map((c: any) => c.chave);
