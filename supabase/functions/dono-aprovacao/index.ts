@@ -129,10 +129,18 @@ async function criarModelos(key: string, ts: any[] | null, cfg: any) {
   }
 }
 async function enviar(key: string, corpo: unknown) {
-  const r = await fetch(`${D360}/messages`, { method: "POST", headers: { "D360-API-KEY": key, "content-type": "application/json" }, body: JSON.stringify(corpo) });
-  if (!r.ok) console.error("wa falhou", r.status, (await r.text()).slice(0, 300));
-  return r.ok;
+  return (await enviarId(key, corpo)).ok;
 }
+// igual a enviar(), mas devolve também o id da mensagem (para a ponte mostrar ao Lucas o que o cliente recebeu; caso Jones 2026-11-30)
+async function enviarId(key: string, corpo: unknown): Promise<{ ok: boolean; id: string | null }> {
+  const r = await fetch(`${D360}/messages`, { method: "POST", headers: { "D360-API-KEY": key, "content-type": "application/json" }, body: JSON.stringify(corpo) });
+  if (!r.ok) { console.error("wa falhou", r.status, (await r.text()).slice(0, 300)); return { ok: false, id: null }; }
+  const j = await r.json().catch(() => null);
+  return { ok: true, id: j?.messages?.[0]?.id ? String(j.messages[0].id) : null };
+}
+// opções oferecidas ao cliente, no formato gravado em aprovacoes_dono.opcoes / demora_opcoes
+// deno-lint-ignore no-explicit-any
+const opcoesGravar = (ops: any[]) => (ops || []).map(o => ({ lancha: o.lancha ?? o.slug ?? null, nome: o.nome ?? null, cap: o.cap ?? null, preco: o.preco ?? null }));
 
 // ---------- celular da equipe (web push e app iOS) ----------
 let vapid = false;
@@ -368,7 +376,7 @@ async function prazosDono(CONF: Set<string>, L: Map<string, any>) {
     let envio = "sem_consulta";
     if (c) {
       const ops = (await db.rpc("alternativas_livres", { p_lancha: c.lancha, p_data: c.data, p_horario: c.horario, p_pessoas: c.pessoas, p_hi: c.hora_ini, p_hf: c.hora_fim, p_max: 2 })).data || [];
-      envio = await avisarClienteDemora({ ...c, opcoes: ops }, nomeL).catch(e => (console.error("cliente demora", e), "falhou"));
+      envio = await avisarClienteDemora({ ...c, opcoes: ops }, nomeL, { col, val }).catch(e => (console.error("cliente demora", e), "falhou"));
     }
     await db.from("aprovacoes_dono").update({ sem_resposta_envio: envio }).eq(col, val);
     const avisado = envio === "texto";
@@ -439,14 +447,19 @@ function textoDemora(l: string, r: any, nomeL: string) {
 }
 // só texto livre: o cliente acabou de falar com a gente (janela de 24 h). Fora dela não manda nada (a equipe é avisada).
 // deno-lint-ignore no-explicit-any
-async function avisarClienteDemora(r: any, nomeL: string) {
+async function avisarClienteDemora(r: any, nomeL: string, onde?: { col: string; val: unknown }) {
   if (r.vendedor) return "vendedor";
   const to = waNum(r.telefone);
   if (!to) return "sem_telefone";
   const key = await d360Key();
   if (!key) return "sem_chave";
   const l = langCli(r, to);
-  return await enviar(key, { messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { body: textoDemora(l, r, nomeL), preview_url: false } }) ? "texto" : "fora_24h";
+  const texto = textoDemora(l, r, nomeL);
+  const e = await enviarId(key, { messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { body: texto, preview_url: false } });
+  // grava o texto e as opções para a ponte/vigia mostrarem ao Lucas (essa mensagem não passa pela VPS)
+  if (e.ok && onde) await db.from("aprovacoes_dono").update({ demora_texto: texto, demora_opcoes: opcoesGravar(r.opcoes), demora_wa_msg_id: e.id }).eq(onde.col, onde.val)
+    .then(({ error }) => error && console.error("gravar demora", error.message));
+  return e.ok ? "texto" : "fora_24h";
 }
 
 // ---------- dono avisado quando a Búzios Lanchas resolveu antes dele (Rodrigo 2026-11-18) ----------
@@ -502,7 +515,14 @@ function textoCliente(l: string, r: any, nomeL: string) {
   return `Olá${nome ? ", " + nome : ""}. Infelizmente, enquanto finalizávamos a sua reserva, o dono da ${nomeL} acabou fechando ${quando} com outro cliente, e ela não está mais disponível nesse horário. Pedimos desculpas pelo transtorno.\n\n` +
     (ops.length ? `Temos estas opções livres no mesmo horário:\n${lista}\n\nSe quiser uma delas, é só responder aqui que seguimos com a reserva.` : `Infelizmente todas as nossas opções para esse horário já estão reservadas. Se quiser, podemos ver outra data ou horário, é só responder aqui.`);
 }
-async function avisarCliente(r: any, nomeL: string) {
+// grava em aprovacoes_dono (token t) o texto que o cliente recebeu, as opções oferecidas e o id da mensagem: essa mensagem sai
+// direto pela 360dialog e não passa pela VPS, então sem isso o Lucas e o lembrete do vigia não sabem da recusa (caso Jones 2026-11-30)
+// deno-lint-ignore no-explicit-any
+async function gravarEnvioRecusa(t: string, texto: string | null, ops: any[], id: string | null) {
+  const { error } = await db.from("aprovacoes_dono").update({ envio_texto: texto, opcoes: opcoesGravar(ops), wa_msg_id: id }).eq("token", t);
+  if (error) console.error("gravar recusa", error.message);
+}
+async function avisarCliente(r: any, nomeL: string, t: string) {
   if (r.vendedor) return "vendedor"; // cliente de vendedor: quem fala com ele é o vendedor (avisado no celular)
   const to = waNum(r.telefone);
   if (!to) return "sem_telefone";
@@ -510,14 +530,19 @@ async function avisarCliente(r: any, nomeL: string) {
   if (!key) return "sem_chave";
   const l = langCli(r, to);
   // dentro das 24 h da última mensagem do cliente: texto livre; fora, a API recusa e vai o modelo
-  if (await enviar(key, { messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { body: textoCliente(l, r, nomeL), preview_url: false } })) return "texto";
+  const texto = textoCliente(l, r, nomeL);
+  const e = await enviarId(key, { messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { body: texto, preview_url: false } });
+  if (e.ok) { await gravarEnvioRecusa(t, texto, r.opcoes, e.id); return "texto"; }
   const ts = await modelos(key);
   if (!aprovado(ts, MOD_INDISP, LC[l])) return "fora_24h_sem_modelo";
-  const ok = await enviar(key, { messaging_product: "whatsapp", recipient_type: "individual", to, type: "template",
+  const pars = [primeiro(r.nome) || (l === "en" ? "there" : l === "es" ? "cliente" : "tudo bem"), nomeL, dataLonga(r.data, l)];
+  const m = await enviarId(key, { messaging_product: "whatsapp", recipient_type: "individual", to, type: "template",
     template: { name: MOD_INDISP, language: { code: LC[l] }, components: [
-      { type: "body", parameters: [primeiro(r.nome) || (l === "en" ? "there" : l === "es" ? "cliente" : "tudo bem"), nomeL, dataLonga(r.data, l)].map(text => ({ type: "text", text })) },
+      { type: "body", parameters: pars.map(text => ({ type: "text", text })) },
     ] } });
-  return ok ? "modelo" : "falhou";
+  // modelo não leva as opções: grava só o aviso (o Lucas vê que a lancha ficou indisponível)
+  if (m.ok) await gravarEnvioRecusa(t, `[modelo ${MOD_INDISP}] ${nomeL} indisponível em ${dataLonga(r.data, l)}`, [], m.id);
+  return m.ok ? "modelo" : "falhou";
 }
 
 Deno.serve(async req => {
@@ -573,7 +598,7 @@ Deno.serve(async req => {
         if (error) { console.error("recusar", error.message); return json({ estado: "erro" }, 500); }
         if (r?.estado !== "recusou") return json(r || { estado: "invalido" });
         const nomeL = await nomeLancha(r.lancha);
-        const cliente = await avisarCliente(r, nomeL).catch(e => (console.error("cliente", e), "falhou"));
+        const cliente = await avisarCliente(r, nomeL, t).catch(e => (console.error("cliente", e), "falhou"));
         await db.from("aprovacoes_dono").update({ envio: "recusa:" + cliente }).eq("token", t);
         const quando = `${dataLonga(r.data, "pt")} (${hora(r, "pt")})`, cli = primeiro(r.nome);
         const avisado = ["texto", "modelo"].includes(cliente);
