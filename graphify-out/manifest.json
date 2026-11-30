@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1796057878.641931,
-    "seen": 1796058043.343603,
-    "ast_hash": "f70ae1e7132db15b96efe1ef67095503",
+    "mtime": 1796058805.103061,
+    "seen": 1796058853.1523192,
+    "ast_hash": "8d038d12fa73c59678e759e0aa58047c",
     "semantic_hash": ""
   },
   "pagar/index.html": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/bordazul-anunciar/termo.ts": {
-    "mtime": 1795484455.6042192,
-    "seen": 1796058043.34319,
-    "ast_hash": "b4386cb3717ffb126675a9d062b30288",
+    "mtime": 1796058800.8639367,
+    "seen": 1796058853.1467965,
+    "ast_hash": "07b7e49a9a742103db61b70e5b2d6498",
     "semantic_hash": ""
   },
   "bordazul/anunciar/index.html": {
