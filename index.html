@@ -1874,7 +1874,7 @@ const logado = () => { try{ return !!JSON.parse(localStorage.getItem("dono-ses")
 const VEND_TETO = 10, VEND_PADRAO = 3, PARC_PCT = 5; /* link do vendedor: 3% padrão; o administrador pode subir a % de cada vendedor até 10%; parceiro: comissão de 1% a 10% escolhida pelo administrador, 5% se vazio (2026-11-16) */
 const VEND_MAN_PCT = 30, VEND_MAN_MAX = 1500; /* link feito pelo vendedor para um cliente: comissão em R$ até R$ 1.500 e 30% do valor (2026-11-02) */
 const pctKey = (key, iso) => key==="reveillon" ? "alta" : key==="pico" ? (iso ? seasonBase(iso) : "alta") : key;
-const vPct = (v, key) => v?.parceiro ? Math.min(Math.max(+v?.teto || PARC_PCT, 1), 10) : Math.min(Math.max(+v?.teto || VEND_PADRAO, 1), VEND_TETO); /* a % é a do vendedor (teto), igual em todas as épocas */
+const vPct = (v, key) => { const t0=v?.teto==null || v?.teto==="" || isNaN(+v.teto) ? (v?.parceiro ? PARC_PCT : VEND_PADRAO) : +v.teto; return Math.min(Math.max(t0, 0), v?.parceiro ? 10 : VEND_TETO); }; /* 0% permitido: parceiro/vendedor que prefere só desconto ao cliente (Rodrigo 2026-11-30) */ /* a % é a do vendedor (teto), igual em todas as épocas */
 const ownBoat = (v, b) => !!b && (v?.proprias||[]).includes(b.slug); /* dono que também vende: sem comissão nas próprias lanchas */
 const cliPrice = (base, key, v=VEND, b=null) => base && v && !ownBoat(v,b) ? (ofCom(base,v,b) ?? (parc1(v) ? parcPreco(base,v) : Math.round(base*(1+vPct(v,key)/100)/10)*10)) : base; /* valor cheio, redondo de 10 em 10 */
 /* link do vendedor com comissão em R$ só para aquele cliente, data e horário (2026-10-30): o valor vem do banco (ofertas, oferta_link_v2); o banco corta no teto */
