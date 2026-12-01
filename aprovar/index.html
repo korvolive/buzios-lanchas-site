@@ -23,6 +23,8 @@ h1{font-size:22px;margin:12px 0 4px}
 .row:last-child{border-bottom:0}
 .row span{color:var(--muted)}
 .prz{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+.aviso{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;padding:14px 16px;text-align:left;font-size:16px;line-height:1.5;margin:4px 0 0}
+.aviso p{margin:0 0 8px}.aviso p:last-child{margin:0}
 .row b{text-align:right}
 .big{display:block;width:100%;border:0;border-radius:16px;background:var(--ok);color:#fff;font-family:inherit;font-weight:700;font-size:21px;line-height:1.2;padding:20px 16px;cursor:pointer}
 .big:disabled{opacity:.6}
@@ -56,6 +58,7 @@ h1{font-size:22px;margin:12px 0 4px}
     <div class="card" id="dados2"></div>
     <p class="msg" id="fimT"></p>
     <p class="sub" id="fimS"></p>
+    <div class="aviso hide" id="fimA"></div>
   </div>
 </main>
 
@@ -93,24 +96,42 @@ function cartao(d){
     ...(d.embarque != null && +d.neto > 0 ? (+d.antecipado >= 0
       ? [["Você recebe antes", brl(d.antecipado)], ["Cobrar do cliente no dia", brl(d.embarque)]]
       : [["Cobrar do cliente no dia", brl(d.embarque)], ["Você repassa à Búzios", brl(-d.antecipado)]]) : []),
-    ...(d.segura_ate ? [["Prazo do cliente para pagar", ateTxt(d.segura_ate)]] : [])]
+    ...(!d.pago && !d.sem_prazo && (d.pago_ate || d.segura_ate) ? [["Prazo do cliente para pagar", ateTxt(d.pago_ate || d.segura_ate)]] : [])]
     .filter(r => r[1] !== null && r[1] !== undefined && r[1] !== "");
   return rows.map(([k,v]) => `<div class="row"><span>${k}</span><b>${esc(v)}</b></div>`).join("");
 }
+/* quanto tempo o cliente tem, para o dono (Rodrigo 2026-12-01): "12 horas", "40 minutos", "1 hora e 30 minutos" */
+function durTxt(iso){ const m=Math.round((Date.parse(iso)-Date.now())/6e4); if(!(m>0)) return "";
+  const h=Math.floor(m/60), mm=m%60, hs=h ? h+(h===1?" hora":" horas") : "", ms=mm ? mm+(mm===1?" minuto":" minutos") : "";
+  return h>=3 && mm<10 ? h+" horas" : [hs, ms].filter(Boolean).join(" e "); }
+/* o que acontece com a reserva depois que o dono aprova (Rodrigo 2026-12-01): prazo exato e a lancha volta a ficar livre sozinha */
+function avisoPrazo(d){
+  if(!d) return "";
+  if(d.pago) return "<p>O cliente já pagou o sinal. A reserva está confirmada.</p>";
+  if(d.liberada) return "<p>A pré-reserva foi encerrada sem o pagamento do sinal. A lancha já está disponível de novo nessa data.</p>";
+  if(d.sem_prazo) return "<p>O cliente já recebeu o link para pagar o sinal. A data fica reservada para ele assim que o pagamento entrar; até lá, ela continua disponível.</p><p>Você recebe o aviso quando o pagamento entrar.</p>";
+  const ate = d.pago_ate || d.segura_ate; if(!ate) return "";
+  if(Date.parse(ate) <= Date.now()) return "<p>O prazo do cliente para pagar o sinal terminou. Se o pagamento não entrar, a lancha volta a ficar disponível automaticamente.</p>";
+  const dur = durTxt(ate);
+  return `<p>O cliente tem ${dur ? "<b>" + esc(dur) + "</b>, até " : "até "}<b>${esc(ateTxt(ate))}</b>, para pagar o sinal.</p>`
+    + "<p>Se ele não pagar nesse prazo, a lancha volta a ficar disponível automaticamente. Você não precisa fazer nada.</p>"
+    + "<p>Você recebe o aviso quando o pagamento entrar.</p>"; }
 function fim(d, tipo, titulo, sub){
   $("carregando").classList.add("hide"); $("pendente").classList.add("hide"); $("bg").classList.remove("on");
   $("dados2").innerHTML = d && d.lancha ? cartao(d) : ""; $("dados2").classList.toggle("hide", !(d && d.lancha));
   $("fimT").className = "msg " + tipo; $("fimT").textContent = titulo; $("fimS").textContent = sub || "";
+  const av = d && /^(aprovada|aprovou|resolvida)$/.test(d.estado || "") ? avisoPrazo(d) : "";
+  $("fimA").innerHTML = av; $("fimA").classList.toggle("hide", !av); $("fimS").classList.toggle("hide", !!av && !sub);
   $("fim").classList.remove("hide");
 }
 function mostra(d){
   const e = d && d.estado;
-  if(e === "pendente"){ $("dados").innerHTML = cartao(d) + (d.segura_ate ? `<p class="prz">Conta a partir da sua aprovação. Até lá a lancha fica bloqueada para esse cliente; se ele não pagar o sinal no prazo, a data volta a ficar livre sozinha.</p>` : ""); $("carregando").classList.add("hide"); $("pendente").classList.remove("hide"); return; }
+  if(e === "pendente"){ $("dados").innerHTML = cartao(d) + (d.sem_prazo ? `<p class="prz">Se aprovar, o cliente recebe na hora o link para pagar o sinal. A data fica reservada assim que o pagamento entrar.</p>` : d.segura_ate ? `<p class="prz">Conta a partir da sua aprovação. Até lá a lancha fica bloqueada para esse cliente; se ele não pagar o sinal no prazo, a data volta a ficar livre sozinha.</p>` : ""); $("carregando").classList.add("hide"); $("pendente").classList.remove("hide"); return; }
   /* resposta = o que o próprio dono respondeu; sem resposta, quem resolveu foi a Búzios Lanchas (Rodrigo 2026-11-18) */
   const eu = d && d.resposta;
-  if(e === "aprovada") return fim(d, "ok", eu === "aprovou" ? "Você já aprovou essa reserva." : "Essa reserva já foi aprovada pela Búzios Lanchas.", "Não precisa fazer mais nada. Obrigado!");
+  if(e === "aprovada") return fim(d, "ok", eu === "aprovou" ? "Você já aprovou essa reserva." : "Essa reserva já foi aprovada pela Búzios Lanchas.", d.pago || d.pago_ate || d.sem_prazo ? "" : "Não precisa fazer mais nada. Obrigado!");
   if(e === "recusada") return fim(d, "no", eu === "recusou" ? "Você já avisou que não está disponível." : "Essa reserva já foi cancelada pela Búzios Lanchas.", "Não precisa fazer mais nada.");
-  if(e === "resolvida") return fim(d, "", eu === "aprovou" ? "Você já aprovou essa reserva." : "Essa reserva já foi resolvida pela Búzios Lanchas.", "Não precisa fazer mais nada.");
+  if(e === "resolvida") return fim(d, "", eu === "aprovou" ? "Você já aprovou essa reserva." : "Essa reserva já foi resolvida pela Búzios Lanchas.", d.liberada ? "" : "Não precisa fazer mais nada.");
   if(e === "vencida") return fim(d, "", "A data dessa reserva já passou.", "");
   return fim(null, "no", "Link inválido.", "Se precisar, fale com a Búzios Lanchas.");
 }
@@ -124,7 +145,8 @@ $("sim").onclick = async () => {
   $("sim").disabled = true; $("sim").textContent = "Aprovando…";
   try{
     const r = await chama("aprovar");
-    if(r.estado === "aprovou") return fim(dados, "ok", "Reserva aprovada!", (dados && dados.segura_ate ? "O cliente tem até " + ateTxt(dados.segura_ate) + " para pagar o sinal. " : "O cliente já pode pagar. ") + "Você recebe o aviso quando o pagamento entrar.");
+    if(r.estado === "aprovou"){ const d = {...dados, estado:"aprovou", pago_ate: r.pago_ate || null, sem_prazo: !!(r.sem_prazo || (dados && dados.sem_prazo))};
+      return fim(d, "ok", "Reserva aprovada!", d.pago_ate || d.segura_ate || d.sem_prazo ? "" : "O cliente já pode pagar. Você recebe o aviso quando o pagamento entrar."); }
     if(r.estado === "erro"){ $("sim").disabled = false; $("sim").textContent = "Está livre, aprovar";
       return fim(dados, "no", "Não deu para aprovar por aqui.", "A Búzios Lanchas vai confirmar com você. " + (r.msg ? "(" + r.msg + ")" : "")); }
     mostra({...dados, ...r});
