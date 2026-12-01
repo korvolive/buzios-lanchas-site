@@ -28,6 +28,7 @@ const horaTxt = (l: string, horario: string, ini?: string | null, fim?: string |
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
 const dig = (x: unknown) => String(x || "").replace(/\D/g, "");
 const ES_DDI = ["34", "51", "52", "53", "54", "56", "57", "58", "502", "503", "504", "505", "506", "507", "591", "593", "595", "598"];
+const PT_DDI = ["351", "244", "258", "238", "245", "239", "670"]; /* países de língua portuguesa: mensagem em português (caso Afonso +351, 2026-12-01) */
 const MES: Record<string, string[]> = {
   pt: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
   en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
@@ -130,7 +131,7 @@ async function avisarPasseios(modelo: string) {
     const { data: pv, error: pe } = await db.from("wa_provas").insert({ tel_dig: to, origem: "passeio" }).select("token").single();
     if (pe || !pv) { console.error("prova", pe?.message); continue; }
     const cc = (String(x.telefone).trim().match(/^\+(\d{1,3})\s/) || [])[1] || to.slice(0, 2);
-    const l = cc === "55" ? "pt" : ES_DDI.includes(cc) ? "es" : "en";
+    const l = (cc === "55" || PT_DDI.includes(cc)) ? "pt" : ES_DDI.includes(cc) ? "es" : "en";
     ja.add(to); livre--; porL.set(b.lancha, (porL.get(b.lancha) || 0) + 1);
     const p = [nomeOk(x.cliente), nomeL(b.lancha), `${dataLonga(b.data, l)} (${horaTxt(l, b.horario, x.hora_ini, x.hora_fim)})`];
     const r = await fetch(`https://graph.facebook.com/v21.0/${PHONE}/messages`, {

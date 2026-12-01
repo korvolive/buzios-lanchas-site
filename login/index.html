@@ -2401,7 +2401,7 @@ function pixWa(p){
 /* a cobrança segue a nacionalidade do perfil do cliente; sem ela, o DDI do WhatsApp (2026-10-27).
    Cobrança já criada não muda sozinha; paga, nunca muda */
 const PAIS_DDI = {BR:"55",AR:"54",CL:"56",UY:"598",PY:"595",CO:"57",PE:"51",MX:"52",BO:"591",EC:"593",VE:"58",US:"1",CA:"1",PT:"351",ES:"34",FR:"33",IT:"39",DE:"49",GB:"44",IE:"353",NL:"31",BE:"32",CH:"41",AT:"43",SE:"46",NO:"47",DK:"45",FI:"358",PL:"48",IL:"972",AU:"61",NZ:"64",ZA:"27",JP:"81",CN:"86",KR:"82",IN:"91",AE:"971",CR:"506",PA:"507",DO:"1",GT:"502",CU:"53",PR:"1"};
-const ppLang = p => { const pa=p.clientes?.pais, cc=ppCC(p); return /^[A-Z]{2}$/.test(pa||"") ? langOfPais(pa) : cc==="55" ? "pt" : COB_ES.has(cc) ? "es" : "en"; };
+const ppLang = p => { const pa=p.clientes?.pais, cc=ppCC(p); return /^[A-Z]{2}$/.test(pa||"") ? langOfPais(pa) : cc==="55"||PT_DDI.includes(cc) ? "pt" : COB_ES.has(cc) ? "es" : "en"; };
 const ppCC = p => PAIS_DDI[p.clientes?.pais] || String(splitPhone(p.clientes?.whatsapp).cc||"55").replace(/\D/g,"");
 const ppPaid = p => (S.ppPay||{})[p.id]?.pago_em;
 /* central de pagamento (/pagar/) para todo pedido liberado (2026-10-22): brasileiro e pedido de vendedor só Pix (BRL);
@@ -4115,7 +4115,8 @@ function rlPanel(b, slot, nt){
 }
 /* mensagem para o cliente no idioma dele, pelo DDI do WhatsApp */
 const ES_DDI = ["34","51","52","53","54","56","57","58","502","503","504","505","506","507","591","593","595","598"];
-const cliLang = tel => { const cc=splitPhone(tel).cc; return cc==="55" ? "pt" : ES_DDI.includes(cc) ? "es" : cc ? "en" : lang; };
+const PT_DDI = ["351","244","258","238","245","239","670"]; /* países de língua portuguesa recebem mensagem em português (caso Afonso +351, 2026-12-01) */
+const cliLang = tel => { const cc=splitPhone(tel).cc; return cc==="55"||PT_DDI.includes(cc) ? "pt" : ES_DDI.includes(cc) ? "es" : cc ? "en" : lang; };
 const inLang = (lg,f) => { const o=lang; lang=lg; try{ return f(); } finally{ lang=o; } };
 const BOARD_OPTS = ["Píer do Golfinho (Praia dos Ossos)", "Porto Veleiro (Praia dos Ossos)", "Píer do Centro", "Píer Porto da Barra", "Azul Marina", "BR Marina"], OTHER = "__outro";
 /* link de localização do embarque, só para o cliente (dono e marinheiro já conhecem os lugares): no celular, o próprio sistema oferece abrir no Google Maps, Waze etc. */
@@ -8890,7 +8891,7 @@ function renderTrip(){
     document.getElementById("cob-send").onclick=()=>{ const v=+String(cv.value).replace(",","."); if(!(v>0)){ cv.focus(); toast(t("cobNoVal")); return; }
       const cc=ccOf(), tel=(document.getElementById("n-telefone")?.value||"").replace(/\D/g,"");
       if(tel.length<8){ document.getElementById("n-telefone")?.focus(); toast(t("cobNoPhone")); return; }
-      const lg = cc==="55" ? "pt" : COB_ES.has(cc) ? "es" : "en", M=COB_MSG[lg], nome=(document.getElementById("n-cliente")?.value||"").trim().split(/\s+/)[0];
+      const lg = cc==="55"||PT_DDI.includes(cc) ? "pt" : COB_ES.has(cc) ? "es" : "en", M=COB_MSG[lg], nome=(document.getElementById("n-cliente")?.value||"").trim().split(/\s+/)[0];
       const data = nd ? dateOf(nd).toLocaleDateString(M.loc,{weekday:"long",day:"numeric",month:"long"}) : "", total=num("valor");
       const o={nome, lancha:boatName(nboat), data, horario:nslot?slotTxt(lg,nslot,document.getElementById("n-hi")?.value,document.getElementById("n-hf")?.value):"", v:brl(v), resto: total>v+num("sinal") ? brl(total-v-num("sinal")) : ""};
       let txt;

@@ -163,6 +163,7 @@ const PUSH_REJ: Record<string, (o: string, m: string) => { title: string; body: 
   es: (o, m) => ({ title: "Documento no aprobado: envíalo de nuevo", body: `Asaas no aprobó: ${o}. Motivo: ${m}. Toca para enviarlo de nuevo.` }),
 };
 const ES_DDI = ["34", "51", "52", "53", "54", "56", "57", "58", "502", "503", "504", "505", "506", "507", "591", "593", "595", "598"];
+const PT_DDI = ["351", "244", "258", "238", "245", "239", "670"]; /* países de língua portuguesa: mensagem em português (caso Afonso +351, 2026-12-01) */
 function waNum(s: unknown) {
   let d = String(s ?? "").replace(/\D/g, "");
   if (/^5555\d{10,11}$/.test(d)) d = d.slice(2);
@@ -243,7 +244,7 @@ async function avisarRejeitados(simular: boolean) {
     const { data: pf } = await db.from("perfis").select("nome, telefone").eq("user_id", c.user_id).maybeSingle();
     const to = waNum(pf?.telefone);
     const l0 = (subs || []).map((x) => x.lang).find((x) => ["pt", "en", "es"].includes(x));
-    const l = l0 && !(l0 === "pt" && to && !to.startsWith("55")) ? l0 : !to || to.startsWith("55") ? "pt" : ES_DDI.some((d) => to.startsWith(d)) ? "es" : "en";
+    const l = l0 && !(l0 === "pt" && to && !to.startsWith("55") && !PT_DDI.some((d) => to.startsWith(d))) ? l0 : !to || to.startsWith("55") || PT_DDI.some((d) => to.startsWith(d)) ? "pt" : ES_DDI.some((d) => to.startsWith(d)) ? "es" : "en";
     // push (app e iPhone)
     let pushes = 0;
     const { data: k } = await db.from("push_config").select("publica, privada").eq("id", 1).maybeSingle();
