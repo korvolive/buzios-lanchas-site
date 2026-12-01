@@ -96,15 +96,15 @@
     "semantic_hash": ""
   },
   "supabase/functions/asaas/index.ts": {
-    "mtime": 1796165977.640466,
-    "seen": 1796166017.9697406,
+    "mtime": 1796165844.1710176,
+    "seen": 1796166690.8384676,
     "ast_hash": "59d62b4f0fdad6f5c0dea82ca901d7c6",
     "semantic_hash": ""
   },
   "supabase/functions/avaliacao/index.ts": {
-    "mtime": 1796076486.7522504,
-    "seen": 1796166017.9697418,
-    "ast_hash": "b3555b10ca0983e389962b36ab376531",
+    "mtime": 1796166005.905197,
+    "seen": 1796166690.83847,
+    "ast_hash": "2dadc8e5649fe9229d6b5c7c7ab6ab68",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-chat/index.ts": {
@@ -138,8 +138,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/cadastro-whatsapp/index.ts": {
-    "mtime": 1796165977.640466,
-    "seen": 1796166017.9697628,
+    "mtime": 1796165844.1710176,
+    "seen": 1796166690.8388355,
     "ast_hash": "35168f91909c4bb745232097f7321bca",
     "semantic_hash": ""
   },
@@ -168,33 +168,33 @@
     "semantic_hash": ""
   },
   "supabase/functions/consulta-resgate/index.ts": {
-    "mtime": 1796076486.7554662,
-    "seen": 1796166017.969774,
-    "ast_hash": "48075323d913a5aaf0ebb2c4907f84c9",
+    "mtime": 1796166005.904999,
+    "seen": 1796166690.839015,
+    "ast_hash": "6ab1c2ec127a04de85dc014dd8624ba2",
     "semantic_hash": ""
   },
   "supabase/functions/convite-email/index.ts": {
-    "mtime": 1796076486.7562811,
-    "seen": 1796166017.969777,
+    "mtime": 1796166022.7950282,
+    "seen": 1796166690.8390446,
     "ast_hash": "fc662ded97cafa00add67c07cd5018fe",
     "semantic_hash": ""
   },
   "supabase/functions/entrar-celular/index.ts": {
-    "mtime": 1796165977.640466,
-    "seen": 1796166017.9697812,
+    "mtime": 1796165844.1710176,
+    "seen": 1796166690.83905,
     "ast_hash": "be08b43bb4d05cc76533222010a35f16",
     "semantic_hash": ""
   },
   "supabase/functions/notificar/index.ts": {
-    "mtime": 1796165999.9124672,
-    "seen": 1796166017.9697826,
+    "mtime": 1796166683.6366494,
+    "seen": 1796166690.8390522,
     "ast_hash": "cbee3d95b84fb955134533c82c48c2ec",
     "semantic_hash": ""
   },
   "supabase/functions/paypal-checkout/index.ts": {
-    "mtime": 1796165977.640466,
-    "seen": 1796166017.9697835,
-    "ast_hash": "a1b5682b46f3dc0894bd02a6f2d8f25c",
+    "mtime": 1796166005.9084775,
+    "seen": 1796166690.8390543,
+    "ast_hash": "d1b931a114638dd36bdfd90b2269c24f",
     "semantic_hash": ""
   },
   "supabase/functions/paypal-fatura/index.ts": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/pedido-indisponivel/index.ts": {
-    "mtime": 1796076486.7562811,
-    "seen": 1796166017.9697857,
-    "ast_hash": "b78b7b6eb47fd8536410c29e1addcdd3",
+    "mtime": 1796166005.905503,
+    "seen": 1796166690.8390844,
+    "ast_hash": "efc272c08a2d339b689120fd86c3023a",
     "semantic_hash": ""
   },
   "supabase/functions/pedido-vendedor/index.ts": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/whatsapp-webhook/index.ts": {
-    "mtime": 1796076486.7562811,
-    "seen": 1796166017.9697902,
-    "ast_hash": "f97bbd3543bf9318bcc725dd018cb01a",
+    "mtime": 1796166005.905344,
+    "seen": 1796166690.8392258,
+    "ast_hash": "a106b15992caa5f02ca2e1853c17ca8b",
     "semantic_hash": ""
   },
   "sw.js": {
@@ -264,20 +264,20 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796165977.628466,
-    "seen": 1796166017.9701235,
+    "mtime": 1796165844.1590176,
+    "seen": 1796166690.8445945,
     "ast_hash": "3d47d745c348cccab134afdf4727ed30",
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1796165977.636466,
-    "seen": 1796166017.9701245,
-    "ast_hash": "9f677b4f684a1c43c66bf32ef42b6020",
+    "mtime": 1796166296.6790445,
+    "seen": 1796166690.844597,
+    "ast_hash": "bf9ece7254c07d548268b991dd42bf40",
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1796165977.636466,
-    "seen": 1796166017.9701257,
+    "mtime": 1796165844.1670177,
+    "seen": 1796166690.844599,
     "ast_hash": "52cd8d76d728e270e98c8323fcaff3b0",
     "semantic_hash": ""
   },
@@ -1374,8 +1374,8 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796136607.129508,
-    "seen": 1796166017.9701064,
+    "mtime": 1796165844.1310177,
+    "seen": 1796166690.8443196,
     "ast_hash": "8b287d71f6528a6b1b08d0536245c84c",
     "semantic_hash": ""
   },
@@ -1644,8 +1644,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/mapa-graphify.yml": {
-    "mtime": 1796136607.129508,
-    "seen": 1796166017.9696562,
+    "mtime": 1796165844.1310177,
+    "seen": 1796166690.8374603,
     "ast_hash": "79a6b5df8c96124f7ce19eaceca1832e",
     "semantic_hash": ""
   },
@@ -1854,9 +1854,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/asaas-docs/index.ts": {
-    "mtime": 1796076486.7522504,
-    "seen": 1796166017.9697337,
-    "ast_hash": "b74c08c4d41d197154e3cc6dff02c0cc",
+    "mtime": 1796166005.904708,
+    "seen": 1796166690.838377,
+    "ast_hash": "701570bae0b1573ff59a241ae73b4b55",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_passeio-bloqueado-em-manutencao.sql": {
@@ -2406,14 +2406,14 @@
     "semantic_hash": ""
   },
   "supabase/functions/dono-aprovacao/index.ts": {
-    "mtime": 1796165977.640466,
-    "seen": 1796166017.9697797,
-    "ast_hash": "61d9e80e1a9416f52f0b44646aa307e0",
+    "mtime": 1796166005.9068446,
+    "seen": 1796166690.839048,
+    "ast_hash": "2dbb6c300574503d1120c3fde27fcf25",
     "semantic_hash": ""
   },
   "aprovar/index.html": {
-    "mtime": 1796165977.596466,
-    "seen": 1796166017.9701104,
+    "mtime": 1796165844.1310177,
+    "seen": 1796166690.8443744,
     "ast_hash": "d733dc23210bb80a3c0407bf62e9bff8",
     "semantic_hash": ""
   },
@@ -3336,8 +3336,8 @@
     "semantic_hash": ""
   },
   "img/bordazul-marca.svg": {
-    "mtime": 1796126348.0571012,
-    "seen": 1796166017.970176,
+    "mtime": 1796165844.1550176,
+    "seen": 1796166690.8454955,
     "ast_hash": "13b7314cee3aec6a4d59a89a3560f660",
     "semantic_hash": ""
   },
@@ -3378,44 +3378,44 @@
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_marinheiro-fixo-ve-valores-sempre.sql": {
-    "mtime": 1796136607.165508,
-    "seen": 1796166017.9701035,
+    "mtime": 1796165844.1710176,
+    "seen": 1796166690.8442976,
     "ast_hash": "38eb797270572aa8fdbc2af560bb0989",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_marinheiro-avisos.sql": {
-    "mtime": 1796136607.165508,
-    "seen": 1796166017.9701028,
+    "mtime": 1796165844.1710176,
+    "seen": 1796166690.8442957,
     "ast_hash": "bf73b7519d0e9a07f5550ec14b12933f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_ordem-rodrigo-em-cima-da-hora.sql": {
-    "mtime": 1796136607.165508,
-    "seen": 1796166017.9701042,
+    "mtime": 1796165844.1710176,
+    "seen": 1796166690.844299,
     "ast_hash": "5bfbfd4b2d3ca7eb135829972387f5fd",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_dono-ve-prazo-depois-de-aprovar.sql": {
-    "mtime": 1796165977.640466,
-    "seen": 1796166017.9701018,
+    "mtime": 1796165844.1710176,
+    "seen": 1796166690.844294,
     "ast_hash": "6b1498657e60ac2c1857443f658c7dba",
     "semantic_hash": ""
   },
   ".github/workflows/supabase-auth.yml": {
-    "mtime": 1796165977.596466,
-    "seen": 1796166017.9696648,
+    "mtime": 1796165844.1310177,
+    "seen": 1796166690.8375173,
     "ast_hash": "50bfa56058c8c9048897524429a25984",
     "semantic_hash": ""
   },
   "supabase/auth-config.json": {
-    "mtime": 1796165977.636466,
-    "seen": 1796166017.969727,
+    "mtime": 1796165844.1670177,
+    "seen": 1796166690.8382864,
     "ast_hash": "ba5134f3c6790b11cd8190ff25a59cd2",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_dono-recusa-bloqueia-lancha.sql": {
-    "mtime": 1796165977.640466,
-    "seen": 1796166017.9701009,
+    "mtime": 1796165844.1710176,
+    "seen": 1796166690.8442924,
     "ast_hash": "6c09f7f9cc72a94de98b4e198f27b60e",
     "semantic_hash": ""
   }

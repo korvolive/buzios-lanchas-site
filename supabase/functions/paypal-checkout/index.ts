@@ -258,6 +258,7 @@ const WA_TOKEN = Deno.env.get("WA_TOKEN") || "", WA_PHONE = Deno.env.get("WA_PHO
 const WA_MODELO = Deno.env.get("WA_MODELO_PAGAMENTO") || "pagamento_liberado";
 const WA_LANG: Record<string, string> = { pt: "pt_BR", en: "en", es: "es" };
 const ES_DDI = ["34", "51", "52", "53", "54", "56", "57", "58", "502", "503", "504", "505", "506", "507", "591", "593", "595", "598"];
+const PT_DDI = ["351", "244", "258", "238", "245", "239", "670"]; /* países de língua portuguesa: mensagem em português (caso Afonso +351, 2026-12-01) */
 const dig = (x: unknown) => String(x || "").replace(/\D/g, "");
 const MES: Record<string, string[]> = {
   pt: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
@@ -325,7 +326,7 @@ async function waPagamento(p:{ id: number; cliente: string; data: string; horari
   if (to.length < 10 || to.length > 15) return false;
   const lg = String((await db.auth.admin.getUserById(p.cliente)).data?.user?.user_metadata?.lang || "");
   const cc = (String(cl?.whatsapp || "").trim().match(/^\+(\d{1,3})\s/) || [])[1] || to.slice(0, 2);
-  const l = WA_LANG[lg] ? lg : cc === "55" ? "pt" : ES_DDI.includes(cc) ? "es" : "en";
+  const l = WA_LANG[lg] ? lg : (cc === "55" || PT_DDI.includes(cc)) ? "pt" : ES_DDI.includes(cc) ? "es" : "en";
   const { data: pv, error: pe } = await db.from("wa_provas").insert({ tel_dig: to, origem: "pagamento" }).select("token").single();
   if (pe || !pv) { console.error("prova", pe?.message); return false; }
   const link = `${SITE}/pagar/?p=${p.id}&k=${k}&w=${pv.token}&l=${l}`;

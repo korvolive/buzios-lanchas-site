@@ -10,6 +10,7 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const SITE = "https://www.lanchaembuzios.com.br";
 const dataBR = (d: string) => d.split("-").reverse().join("/");
 const ES_DDI = ["34", "51", "52", "53", "54", "56", "57", "58", "502", "503", "504", "505", "506", "507", "591", "593", "595", "598"];
+const PT_DDI = ["351", "244", "258", "238", "245", "239", "670"]; /* países de língua portuguesa: mensagem em português (caso Afonso +351, 2026-12-01) */
 
 // cupom de fidelidade do passeio: com cupom, o e-mail usa a mensagem montada aqui (modelo com user_metadata.msg) e conta do cupom (Rodrigo 2026-10-23)
 const CUP_MSG: Record<string, (a: any, c: any) => any> = {
@@ -66,7 +67,7 @@ Deno.serve(async req => {
     const meta = { ...(u?.user_metadata || {}) };
     // idioma do cliente: o da conta dele; sem conta, o do DDI do WhatsApp (Rodrigo, 2026-10-22)
     const cc = String(an?.telefone || "").match(/^\s*\+(\d{1,3})\b/)?.[1];
-    const ddi = cc ? (cc === "55" ? "pt" : ES_DDI.includes(cc) ? "es" : "en") : "";
+    const ddi = cc ? ((cc === "55" || PT_DDI.includes(cc)) ? "pt" : ES_DDI.includes(cc) ? "es" : "en") : "";
     const lang = ["pt", "en", "es"].includes(meta.lang) ? meta.lang : ddi || (["pt", "en", "es"].includes(l0) ? l0 : "pt");
     const avaliar = { lancha: nomeL, data: dataBR(b.data), primeiro: (meta.nome || nome || "").split(" ")[0], lang };
     const assunto = { pt: `Avalie o seu passeio na ${nomeL}`, en: `Rate your tour on ${nomeL}`, es: `Califica tu paseo en ${nomeL}` }[lang as "pt"]; // assunto com o motivo (Rodrigo 2026-10-22)

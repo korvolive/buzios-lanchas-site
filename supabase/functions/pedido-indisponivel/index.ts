@@ -45,8 +45,9 @@ const dataBR = (d: string) => d.split("-").reverse().join("/");
 const SITE = "https://www.lanchaembuzios.com.br";
 const lang = (x: string) => (["pt", "en", "es"].includes(x) ? x : "pt");
 const ES_DDI = ["34", "51", "52", "53", "54", "56", "57", "58", "502", "503", "504", "505", "506", "507", "591", "593", "595", "598"];
+const PT_DDI = ["351", "244", "258", "238", "245", "239", "670"]; /* países de língua portuguesa: mensagem em português (caso Afonso +351, 2026-12-01) */
 // idioma do cliente: o da conta; sem ele, o do DDI do WhatsApp (mesma regra dos outros e-mails)
-const ddiLang = (tel: string) => { const cc = String(tel || "").match(/^\s*\+(\d{1,3})\b/)?.[1]; return cc ? (cc === "55" ? "pt" : ES_DDI.includes(cc) ? "es" : "en") : "pt"; };
+const ddiLang = (tel: string) => { const cc = String(tel || "").match(/^\s*\+(\d{1,3})\b/)?.[1]; return cc ? ((cc === "55" || PT_DDI.includes(cc)) ? "pt" : ES_DDI.includes(cc) ? "es" : "en") : "pt"; };
 const livres = (l: string, d: string) => `${SITE}${l === "pt" ? "" : "/" + l}/?data=${d}#frota`;
 const T: Record<string, any> = {
   pt: { tit: (b: string) => `${b} não está mais disponível`, corpo: (b: string, d: string) => `A ${b} já foi reservada para ${d}. Toque para ver as outras lanchas livres nesse dia.`,

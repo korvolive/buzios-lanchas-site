@@ -23,6 +23,7 @@ const SITE = "https://www.lanchaembuzios.com.br";
 const D360 = "https://waba-v2.360dialog.io";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ES_DDI = ["34", "51", "52", "53", "54", "56", "57", "58", "502", "503", "504", "505", "506", "507", "591", "593", "595", "598"];
+const PT_DDI = ["351", "244", "258", "238", "245", "239", "670"]; /* países de língua portuguesa: mensagem em português (caso Afonso +351, 2026-12-01) */
 
 const dig = (s: unknown) => String(s ?? "").replace(/\D/g, "");
 // telefone para o WhatsApp: BR sem DDI ganha 55; 55 repetido sai; estrangeiro fica como está
@@ -51,7 +52,7 @@ const hora = (c: any, l: string) => {
   return a ? (l === "en" ? `${a} to ${b}` : l === "es" ? `${a} a ${b}` : `${a} às ${b}`) : (SLOT[l][c.horario] || c.horario);
 };
 const primeiro = (n: unknown) => { const p = String(n || "").trim().split(/\s+/)[0] || ""; return p ? p[0].toUpperCase() + p.slice(1).toLowerCase() : ""; };
-const langCli = (c: any, to: string) => ["pt", "en", "es"].includes(c.lang) && !(c.lang === "pt" && !to.startsWith("55")) ? c.lang : to.startsWith("55") ? "pt" : ES_DDI.some(d => to.startsWith(d)) ? "es" : "en";
+const langCli = (c: any, to: string) => ["pt", "en", "es"].includes(c.lang) && !(c.lang === "pt" && !to.startsWith("55") && !PT_DDI.some(d => to.startsWith(d))) ? c.lang : (to.startsWith("55") || PT_DDI.some(d => to.startsWith(d))) ? "pt" : ES_DDI.some(d => to.startsWith(d)) ? "es" : "en";
 
 // ---------- modelos (criados sozinhos, no máximo 1 tentativa a cada 24 h; sem aprovação da Meta não envia) ----------
 const MOD_DONO = "dono_aprovar_reserva";
