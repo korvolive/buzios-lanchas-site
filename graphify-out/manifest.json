@@ -264,15 +264,15 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796089911.980951,
-    "seen": 1796089958.3503103,
+    "mtime": 1796126970.6867707,
+    "seen": 1796127102.5303597,
     "ast_hash": "183386ac9f3d169083dd55fd73c8c6ec",
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1796089911.978454,
-    "seen": 1796089958.3503115,
-    "ast_hash": "3e9db1b670dd473aa1af5787d0c3c1cf",
+    "mtime": 1796127048.2921243,
+    "seen": 1796127102.5303621,
+    "ast_hash": "ee8ca6e21451b01d76ce348a364d02ab",
     "semantic_hash": ""
   },
   "pagar/index.html": {
@@ -3336,8 +3336,8 @@
     "semantic_hash": ""
   },
   "img/bordazul-marca.svg": {
-    "mtime": 1796089911.9821296,
-    "seen": 1796089958.350364,
+    "mtime": 1796126970.6827707,
+    "seen": 1796127102.5310802,
     "ast_hash": "13b7314cee3aec6a4d59a89a3560f660",
     "semantic_hash": ""
   },
