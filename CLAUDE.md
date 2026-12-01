@@ -12,6 +12,7 @@ Este repositório tem um mapa pronto do código em `graphify-out/` (graph.json, 
 - Depois de mudar código, atualize o mapa (é rápido e não gasta token) e inclua no mesmo commit:
   `graphify update . && graphify cluster-only . --no-label`
 - Rede de segurança: o workflow `.github/workflows/mapa-graphify.yml` atualiza o mapa sozinho a cada push no `main` (se alguém esquecer).
+- Conflito em `graphify-out/` (ex.: o robô atualizou o main antes do seu PR): NUNCA grave marcas `<<<<<<<`. Pegue a versão do main (`git checkout origin/main -- graphify-out`) e rode o update de novo. O workflow conserta sozinho um mapa estragado, mas evite.
 - Limite: o código JavaScript dentro dos arquivos `.html` (index.html, login/index.html etc.) não entra no mapa. Para essas páginas, use busca normal.
 - `graphify-out/` e `CLAUDE.md` não vão para o site (excluídos no deploy).
 

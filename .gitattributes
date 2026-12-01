@@ -1,0 +1,3 @@
+# Mapa do Graphify: em conflito, git não mistura as versões (sem marcas <<<<<<< nos arquivos).
+# Fique com a versão do main e rode de novo: graphify update . && graphify cluster-only . --no-label
+graphify-out/** merge=binary
