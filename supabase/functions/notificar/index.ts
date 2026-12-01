@@ -1113,11 +1113,14 @@ Deno.serve(async req => {
     }
 
     if (tipo === "pedido") {
-      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, pessoas, embarque, criado_em, avisado_em").eq("id", id).maybeSingle();
+      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, pessoas, embarque, criado_em, avisado_em, bloqueio_id").eq("id", id).maybeSingle();
       if (!p || p.cliente !== uid) return json({ erro: "pedido não encontrado" }, 404);
       if (p.avisado_em || Date.now() - Date.parse(p.criado_em) > 10 * 60 * 1000) return json({ enviados: 0 });
       const { data: marcado } = await db.from("pedidos").update({ avisado_em: new Date().toISOString() }).eq("id", p.id).is("avisado_em", null).select("id");
       if (!marcado?.length) return json({ enviados: 0 });
+      // Pedido com bloqueio_id nasceu de uma pré-reserva já lançada pela equipe/Lucas (o cliente só abriu o link ?c=, às vezes horas
+      // depois): a equipe já sabe dela e o pagamento já está liberado. "Nova reserva pelo site" aqui confundia (Rodrigo 01/12, JC Pescador).
+      if (p.bloqueio_id != null) return json({ enviados: 0, motivo: "pre_reserva_da_equipe" });
       const { data: ads } = await db.from("admins").select("user_id");
       const alvo = (ads || []).map(a => a.user_id), lancha = await nomeLancha(p.lancha), o = await origem({ p_pedido: p.id });
       const enviados = await enviar(alvo, "pedido", { ...p, lancha, o }, "/login/");
