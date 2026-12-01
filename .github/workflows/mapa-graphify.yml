@@ -29,11 +29,29 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+          fetch-depth: 200
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Instalar Graphify
-        run: pip install "graphifyy[sql]==0.9.103"
+        run: pip install "graphifyy[sql]==0.9.124"
+      - name: Consertar mapa estragado (marcas de conflito ou JSON inválido)
+        # Se um PR resolveu conflito mal e gravou "<<<<<<<" no graphify-out/, volta o mapa
+        # para o último commit em que ele estava bom; o update abaixo completa o que falta.
+        run: |
+          bom() {
+            ! git grep -q -e '^<<<<<<< ' -e '^>>>>>>> ' "$1" -- graphify-out 2>/dev/null &&
+            git show "$1:graphify-out/graph.json" 2>/dev/null | python3 -I -c "import json,sys; json.load(sys.stdin)" 2>/dev/null
+          }
+          if bom HEAD; then echo "Mapa ok"; exit 0; fi
+          for c in $(git rev-list HEAD -- graphify-out); do
+            if bom "$c"; then
+              echo "Mapa estragado; restaurando de $c"
+              rm -rf graphify-out && git checkout "$c" -- graphify-out && exit 0
+            fi
+          done
+          echo "Nenhuma versão boa no histórico; refazendo do zero"
+          rm -rf graphify-out
       - name: Atualizar mapa
         run: |
           graphify update .
@@ -55,7 +73,9 @@ jobs:
         with:
           ref: main
       - name: Guardar mapa atual
-        run: cp graphify-out/graph.json /tmp/graph-antes.json
+        run: cp graphify-out/graph.json /tmp/graph-antes.json || echo '{}' > /tmp/graph-antes.json
+      - name: Limpar mapa antigo (recebe o novo inteiro)
+        run: rm -rf graphify-out
       - uses: actions/download-artifact@v4
         with:
           name: mapa
@@ -66,7 +86,10 @@ jobs:
           python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           def chave(p):
-              g = json.load(open(p))
+              try:
+                  g = json.load(open(p))
+              except Exception:
+                  return None  # mapa do main estragado: salvar o consertado
               return (json.dumps(g.get("nodes"), sort_keys=True),
                       json.dumps(g.get("links"), sort_keys=True),
                       json.dumps(g.get("hyperedges"), sort_keys=True))
