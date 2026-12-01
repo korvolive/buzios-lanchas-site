@@ -14,9 +14,15 @@
   "13": "public.jetskis",
   "14": "clima-site/index.ts",
   "15": "clima-alertas/index.ts",
+<<<<<<< HEAD
+  "17": "consulta-resgate/index.ts",
+  "18": "2026-11-29_consultas-arquivo-e-funil-vendas.sql",
+  "19": "public.pedidos",
+=======
   "16": "public",
   "17": "consulta-resgate/index.ts",
   "18": "2026-11-29_consultas-arquivo-e-funil-vendas.sql",
+>>>>>>> origin/main
   "20": "pedido-indisponivel/index.ts",
   "21": "contato",
   "22": "steps",
@@ -28,6 +34,10 @@
   "28": "consulta-aviso/index.ts",
   "29": "avaliacao/index.ts",
   "30": "central-auto/index.ts",
+<<<<<<< HEAD
+  "32": "public.cupons",
+=======
+>>>>>>> origin/main
   "33": "public._pre_reserva_volta",
   "34": "public.relatorio_lucro",
   "35": "steps",
@@ -73,6 +83,10 @@
   "76": "2026-11-18_dono-aviso-ja-resolvida.sql",
   "77": "asaas-docs/index.ts",
   "78": "steps",
+<<<<<<< HEAD
+  "79": "public.donos",
+=======
+>>>>>>> origin/main
   "80": "claude-noturno.mjs",
   "81": "2026-11-13_transferir-saldo.sql",
   "82": "ref_npm_web_push_3_6_7",
@@ -82,7 +96,10 @@
   "86": "asaas-saude/index.ts",
   "87": "2026-11-15_teto-comissao-buzios-30.sql",
   "88": "2026-11-18_pre-reserva-vencida-nao-volta-para-consultas.sql",
+<<<<<<< HEAD
+=======
   "89": "public.anotacoes",
+>>>>>>> origin/main
   "90": "2026-11-17_jetski-leitura-dono.sql",
   "91": "marca.js",
   "92": "2026-11-16_convite-consulta-vencida.sql",
@@ -113,6 +130,10 @@
   "119": "2026-11-17_planilha-de-vendas.sql",
   "120": "2026-11-17_reveillon-carnaval-teto-30.sql",
   "121": "2026-11-17_reveillon-carnaval-teto-volta-25.sql",
+<<<<<<< HEAD
+  "123": "public.pedido_oferta",
+=======
+>>>>>>> origin/main
   "124": "public.tg_tel_padrao",
   "126": "2026-11-17_repasse-so-quando-cair.sql",
   "127": "2026-11-17_whatsapp-verificado-nao-some.sql",
@@ -139,6 +160,10 @@
   "149": "entrar-celular/index.ts",
   "150": "caixaPedido",
   "151": "2026-11-21_celular-sem-nono-digito.sql",
+<<<<<<< HEAD
+  "152": "2026-11-15_jetski-pedido.sql",
+=======
+>>>>>>> origin/main
   "153": "2026-11-19_paypal-excecao-por-pedido.sql",
   "154": "2026-11-16_consultas-site-fecham-sozinhas.sql",
   "155": "2026-10-30_operador-um-toque.sql",
@@ -150,6 +175,14 @@
   "162": "2026-11-20_saque-buzios.sql",
   "163": "2026-11-22_zzzzz-horario-real-sem-sobreposicao.sql",
   "164": "2026-11-23_referencia-mercado-diretor.sql",
+<<<<<<< HEAD
+  "167": "whatsapp-codigo/index.ts",
+  "168": "2026-11-20_limpa-pedido-cliente-colunas-novas.sql",
+  "171": "2026-11-22_zzzzz-horario-real-sem-sobreposicao.sql",
+  "172": "2026-11-22_zzzzzz-cancelar-pedido-96-spartana.sql",
+  "173": "public.cliques_google",
+  "174": "v",
+=======
   "165": "public.lancar_pedido_operador",
   "167": "whatsapp-codigo/index.ts",
   "168": "2026-11-20_limpa-pedido-cliente-colunas-novas.sql",
@@ -157,6 +190,7 @@
   "171": "2026-11-22_zzzzz-horario-real-sem-sobreposicao.sql",
   "172": "2026-11-22_zzzzzz-cancelar-pedido-96-spartana.sql",
   "173": "public.cliques_google",
+>>>>>>> origin/main
   "175": "db-mudou.mjs",
   "176": "2026-11-22_revisao-minuciosa-6-conta-grok.sql",
   "178": "2026-10-30_asaas-validacao-saques.sql",

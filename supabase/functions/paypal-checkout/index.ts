@@ -96,7 +96,10 @@ const ppPrazo = (p: { lancha: string; data: string; pp_excecao?: boolean }) => p
 async function tardeCombinado(p: any) {
   const { data, error } = await db.rpc("inicio_combinado", { d: p.data, h: p.horario, hi: p.hora_ini ?? null, bid: p.bloqueio_id ?? null });
   if (error || !data) return tarde(p.data, p.horario);
-  return Date.parse(String(data).slice(0, 19) + "-03:00") - ANTES_MS <= Date.now();
+  // ordem direta do Rodrigo (01/12/2026): passeio lançado em cima da hora por ordem dele aceita pagamento até o início
+  let antes = ANTES_MS;
+  if (p.bloqueio_id) { const { data: ordem } = await db.rpc("ordem_rodrigo_bloqueio", { bid: p.bloqueio_id }); if (ordem === true) antes = 0; }
+  return Date.parse(String(data).slice(0, 19) + "-03:00") - antes <= Date.now();
 }
 // mesma confirmação da função asaas: passeio na agenda + os avisos do botão Aprovar
 async function confirmarSozinho(pid: number) {

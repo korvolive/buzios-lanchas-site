@@ -81,7 +81,10 @@ const tarde = (d: string, h: string) => Date.parse(`${d}T${String(INICIO[h] ?? 1
 async function tardeCombinado(p: any) {
   const { data, error } = await db.rpc("inicio_combinado", { d: p.data, h: p.horario, hi: p.hora_ini ?? null, bid: p.bloqueio_id ?? null });
   if (error || !data) return tarde(p.data, p.horario);
-  return Date.parse(String(data).slice(0, 19) + "-03:00") - ANTES_MS <= Date.now();
+  // ordem direta do Rodrigo (01/12/2026, caso Matheus): passeio lançado em cima da hora por ordem dele aceita pagamento até o início
+  let antes = ANTES_MS;
+  if (p.bloqueio_id) { const { data: ordem } = await db.rpc("ordem_rodrigo_bloqueio", { bid: p.bloqueio_id }); if (ordem === true) antes = 0; }
+  return Date.parse(String(data).slice(0, 19) + "-03:00") - antes <= Date.now();
 }
 // fim do passeio (Brasília): manhã 14h, dia 17h, tarde 18h, noite no dia seguinte
 const FIM: Record<string, number> = { manha: 14, dia: 17, tarde: 18, noite: 24 };
