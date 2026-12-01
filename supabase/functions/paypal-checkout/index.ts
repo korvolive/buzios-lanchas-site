@@ -724,8 +724,6 @@ Deno.serve(async req => {
       return r || json({ ok: true });
     }
 
-    // aceite dos termos do passeio (Rodrigo 2026-11-15, termos completos 2026-11-22): a página grava quando o cliente marca
-    // "Li e aceito"; uma vez por versão, só pedido pendente. O registro completo vai para aceites_termo.
     // criar a senha da conta que nasceu sem senha pelo link da pré-reserva (Rodrigo 2026-12-01: "deixa pagar primeiro", senha simples).
     // O link (p + k) só chegou no WhatsApp do cliente. Só vale enquanto a conta não tem senha escolhida; nunca troca uma senha que a pessoa já criou.
     if (b.acao === "senha") {
@@ -740,6 +738,8 @@ Deno.serve(async req => {
       return json({ ok: true, tel });
     }
 
+    // aceite dos termos do passeio (Rodrigo 2026-11-15, termos completos 2026-11-22): a página grava quando o cliente marca
+    // "Li e aceito"; uma vez por versão, só pedido pendente. O registro completo vai para aceites_termo.
     if (b.acao === "aceite") {
       const xa = await carregar(Number(b.p), String(b.k || ""));
       if (!xa) return json({ erro: "link" }, 404);
