@@ -507,12 +507,14 @@ async function avisarResolvidas() {
 // ---------- cliente avisado quando o dono recusa ----------
 function textoCliente(l: string, r: any, nomeL: string) {
   const nome = primeiro(r.nome), quando = `${dataLonga(r.data, l)} (${hora(r, l)})`, ops: any[] = r.opcoes || [];
+  // manutenção ou outro motivo (Rodrigo 2026-12-01): não diz ao cliente que o dono fechou com outro cliente
+  const neutro = r.motivo === "manutencao" || r.motivo === "outro";
   const lista = ops.map(o => l === "en" ? `- ${o.nome}, up to ${o.cap} people, ${brl(o.preco)}` : l === "es" ? `- ${o.nome}, hasta ${o.cap} personas, ${brl(o.preco)}` : `- ${o.nome}, até ${o.cap} pessoas, ${brl(o.preco)}`).join("\n");
-  if (l === "en") return `Hello${nome ? " " + nome : ""}. Unfortunately, while we were finishing your booking, the owner of the ${nomeL} closed ${quando} with another client, and it is no longer available at that time. We are sorry for the inconvenience.\n\n` +
+  if (l === "en") return `Hello${nome ? " " + nome : ""}. Unfortunately, while we were finishing your booking, ${neutro ? `the owner of the ${nomeL} let us know it will not be available on ${quando}.` : `the owner of the ${nomeL} closed ${quando} with another client, and it is no longer available at that time.`} We are sorry for the inconvenience.\n\n` +
     (ops.length ? `These options are available at the same time:\n${lista}\n\nIf you would like one of them, just reply here and we will continue with your booking.` : `Unfortunately all our options for that time are already booked. If you like, we can look at another date or time, just reply here.`);
-  if (l === "es") return `Hola${nome ? ", " + nome : ""}. Lamentablemente, mientras terminábamos tu reserva, el dueño de la ${nomeL} cerró el ${quando} con otro cliente, y ya no está disponible en ese horario. Disculpa las molestias.\n\n` +
+  if (l === "es") return `Hola${nome ? ", " + nome : ""}. Lamentablemente, mientras terminábamos tu reserva, ${neutro ? `el dueño de la ${nomeL} nos avisó que no estará disponible el ${quando}.` : `el dueño de la ${nomeL} cerró el ${quando} con otro cliente, y ya no está disponible en ese horario.`} Disculpa las molestias.\n\n` +
     (ops.length ? `Tenemos estas opciones libres en el mismo horario:\n${lista}\n\nSi quieres una de ellas, solo responde aquí y seguimos con la reserva.` : `Lamentablemente todas nuestras opciones para ese horario ya están reservadas. Si quieres, podemos ver otra fecha u horario, solo responde aquí.`);
-  return `Olá${nome ? ", " + nome : ""}. Infelizmente, enquanto finalizávamos a sua reserva, o dono da ${nomeL} acabou fechando ${quando} com outro cliente, e ela não está mais disponível nesse horário. Pedimos desculpas pelo transtorno.\n\n` +
+  return `Olá${nome ? ", " + nome : ""}. Infelizmente, enquanto finalizávamos a sua reserva, ${neutro ? `o dono da ${nomeL} nos avisou que ela não vai estar disponível no dia ${quando}.` : `o dono da ${nomeL} acabou fechando ${quando} com outro cliente, e ela não está mais disponível nesse horário.`} Pedimos desculpas pelo transtorno.\n\n` +
     (ops.length ? `Temos estas opções livres no mesmo horário:\n${lista}\n\nSe quiser uma delas, é só responder aqui que seguimos com a reserva.` : `Infelizmente todas as nossas opções para esse horário já estão reservadas. Se quiser, podemos ver outra data ou horário, é só responder aqui.`);
 }
 // grava em aprovacoes_dono (token t) o texto que o cliente recebeu, as opções oferecidas e o id da mensagem: essa mensagem sai
@@ -545,6 +547,21 @@ async function avisarCliente(r: any, nomeL: string, t: string) {
   return m.ok ? "modelo" : "falhou";
 }
 
+// o que a recusa deixou bloqueado e ainda está lá (o dono pode ter desbloqueado no calendário depois)
+async function bloqueioDaRecusa(t: string) {
+  const a = (await db.from("aprovacoes_dono").select("motivo, bloqueio_id, manutencao_id").eq("token", t).maybeSingle()).data;
+  if (!a?.motivo) return {};
+  if (a.manutencao_id) {
+    const m = (await db.from("manutencoes").select("de, ate").eq("id", a.manutencao_id).maybeSingle()).data;
+    return m ? { motivo: a.motivo, bloqueio: "manutencao", mnt_de: m.de, mnt_ate: m.ate } : { motivo: a.motivo, bloqueio: "removido" };
+  }
+  if (a.bloqueio_id) {
+    const x = (await db.from("bloqueios").select("id").eq("id", a.bloqueio_id).maybeSingle()).data;
+    return { motivo: a.motivo, bloqueio: x ? "ok" : "removido" };
+  }
+  return { motivo: a.motivo };
+}
+
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ erro: "metodo" }, 405);
@@ -554,7 +571,12 @@ Deno.serve(async req => {
     if (b?.acao) {
       const t = String(b.t || "");
       if (!UUID.test(t)) return json({ estado: "invalido" });
-      if (b.acao === "ver") return json((await db.rpc("dono_aprovacao_ver", { tok: t })).data || { estado: "invalido" });
+      if (b.acao === "ver") {
+        const v = (await db.rpc("dono_aprovacao_ver", { tok: t })).data || { estado: "invalido" };
+        // recusa já respondida pelo dono: a tela volta a mostrar o que ficou bloqueado no calendário dele (Rodrigo 2026-12-01)
+        if (v?.estado === "recusada" && v?.resposta === "recusou") Object.assign(v, await bloqueioDaRecusa(t).catch(() => ({})));
+        return json(v);
+      }
       if (b.acao === "aprovar") {
         const { data: r, error } = await db.rpc("dono_aprovar", { tok: t });
         if (error) { console.error("aprovar", error.message); return json({ estado: "erro" }, 500); }
@@ -600,7 +622,12 @@ Deno.serve(async req => {
         return json(r?.estado === "aprovou" ? { estado: "aprovou" } : r?.estado === "erro" ? { estado: "erro", msg: r.msg } : (r || { estado: "invalido" }));
       }
       if (b.acao === "recusar") {
-        const { data: r, error } = await db.rpc("dono_recusar", { tok: t });
+        // motivo da recusa (Rodrigo 2026-12-01): ocupado = bloqueia o horário; manutencao = manutenção até p_ate; outro = só o texto
+        const motivo = ["ocupado", "manutencao", "outro"].includes(b.motivo) ? b.motivo : null;
+        const ate = motivo === "manutencao" && typeof b.ate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.ate)
+          && new Date(b.ate + "T12:00:00Z").toISOString().slice(0, 10) === b.ate ? b.ate : null; // data que não existe derrubaria a recusa
+        const obs = motivo === "outro" && typeof b.obs === "string" ? b.obs.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 200) || null : null;
+        const { data: r, error } = await db.rpc("dono_recusar", { tok: t, p_motivo: motivo, p_ate: ate, p_obs: obs });
         if (error) { console.error("recusar", error.message); return json({ estado: "erro" }, 500); }
         if (r?.estado !== "recusou") return json(r || { estado: "invalido" });
         const nomeL = await nomeLancha(r.lancha);
@@ -609,10 +636,13 @@ Deno.serve(async req => {
         const quando = `${dataLonga(r.data, "pt")} (${hora(r, "pt")})`, cli = primeiro(r.nome);
         const avisado = ["texto", "modelo"].includes(cliente);
         const alvo = [...new Set([...(await admins()), ...(await operadores()), ...(r.vendedor ? [r.vendedor] : [])])];
+        const porque = r.motivo === "manutencao" ? "Motivo: manutenção. " : r.motivo === "ocupado" ? "Motivo: data ocupada. "
+          : r.motivo === "outro" ? `Motivo: ${r.obs ? "\u201c" + r.obs + "\u201d" : "outro"}. ` : "";
+        const blq = r.bloqueio === "ok" ? "Lancha bloqueada no horário. " : r.bloqueio === "manutencao" ? `Manutenção marcada até ${String(r.mnt_ate || "").split("-").reverse().join("/")}. ` : "";
         await push(alvo, () => ({ title: "O dono recusou a pré-reserva",
-          body: `${nomeL} · ${quando}${cli ? " · " + cli : ""}: não está disponível. ` + (avisado ? `O cliente já foi avisado${(r.opcoes || []).length ? " com as opções livres" : ""}.` : r.vendedor ? "Avise o cliente." : "O cliente não recebeu o aviso automático: fale com ele.") }),
+          body: `${nomeL} · ${quando}${cli ? " · " + cli : ""}: não está disponível. ` + porque + blq + (avisado ? `O cliente já foi avisado${(r.opcoes || []).length ? " com as opções livres" : ""}.` : r.vendedor ? "Avise o cliente." : "O cliente não recebeu o aviso automático: fale com ele.") }),
           "/login/?pedidos=1", `op_pedido-${refDe({ consulta_id: r.consulta ?? null, pedido_id: r.pedido })}`).catch(e => console.error("push recusa", e));
-        return json({ estado: "recusou" });
+        return json({ estado: "recusou", motivo: r.motivo ?? null, bloqueio: r.bloqueio ?? null, mnt_de: r.mnt_de ?? null, mnt_ate: r.mnt_ate ?? null, passeios: r.passeios ?? 0 });
       }
       return json({ erro: "acao" }, 400);
     }

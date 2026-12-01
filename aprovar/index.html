@@ -8,7 +8,7 @@
 <link rel="icon" href="/login/icon-192.png">
 <!-- Botão "Ver e aprovar" do aviso de pré-reserva que o dono recebe no WhatsApp (Rodrigo 2026-11-17).
      Sem login: o token do link é a credencial, conferido no servidor (função dono-aprovacao). Feita para ser simples:
-     um botão grande para aprovar; "não está disponível" pequeno e com confirmação, para não tocar sem querer. -->
+     um botão grande para aprovar; "não está disponível" pequeno, que abre a escolha do motivo (data ocupada / manutenção / outro). -->
 <style>html{touch-action:manipulation}
 :root{--ink:#10262e;--muted:#5b6f76;--bg:#f3f6f7;--card:#fff;--line:#dfe7ea;--ok:#1f8f4e;--no:#b3261e}
 @media (prefers-color-scheme:dark){:root{--ink:#e8f0f2;--muted:#9fb3ba;--bg:#0c1a1f;--card:#13262d;--line:#24414a;--ok:#2aa863;--no:#e46a62}}
@@ -33,12 +33,21 @@ h1{font-size:22px;margin:12px 0 4px}
 .msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
 .bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
 .bg.on{display:flex}
-.dlg{background:var(--card);border-radius:18px;padding:22px 18px;max-width:400px;width:100%;text-align:center}
+.dlg{background:var(--card);border-radius:18px;padding:22px 18px;max-width:400px;width:100%;text-align:center;max-height:calc(100vh - 32px);overflow:auto}
 .dlg h2{font-size:20px;margin:0 0 8px}
 .dlg p{color:var(--muted);margin:0 0 18px}
 .dlg .big{font-size:18px;padding:16px}
 .dlg .red{background:none;color:var(--no);border:2px solid var(--no);margin-top:10px}
 .hide{display:none}
+.mot{display:block;width:100%;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:17px;font-weight:700;text-align:left;padding:14px 16px;cursor:pointer}
+.mot small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+.extra{text-align:left;margin-top:10px}
+.extra label{display:block;font-size:15px;color:var(--muted);margin-bottom:6px}
+.extra input,.extra textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.extra textarea{min-height:74px;resize:vertical}
+.extra .big{margin-top:12px}
+.dlg .voltar{background:none;color:var(--ok);border:2px solid var(--ok);margin-top:14px}
+.aviso a{color:var(--ok);font-weight:700}
 </style>
 </head>
 <body>
@@ -64,10 +73,24 @@ h1{font-size:22px;margin:12px 0 4px}
 
 <div class="bg" id="bg" role="dialog" aria-modal="true" aria-labelledby="dT">
   <div class="dlg">
-    <h2 id="dT">Tem certeza que não está disponível?</h2>
-    <p>O cliente vai ser avisado agora que a embarcação não está livre nesse horário, e a reserva será cancelada.</p>
-    <button class="big" id="voltar" type="button">Voltar, está livre</button>
-    <button class="big red" id="confirma" type="button">Sim, não está disponível</button>
+    <!-- motivo da recusa (Rodrigo 2026-12-01): data ocupada bloqueia o horário; manutenção marca a manutenção; outro motivo só avisa.
+         Um toque na maioria dos casos. O dono desbloqueia no calendário do app, se quiser. -->
+    <h2 id="dT">Por que não está disponível?</h2>
+    <p>O cliente vai ser avisado agora e a reserva será cancelada.</p>
+    <button class="mot" id="mOcup" type="button">Data ocupada<small>Bloqueamos a lancha nesse horário no seu calendário</small></button>
+    <button class="mot" id="mMnt" type="button">Manutenção<small>Marcamos a lancha em manutenção</small></button>
+    <div class="extra hide" id="xMnt">
+      <label for="mntAte">Em manutenção até quando?</label>
+      <input type="date" id="mntAte">
+      <button class="big red" id="okMnt" type="button">Confirmar manutenção</button>
+    </div>
+    <button class="mot" id="mOut" type="button">Outro motivo<small>A lancha não é bloqueada</small></button>
+    <div class="extra hide" id="xOut">
+      <label for="obs">Quer contar o motivo? (opcional)</label>
+      <textarea id="obs" maxlength="200" placeholder="Ex.: nesse dia só consigo à tarde"></textarea>
+      <button class="big red" id="okOut" type="button">Confirmar</button>
+    </div>
+    <button class="big voltar" id="voltar" type="button">Voltar, está livre</button>
   </div>
 </div>
 
@@ -80,8 +103,8 @@ const SLOT = {manha:"Manhã", tarde:"Tarde", dia:"Dia inteiro", noite:"Noite"};
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const brl = v => "R$ " + Number(v).toLocaleString("pt-BR", {maximumFractionDigits:0});
 function dataTxt(d){ const [y,m,dd]=d.split("-").map(Number), w=new Date(y,m-1,dd).toLocaleDateString("pt-BR",{weekday:"long"}); return `${w}, ${dd} de ${MES[m-1]}`; }
-async function chama(acao){
-  const r = await fetch(FN, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({acao, t})});
+async function chama(acao, extra){
+  const r = await fetch(FN, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...(extra || {}), acao, t})});
   return r.json().catch(() => ({estado:"erro"}));
 }
 /* prazo da pré-reserva (Rodrigo 2026-11-22): o dono vê até quando a lancha fica segura para o cliente pagar o sinal, se aprovar agora */
@@ -116,11 +139,29 @@ function avisoPrazo(d){
   return `<p>O cliente tem ${dur ? "<b>" + esc(dur) + "</b>, até " : "até "}<b>${esc(ateTxt(ate))}</b>, para pagar o sinal.</p>`
     + "<p>Se ele não pagar nesse prazo, a lancha volta a ficar disponível automaticamente. Você não precisa fazer nada.</p>"
     + "<p>Você recebe o aviso quando o pagamento entrar.</p>"; }
-function fim(d, tipo, titulo, sub){
+/* o que ficou bloqueado depois da recusa (Rodrigo 2026-12-01): avisa o dono e diz onde desbloquear */
+function horaTxt(d){ const STD = {manha:["10:00","14:00"], tarde:["14:00","18:00"], dia:["10:00","17:00"]}[d.horario];
+  return d.hora_ini && d.hora_fim ? `${String(d.hora_ini).slice(0,5)} às ${String(d.hora_fim).slice(0,5)}` : STD ? `${STD[0]} às ${STD[1]}` : (SLOT[d.horario] || ""); }
+const dBR = x => String(x || "").split("-").reverse().join("/");
+const CAL = `<a href="/login/">Abrir meu calendário</a>`;
+function avisoBloqueio(d){
+  if(!d) return "";
+  const quando = d.data ? esc(dataTxt(d.data)) + (horaTxt(d) ? ", " + esc(horaTxt(d)) : "") : "essa data";
+  if(d.bloqueio === "ok") return `<p>A lancha ficou <b>bloqueada no seu calendário</b> em ${quando}, sem dados de cliente, para não receber outro pedido nesse horário.</p>`
+    + `<p>Se ela ficar livre, é só desbloquear no calendário do app.</p><p>${CAL}</p>`;
+  if(d.bloqueio === "manutencao"){ const per = d.mnt_de === d.mnt_ate ? "em " + esc(dBR(d.mnt_de)) : "de " + esc(dBR(d.mnt_de)) + " a " + esc(dBR(d.mnt_ate));
+    return `<p>A lancha ficou <b>em manutenção ${per}</b>. Nesses dias ela não aparece para venda.</p>`
+      + (+d.passeios > 0 ? `<p>${+d.passeios === 1 ? "O passeio que já estava marcado nesse período continua marcado." : "Os " + (+d.passeios) + " passeios que já estavam marcados nesse período continuam marcados."}</p>` : "")
+      + `<p>Para mudar ou tirar, use Manutenção no app.</p><p>${CAL}</p>`; }
+  if(d.bloqueio === "ja") return `<p>A lancha já estava marcada como ocupada nesse horário no seu calendário. Não precisa fazer mais nada.</p>`;
+  if(d.bloqueio === "removido") return `<p>Você já liberou essa data no calendário. Se ela ficar ocupada de novo, é só marcar no app.</p>`;
+  return "";
+}
+function fim(d, tipo, titulo, sub, aviso){
   $("carregando").classList.add("hide"); $("pendente").classList.add("hide"); $("bg").classList.remove("on");
   $("dados2").innerHTML = d && d.lancha ? cartao(d) : ""; $("dados2").classList.toggle("hide", !(d && d.lancha));
   $("fimT").className = "msg " + tipo; $("fimT").textContent = titulo; $("fimS").textContent = sub || "";
-  const av = d && /^(aprovada|aprovou|resolvida)$/.test(d.estado || "") ? avisoPrazo(d) : "";
+  const av = aviso != null ? aviso : d && /^(aprovada|aprovou|resolvida)$/.test(d.estado || "") ? avisoPrazo(d) : "";
   $("fimA").innerHTML = av; $("fimA").classList.toggle("hide", !av); $("fimS").classList.toggle("hide", !!av && !sub);
   $("fim").classList.remove("hide");
 }
@@ -130,7 +171,8 @@ function mostra(d){
   /* resposta = o que o próprio dono respondeu; sem resposta, quem resolveu foi a Búzios Lanchas (Rodrigo 2026-11-18) */
   const eu = d && d.resposta;
   if(e === "aprovada") return fim(d, "ok", eu === "aprovou" ? "Você já aprovou essa reserva." : "Essa reserva já foi aprovada pela Búzios Lanchas.", d.pago || d.pago_ate || d.sem_prazo ? "" : "Não precisa fazer mais nada. Obrigado!");
-  if(e === "recusada") return fim(d, "no", eu === "recusou" ? "Você já avisou que não está disponível." : "Essa reserva já foi cancelada pela Búzios Lanchas.", "Não precisa fazer mais nada.");
+  if(e === "recusada"){ const av = eu === "recusou" ? avisoBloqueio(d) : "";
+    return fim(d, "no", eu === "recusou" ? "Você já avisou que não está disponível." : "Essa reserva já foi cancelada pela Búzios Lanchas.", av ? "" : "Não precisa fazer mais nada.", av); }
   if(e === "resolvida") return fim(d, "", eu === "aprovou" ? "Você já aprovou essa reserva." : "Essa reserva já foi resolvida pela Búzios Lanchas.", d.liberada ? "" : "Não precisa fazer mais nada.");
   if(e === "vencida") return fim(d, "", "A data dessa reserva já passou.", "");
   return fim(null, "no", "Link inválido.", "Se precisar, fale com a Búzios Lanchas.");
@@ -152,17 +194,29 @@ $("sim").onclick = async () => {
     mostra({...dados, ...r});
   }catch(_){ $("sim").disabled = false; $("sim").textContent = "Está livre, aprovar"; alert("Sem conexão. Tente de novo."); }
 };
-$("nao").onclick = () => $("bg").classList.add("on");
+$("nao").onclick = () => { $("xMnt").classList.add("hide"); $("xOut").classList.add("hide");
+  if(dados && dados.data){ const a=$("mntAte"), [y,m,dd]=dados.data.split("-").map(Number), mx=new Date(Date.UTC(y,m-1,dd+366)).toISOString().slice(0,10);
+    a.min = dados.data; a.max = mx; if(!a.value || a.value < dados.data || a.value > mx) a.value = dados.data; }
+  $("bg").classList.add("on"); };
+$("mMnt").onclick = () => { $("xOut").classList.add("hide"); $("xMnt").classList.toggle("hide"); };
+$("mOut").onclick = () => { $("xMnt").classList.add("hide"); $("xOut").classList.toggle("hide"); if(!$("xOut").classList.contains("hide")) $("obs").focus(); };
 $("voltar").onclick = () => $("bg").classList.remove("on");
 $("bg").onclick = e => { if(e.target === $("bg")) $("bg").classList.remove("on"); };
-$("confirma").onclick = async () => {
-  $("confirma").disabled = true; $("confirma").textContent = "Cancelando…";
+const BOT = ["mOcup","mMnt","okMnt","mOut","okOut","voltar"];
+async function recusar(btn, extra){
+  const txt = $(btn).innerHTML; BOT.forEach(b => $(b).disabled = true); $(btn).textContent = "Cancelando…";
   try{
-    const r = await chama("recusar");
-    if(r.estado === "recusou") return fim(dados, "no", "Pronto, reserva cancelada.", "O cliente foi avisado. Obrigado por responder!");
+    const r = await chama("recusar", extra);
+    if(r.estado === "recusou"){ const av = avisoBloqueio({...dados, ...r});
+      return fim({...dados, segura_ate: null, pago_ate: null}, "no", "Pronto, reserva cancelada.", "O cliente foi avisado. Obrigado por responder!", av); } /* prazo do cliente não vale mais */
+    if(r.estado === "erro") throw new Error("erro");
     mostra({...dados, ...r});
-  }catch(_){ $("confirma").disabled = false; $("confirma").textContent = "Sim, não está disponível"; }
-};
+  }catch(_){ BOT.forEach(b => $(b).disabled = false); $(btn).innerHTML = txt; alert("Não deu certo. Confira a internet e tente de novo."); }
+}
+$("mOcup").onclick = () => recusar("mOcup", {motivo:"ocupado"});
+$("okMnt").onclick = () => { const v = $("mntAte").value; if(v && (v < $("mntAte").min || v > $("mntAte").max)) return alert("Escolha uma data a partir do dia da reserva.");
+  recusar("okMnt", {motivo:"manutencao", ate: v || (dados && dados.data)}); };
+$("okOut").onclick = () => recusar("okOut", {motivo:"outro", obs: $("obs").value.trim().slice(0,200)});
 </script>
 </body>
 </html>
