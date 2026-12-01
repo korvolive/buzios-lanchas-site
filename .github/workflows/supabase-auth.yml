@@ -1,0 +1,35 @@
+name: Configurar login do Supabase
+
+# Aplica supabase/auth-config.json na configuração do login (Auth) do projeto, no push para o main.
+# 2026-12-01 (Rodrigo, caso Pamela): senha livre, sem bloquear senha "vazada"/fácil (password_hibp_enabled: false).
+# Segredo necessário: SUPABASE_ACCESS_TOKEN (o mesmo do supabase-publicar.yml).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/auth-config.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-24.04
+    env:
+      PROJECT_REF: sqoperylsqcbcjpcrlnp
+      TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar e conferir
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ]; then echo "::warning::Sem SUPABASE_ACCESS_TOKEN; nada aplicado."; exit 0; fi
+          API="https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth"
+          CHAVES="$(jq -c 'keys' supabase/auth-config.json)"
+          echo "Antes:"; curl -fsS -H "Authorization: Bearer $TOKEN" "$API" | jq --argjson k "$CHAVES" 'with_entries(select(.key as $x | $k | index($x)))'
+          curl -fsS -X PATCH -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" --data @supabase/auth-config.json "$API" >/dev/null
+          DEPOIS="$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API" | jq -c --argjson k "$CHAVES" 'with_entries(select(.key as $x | $k | index($x)))')"
+          echo "Depois: $DEPOIS"
+          [ "$(echo "$DEPOIS" | jq -S -c .)" = "$(jq -S -c . supabase/auth-config.json)" ] || { echo "::error::A configuração não ficou igual ao arquivo."; exit 1; }

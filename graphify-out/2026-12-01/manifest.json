@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/cadastro-whatsapp/index.ts": {
-    "mtime": 1796153017.7358475,
-    "seen": 1796153133.6154184,
-    "ast_hash": "2bafa8473dab829339226a54991ff39f",
+    "mtime": 1796153347.7177377,
+    "seen": 1796153430.3463914,
+    "ast_hash": "44de0973535142b03298844213ee5a9e",
     "semantic_hash": ""
   },
   "supabase/functions/cambio/index.ts": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1796153113.3993292,
-    "seen": 1796153133.615717,
-    "ast_hash": "d34eee96f51b4595d7600a8126582896",
+    "mtime": 1796153347.7407312,
+    "seen": 1796153430.3467798,
+    "ast_hash": "f922800c40a8e6381ea4d3f8a1540cde",
     "semantic_hash": ""
   },
   "pagar/index.html": {
@@ -3399,6 +3399,18 @@
     "mtime": 1796152912.351322,
     "seen": 1796153133.6156943,
     "ast_hash": "6b1498657e60ac2c1857443f658c7dba",
+    "semantic_hash": ""
+  },
+  ".github/workflows/supabase-auth.yml": {
+    "mtime": 1796153366.638041,
+    "seen": 1796153430.3462462,
+    "ast_hash": "50bfa56058c8c9048897524429a25984",
+    "semantic_hash": ""
+  },
+  "supabase/auth-config.json": {
+    "mtime": 1796153366.6367166,
+    "seen": 1796153430.3463092,
+    "ast_hash": "ba5134f3c6790b11cd8190ff25a59cd2",
     "semantic_hash": ""
   }
 }

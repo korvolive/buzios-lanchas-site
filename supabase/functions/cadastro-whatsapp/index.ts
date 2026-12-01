@@ -51,19 +51,8 @@ const sessao = async (email: string, password: string) => {
   const r = await fetch(`${URL_SB}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: ANON, "content-type": "application/json" }, body: JSON.stringify({ email, password }) });
   return r.json().catch(() => ({}));
 };
-/* senha fácil ou vazada (Rodrigo 2026-12-01, caso Pamela): o Supabase Auth recusa com weak_password (proteção de senhas vazadas ligada)
-   e antes a tela dizia "Sem conexão". Agora volta erro "senha_fraca" e o cliente vê "Essa senha é fácil demais".
-   vazada(): confere antes de gastar o código do WhatsApp (k-anonimato: só os 5 primeiros caracteres do SHA-1 saem do servidor).
-   Se a consulta falhar, segue e o Auth decide. */
-async function vazada(senha: string) {
-  try {
-    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(senha)))].map(x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
-    const r = await fetch(`https://api.pwnedpasswords.com/range/${h.slice(0, 5)}`, { headers: { "add-padding": "true" }, signal: AbortSignal.timeout(3000) });
-    if (!r.ok) return false;
-    const resto = h.slice(5);
-    return (await r.text()).split("\n").some(l => { const [x, n] = l.trim().split(":"); return x === resto && Number(n) > 0; });
-  } catch { return false; }
-}
+/* senha recusada pelo Auth (weak_password): volta "senha_fraca" e não "falhou", que a tela mostrava como "Sem conexão" (caso Pamela 2026-12-01).
+   Rodrigo quer senha livre: a proteção de senhas vazadas do Supabase Auth fica desligada (workflow supabase-auth.yml). */
 const erroConta = (e: { code?: string; message?: string } | null | undefined) => {
   const x = `${e?.code || ""} ${e?.message || ""}`;
   return /weak_password|weak|pwned|easy to guess/i.test(x) ? "senha_fraca" : /already|registered|exists/i.test(x) ? "ja_tem" : "falhou";
@@ -175,7 +164,11 @@ Deno.serve(async req => {
         const { data: an } = cv?.bloqueio_id ? await db.from("anotacoes").select("sinal").eq("bloqueio_id", cv.bloqueio_id).maybeSingle() : { data: null };
         return json({ ok: true, conta: false, nome: String(r.nome || "").split(/\s+/)[0] || "", pago: Number(an?.sinal || 0) > 0 });
       }
-      const senha = String(b.senha || ""), tl = dig(r.tel);
+      // sem senha (Rodrigo 2026-12-01, caso Pamela: "pra que dificultar? a pessoa já tem WhatsApp"): o link só chegou naquele WhatsApp,
+      // então a conta nasce com uma senha aleatória e o cliente vai direto para o pagamento. Depois ele cria a senha que quiser
+      // pelo "Esqueci a senha" (código no WhatsApp). Quem digitou uma senha (app antigo) continua usando a dele.
+      const semSenha = !b.senha, tl = dig(r.tel);
+      const senha = semSenha ? btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))) : String(b.senha);
       if (senha.length < 6 || senha.length > 72) return json({ erro: "senha" }, 400);
       if (tl.length < 10 || tl.length > 15) return json({ erro: "tel" }, 400);
       if ((await contas(tl)).length) return json({ erro: "ja_tem" });
@@ -184,7 +177,7 @@ Deno.serve(async req => {
       const informado = String(r.email || "").trim().toLowerCase();
       const email = `wa${tl}${SEM}`;
       const { data: nu, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true,
-        user_metadata: { lang: b.lang || "pt", full_name: nome, sem_email: true, ...(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(informado) ? { email_informado: informado } : {}) } });
+        user_metadata: { lang: b.lang || "pt", full_name: nome, sem_email: true, ...(semSenha ? { sem_senha: true } : {}), ...(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(informado) ? { email_informado: informado } : {}) } });
       if (error || !nu?.user) return json({ erro: erroConta(error) }, 400);
       const { error: ce } = await db.from("clientes").insert({ user_id: nu.user.id, nome, whatsapp: r.wa || `+${tl.slice(0, 2)} ${tl.slice(2)}`, whatsapp_ok_em: new Date().toISOString(), pais: tl.startsWith("55") ? "BR" : null });
       if (ce) { await db.auth.admin.deleteUser(nu.user.id); return json({ erro: ce.code === "23505" ? "ja_tem" : "falhou" }, 400); }
@@ -306,7 +299,6 @@ Deno.serve(async req => {
       const nome = String(b.nome || "").replace(/\s+/g, " ").trim(), senha = String(b.senha || ""), cpf = dig(b.cpf) || null, nasc = String(b.nascimento || "");
       const whatsapp = String(b.whatsapp || "").trim();
       if (nome.length < 5 || nome.length > 120 || !nome.includes(" ") || senha.length < 6 || (nasc && !/^\d{4}-\d{2}-\d{2}$/.test(nasc)) || dig(whatsapp) !== t) return json({ erro: "dados" }, 400); // nascimento e CPF podem ficar para depois: a janelinha "Ver valor desta data" do site cria a conta só com nome e WhatsApp (Rodrigo 2026-11-18); o app pede o resto antes do pagamento
-      if (await vazada(senha)) return json({ erro: "senha_fraca" }, 400); // antes de gastar o código
       const e = await confere(t, b.codigo, "cadastro"); if (e) return json({ erro: e }, e === "tentativas" ? 429 : 400);
       if ((await contas(t)).length) return json({ erro: "ja_tem" });
       const email = `wa${t}${SEM}`;
@@ -323,7 +315,6 @@ Deno.serve(async req => {
     if (b.acao === "trocar") {
       const senha = String(b.senha || "");
       if (senha.length < 6) return json({ erro: "dados" }, 400);
-      if (await vazada(senha)) return json({ erro: "senha_fraca" }, 400); // antes de gastar o código
       const e = await confere(t, b.codigo, "senha"); if (e) return json({ erro: e }, e === "tentativas" ? 429 : 400);
       const a = (await contas(t)).find(x => x.cliente && x.wa_ok);
       if (!a || await daEquipe(a.user_id)) return json({ erro: "sem_conta" });
