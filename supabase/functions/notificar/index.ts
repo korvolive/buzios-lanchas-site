@@ -166,6 +166,27 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     en: p => ({ title: "Tell the client: tour soon", body: `${p.cliente || "Client"} · ${p.lancha} · ${p.hora}. They have no app account yet: tap to send the reminder on WhatsApp.` }),
     es: p => ({ title: "Avisa al cliente: paseo pronto", body: `${p.cliente || "Cliente"} · ${p.lancha} · ${p.hora}. Todavía no tiene cuenta en la app: toca para mandar el aviso por WhatsApp.` }),
   },
+  // avisos ao marinheiro (Rodrigo 2026-12-01): confirmado, alterado, véspera e ~2 h antes, com data, horário e embarque
+  mar_conf: {
+    pt: p => ({ title: `Passeio confirmado: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} pessoas`] : [])].join(" · ") }),
+    en: p => ({ title: `Tour confirmed: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.en}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} people`] : [])].join(" · ") }),
+    es: p => ({ title: `Paseo confirmado: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.es}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} personas`] : [])].join(" · ") }),
+  },
+  mar_alt: {
+    pt: p => ({ title: `Passeio mudou: ${p.lancha}`, body: [`Agora: ${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+    en: p => ({ title: `Tour changed: ${p.lancha}`, body: [`Now: ${dataBR(p.data)} · ${p.hor.en}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : [])].join(" · ") }),
+    es: p => ({ title: `El paseo cambió: ${p.lancha}`, body: [`Ahora: ${dataBR(p.data)} · ${p.hor.es}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+  },
+  mar_vespera: {
+    pt: p => ({ title: `Amanhã: ${p.lancha}`, body: [p.hor.pt, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} pessoas`] : [])].join(" · ") }),
+    en: p => ({ title: `Tomorrow: ${p.lancha}`, body: [p.hor.en, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} people`] : [])].join(" · ") }),
+    es: p => ({ title: `Mañana: ${p.lancha}`, body: [p.hor.es, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} personas`] : [])].join(" · ") }),
+  },
+  mar_inicio: {
+    pt: p => ({ title: `Passeio hoje: ${p.lancha}`, body: [p.hor.pt, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+    en: p => ({ title: `Tour today: ${p.lancha}`, body: [p.hor.en, ...(p.embarque ? [`Boarding: ${p.embarque}`] : [])].join(" · ") }),
+    es: p => ({ title: `Paseo hoy: ${p.lancha}`, body: [p.hor.es, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+  },
   // lembrete ao dono no app, ~2h antes do passeio da Búzios Lanchas (Rodrigo 2026-11-21: os donos às vezes esquecem)
   dono_inicio: {
     pt: p => ({ title: `Passeio hoje às ${p.hora}: ${p.lancha}`, body: [`Cliente: ${p.cliente || "-"}${p.tel ? " · WhatsApp " + p.tel : ""}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.resto ? [`Receber a bordo: ${p.resto}`] : [])].join(" · ") }),
@@ -357,6 +378,26 @@ const MAIL: Record<string, Record<string, (p: any) => any>> = {
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `You were chosen to drive ${p.lancha}.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make it, tell us in the app with \"I can't make it\".", botao: "See my trips" }),
     es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Te eligieron para pilotar ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dueño de la lancha: ${d}`)], nota: "Si no puedes ir, avisa en la app con \"No voy a poder ir\".", botao: "Ver mis paseos" }),
   },
+  mar_conf: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `O passeio da ${p.lancha} está confirmado. Guarde o horário:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dono da lancha: ${d}`)], nota: "Se não puder ir, avise o dono da lancha na hora.", botao: "Abrir o app" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `The ${p.lancha} tour is confirmed. Note the time:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make it, tell the boat owner right away.", botao: "Open the app" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `El paseo de ${p.lancha} está confirmado. Anota el horario:`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dueño de la lancha: ${d}`)], nota: "Si no puedes ir, avisa al dueño de la lancha enseguida.", botao: "Abrir la app" }),
+  },
+  mar_alt: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `O passeio da ${p.lancha} mudou. Veja como ficou:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dono da lancha: ${d}`)], nota: "Se não puder ir, avise o dono da lancha na hora.", botao: "Abrir o app" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `The ${p.lancha} tour changed. Here is how it is now:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make it, tell the boat owner right away.", botao: "Open the app" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `El paseo de ${p.lancha} cambió. Así quedó:`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dueño de la lancha: ${d}`)], nota: "Si no puedes ir, avisa al dueño de la lancha enseguida.", botao: "Abrir la app" }),
+  },
+  mar_vespera: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Lembrete: amanhã tem passeio na ${p.lancha}.`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dono da lancha: ${d}`)], nota: "Se não puder ir, avise o dono da lancha na hora.", botao: "Abrir o app" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Reminder: tomorrow there is a tour on ${p.lancha}.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make it, tell the boat owner right away.", botao: "Open the app" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Recordatorio: mañana hay paseo en ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dueño de la lancha: ${d}`)], nota: "Si no puedes ir, avisa al dueño de la lancha enseguida.", botao: "Abrir la app" }),
+  },
+  mar_inicio: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Lembrete: hoje tem passeio na ${p.lancha}.`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dono da lancha: ${d}`)], nota: "Se não puder ir, avise o dono da lancha na hora.", botao: "Abrir o app" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Reminder: there is a tour on ${p.lancha} today.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make it, tell the boat owner right away.", botao: "Open the app" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Recordatorio: hoy hay paseo en ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dueño de la lancha: ${d}`)], nota: "Si no puedes ir, avisa al dueño de la lancha enseguida.", botao: "Abrir la app" }),
+  },
   emb_mar: {
     pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `${p.nome}, marinheiro fixo da ${p.lancha}, mudou o local de embarque de um passeio.`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.antes ? [`Antes: ${p.antes}`] : []), `Agora: ${p.embarque}`], nota: p.temConta ? "O cliente tem conta e já recebeu o novo local no celular e por e-mail." : "O cliente não tem conta no app. O marinheiro recebeu o botão para avisar no WhatsApp; confira se ele avisou.", botao: "Abrir a agenda" }),
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `${p.nome}, ${p.lancha}'s fixed skipper, changed a tour's boarding place.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.antes ? [`Before: ${p.antes}`] : []), `Now: ${p.embarque}`], nota: p.temConta ? "The client has an account and already got the new place on the phone and by email." : "The client has no app account. The skipper got a button to tell them on WhatsApp; check that they did.", botao: "Open the schedule" }),
@@ -456,6 +497,10 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   op_comprovante: { pt: p => `Comprovante do Lucas para conferir: ${p.lancha}${dd(p)}`, en: p => `Receipt from Lucas to check: ${p.lancha}${dd(p)}`, es: p => `Comprobante de Lucas para revisar: ${p.lancha}${dd(p)}` },
   op_alteracao: { pt: p => `Alteração do Lucas para aprovar: ${p.lancha}${dd(p)}`, en: p => `Change from Lucas to approve: ${p.lancha}${dd(p)}`, es: p => `Cambio de Lucas para aprobar: ${p.lancha}${dd(p)}` },
   mar: { pt: p => `Você vai pilotar: ${p.lancha}${dd(p)}`, en: p => `You will skipper: ${p.lancha}${dd(p)}`, es: p => `Vas a pilotar: ${p.lancha}${dd(p)}` },
+  mar_conf: { pt: p => `Passeio confirmado: ${p.lancha}${dd(p)}`, en: p => `Tour confirmed: ${p.lancha}${dd(p)}`, es: p => `Paseo confirmado: ${p.lancha}${dd(p)}` },
+  mar_alt: { pt: p => `Passeio mudou: ${p.lancha}${dd(p)}`, en: p => `Tour changed: ${p.lancha}${dd(p)}`, es: p => `El paseo cambió: ${p.lancha}${dd(p)}` },
+  mar_vespera: { pt: p => `Amanhã tem passeio: ${p.lancha}${dd(p)}`, en: p => `Tour tomorrow: ${p.lancha}${dd(p)}`, es: p => `Mañana hay paseo: ${p.lancha}${dd(p)}` },
+  mar_inicio: { pt: p => `Passeio hoje: ${p.lancha}${dd(p)}`, en: p => `Tour today: ${p.lancha}${dd(p)}`, es: p => `Paseo hoy: ${p.lancha}${dd(p)}` },
   saiu: { pt: p => `Marinheiro saiu do passeio: ${p.lancha}${dd(p)}`, en: p => `Skipper left the tour: ${p.lancha}${dd(p)}`, es: p => `El marinero dejó el paseo: ${p.lancha}${dd(p)}` },
   emb_mar: { pt: p => `Marinheiro mudou o embarque: ${p.lancha}${dd(p)}`, en: p => `Skipper changed the boarding place: ${p.lancha}${dd(p)}`, es: p => `El marinero cambió el embarque: ${p.lancha}${dd(p)}` },
   embarque: { pt: p => `Novo local de embarque: ${p.lancha}${dd(p)}`, en: p => `New boarding place: ${p.lancha}${dd(p)}`, es: p => `Nuevo lugar de embarque: ${p.lancha}${dd(p)}` },
@@ -472,7 +517,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   avisarCli: { pt: p => `Avise o cliente: passeio em breve na ${p.lancha}`, en: p => `Remind the client: tour soon on ${p.lancha}`, es: p => `Avisa al cliente: paseo pronto en ${p.lancha}` },
   cliente: { pt: p => `Reserva confirmada: ${p.lancha}${dd(p)}`, en: p => `Booking confirmed: ${p.lancha}${dd(p)}`, es: p => `Reserva confirmada: ${p.lancha}${dd(p)}` },
 };
-async function mandarEmail(userId: string, tipo: "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou", p: any) {
+async function mandarEmail(userId: string, tipo: "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio", p: any) {
   const { data } = await db.auth.admin.getUserById(userId);
   const u = data?.user;
   if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) return false; // conta só com WhatsApp: sem e-mail de verdade
@@ -641,6 +686,69 @@ async function donoInicios() {
   return n;
 }
 
+// avisos ao marinheiro (Rodrigo 2026-12-01: o fixo da Midas não sabia o horário do passeio; "marinheiros informados mais vezes").
+// Quem recebe: quem vai pilotar (anotacoes.marinheiro) e o marinheiro fixo da lancha; fora quem é dono da lancha ou administrador (já têm os avisos deles).
+// Passeio com cliente, sem revenda, que não é pré-reserva (valor lançado e sinal zero) e ainda não aconteceu. No app e por e-mail (muitos não ativam o app).
+//  - conf: assim que o passeio fica confirmado; se mudar data, horário ou embarque, avisa de novo como "alterado" (tabela mar_avisos, assinatura).
+//  - vespera: véspera, das 18h às 22h.  - inicio: ~2 h antes do início (passeio antes das 9h: a partir das 7h).
+async function marAvisos() {
+  const agora = new Date(Date.now() - 3 * 3600 * 1000), hoje = agora.toISOString().slice(0, 10), hora = agora.getUTCHours() + agora.getUTCMinutes() / 60;
+  const amanha = new Date(agora.getTime() + 864e5).toISOString().slice(0, 10), ate = new Date(agora.getTime() + 120 * 864e5).toISOString().slice(0, 10);
+  const { data: bs, error } = await db.from("bloqueios").select("id, lancha, data, horario, revenda, anotacoes(cliente, pessoas, embarque, hora_ini, hora_fim, valor, sinal, marinheiro), realizados(aconteceu)").gte("data", hoje).lte("data", ate);
+  if (error) { console.error("mar_avisos", error.message); return 0; }
+  const um = (x: any) => Array.isArray(x) ? x[0] : x;
+  const vale = (bs || []).filter(b => { const a = um(b.anotacoes);
+    if (!a || !String(a.cliente || "").trim() || b.revenda || um(b.realizados)) return false;
+    return !(+a.valor > 0 && a.sinal !== null && a.sinal !== "" && +a.sinal === 0); });
+  if (!vale.length) return 0;
+  const lanchas = [...new Set(vale.map(b => b.lancha))];
+  const { data: fx } = await db.from("marinheiros").select("user_id, lancha, nome").in("lancha", lanchas).eq("fixo", true);
+  const { data: ds } = await db.from("donos").select("user_id, lancha").in("lancha", lanchas);
+  const adms = new Set(((await db.from("admins").select("user_id")).data || []).map(x => x.user_id));
+  const ids = vale.map(b => b.id);
+  const { data: ja } = await db.from("mar_avisos").select("bloqueio_id, user_id, tipo, assinatura").in("bloqueio_id", ids);
+  const feito = new Map((ja || []).map(x => [`${x.bloqueio_id}|${x.user_id}|${x.tipo}`, x.assinatura || ""]));
+  const nomesL = new Map<string, string>();
+  for (const l of lanchas) nomesL.set(l, (await db.from("lanchas").select("nome").eq("slug", l).maybeSingle()).data?.nome || l);
+  const hIni = (b: any, a: any) => a.hora_ini ? (([h, m]) => h + (m || 0) / 60)(String(a.hora_ini).split(":").map(Number)) : INI[b.horario] ?? 99;
+  let n = 0;
+  for (const b of vale) {
+    const a = um(b.anotacoes), donosL = (ds || []).filter(d => d.lancha === b.lancha).map(d => d.user_id);
+    const alvo = [...new Set([a.marinheiro, ...(fx || []).filter(m => m.lancha === b.lancha).map(m => m.user_id)].filter(Boolean))]
+      .filter(u => !donosL.includes(u) && !adms.has(u));
+    if (!alvo.length) continue;
+    const ass = [b.data, b.horario, a.hora_ini || "", a.hora_fim || "", a.embarque || ""].join("|");
+    const fixoDe = (u: string) => (fx || []).some(m => m.user_id === u && m.lancha === b.lancha);
+    for (const u of alvo) {
+      const k = (t: string) => `${b.id}|${u}|${t}`;
+      const tipos: string[] = [];
+      const acordado = hora >= 7 && hora < 23; // confirmado/alterado não acorda ninguém: sai na primeira rodada depois das 7h
+      if (acordado && !feito.has(k("conf"))) tipos.push("mar_conf");
+      else if (acordado && feito.has(k("conf")) && feito.get(k("conf")) !== ass) tipos.push("mar_alt");
+      if (b.data === amanha && hora >= 18 && hora < 22 && !feito.has(k("vespera"))) tipos.push("mar_vespera");
+      if (b.data === hoje && hora >= Math.max(hIni(b, a) - 2, 7) && hora < hIni(b, a) && !feito.has(k("inicio"))) tipos.push("mar_inicio");
+      if (!tipos.length) continue;
+      // grava antes de mandar (a rodada pode se sobrepor): só manda quem conseguiu gravar
+      const linhas = tipos.map(t => ({ bloqueio_id: b.id, user_id: u, tipo: t === "mar_alt" ? "conf" : t.slice(4), assinatura: t === "mar_conf" || t === "mar_alt" ? ass : null, em: new Date().toISOString() }));
+      const novos = linhas.filter(l => l.tipo !== "conf" || !feito.has(k("conf")));
+      const { data: ok } = novos.length ? await db.from("mar_avisos").upsert(novos, { onConflict: "bloqueio_id,user_id,tipo", ignoreDuplicates: true }).select("tipo") : { data: [] };
+      const okT = new Set((ok || []).map(x => x.tipo));
+      if (tipos.includes("mar_alt")) { const { data: up } = await db.from("mar_avisos").update({ assinatura: ass, em: new Date().toISOString() }).eq("bloqueio_id", b.id).eq("user_id", u).eq("tipo", "conf").eq("assinatura", feito.get(k("conf")) || "").select("tipo"); if (up?.length) okT.add("alt"); }
+      const manda = tipos.filter(t => okT.has(t === "mar_alt" ? "alt" : t.slice(4)));
+      if (!manda.length) continue;
+      const lancha = nomesL.get(b.lancha) || b.lancha;
+      const { data: pd } = await db.from("perfis").select("user_id, nome, telefone").in("user_id", donosL.concat(["00000000-0000-0000-0000-000000000000"]));
+      const donos = (pd || []).filter(x => x.nome).map(x => x.nome + (x.telefone ? ` · WhatsApp ${x.telefone}` : ""));
+      const nome = (fx || []).find(m => m.user_id === u)?.nome || (await db.from("freelancers").select("nome").eq("user_id", u).maybeSingle()).data?.nome || "";
+      for (const t of manda) {
+        n += await enviar([u], t, { id: b.id, lancha, data: b.data, hor: { pt: horario(b, a, "pt"), en: horario(b, a, "en"), es: horario(b, a, "es") }, embarque: a.embarque || "", pessoas: a.pessoas || "" }, "/login/").catch(e => (console.error("mar push", e), 0));
+        await mandarEmail(u, t as any, { b, a, lancha, data: dataBR(b.data), embarque: a.embarque || "", pessoas: a.pessoas ? String(a.pessoas) : "", cliente: fixoDe(u) || a.marinheiro === u ? a.cliente || "" : "", donos, nomes: { [u]: nome } }).catch(e => console.error("mar email", e));
+      }
+    }
+  }
+  return n;
+}
+
 // pré-reserva (valor lançado, sinal zero) que passou do prazo sem sinal: apaga, a data volta livre no site e o administrador é avisado (Rodrigo 2026-10-25).
 // Prazo contado da criação (Rodrigo 2026-10-30): passeio a 7 dias ou mais 12 h, de 2 a 6 dias 6 h, véspera 2 h, mesmo dia 1 h (igual ao app e ao vencer_pre_pedidos).
 // Só passeios de hoje em diante e sem pedido do site ligado (pedido aprovado tem fluxo próprio).
@@ -762,7 +870,7 @@ Deno.serve(async req => {
     if (corpo.tipo === "fim") { const ch = req.headers.get("x-chave") || "";
       const cfg = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
       if (!(cfg?.chave && ch === cfg.chave)) return json({ erro: "chave" }, 403); }
-    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
+    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     // o próprio servidor (pagamento automático confirmou a reserva, função asaas/paypal-checkout) entra como administrador
     const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", sistema = !!srk && token === srk;
