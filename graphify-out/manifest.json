@@ -97,7 +97,7 @@
   },
   "supabase/functions/asaas/index.ts": {
     "mtime": 1796126930.4180782,
-    "seen": 1796126978.767195,
+    "seen": 1796127194.997277,
     "ast_hash": "0504582c76f844a7248110b6ff3bffe0",
     "semantic_hash": ""
   },
@@ -193,7 +193,7 @@
   },
   "supabase/functions/paypal-checkout/index.ts": {
     "mtime": 1796126942.392881,
-    "seen": 1796126978.7677429,
+    "seen": 1796127194.9978113,
     "ast_hash": "8227a42f42bf3cf4f8cc13e8de0354a8",
     "semantic_hash": ""
   },
@@ -265,14 +265,14 @@
   },
   "index.html": {
     "mtime": 1796126688.568866,
-    "seen": 1796126978.7733548,
+    "seen": 1796127195.0032735,
     "ast_hash": "183386ac9f3d169083dd55fd73c8c6ec",
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1796126688.576866,
-    "seen": 1796126978.7733564,
-    "ast_hash": "3e9db1b670dd473aa1af5787d0c3c1cf",
+    "mtime": 1796127171.6408947,
+    "seen": 1796127195.0032752,
+    "ast_hash": "ee8ca6e21451b01d76ce348a364d02ab",
     "semantic_hash": ""
   },
   "pagar/index.html": {
@@ -3337,7 +3337,7 @@
   },
   "img/bordazul-marca.svg": {
     "mtime": 1796126688.5648658,
-    "seen": 1796126978.7743175,
+    "seen": 1796127195.0041194,
     "ast_hash": "13b7314cee3aec6a4d59a89a3560f660",
     "semantic_hash": ""
   },

@@ -4372,15 +4372,13 @@ function ownersHTML(){
 function marHTML(){
   if(S.sailors===null) return `<div class="card"><h2>⚓ ${t("tabMar")}</h2><p class="msg err" style="margin:0">${t("needSqlMar")}</p></div>`;
   const list=sailorsOf(S.cur), boat=boatName(S.cur);
-  /* o marinheiro fixo também vê a agenda toda (tabela visualizadores); o dono escolhe se ele vê os valores; se o fixo é o próprio dono, não tem a pergunta: o dono já vê os valores (Rodrigo 2026-11-21) */
-  const seesVals = email => { const v=(S.staff||[]).find(x=>x.lancha===S.cur && x.email===email); return v ? !!v.ver_valores : true; };
+  /* o marinheiro fixo também vê a agenda toda (tabela visualizadores) e vê os valores SEMPRE: sem a pergunta Sim/Não (Rodrigo 2026-12-01; o banco força ver_valores=true para o fixo) */
   const freeCard = S.free ? `<div class="marsec"><h3>${t("marFl")}</h3><p class="muted" style="margin-top:0">${t("freeCall")}</p>${freeWaList()}</div>` : "";
   /* um card só "Marinheiro" na aba Embarcação, com Fixo e Freelancer dentro (Rodrigo 2026-11-14) */
   return `<div class="card"><h2>⚓ ${t("tabMar")}</h2><div class="marsec"><h3>${t("marFx")}</h3><p class="muted" style="margin-top:0;line-height:1.5">${t("marSub",{boat:esc(boat)})}</p>
     <ul class="owners staff">${list.length ? list.map(m=>`<li style="flex-wrap:wrap;align-items:center"><span style="flex:1 1 0;min-width:0" class="who">${face(m.user_id,m.nome,"face")}<span><strong>${esc(m.nome)}</strong>${m.user_id===ses.user.id?` <small class="muted">(${t("you")})</small>`:""}${vb(m.user_id)}${marRate(m.user_id)}${m.telefone?`<br><small class="muted">${esc(m.telefone)}</small>`:""}</span></span>
       ${m.user_id===ses.user.id?"":waOf(m.telefone).length>=8?`<a class="twa" href="https://wa.me/${waOf(m.telefone)}" target="_blank" rel="noopener">${WA_ICON}<span>WhatsApp</span></a>`:""}
-      ${m.user_id===ses.user.id||ownersOf(S.cur).some(o=>o.user_id===m.user_id)?"":`<span style="flex-basis:100%;height:0"></span><span class="vv">${t("staffValsQ")}<span class="yn" role="radiogroup">${[[true,"yes"],[false,"no"]].map(([v,k])=>`<button type="button" role="radio" data-sv="${esc(m.email)}" data-v="${v}" aria-checked="${seesVals(m.email)===v}">${t(k)}</button>`).join("")}</span></span>`}
-      ${m.user_id===ses.user.id?"":`<button type="button" class="rm avs" data-avm="${esc(m.email)}" style="margin-left:auto">📣 ${t("teamAgain")}</button>`}<button type="button" class="rm" data-mrm="${esc(m.email)}" data-mn="${esc(m.nome)}"${m.user_id===ses.user.id?' style="margin-left:auto"':""}>${t("remove")}</button></li>`).join("") : `<li class="muted">${t("marNone")}</li>`}</ul>
+            ${m.user_id===ses.user.id?"":`<button type="button" class="rm avs" data-avm="${esc(m.email)}" style="margin-left:auto">📣 ${t("teamAgain")}</button>`}<button type="button" class="rm" data-mrm="${esc(m.email)}" data-mn="${esc(m.nome)}"${m.user_id===ses.user.id?' style="margin-left:auto"':""}>${t("remove")}</button></li>`).join("") : `<li class="muted">${t("marNone")}</li>`}</ul>
     <div id="mmsg" style="margin-top:12px"></div>
     ${list.length ? `<p class="muted" style="margin:0;font-size:14px">${t("marOne")}</p>` : `${ownersOf(S.cur).length ? `${ownersOf(S.cur).map(o=>{ const fx=fixoElsewhere(o.user_id); return fx ? `<p class="muted" style="margin:4px 0 8px;font-size:14px">⚓ ${t(o.eu?"meFixoAt":"ownerFixoAt",{name:esc(o.nome), boat:esc(boatName(fx))})}</p>`
       : `<button type="button" class="btn sec" data-ofx="${esc(o.email)}" data-on="${esc(o.nome)}" style="margin:4px 0 6px">⚓ ${o.eu ? t("meFixo") : t("ownerFixo",{name:esc(o.nome)})}</button>`; }).join("")}${ownersOf(S.cur).some(o=>!fixoElsewhere(o.user_id)) ? `<p class="muted" style="margin:0 0 14px;font-size:13px">${t(ownersOf(S.cur).some(o=>o.eu) ? "meFixoSub" : "ownerFixoSub")}</p>` : ""}<p class="muted" style="margin:0 0 8px;font-weight:700">${t("orOther")}</p>` : ""}<form id="mf" novalidate style="margin-top:4px">
@@ -4388,7 +4386,6 @@ function marHTML(){
       <div class="f"><label for="mtel"><span>WhatsApp</span></label><div class="phone"><select class="in" id="mddi" aria-label="${t("country")}">${countryOpts("55")}</select><input type="tel" id="mtel" inputmode="tel" autocomplete="off" placeholder="${t("ph_phone")}"></div></div>
       <label class="f"><span>${t("marEmail")}</span><input type="email" id="mem" autocapitalize="off" inputmode="email"></label>
       <label class="f"><span>${t("marPw")} <small class="muted" style="font-weight:400">(${t("staffPwHint")})</small></span><input type="text" id="mpw" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-      <label class="check"><input type="checkbox" id="mvals" checked> ${t("staffValsLong")}</label>
       <button class="btn" id="msub">${t("marAdd")}</button></form>`}
 </div>` + freeCard + `</div>`;
 }
@@ -8110,7 +8107,7 @@ function bindMainRest(){
     dd.onchange=()=>{ tl.placeholder = dd.value==="55" ? t("ph_phone") : ""; if(dd.value==="55") tl.value=fmtBR(tl.value); };
     tl.oninput=()=>{ if(dd.value==="55") tl.value=fmtBR(tl.value); }; }
   if(mf) mf.onsubmit = async e => { e.preventDefault();
-    const nome=document.getElementById("mnm").value.trim(), email=document.getElementById("mem").value.trim().toLowerCase(), pw=document.getElementById("mpw").value.trim(), fixo=true, vals=document.getElementById("mvals").checked, l=S.cur, out=document.getElementById("mmsg");
+    const nome=document.getElementById("mnm").value.trim(), email=document.getElementById("mem").value.trim().toLowerCase(), pw=document.getElementById("mpw").value.trim(), fixo=true, l=S.cur, out=document.getElementById("mmsg");
     const btn=document.getElementById("msub");
     const fail = m => { out.innerHTML=`<p class="msg err">${m}</p>`; btn.disabled=false; };
     const cc=document.getElementById("mddi").value, td=document.getElementById("mtel").value.replace(/\D/g,""), tel=`+${cc} ${document.getElementById("mtel").value.trim()}`;
@@ -8127,7 +8124,7 @@ function bindMainRest(){
         await authCall("signup", {email, password:pw}); r = await add();
         if(r==="ja_tem_dono") return fail(t("ownTaken"));
         if(r!=="ok") return fail(t("notFound")); created=true; }
-      await db("rpc/cadastrar_visualizador",{method:"POST", body:{email_func:email, l, valores:vals}}).catch(()=>{});
+      await db("rpc/cadastrar_visualizador",{method:"POST", body:{email_func:email, l, valores:true}}).catch(()=>{}); /* fixo vê os valores sempre */
       await db("rpc/telefone_marinheiro",{method:"POST", body:{email_mar:email, l, tel}}).catch(()=>{});
       S.staff = await db("rpc/lista_visualizadores",{method:"POST",body:{}}).catch(()=>S.staff);
       await reloadSailors(); toast(t("marLinked",{name:nome, boat:boatName(l)}));
