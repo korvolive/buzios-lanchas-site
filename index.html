@@ -2559,7 +2559,7 @@ function sellerBox(b, box, sl){
   const link=SITE+pathFor(lang,b.slug)+"?"+q;
   /* parceiro: porcentagem fixa, sem ajuste; vê o que o cliente paga (já com o desconto) e a comissão dele */
   if(ME.parceiro){ const p1=parcD(ME)>0 ? parcPreco(base,ME) : cli, com=Math.round(base*vPct(ME)/100);
-    box.innerHTML=`<div class="vbox"><p class="vrow tot"><span>${t("parcCli")}</span><b>${brl(p1)}</b></p><p class="vrow"><span>${t("parcNext")}</span><b>${brl(cli)}</b></p><p class="vrow"><span>${t("parcCom")}</span><b>${brl(com)}</b></p>
+    box.innerHTML=`<div class="vbox">${parcD(ME)>0?`<p class="vrow tot"><span>${t("parcCli")}</span><b>${brl(p1)}</b></p>`:""}<p class="vrow${parcD(ME)>0?"":" tot"}"><span>${t("parcNext")}</span><b>${brl(cli)}</b></p>${com>0?`<p class="vrow"><span>${t("parcCom")}</span><b>${brl(com)}</b></p>`:""}
     <div class="vbtns"><button type="button" class="btn ghost" id="v-copy">${t("vendCopy")}</button><a class="btn" id="v-wa" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent(link)}">${t("vendSend")}</a></div></div>`;
     document.getElementById("v-copy").onclick=()=>navigator.clipboard?.writeText(link).then(()=>{ document.getElementById("v-copy").textContent=t("copied"); },()=>prompt("",link)); return; }
   const teto$=Math.min(VEND_MAN_MAX, Math.round(base*VEND_MAN_PCT/100)), dflt=cli-base; let com=dflt, made={}, tm=null;
