@@ -3,8 +3,8 @@
 // Por dentro, a conta ganha um e-mail que não existe (wa<celular>@sem-email.lanchaembuzios.com.br): ninguém manda nada para ele.
 // POST { acao: "status" }                                   -> { ativo }
 // POST { acao: "enviar", tel, lang, para: "cadastro"|"senha" } -> { ok } | { erro: "ja_tem" | "sem_conta" | "espere" | "limite" | "tel" | "nao_configurado" | "envio" }
-// POST { acao: "criar", tel, codigo, senha, nome, cpf?, whatsapp, nascimento?, lang } -> a sessão | { erro: "codigo" | "tentativas" | "ja_tem" | "tel_ja" | "cpf_ja" | "cpf" | "dados" }
-// POST { acao: "trocar", tel, codigo, senha }               -> a sessão | { erro: "codigo" | "tentativas" | "sem_conta" | "dados" }
+// POST { acao: "criar", tel, codigo, senha, nome, cpf?, whatsapp, nascimento?, lang } -> a sessão | { erro: "codigo" | "tentativas" | "ja_tem" | "tel_ja" | "cpf_ja" | "cpf" | "dados" | "senha_fraca" }
+// POST { acao: "trocar", tel, codigo, senha }               -> a sessão | { erro: "codigo" | "tentativas" | "sem_conta" | "dados" | "senha_fraca" }
 // POST { acao: "email", novo } (logado, conta sem e-mail)   -> { ok } (manda o código de confirmação para o e-mail novo) | { erro: "email" | "usado" | "tem_email" }
 // POST { acao: "email_cancelar" } (logado)                  -> { ok } (volta a conta para sem e-mail, se o novo não foi confirmado)
 // POST { acao: "juntar_enviar", tel, lang } (logado, conta sem cadastro de cliente) -> { ok } manda o código para o WhatsApp de outra conta
@@ -50,6 +50,12 @@ const daEquipe = async (u: string) => !!(await db.rpc("e_equipe", { u })).data |
 const sessao = async (email: string, password: string) => {
   const r = await fetch(`${URL_SB}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: ANON, "content-type": "application/json" }, body: JSON.stringify({ email, password }) });
   return r.json().catch(() => ({}));
+};
+/* senha recusada pelo Auth (weak_password): volta "senha_fraca" e não "falhou", que a tela mostrava como "Sem conexão" (caso Pamela 2026-12-01).
+   Rodrigo quer senha livre: a proteção de senhas vazadas do Supabase Auth fica desligada (workflow supabase-auth.yml). */
+const erroConta = (e: { code?: string; message?: string } | null | undefined) => {
+  const x = `${e?.code || ""} ${e?.message || ""}`;
+  return /weak_password|weak|pwned|easy to guess/i.test(x) ? "senha_fraca" : /already|registered|exists/i.test(x) ? "ja_tem" : "falhou";
 };
 async function mandaCodigo(t: string, para: string, lang: string) {
   const { data: w } = await db.from("wa_cadastro").select("hash, expira_em, tentativas").eq("tel_dig", t).maybeSingle();
@@ -132,7 +138,7 @@ Deno.serve(async req => {
       if (!uso) return json({ erro: "link" }, 400);
       const email = `wa${tl}${SEM}`;
       const { data: nu, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: { lang: b.lang || "pt", full_name: nome, sem_email: true } });
-      if (error || !nu?.user) { await db.from("wa_provas").update({ usado_em: null }).eq("token", w); return json({ erro: /already|registered|exists/i.test(error?.message || "") ? "ja_tem" : "falhou" }, 400); }
+      if (error || !nu?.user) { await db.from("wa_provas").update({ usado_em: null }).eq("token", w); return json({ erro: erroConta(error) }, 400); }
       const { error: ce } = await db.from("clientes").insert({ user_id: nu.user.id, nome, cpf, whatsapp, nascimento: nasc || null, whatsapp_ok_em: new Date().toISOString() });
       if (ce) {
         await db.auth.admin.deleteUser(nu.user.id); await db.from("wa_provas").update({ usado_em: null }).eq("token", w);
@@ -158,7 +164,11 @@ Deno.serve(async req => {
         const { data: an } = cv?.bloqueio_id ? await db.from("anotacoes").select("sinal").eq("bloqueio_id", cv.bloqueio_id).maybeSingle() : { data: null };
         return json({ ok: true, conta: false, nome: String(r.nome || "").split(/\s+/)[0] || "", pago: Number(an?.sinal || 0) > 0 });
       }
-      const senha = String(b.senha || ""), tl = dig(r.tel);
+      // sem senha (Rodrigo 2026-12-01, caso Pamela: "pra que dificultar? a pessoa já tem WhatsApp"): o link só chegou naquele WhatsApp,
+      // então a conta nasce com uma senha aleatória e o cliente vai direto para o pagamento. Depois ele cria a senha que quiser
+      // pelo "Esqueci a senha" (código no WhatsApp). Quem digitou uma senha (app antigo) continua usando a dele.
+      const semSenha = !b.senha, tl = dig(r.tel);
+      const senha = semSenha ? btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))) : String(b.senha);
       if (senha.length < 6 || senha.length > 72) return json({ erro: "senha" }, 400);
       if (tl.length < 10 || tl.length > 15) return json({ erro: "tel" }, 400);
       if ((await contas(tl)).length) return json({ erro: "ja_tem" });
@@ -167,8 +177,8 @@ Deno.serve(async req => {
       const informado = String(r.email || "").trim().toLowerCase();
       const email = `wa${tl}${SEM}`;
       const { data: nu, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true,
-        user_metadata: { lang: b.lang || "pt", full_name: nome, sem_email: true, ...(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(informado) ? { email_informado: informado } : {}) } });
-      if (error || !nu?.user) return json({ erro: /already|registered|exists/i.test(error?.message || "") ? "ja_tem" : "falhou" }, 400);
+        user_metadata: { lang: b.lang || "pt", full_name: nome, sem_email: true, ...(semSenha ? { sem_senha: true } : {}), ...(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(informado) ? { email_informado: informado } : {}) } });
+      if (error || !nu?.user) return json({ erro: erroConta(error) }, 400);
       const { error: ce } = await db.from("clientes").insert({ user_id: nu.user.id, nome, whatsapp: r.wa || `+${tl.slice(0, 2)} ${tl.slice(2)}`, whatsapp_ok_em: new Date().toISOString(), pais: tl.startsWith("55") ? "BR" : null });
       if (ce) { await db.auth.admin.deleteUser(nu.user.id); return json({ erro: ce.code === "23505" ? "ja_tem" : "falhou" }, 400); }
       const { data: r1, error: e1 } = await db.rpc("_convite_pagar", { p_codigo: c, p_uid: nu.user.id });
@@ -293,7 +303,7 @@ Deno.serve(async req => {
       if ((await contas(t)).length) return json({ erro: "ja_tem" });
       const email = `wa${t}${SEM}`;
       const { data: nu, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: { lang: b.lang || "pt", full_name: nome, sem_email: true } });
-      if (error || !nu?.user) return json({ erro: /already|registered|exists/i.test(error?.message || "") ? "ja_tem" : "falhou" }, 400);
+      if (error || !nu?.user) return json({ erro: erroConta(error) }, 400);
       const { error: ce } = await db.from("clientes").insert({ user_id: nu.user.id, nome, cpf, whatsapp, nascimento: nasc || null, whatsapp_ok_em: new Date().toISOString() });
       if (ce) {
         await db.auth.admin.deleteUser(nu.user.id);
@@ -308,8 +318,9 @@ Deno.serve(async req => {
       const e = await confere(t, b.codigo, "senha"); if (e) return json({ erro: e }, e === "tentativas" ? 429 : 400);
       const a = (await contas(t)).find(x => x.cliente && x.wa_ok);
       if (!a || await daEquipe(a.user_id)) return json({ erro: "sem_conta" });
-      const { data: u } = await db.auth.admin.updateUserById(a.user_id, { password: senha, ...((await db.auth.admin.getUserById(a.user_id)).data.user?.email_confirmed_at ? {} : { email: `wa${t}${SEM}`, email_confirm: true, user_metadata: { email_pendente: null } }) });
-      return json(await sessao(u.user?.email || "", senha));
+      const { data: u, error: ue } = await db.auth.admin.updateUserById(a.user_id, { password: senha, user_metadata: { sem_senha: null }, ...((await db.auth.admin.getUserById(a.user_id)).data.user?.email_confirmed_at ? {} : { email: `wa${t}${SEM}`, email_confirm: true, user_metadata: { email_pendente: null, sem_senha: null } }) });
+      if (ue || !u?.user) return json({ erro: erroConta(ue) }, 400);
+      return json(await sessao(u.user.email || "", senha));
     }
     return json({ erro: "acao" }, 400);
   } catch (e) {
