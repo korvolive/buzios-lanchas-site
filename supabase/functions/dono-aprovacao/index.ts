@@ -591,6 +591,12 @@ Deno.serve(async req => {
               "/login/?pedidos=1", `op_aprovado-${r.bid}`).catch(e => console.error("push operador", e));
           }
         }
+        // prazo real da pré-reserva que acabou de nascer (Rodrigo 2026-12-01): a tela mostra ao dono até quando o cliente tem para pagar
+        // e que, sem pagamento, a lancha volta a ficar livre sozinha. Pedido do site não tem pré-reserva segurando a data (sem_prazo).
+        if (r?.estado === "aprovou") {
+          const v = (await db.rpc("dono_aprovacao_ver", { tok: t }).then(x => x.data, () => null)) as Record<string, unknown> | null;
+          return json({ estado: "aprovou", pago_ate: v?.pago_ate ?? null, sem_prazo: !!v?.sem_prazo || !!r.pedido });
+        }
         return json(r?.estado === "aprovou" ? { estado: "aprovou" } : r?.estado === "erro" ? { estado: "erro", msg: r.msg } : (r || { estado: "invalido" }));
       }
       if (b.acao === "recusar") {
