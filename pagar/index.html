@@ -225,6 +225,34 @@ function tmHTML(M,L){ if(!M || !M.em) return ""; const em=new Date(M.em).toLocal
   return `<div class="rctm"><h2>${L.tmT}</h2><p class="muted" style="margin:0 0 10px">${tf(L.tmTxt,{nome:esc(M.nome||"—")})}</p>
     <ul class="rows"><li><span>${L.tmEm}</span><b>${esc(em)}</b></li>${M.nome?`<li><span>${L.tmNome}</span><b>${esc(M.nome)}</b></li>`:""}${M.cpf?`<li><span>${L.tmCpf}</span><b>${esc(M.cpf)}</b></li>`:""}${M.ip?`<li><span>${L.tmIp}</span><b>${esc(M.ip)}</b></li>`:""}<li><span>${L.tmV}</span><b>${esc(M.versao||"")}</b></li></ul>
     <p class="muted" style="margin:8px 0 0">${L.tmVer}</p></div>`; }
+/* "Crie sua senha" depois de pagar (Rodrigo 2026-12-01): a conta nasceu sem senha pelo link do WhatsApp; aqui a pessoa escolhe uma senha
+   simples (só 6 letras ou números, o formato fica escrito) para entrar no app depois com o celular. Some quando a conta já tem senha. */
+const CS={pt:{appT:"Acompanhe seu passeio pelo app",appSub:"No app você vê o passeio, o horário, o local do embarque e recebe os avisos. Entre com o seu celular e a sua senha.",step1:"1. Crie sua senha",step2:"2. Baixe o app e entre com o seu celular e essa senha",ios:"Baixar na App Store (iPhone)",and:"Baixar no Google Play (Android)",web:"Ou ver no site",t:"Crie sua senha para o app",sub:"A senha pode ser simples: pelo menos 6 letras ou números.",l:"Senha",ph:"Ex.: praia26",go:"Criar senha",show:"Mostrar",hide:"Esconder",short:"A senha precisa ter pelo menos 6 letras ou números.",ok:"Pronto! No app, entre com o celular {tel} e essa senha.",okNoTel:"Pronto! No app, entre com o seu celular e essa senha.",app:"Abrir meus passeios",err:"Não deu para criar a senha agora. Tente de novo ou fale com a gente no WhatsApp.",fraca:"Essa senha não foi aceita. Tente outra, com letras e números."},
+  en:{appT:"Follow your trip in the app",appSub:"In the app you see your trip, the time, the boarding spot and get the updates. Log in with your phone and your password.",step1:"1. Create your password",step2:"2. Download the app and log in with your phone and this password",ios:"Download on the App Store (iPhone)",and:"Get it on Google Play (Android)",web:"Or see it on the website",t:"Create your app password",sub:"The password can be simple: at least 6 letters or numbers.",l:"Password",ph:"E.g. beach26",go:"Create password",show:"Show",hide:"Hide",short:"The password needs at least 6 letters or numbers.",ok:"Done! In the app, log in with the phone {tel} and this password.",okNoTel:"Done! In the app, log in with your phone and this password.",app:"Open my trips",err:"Couldn't create the password right now. Try again or message us on WhatsApp.",fraca:"That password wasn't accepted. Try another one, with letters and numbers."},
+  es:{appT:"Sigue tu paseo en la app",appSub:"En la app ves el paseo, el horario, el lugar de embarque y recibes los avisos. Entra con tu celular y tu contraseña.",step1:"1. Crea tu contraseña",step2:"2. Descarga la app y entra con tu celular y esta contraseña",ios:"Descargar en App Store (iPhone)",and:"Descargar en Google Play (Android)",web:"O verlo en el sitio",t:"Crea tu contraseña para la app",sub:"La contraseña puede ser simple: al menos 6 letras o números.",l:"Contraseña",ph:"Ej.: playa26",go:"Crear contraseña",show:"Mostrar",hide:"Ocultar",short:"La contraseña necesita al menos 6 letras o números.",ok:"¡Listo! En la app, entra con el celular {tel} y esta contraseña.",okNoTel:"¡Listo! En la app, entra con tu celular y esta contraseña.",app:"Abrir mis paseos",err:"No se pudo crear la contraseña ahora. Inténtalo de nuevo o escríbenos por WhatsApp.",fraca:"Esa contraseña no fue aceptada. Prueba otra, con letras y números."}};
+let csOk=null, csMsg="", csVal="", csVer=false; /* o que foi digitado sobrevive à atualização automática da página */
+/* depois de pagar, convida a baixar o app (Rodrigo 2026-12-01: "nessa hora é a melhor hora"): iPhone vai direto para a App Store,
+   Android para o Google Play; no computador aparecem os dois */
+const IOS_URL="https://apps.apple.com/app/id6831398340", AND_URL="https://play.google.com/store/apps/details?id=br.com.lanchaembuzios.app&referrer=utm_source%3Dpagar";
+function lojas(C){ const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), and=/Android/i.test(ua);
+  const bi=`<a class="btn" href="${IOS_URL}" target="_blank" rel="noopener">${C.ios}</a>`, ba=`<a class="btn${ios?" sec":""}" href="${AND_URL}" target="_blank" rel="noopener">▶ ${C.and}</a>`;
+  return (ios ? bi : and ? ba : bi+ba) + `<a class="btn sec" href="/login/">${C.web}</a>`; }
+function csHTML(pago){ if(!pago) return ""; const C=CS[lg]||CS.pt;
+  if(csOk!==null) return `<div class="card" id="cs"><h2>${C.appT}</h2><p class="msg ok">${esc(csOk ? C.ok.replace("{tel}", csOk) : C.okNoTel)}</p>${lojas(C)}</div>`;
+  if(!D.sem_senha) return `<div class="card" id="cs"><h2>${C.appT}</h2><p class="muted" style="margin:0 0 10px">${C.appSub}</p>${lojas(C)}</div>`;
+  return `<div class="card" id="cs"><h2>${C.appT}</h2><p class="muted" style="margin:0 0 6px">${C.sub}</p><p style="margin:0 0 4px"><b>${C.step1}</b></p><p class="muted" style="margin:0 0 10px;font-size:14px">${C.step2}</p>${csMsg?`<p class="msg err">${csMsg}</p>`:""}
+    <label class="f" style="display:block;margin:0 0 10px"><span style="display:block;font-weight:600;margin-bottom:4px">${C.l}</span><span style="display:flex;gap:8px"><input type="${csVer?"text":"password"}" id="csp" value="${esc(csVal)}" autocomplete="new-password" minlength="6" maxlength="72" placeholder="${C.ph}" style="flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--surface);color:var(--ink)"><button type="button" class="btn sec" id="cse" style="width:auto;margin:0">${csVer?C.hide:C.show}</button></span></label>
+    <button type="button" class="btn" id="csg">${C.go}</button></div>`; }
+function csBind(){ const g=document.getElementById("csg"); if(!g) return; const C=CS[lg]||CS.pt, i=document.getElementById("csp"), e=document.getElementById("cse");
+  const foc=document.activeElement?.id; i.oninput=()=>{ csVal=i.value; };
+  e.onclick=()=>{ csVer=!csVer; i.type=csVer?"text":"password"; e.textContent=csVer?C.hide:C.show; };
+  g.onclick=async()=>{ const v=i.value; if(v.length<6){ csMsg=C.short; render(); return; } g.disabled=true;
+    try{ const j=await fetch(FN,{method:"POST",headers:{apikey:KEY,"content-type":"application/json"},body:JSON.stringify({acao:"senha",p:P,k:K,senha:v})}).then(r=>r.json());
+      if(j.ok){ csOk=j.tel||""; csMsg=""; D.sem_senha=false; }
+      else if(j.erro==="ja_tem"){ csOk=""; D.sem_senha=false; }
+      else csMsg = j.erro==="curta" ? C.short : j.erro==="fraca" ? C.fraca : C.err; }
+    catch(x){ csMsg=C.err; }
+    render(); }; }
 function render(){ const su=document.getElementById("asaas-sup"); if(su) su.textContent=`${SUP[lg]||SUP.pt}: 0800 009 0037 · contato@asaas.com.br`;
   const L=T[lg]; document.documentElement.lang=lg; document.title=L.title+" · Búzios Lanchas";
   document.querySelectorAll("[data-lg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lg===lg));
@@ -293,7 +321,8 @@ function render(){ const su=document.getElementById("asaas-sup"); if(su) su.text
     <ul class="rows"><li><span>${D.itens?(GL[lg]||GL.pt).boats:L.boat}</span><b>${esc(D.lancha)}</b></li><li><span>${L.date}</span><b>${esc(d)}</b></li>
     <li><span>${L.time}</span><b>${esc(hrsTxt(L))}</b></li><li><span>${L.people}</span><b>${esc(D.pessoas)}</b></li>${D.itens?grpRows():jetRows(L)}</ul>
     ${D.muda && open && !paid && !conf && !gone && state!=="paid" ? mudHTML() : ""}
-    <div class="muted">${D.itens?((GL[lg]||GL.pt)[D.itens.some(i=>i.jetski&&+i.jetski.valor>0)?"depJ":"dep"]):D.jetski?.valor>0?JL[lg].dep:L.dep}</div><div class="amt">${esc(D.texto)}</div>${foreign&&brlV?`<div class="muted">${brl(brlV)}</div>`:""}${gone?"":`<p class="muted" style="margin:6px 0 0">${D.resto_brl>0 ? L.restV.replace("{v}", brl(D.resto_brl)) : D.resto_brl===0 ? L.rest0 : L.rest /* com o valor do restante, em reais (2026-10-25) */}</p>`}</div>${gone?"":steps}${payArea?`<div class="card">${payArea}</div>`:""}${chats}`;
+    <div class="muted">${D.itens?((GL[lg]||GL.pt)[D.itens.some(i=>i.jetski&&+i.jetski.valor>0)?"depJ":"dep"]):D.jetski?.valor>0?JL[lg].dep:L.dep}</div><div class="amt">${esc(D.texto)}</div>${foreign&&brlV?`<div class="muted">${brl(brlV)}</div>`:""}${gone?"":`<p class="muted" style="margin:6px 0 0">${D.resto_brl>0 ? L.restV.replace("{v}", brl(D.resto_brl)) : D.resto_brl===0 ? L.rest0 : L.rest /* com o valor do restante, em reais (2026-10-25) */}</p>`}</div>${gone?"":steps}${payArea?`<div class="card">${payArea}</div>`:""}${csHTML(paid||conf||state==="paid")}${chats}`;
+  csBind();
   if(document.getElementById("pp")) mountPP();
   fabs();
 }

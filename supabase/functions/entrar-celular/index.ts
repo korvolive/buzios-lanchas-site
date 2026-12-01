@@ -15,7 +15,7 @@ const mascara = (e: string) => { const [u, d] = e.split("@"); return `${u.slice(
 const SEM = "@sem-email.lanchaembuzios.com.br";
 
 // contas com esse celular: clientes (WhatsApp do cadastro) e equipe (perfis, marinheiros, freelancers)
-async function contas(d: string, equipe = true) {
+async function contas(d: string, equipe = true, semSenha = new Set<string>()) {
   const ids = new Set<string>();
   const { data: cs } = await db.from("clientes").select("user_id, whatsapp");
   (cs || []).forEach(c => { if (dig(c.whatsapp) === d) ids.add(c.user_id); });
@@ -40,6 +40,7 @@ async function contas(d: string, equipe = true) {
         emails.push(email); continue;
       }
     }
+    if (u.user_metadata?.sem_senha) semSenha.add(u.email);
     emails.push(u.email);
   }
   return emails;
@@ -51,7 +52,8 @@ Deno.serve(async req => {
     const { tel, senha, recuperar, volta } = await req.json().catch(() => ({}));
     const d = dig(tel);
     if (d.length < 10 || d.length > 15) return json({ erro: "tel" }, 400);
-    const emails = await contas(d, !recuperar);
+    const semSenha = new Set<string>();
+    const emails = await contas(d, !recuperar, semSenha);
     if (!emails.length) return json({ erro: "sem_conta" });
     if (recuperar) {
       const reais = emails.filter(e => !e.endsWith(SEM));
@@ -65,12 +67,19 @@ Deno.serve(async req => {
     for (const email of emails) {
       const r = await fetch(`${URL_SB}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: ANON, "content-type": "application/json", ...(ip ? { "x-forwarded-for": ip } : {}) }, body: JSON.stringify({ email, password: senha }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.access_token) return json(j);
+      if (r.ok && j.access_token) {
+        // entrou com senha: a pessoa já escolheu uma (ex.: trocou no perfil), então a conta deixa de ser "sem senha"
+        if (semSenha.has(email) && j.user?.id) await db.auth.admin.updateUserById(j.user.id, { user_metadata: { sem_senha: null } });
+        return json(j);
+      }
       if (/confirm/i.test(`${j.error_code || ""} ${j.msg || j.message || j.error_description || ""}`)) return json({ erro: "confirmar", email });
       if (r.status === 429) return json({ erro: "muitas" }, 429);
       if (j.error_code === "user_banned") return json({ erro: "bloqueado" }); // conta bloqueada pelo administrador (Rodrigo 2026-10-25)
     }
     await new Promise(r => setTimeout(r, 800)); // senha errada: segura um pouco para dificultar tentativas em sequência
+    // conta criada pelo link da pré-reserva que ainda não escolheu senha (Rodrigo 2026-12-01): o app manda o código no WhatsApp
+    // para criar a senha, em vez de dizer "senha incorreta" para quem nunca criou uma
+    if (emails.length === 1 && semSenha.has(emails[0])) return json({ erro: "sem_senha" });
     return json({ erro: "senha" });
   } catch (e) {
     console.error(e);

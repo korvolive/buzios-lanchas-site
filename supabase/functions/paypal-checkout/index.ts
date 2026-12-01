@@ -178,6 +178,7 @@ async function moedaDoCliente(c: any, p: any, g: any[] = []) {
 }
 
 const COLS_P = "id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, status, sinal_valor, jetski_valor, jetski_min, jetski_ini, jetski_cortesia, sinal_liberado_em, comprovante_em, vendedor, bloqueio_id, preco_base, preco_cliente, cupom_valor, politica_aceita_em, politica_versao, prazo_vencido_em, pp_excecao";
+const semSenha = async (uid: string | null) => !!uid && (await db.auth.admin.getUserById(uid)).data?.user?.user_metadata?.sem_senha === true;
 async function carregar(pid: number, k: string) {
   if (!pid || !/^[0-9a-f-]{36}$/i.test(String(k || ""))) return null;
   const { data: c } = await db.from("pagamentos_pp").select("*").eq("pedido", pid).eq("token", k).maybeSingle();
@@ -521,7 +522,9 @@ Deno.serve(async req => {
         && !(+p.jetski_valor > 0) && ["manha", "tarde", "dia"].includes(String(p.horario)) && !p.hora_ini;
       // lancha parceira com data/horário mudado: o pagamento espera o dono aprovar de novo
       const espera_dono = p.status === "pendente" && !p.sinal_liberado_em && !c.pago_em && !p.comprovante_em;
-      return json({ muda, espera_dono, pix_topo, preco_novo, recibo, cliente_id: pp ? Deno.env.get("PAYPAL_CLIENT_ID") || "" : "", pp_prazo: !ppPrazo(p) || !!g.length, ambiente: API.includes("sandbox") ? "sandbox" : "live",
+      // conta criada pelo link sem senha (Rodrigo 2026-12-01): depois de pagar, a página oferece "Crie sua senha" para entrar no app
+      const sem_senha = await semSenha(p.cliente);
+      return json({ sem_senha, muda, espera_dono, pix_topo, preco_novo, recibo, cliente_id: pp ? Deno.env.get("PAYPAL_CLIENT_ID") || "" : "", pp_prazo: !ppPrazo(p) || !!g.length, ambiente: API.includes("sandbox") ? "sandbox" : "live",
         pedido: p.id, lancha, data: p.data, horario: p.horario, hora_ini: p.hora_ini, hora_fim: p.hora_fim, pessoas: g.length ? g.reduce((a: number, m: any) => a + (+m.pessoas || 0), 0) || p.pessoas : p.pessoas, nome, moeda: c.moeda, valor: +c.valor, texto: fmt(c.moeda, +c.valor),
         sinal_brl: g.length ? (g.reduce((a: number, m: any) => a + sinalDe(m), 0) || null) : +p.sinal_valor > 0 ? +p.sinal_valor + (+p.jetski_valor || 0) : null, resto_brl: resto, itens,
         // jetski (Rodrigo 2026-11-15): a central mostra a lancha e o jetski em linhas separadas; o sinal da lancha é só da lancha; cort = minutos de cortesia (opcional)
@@ -723,6 +726,20 @@ Deno.serve(async req => {
 
     // aceite dos termos do passeio (Rodrigo 2026-11-15, termos completos 2026-11-22): a página grava quando o cliente marca
     // "Li e aceito"; uma vez por versão, só pedido pendente. O registro completo vai para aceites_termo.
+    // criar a senha da conta que nasceu sem senha pelo link da pré-reserva (Rodrigo 2026-12-01: "deixa pagar primeiro", senha simples).
+    // O link (p + k) só chegou no WhatsApp do cliente. Só vale enquanto a conta não tem senha escolhida; nunca troca uma senha que a pessoa já criou.
+    if (b.acao === "senha") {
+      const xs = await carregar(Number(b.p), String(b.k || ""));
+      if (!xs) return json({ erro: "link" }, 404);
+      const senha = String(b.senha || "");
+      if (senha.length < 6 || senha.length > 72) return json({ erro: "curta" }, 400);
+      if (!(await semSenha(xs.p.cliente))) return json({ erro: "ja_tem" }, 409);
+      const { error } = await db.auth.admin.updateUserById(xs.p.cliente, { password: senha, user_metadata: { sem_senha: null } });
+      if (error) { console.error("senha pedido", xs.p.id, error.message); return json({ erro: /weak|pwned|easy to guess/i.test(error.message) ? "fraca" : "falhou" }, 400); }
+      const tel = String((await db.from("clientes").select("whatsapp").eq("user_id", xs.p.cliente).maybeSingle()).data?.whatsapp || "");
+      return json({ ok: true, tel });
+    }
+
     if (b.acao === "aceite") {
       const xa = await carregar(Number(b.p), String(b.k || ""));
       if (!xa) return json({ erro: "link" }, 404);

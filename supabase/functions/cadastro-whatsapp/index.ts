@@ -318,7 +318,7 @@ Deno.serve(async req => {
       const e = await confere(t, b.codigo, "senha"); if (e) return json({ erro: e }, e === "tentativas" ? 429 : 400);
       const a = (await contas(t)).find(x => x.cliente && x.wa_ok);
       if (!a || await daEquipe(a.user_id)) return json({ erro: "sem_conta" });
-      const { data: u, error: ue } = await db.auth.admin.updateUserById(a.user_id, { password: senha, ...((await db.auth.admin.getUserById(a.user_id)).data.user?.email_confirmed_at ? {} : { email: `wa${t}${SEM}`, email_confirm: true, user_metadata: { email_pendente: null } }) });
+      const { data: u, error: ue } = await db.auth.admin.updateUserById(a.user_id, { password: senha, user_metadata: { sem_senha: null }, ...((await db.auth.admin.getUserById(a.user_id)).data.user?.email_confirmed_at ? {} : { email: `wa${t}${SEM}`, email_confirm: true, user_metadata: { email_pendente: null, sem_senha: null } }) });
       if (ue || !u?.user) return json({ erro: erroConta(ue) }, 400);
       return json(await sessao(u.user.email || "", senha));
     }
