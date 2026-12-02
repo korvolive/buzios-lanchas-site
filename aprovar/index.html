@@ -209,7 +209,7 @@ async function recusar(btn, extra){
     const r = await chama("recusar", extra);
     if(r.estado === "recusou"){ const av = avisoBloqueio({...dados, ...r});
       return fim({...dados, segura_ate: null, pago_ate: null}, "no", "Pronto, reserva cancelada.", "O cliente foi avisado. Obrigado por responder!", av); } /* prazo do cliente não vale mais */
-    if(r.estado === "erro") throw new Error("erro");
+    if(r.estado === "erro"){ BOT.forEach(b => $(b).disabled = false); $(btn).innerHTML = txt; return alert("Não deu para registrar agora. A Búzios Lanchas vai confirmar com você."); }
     mostra({...dados, ...r});
   }catch(_){ BOT.forEach(b => $(b).disabled = false); $(btn).innerHTML = txt; alert("Não deu certo. Confira a internet e tente de novo."); }
 }
