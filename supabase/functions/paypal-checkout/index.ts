@@ -733,10 +733,14 @@ Deno.serve(async req => {
       const senha = String(b.senha || "");
       if (senha.length < 6 || senha.length > 72) return json({ erro: "curta" }, 400);
       if (!(await semSenha(xs.p.cliente))) return json({ erro: "ja_tem" }, 409);
+      // revisão 02/12: só depois de pago (é quando a página oferece a senha), para um link encaminhado antes do pagamento não virar a conta de outra pessoa
+      const pagoS = !!(xs.c.pago_em || xs.p.comprovante_em || +xs.p.sinal_valor > 0 || (xs.p.status === "aprovado" && xs.p.bloqueio_id) ||
+        (await db.from("pagamentos_asaas").select("pedido").eq("pedido", xs.p.id).not("pago_em", "is", null).limit(1).maybeSingle()).data);
+      if (!pagoS) return json({ erro: "falhou" }, 409);
       const { error } = await db.auth.admin.updateUserById(xs.p.cliente, { password: senha, user_metadata: { sem_senha: null } });
       if (error) { console.error("senha pedido", xs.p.id, error.message); return json({ erro: /weak|pwned|easy to guess/i.test(error.message) ? "fraca" : "falhou" }, 400); }
       const tel = String((await db.from("clientes").select("whatsapp").eq("user_id", xs.p.cliente).maybeSingle()).data?.whatsapp || "");
-      return json({ ok: true, tel });
+      return json({ ok: true, tel: tel.length >= 4 ? "•••• " + tel.slice(-4) : "" }); // só o final: o cliente sabe o próprio número
     }
 
     // aceite dos termos do passeio (Rodrigo 2026-11-15, termos completos 2026-11-22): a página grava quando o cliente marca

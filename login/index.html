@@ -1581,7 +1581,7 @@ function newPwView(){
   eye.onclick=()=>{ const h=pw.type==="password"; pw.type=h?"text":"password"; eye.textContent=h?t("hide"):t("show"); };
   document.getElementById("nf").onsubmit = async e => { e.preventDefault();
     if(pw.value.length<6){ loginMsg=t("pwShort"); return newPwView(); }
-    try{ await authCall("user", {password:pw.value}, "PUT", await fresh()); loginMsg=""; view="main"; toast(t("pwSaved")); await boot(); }
+    try{ await authCall("user", {password:pw.value, data:{sem_senha:null}}, "PUT", await fresh()); loginMsg=""; view="main"; toast(t("pwSaved")); await boot(); }
     catch(err){ loginMsg = authErr(err); newPwView(); }
   };
 }
@@ -1653,6 +1653,7 @@ async function convAuto(){
   if(j.link){ location.replace(j.link); return; }
   if(j.erro==="ja_tem"){ convMsg=t("cvJa"); view="login"; loginMsg=t("cvJa"); return show(); }
   if(j.erro==="link"){ convMsg=t("cvLink"); }
+  else if(j.erro) convMsg=t(j.erro==="x"?"netErr":"cvFail");
   if(view==="convpw") convPwView();
 }
 function convPwView(){
