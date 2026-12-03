@@ -449,6 +449,11 @@ async function atualizarCredito(r: any) {
   const ants = await Promise.all(lista.map(antDe));
   const sts = ants.filter(Boolean).map((a: any) => a.st);
   n.antecipacao = sts.length ? { status: sts.every((x: string) => x === "creditada") ? "creditada" : "pedida", parcelas: sts.length } : null;
+  // 2026-12-03: guarda se o Asaas antecipa este cartão (estrangeiro não), para a confirmação do dono dizer quando a parte dele cai
+  // (depois de antecipada, o Asaas devolve anticipable=false; aí vale anticipated=true)
+  const p0 = lista[0] || pg;
+  if (pg.billingType === "CREDIT_CARD" && (p0.anticipated || sts.length)) n.antecipavel = true;
+  else if (pg.billingType === "CREDIT_CARD" && typeof p0.anticipable === "boolean") n.antecipavel = p0.anticipable;
   if (pg.installment && lista.length) {
     n.parcelas = lista.map((x: any, i: number) => {
       const a: any = ants[i], cred = a?.st === "creditada";
