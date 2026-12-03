@@ -310,6 +310,11 @@ ol.steps{margin:0 0 14px;padding-left:20px;font-size:15px}
 .note-btn span{color:var(--ink);font-weight:400}
 .nform textarea,textarea.ta{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font:inherit;font-size:16px;resize:vertical}
 .nform label.f{margin-bottom:10px} .nform input{padding:12px} .nform label.f span{font-size:14px}
+/* busca de cliente já cadastrado no lançamento (2026-12-03): lista compacta logo abaixo do campo Cliente */
+.cliq{margin:-6px 0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.cliq button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 12px;cursor:pointer;line-height:1.3}
+.cliq button:first-child{border-top:0}.cliq button:active,.cliq button:hover{background:var(--chip)}
+.cliq b{display:block;font-size:15px;font-weight:600}.cliq small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .vcard{border:1px solid var(--line);background:linear-gradient(180deg,var(--chip),var(--surface) 70px)}.vhead{display:flex;align-items:center;gap:12px}.vhead h2{margin:0}.vhead p{margin:2px 0 0;font-size:14px}.vshield{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--sea);font-size:22px;flex:none}
 .vbar{height:6px;border-radius:6px;background:var(--line);margin:14px 0 6px;overflow:hidden}.vbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--cfree-line));border-radius:6px}
 .vrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.vrow:first-of-type{border-top:0}.vic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--chip);flex:none;font-size:17px}.vic svg{width:19px;height:19px}.vtx{flex:1;min-width:0}.vtx b{display:block}.vtx small{display:block;color:var(--muted);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
@@ -8722,7 +8727,7 @@ function renderTrip(){
       ${S.notes && S.embOk ? `<fieldset class="origin emb"><legend>📍 ${t("embT")}${REQ}</legend><div>${BOARD_OPTS.map(o=>`<button type="button" role="radio" data-emb="${esc(o)}" aria-checked="${emb===o}">${esc(o)}</button>`).join("")}<button type="button" role="radio" data-emb="${OTHER}" aria-checked="${embOther}">${t("embOther")}</button></div>
         <input type="text" class="in" id="n-embo" maxlength="80" autocomplete="off" placeholder="${t("embOtherPh")}" aria-label="${t("embOther")}" value="${embOther?esc(emb):""}" style="margin-top:8px"${embOther?"":" hidden"}></fieldset>` : ""}
       ${S.notes ? `<fieldset class="origin"><legend>${t("closedBy")}${REQ}</legend><div>${(S.admin ? ["buzios","fora"] : [n.origem==="buzios"?"buzios":"fora"]).map(o=>`<button type="button" role="radio" data-o="${o}" aria-checked="${(S.admin?n.origem:n.origem||"fora")===o}">${t("o_"+o)}</button>`).join("")}</div></fieldset>
-      ${f("cliente","text",'autocapitalize="words"')}
+      ${f("cliente","text",'autocapitalize="words"'+(tripNew && !pedidoFor ? ' autocomplete="off"' : ''))}${tripNew && !pedidoFor ? `<div class="cliq" id="cliq" hidden></div>` : ""}
       <div class="f"><label for="n-telefone"><span>${t("phone")}${REQ}</span></label><div class="phone"><select class="in" id="n-ddi" aria-label="${t("country")}">${countryOpts(ph.cc)}</select><input type="tel" id="n-telefone" inputmode="tel" autocomplete="off" placeholder="${ph.cc==="55"?t("ph_phone"):""}" value="${esc(ph.num)}"></div></div>
       ${S.admin && tripNew && !pedidoFor ? `<p class="msg vdc" id="vdc" hidden></p>` : ""}
       <label class="f"><span>${t("people")}${REQ} <small class="muted" style="font-weight:400">(${t("maxPeople",{n:boatCap()})})</small></span><select class="in" id="n-pessoas">${peopleOpts()}</select></label>
@@ -8821,6 +8826,31 @@ function renderTrip(){
   const ddi=document.getElementById("n-ddi"), tel=document.getElementById("n-telefone");
   if(ddi){ ddi.onchange=()=>{ tel.placeholder = ddi.value==="55" ? t("ph_phone") : ""; tel.value = ddi.value==="55" ? fmtBR(tel.value) : tel.value; };
     tel.oninput=()=>{ if(ddi.value==="55"){ const end=tel.selectionStart===tel.value.length; tel.value=fmtBR(tel.value); if(end) tel.selectionStart=tel.selectionEnd=tel.value.length; } }; }
+  /* cliente já cadastrado (Rodrigo 2026-12-03): ao digitar o nome (sem acento e com grafia parecida) ou parte do WhatsApp/e-mail, aparecem os clientes que já existem;
+     tocar num deles preenche nome, DDI, WhatsApp e e-mail. Sem resultado, segue digitando e o cliente entra como novo. O banco só devolve o que cada perfil pode ver */
+  const cin=document.getElementById("n-cliente"), cliq=document.getElementById("cliq");
+  if(cin && cliq){ let tmr=0, seq=0, list=[]; const auto={tel:"", em:""};
+    const hide=()=>{ seq++; clearTimeout(tmr); cliq.hidden=true; cliq.innerHTML=""; list=[]; };
+    const fone=x=>{ const p=splitPhone(x), d=String(p.num||"").replace(/\D/g,""); return d ? (p.cc==="55" ? fmtBR(d) : `+${p.cc} ${d}`) : ""; };
+    const run=async()=>{ const q=cin.value.trim(), my=++seq; if(q.length<2) return hide();
+      const rows=await RPC("buscar_clientes",{q}).catch(()=>[]); if(my!==seq) return;
+      list=(rows||[]).filter(c=>!(fold(c.nome)===fold(q) && !c.telefone && !c.email)); if(!list.length || document.activeElement!==cin){ cliq.hidden=true; cliq.innerHTML=""; return; }
+      cliq.innerHTML=list.map((c,i)=>`<button type="button" data-ci="${i}"><b>${esc(c.nome)}</b><small>${[fone(c.telefone), realEm(c.email||""), c.ultima ? boatName(c.lancha)+" · "+fmtCupD(c.ultima) : ""].filter(Boolean).map(esc).join(" · ")}</small></button>`).join("");
+      cliq.hidden=false; };
+    cin.addEventListener("input", ()=>{ clearTimeout(tmr); tmr=setTimeout(run,250); });
+    cin.addEventListener("blur", ()=>setTimeout(()=>{ if(document.activeElement!==cin) hide(); },150));
+    cin.addEventListener("keydown", e=>{ if(e.key==="Escape") hide(); });
+    cliq.addEventListener("mousedown", e=>e.preventDefault()); /* o toque na lista não tira o foco do campo antes de escolher */
+    cliq.addEventListener("click", e=>{ const b=e.target.closest("[data-ci]"), c=b && list[+b.dataset.ci]; if(!c) return;
+      cin.value=c.nome; hide();
+      /* trocou de cliente na lista: o que veio do anterior e ninguém mexeu sai, para não misturar o WhatsApp ou o e-mail de duas pessoas */
+      if(ddi && tel){ const p=splitPhone(c.telefone), d=String(p.num||"").replace(/\D/g,"");
+        if(d){ if(![...ddi.options].some(o=>o.value===p.cc)) ddi.insertAdjacentHTML("beforeend",`<option value="${esc(p.cc)}">+${esc(p.cc)}</option>`);
+          ddi.value=p.cc; ddi.dispatchEvent(new Event("change",{bubbles:true})); tel.value=d; tel.dispatchEvent(new Event("input",{bubbles:true})); auto.tel=tel.value; }
+        else if(auto.tel && tel.value===auto.tel){ tel.value=""; tel.dispatchEvent(new Event("input",{bubbles:true})); auto.tel=""; } }
+      const em=document.getElementById("n-cemail"), ce=realEm(c.email||"");
+      if(em){ if(ce){ em.value=ce; auto.em=ce; } else if(auto.em && em.value===auto.em){ em.value=""; auto.em=""; } }
+      cin.dispatchEvent(new Event("change",{bubbles:true})); cin.blur(); }); }
   /* cliente de vendedor/parceiro (2026-10-26): no passeio lançado na mão, mostra de quem é e o valor do site (tabela + % dele);
      o valor da tabela fica em passeio_preco_base e o pedido ligado à conta do cliente leva a comissão, igual a um pedido do site */
   /* divisão do dinheiro, só para o administrador (2026-10-28): enquanto o Asaas não divide sozinho, mostra a parte dele, a do dono e o repasse */
