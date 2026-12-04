@@ -1,9 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-04)
 
 ## Corpus Check
-- 347 files · ~573,100 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
+- cluster-only mode — file stats not available
 
 ## Summary
 - 2392 nodes · 4051 edges · 207 communities (107 shown, 100 thin omitted)
@@ -611,16 +609,16 @@ Nodes (25): public.tg_pedido_jetski_uso(), jetski_uso_confere, jetski_usos_dia, 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.anotacoes` to `public.bloqueios`, `public.bloqueios`, `vendedores`, `public.consultas`, `public.creditos`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `public.creditos` connect `public.creditos` to `public`, `public.bloqueios`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.papeis_painel` connect `public.clientes` to `public.consultas`, `public.bloqueios`, `public.creditos`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `public.vendas_manuais` connect `public.anotacoes` to `public.bloqueios`, `public.bloqueios`, `vendedores`, `public.consultas`, `public.creditos`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.marcar_wa()` connect `public.bloqueios` to `public.anotacoes`, `2026-10-30_operador-um-toque.sql`, `public.anotacoes`, `public.clientes`, `public.creditos`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **Why does `public.jetski_usos` connect `public.jetskis` to `public.bloqueios`, `public.pedidos`, `public.lanchas`, `2026-11-15_jetski-pedido.sql`, `public.tg_anotacao_jetski_segura`?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06825396825396825 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**

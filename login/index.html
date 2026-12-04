@@ -7158,7 +7158,10 @@ function tabsHTML(){
   return `<div class="tabs${icons.length||named.length>3?" itabs":""}" role="tablist"${icons.length?` style="grid-template-columns:repeat(${named.length},auto) repeat(${icons.length},${icons.length>3?32:40}px)"`:""}>${named.map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${t(l)}${k==="chat"&&S.eq?.nao_lidas?` <b class="cnt ch">${S.eq.nao_lidas}</b>`:""}</button>`).join("")}${icons.map(k=>`<button type="button" role="tab" class="itab" data-tab="${k}" aria-selected="${S.tab===k}" aria-label="${t(ADM_TABS[k][1])}" title="${t(ADM_TABS[k][1])}"><span aria-hidden="true">${ADM_TABS[k][0]}</span>${cnt(k)}</button>`).join("")}</div>`;
 }
 /* área do vendedor: o link dele, a comissão por período (1% ao teto) e as vendas. O valor neto e o link de cada passeio ficam no site, na página da lancha */
-const vLink = () => location.origin+"/?v="+S.vend.codigo;
+/* vendedor com página própria (2026-12-04): link e QR levam para a página dele, que já liga o cliente ao código */
+const V_PAGINA = {FABRIZIA360:"/buziosdicas/"};
+const vPagina = cod => V_PAGINA[String(cod||"").toUpperCase()] || "";
+const vLink = () => vPagina(S.vend.codigo) ? location.origin+vPagina(S.vend.codigo) : location.origin+"/?v="+S.vend.codigo;
 /* comissão do vendedor: só baixa, média e alta, de 1% a 10% (padrão 5%); feriado, Carnaval e Réveillon usam a % da época da data (2026-10-24) */
 const VEND_KEYS = ["baixa","media","alta"], VEND_TETO = 10, VEND_PADRAO = 3, PARC_PCT = 5, VEND_EDITA = false; /* link do vendedor: 3% padrão, o administrador sobe a de cada vendedor até 10%; o vendedor não edita; parceiro: comissão de 1% a 10% (padrão 5%) e desconto do 1º passeio à parte (2026-11-16) */
 const vManCap = v => Math.min(1500, Math.round((+v||0)*30/100)); /* Vender: comissão em R$ até R$ 1.500 e 30% do valor (2026-11-02) */
@@ -7219,7 +7222,7 @@ function openVendNewCli(){
     const nome=document.getElementById("vncn").value.replace(/\s+/g," ").trim(), ph=readPhone("vnc"), out=document.getElementById("vncmsg"), bad=[];
     if(!nome) bad.push(t("nameBad")); if(!ph.ok) bad.push(t("telBad"));
     if(bad.length){ out.innerHTML=`<p class="msg err">${bad.join("<br>")}</p>`; return; }
-    const url=curto(location.origin+"/?v="+encodeURIComponent(S.vend.codigo)+"&criar=1");
+    const url=curto(vPagina(S.vend.codigo) ? location.origin+vPagina(S.vend.codigo) : location.origin+"/?v="+encodeURIComponent(S.vend.codigo)+"&criar=1");
     const msg=t("vncMsg",{name:nome.split(" ")[0], me:(S.myProf||myName()||"").split(" ")[0], url});
     window.open("https://wa.me/"+ph.tel.replace(/\D/g,"")+"?text="+encodeURIComponent(msg), "_blank", "noopener");
     out.innerHTML=`<p class="msg ok">${t("vncSent")}</p>`; };
@@ -7593,7 +7596,7 @@ function qrDesenha(cv, url, tam, marca){ const q=window.qrcode(0,"M"); q.addData
   cv.width=tam; cv.height=tam+txt; const c=cv.getContext("2d"); c.fillStyle="#fff"; c.fillRect(0,0,cv.width,cv.height); const cel=tam/(n+2*m); c.fillStyle="#0a2e3b";
   for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) c.fillRect(Math.floor((k+m)*cel), Math.floor((r+m)*cel), Math.ceil(cel), Math.ceil(cel));
   if(marca){ c.textAlign="center"; c.fillStyle="#0a2e3b"; c.font=`700 ${Math.round(tam*.075)}px sans-serif`; c.fillText("Búzios Lanchas", tam/2, tam+txt*.42); c.font=`${Math.round(tam*.055)}px sans-serif`; c.fillText(t("qrDesc"), tam/2, tam+txt*.82); } }
-function bindVqr(){ const cv=document.getElementById("vqrc"); if(!cv || !S.vend?.parceiro) return; const url="https://www.lanchaembuzios.com.br/?v="+S.vend.codigo;
+function bindVqr(){ const cv=document.getElementById("vqrc"); if(!cv || !S.vend?.parceiro) return; const url="https://www.lanchaembuzios.com.br"+(vPagina(S.vend.codigo) || "/?v="+S.vend.codigo);
   qrCarrega().then(()=>qrDesenha(cv, url, 220, false)).catch(()=>{ const w=document.getElementById("vqr"); if(w) w.hidden=true; });
   const png=async()=>{ await qrCarrega(); const big=document.createElement("canvas"); qrDesenha(big, url, 1200, true); return new Promise(r=>big.toBlob(r,"image/png")); };
   const dl=document.getElementById("vqrdl"); if(dl) dl.onclick=async()=>{ try{ const b=await png(); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="qrcode-buzios-lanchas-"+S.vend.codigo+".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }catch(e){ toast(t("saveErr")); } };
@@ -7662,7 +7665,7 @@ async function storyDesenha(cv, o){ /* o={url, parceiro, lang, bg, icon, bz} */
 }
 const vStoryHTML=()=>S.vend?.codigo ? `<div class="vstory" id="vstory"><canvas id="vstc" width="54" height="96" aria-hidden="true"></canvas><div><strong>📸 ${t("stT")}</strong><small>${t("stH")}</small><div class="vstb"><button type="button" class="btn sec" id="vstdl">${t("stBaixar")}</button><button type="button" class="btn sec" id="vstsh">${t("qrShare")}</button></div></div></div>` : "";
 let vstPng=null, vstKey="";
-function bindVstory(){ const cv=document.getElementById("vstc"); if(!cv) return; const cod=S.vend.codigo, url="https://www.lanchaembuzios.com.br/?v="+encodeURIComponent(cod), key=cod+"|"+lang+"|"+(!!S.vend.parceiro && +S.vend.desconto>0);
+function bindVstory(){ const cv=document.getElementById("vstc"); if(!cv) return; const cod=S.vend.codigo, url="https://www.lanchaembuzios.com.br"+(vPagina(cod) || "/?v="+encodeURIComponent(cod)), key=cod+"|"+lang+"|"+(!!S.vend.parceiro && +S.vend.desconto>0);
   if(vstKey!==key){ vstKey=key; vstPng=qrCarrega().then(async()=>{ const big=document.createElement("canvas"); await storyDesenha(big,{url, parceiro:!!S.vend.parceiro && +S.vend.desconto>0, lang, bg:"/img/capa-festa-cel.jpg", icon:"/apple-touch-icon.png", bz:"/img/bordazul-marca.svg"}); return big; }); vstPng.catch(()=>{ vstKey=""; }); }
   vstPng.then(big=>{ if(!cv.isConnected) return; cv.width=216; cv.height=384; cv.getContext("2d").drawImage(big,0,0,216,384); }).catch(()=>{ const w=document.getElementById("vstory"); if(w) w.hidden=true; });
   const blob=()=>vstPng.then(big=>new Promise(r=>big.toBlob(r,"image/png"))), nome="story-buzios-lanchas-"+cod+".png";
