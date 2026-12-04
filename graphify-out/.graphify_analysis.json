@@ -2661,6 +2661,9 @@
       "supabase_sql_2026_11_14_escunas_3h_funcoes_public_confere_valor_op",
       "supabase_sql_2026_11_14_escunas_3h_funcoes_public_teto_cheio"
     ],
+    "182": [
+      "supabase_sql_2026_12_04_cupom_boas_vindas_buziosdicas"
+    ],
     "183": [
       "supabase_sql_2026_11_23_zz_gasto_google_diario",
       "supabase_sql_2026_11_23_zz_gasto_google_diario_public_gravar_gasto_google"
@@ -2990,6 +2993,7 @@
     "179": 1.0,
     "180": 0.3333333333333333,
     "181": 0.6666666666666666,
+    "182": 1.0,
     "183": 1.0,
     "185": 0.2857142857142857,
     "186": 1.0,
@@ -3129,7 +3133,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.creditos` connect `public.creditos` to `public`, `public.bloqueios`?",
-      "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3138,7 +3142,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.vendas_manuais` connect `public.anotacoes` to `public.bloqueios`, `public.bloqueios`, `vendedores`, `public.consultas`, `public.creditos`?",
+      "question": "Why does `public.jetski_usos` connect `public.jetskis` to `public.bloqueios`, `public.pedidos`, `public.lanchas`, `2026-11-15_jetski-pedido.sql`, `public.tg_anotacao_jetski_segura`?",
       "why": "High betweenness centrality (0.016) - this node is a cross-community bridge."
     },
     {
@@ -3148,8 +3152,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.jetski_usos` connect `public.jetskis` to `public.bloqueios`, `public.pedidos`, `public.lanchas`, `2026-11-15_jetski-pedido.sql`, `public.tg_anotacao_jetski_segura`?",
-      "why": "High betweenness centrality (0.015) - this node is a cross-community bridge."
+      "question": "Why does `public.vendas_manuais` connect `public.anotacoes` to `public.bloqueios`, `public.bloqueios`, `vendedores`, `public.consultas`, `public.creditos`?",
+      "why": "High betweenness centrality (0.016) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
