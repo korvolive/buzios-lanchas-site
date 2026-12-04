@@ -896,6 +896,11 @@ Deno.serve(async req => {
       if (!admin) return json({ erro: "só o administrador" }, 403);
       const { data: b } = await db.from("bloqueios").select("id, lancha, data, horario").eq("id", id).maybeSingle();
       if (!b) return json({ erro: "passeio não encontrado" }, 404);
+      // pré-reserva ainda sem sinal (pedido pendente, sem comprovante): nada de "passeio fechado" para o dono nem
+      // "Pagamento do sinal confirmado" no chat do cliente. Tudo sai quando o pagamento entra (asaas/paypal chamam de novo).
+      // Caso Clarisse, Midas 28/12 (2026-12-04): lançada pelo painel com sinal vazio, o cliente recebeu confirmação falsa.
+      const { data: pp0 } = await db.from("pedidos").select("id, status, comprovante_em").eq("bloqueio_id", b.id).limit(1).maybeSingle();
+      if (pp0 && pp0.status === "pendente" && !pp0.comprovante_em) return json({ enviados: 0, pendente: true });
       const { data: ds } = await db.from("donos").select("user_id").eq("lancha", b.lancha);
       const alvo = (ds || []).map(d => d.user_id).filter(x => x !== uid);
       const { data: an } = await db.from("anotacoes").select("marinheiro, cliente, cliente_conta, pessoas, embarque, hora_ini, hora_fim, valor, sinal").eq("bloqueio_id", b.id).maybeSingle();
