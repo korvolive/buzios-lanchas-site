@@ -3,7 +3,7 @@
 -- A venda de hoje fecha 1 h antes do passeio. Agora, quando o lançamento vem com ordem direta do Rodrigo
 -- (anotação "ORDEM (Rodrigo..." que a ponte/Diretor grava) ou é feito pelo administrador, passa até a hora do início.
 -- Depois que o passeio começou continua recusado. O pagamento (função asaas) também aceita até o início nesses casos.
--- Idempotente.
+-- Idempotente. (CASE dentro do IF quebrava o plpgsql: o THEN do CASE fechava o IF; trocado por multiplicação.)
 create or replace function public._ordem_rodrigo_txt(t text) returns boolean
   language sql immutable set search_path to 'public'
 as $f$ select coalesce(t, '') ~* 'ORDEM \(Rodrigo' $f$;
@@ -23,7 +23,7 @@ begin
       $a$     and public.inicio_combinado(p_data, p_horario, p_hora_ini, null) - interval '1 hour' <= (now() at time zone 'America/Sao_Paulo') then
     raise exception 'Horário de hoje já fechado para venda (fecha 1 h antes do passeio)'; end if;$a$,
       $a$     and public.inicio_combinado(p_data, p_horario, p_hora_ini, null)
-         - case when public.e_admin() or public._ordem_rodrigo_txt(p_obs) then interval '0' else interval '1 hour' end
+         - interval '1 hour' * (not (public.e_admin() or public._ordem_rodrigo_txt(p_obs)))::int
          <= (now() at time zone 'America/Sao_Paulo') then
     if public.e_admin() or public._ordem_rodrigo_txt(p_obs) then raise exception 'Horário de hoje já começou'; end if;
     raise exception 'Horário de hoje já fechado para venda (fecha 1 h antes do passeio)'; end if;$a$);
