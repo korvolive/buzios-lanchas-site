@@ -4665,7 +4665,7 @@ function installHTML(){
   if(/android/i.test(ua)) return `<div class="card install" id="inst"><div style="flex:1"><h2 style="font-size:17px">${t("installT")}</h2><p>${t("installPlay")}</p><a class="btn sec" href="https://play.google.com/store/apps/details?id=br.com.lanchaembuzios.app" style="margin-top:10px">${t("installPlayBtn")}</a></div><button class="x" id="instx" aria-label="${t("close")}">×</button></div>`;
   if(!ios) return ""; /* no computador não mostra: o app é para o celular (2026-10-28) */
   /* no iPhone só o Safari instala; dentro do WhatsApp, Instagram etc. a opção não existe */
-  const inApp = ios && (!/Safari\//.test(ua) || /CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|WhatsApp|GSA\//.test(ua));
+  const inApp = ios && (!/Safari\//.test(ua) || /CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|WhatsApp|WAiOS|GSA\//.test(ua));
   return `<div class="card install" id="inst"><div style="flex:1"><h2 style="font-size:17px">${t("installT")}</h2><p>${inApp?t("installInApp"):ios?t("installIOS"):t("installAnd")}</p>${inApp?`<button class="btn sec" id="instcopy" style="margin-top:10px">${t("copyLink")}</button>`:""}${!ios&&deferredInstall?`<button class="btn sec" id="instgo" style="margin-top:10px">${t("installBtn")}</button>`:""}</div><button class="x" id="instx" aria-label="${t("close")}">×</button></div>`;
 }
 const waOf = tel => { const ph=splitPhone(tel), d=ph.num.replace(/\D/g,""); return d ? ph.cc+d : ""; };
@@ -7769,10 +7769,19 @@ function bindComBtns(){
     catch(e){ x.disabled=false; toast(/depois_do_passeio/.test(e.message||"") ? t("vlNotYet") : /falta_confirmar/.test(e.message||"") ? t("vlFalta") : errMsg(e)); } });
   app.querySelectorAll("[data-pxk]").forEach(x=>x.onclick=()=>copyTxt(x.dataset.pxk));
 }
+/* confirmação dentro da página (2026-12-04): o confirm() nativo é bloqueado em silêncio nos navegadores embutidos (WhatsApp, Instagram, Facebook) */
+function askOk(msg, okTxt){ return new Promise(res=>{ document.querySelector(".plpop")?.remove();
+  const w=document.createElement("div"); w.className="plpop";
+  w.innerHTML=`<div class="plpbox" role="dialog" aria-modal="true"><p style="margin:0 0 4px;font-size:16px;line-height:1.4;white-space:pre-line">${esc(msg)}</p><div class="plpbtns"><button type="button" class="btn sec" data-ak="0">${t("plCancel")}</button><button type="button" class="btn" data-ak="1">${esc(okTxt||"OK")}</button></div></div>`;
+  document.body.appendChild(w);
+  const fim=v=>{ w.remove(); res(v); };
+  w.onclick=e=>{ if(e.target===w) fim(false); };
+  w.querySelectorAll("[data-ak]").forEach(b=>b.onclick=()=>fim(b.dataset.ak==="1"));
+  w.querySelector('[data-ak="1"]').focus(); }); }
 /* saque para o Pix: mesma ação na tela do dono e na do vendedor/parceiro (antes só a do dono tinha o clique; 2026-11-12) */
 async function sqGoClick(sqg){ const disp=+S.saque?.disponivel||0, v=Math.round(+String(document.getElementById("sq-v").value).replace(",",".")*100)/100, m=S.mypix||{};
     if(!(v>=1) || v>disp) return toast(t("sqVal",{v:brl2(disp)}));
-    if(!confirm(t("sqConf",{v:brl2(v), k:`${t("px_"+m.pix_tipo)} ${pixShow(m.pix_tipo,m.pix_chave)}`}))) return;
+    if(!(await askOk(t("sqConf",{v:brl2(v), k:`${t("px_"+m.pix_tipo)} ${pixShow(m.pix_tipo,m.pix_chave)}`}), t("sqBtnC")))) return; /* janelinha da própria página: no navegador do WhatsApp/Instagram o confirm() do sistema volta "não" sem aparecer e o Sacar parecia não fazer nada (Márcio, 2026-12-04) */
     sqg.disabled=true; try{ await asFn({acao:"sacar", valor:v}); toast(t("sqOk")); }catch(e){ toast(e.message==="sem_pix"?t("sqSemPix"):e.message==="andamento"?t("sqAnd"):e.message==="limite_dia"?t("sqLim"):e.message==="espera_troca"?t("sqEspera"):e.message==="valor"?t("sqVal",{v:brl2(disp)}):t("sqErr")); }
     S.saque=undefined; S.sqAberto=false; S.isClient ? clientView() : mainView(); } /* redesenha direto: o valor digitado não pode travar a tela depois do saque */
 /* muda o sinal de um pedido: cancela a cobrança do Asaas com o valor antigo e a central (Pix ou PayPal) passa a cobrar o novo (revisão 2026-10-25) */
