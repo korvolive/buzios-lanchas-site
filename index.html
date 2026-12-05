@@ -330,10 +330,10 @@ a[data-gsi]{position:relative;overflow:hidden}.gsio{position:absolute;inset:0;op
 .gallery .main{position:relative;background:var(--sea-deep)}
 .gallery .main img{width:100%;height:100%;object-fit:cover;display:block}
 .gallery{justify-items:stretch;min-width:0}
-.gallery .main.tall{aspect-ratio:var(--rd,7/6);width:100%;height:auto;max-width:min(100%,680px);justify-self:center} /* o quadro segue a proporção da foto (--rd/--rm, quadro() no script; 2026-12-05): foto deitada aparece inteira, como no card da página inicial; foto em pé usa 7:6 como antes */
+.gallery .main.tall{aspect-ratio:4/3;width:100%;height:auto;max-width:min(100%,680px);justify-self:center} /* quadro fixo deitado, o mesmo formato do card da página inicial (dono 2026-12-05: "igual na página inicial", todas as fotos do mesmo tamanho). A capa (foto deitada) aparece inteira; foto em pé corta em cima e embaixo com o enquadramento automático (FOTO_P) */
 @media (max-width:880px){
   .gallery{justify-items:center}
-  .gallery .main.tall{width:100%;height:auto;aspect-ratio:var(--rm,4/5);max-width:100%}
+  .gallery .main.tall{width:100%;height:auto;aspect-ratio:4/3;max-width:100%}
   .cap{text-align:center}
   .strip{max-width:100%;justify-self:stretch}
 }
@@ -3393,12 +3393,6 @@ const FOTO_P = {}; /*FOTO_P*/
 /* fotos completadas (2026-11-15): na galeria, a foto que não cabia inteira no quadro é trocada pela versão com as bordas completadas
    (foto real intacta no meio; scripts/estender-laterais.py e img/completas.json). Capa do card continua a original */
 const FOTO_C = {}; /*FOTO_C*/
-/* proporção (largura / altura) de cada foto da galeria (2026-12-05), medida na publicação (scripts/proporcao.py) */
-const FOTO_R = {}; /*FOTO_R*/
-/* quadro da galeria segue a foto (pedido do dono 2026-12-05: "igual na página inicial, a lancha preenche a foto toda", sem cortar).
-   Limites: computador entre 7:6 (como antes) e 16:10; celular entre 3:4 (foto em pé comum aparece inteira) e 16:10.
-   Panorâmica mais larga ou foto mais alta que isso corta só o excesso, com o enquadramento automático (FOTO_P) */
-const quadro = r => { r=+r; if(!(r>0)) return ""; const c=(a,b)=>Math.round(Math.min(Math.max(r,a),b)*1000)/1000; return `--rd:${c(7/6,1.6)};--rm:${c(0.75,1.6)}`; };
 const galP = b => b.photos.map(p => FOTO_C[p[0]] ? [FOTO_C[p[0]], ...p.slice(1)] : p);
 /* ajuste manual do administrador (2026-11-15): item da lista com g = {d:"X% Y%", m:"X% Y%", zd, zm} vale acima do automático */
 const okZ = z => { z=+z; return z>=1 && z<=3 ? Math.round(z*100)/100 : 1; };
@@ -3418,7 +3412,7 @@ const okPos = p => typeof p==="string" && /^[a-z0-9% .]{1,30}$/.test(p) ? p : "c
 function gallery(b){
   const P=galP(b);
   return `<div class="gallery" data-i="0">
-    <div class="main tall" style="${quadro(FOTO_R[P[0][0]])}"><img class="blur" id="g-blur" src="${imgSrc(P[0],1)}" alt="" aria-hidden="true"><img id="g-main" class="fit" style="${enq(P[0])}" src="${imgSrc(P[0],"m")}" srcset="${imgSrc(P[0],"m")} 800w, ${imgSrc(P[0])} 1400w" sizes="(max-width:900px) 66vw, 60vw" fetchpriority="high" alt="${altOf(b,0)}">
+    <div class="main tall"><img class="blur" id="g-blur" src="${imgSrc(P[0],1)}" alt="" aria-hidden="true"><img id="g-main" class="fit" style="${enq(P[0])}" src="${imgSrc(P[0],"m")}" srcset="${imgSrc(P[0],"m")} 800w, ${imgSrc(P[0])} 1400w" sizes="(max-width:900px) 66vw, 60vw" fetchpriority="high" alt="${altOf(b,0)}">
       <button type="button" class="nav prev" id="g-prev" aria-label="${t("prevPhoto")}">‹</button>
       <button type="button" class="nav next" id="g-next" aria-label="${t("nextPhoto")}">›</button>
       <span class="count" id="g-count">1 / ${P.length}</span></div>
@@ -3449,11 +3443,8 @@ function bindGallery(b){
   if(!window.PRERENDER){ const fill=()=>document.querySelectorAll("#g-strip img[data-src]").forEach(m=>{ m.src=m.dataset.src; m.removeAttribute("data-src"); });
     if(document.readyState==="complete") setTimeout(fill,400); else addEventListener("load",()=>setTimeout(fill,400),{once:true}); }
   const mm=document.getElementById("g-main");
-  /* foto sem proporção medida na publicação (foto nova): o quadro segue a foto quando ela carrega */
-  const mede=()=>{ const q=mm.closest(".main"); if(!FOTO_R[P[i][0]] && mm.naturalWidth && mm.naturalHeight) q.style.cssText=quadro(mm.naturalWidth/mm.naturalHeight); };
-  if(mm){ mm.addEventListener("load",mede); if(mm.complete) mede(); }
   const show=n=>{ i=(n+P.length)%P.length; const m=document.getElementById("g-main");
-    m.style.cssText=enq(P[i]); m.closest(".main").style.cssText=quadro(FOTO_R[P[i][0]]); m.srcset=`${imgSrc(P[i],"m")} 800w, ${imgSrc(P[i])} 1400w`; m.src=imgSrc(P[i],"m"); m.alt=altOf(b,i); document.getElementById("g-blur").src=imgSrc(P[i],1);
+    m.style.cssText=enq(P[i]); m.srcset=`${imgSrc(P[i],"m")} 800w, ${imgSrc(P[i])} 1400w`; m.src=imgSrc(P[i],"m"); m.alt=altOf(b,i); document.getElementById("g-blur").src=imgSrc(P[i],1);
     document.getElementById("g-count").textContent=`${i+1} / ${P.length}`;
     document.querySelectorAll("#g-strip button").forEach((t,k)=>{ if(k===i){t.setAttribute("aria-current","true"); t.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});} else t.removeAttribute("aria-current"); }); };
   document.getElementById("g-prev").onclick=()=>show(i-1);

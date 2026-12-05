@@ -1,5 +1,5 @@
 """Enquadramento automático das fotos da galeria (2026-11-13).
-O quadro da galeria tem tamanho fixo (7:6 no computador, 4:5 no celular) e a foto o preenche cortando o que sobra.
+O quadro da galeria tem tamanho fixo (4:3 no computador e no celular desde 2026-12-05; antes 7:6 e 4:5) e a foto o preenche cortando o que sobra.
 Centralizado, uma foto em pé de corpo inteiro perdia os pés. Aqui, na publicação, um detector de pessoas
 (o mesmo modelo de /login/lancha.tflite, MediaPipe) acha as pessoas de cada foto e escolhe o corte que as mostra inteiras,
 mexendo o mínimo possível a partir do centro. Pessoa que não cabe inteira no quadro: fica a cabeça e o máximo do corpo.
@@ -22,7 +22,7 @@ LIMITE = 0.8  # foto sem nada detectado: corte que mostra menos que isto da foto
 PASTA, FOTOS = ARGS[0], ARGS[1:]
 PERMITIDO = "https://sqoperylsqcbcjpcrlnp.supabase.co/storage/v1/object/public/lanchas/"
 MODELO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "login", "lancha.tflite")
-QUADROS = (7 / 6, 3 / 4)  # quadro mais estreito de .gallery .main.tall (computador 7:6, celular 3:4); desde 2026-12-05 o quadro segue a foto (quadro() no index.html) e só foto mais alta que isso corta
+QUADROS = (4 / 3, 4 / 3)  # mesmo aspect-ratio de .gallery .main.tall no computador e no celular (desde 2026-12-05 quadro deitado, como o card da página inicial)
 
 
 def abre(f):
