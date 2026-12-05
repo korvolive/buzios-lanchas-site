@@ -3282,17 +3282,20 @@ const mercLi = r => `<li><a${r.fonte?` href="${esc(r.fonte)}" target="_blank" re
 /* 05/12/2026 (Rodrigo: comparar também alta e Réveillon): só quando o site do concorrente publica */
 const mercTemp = r => { const a=[]; if(r.preco4_alta||r.preco7_alta) a.push(`alta${r.periodo_alta?" ("+esc(r.periodo_alta)+")":""}: ${r.preco4_alta?brl(r.preco4_alta):"—"} / ${r.preco7_alta?brl(r.preco7_alta):"—"}`); if((r.preco4_reveillon||r.preco7_reveillon) && (r.preco4_reveillon!==r.preco4_alta || r.preco7_reveillon!==r.preco7_alta)) a.push(`Réveillon: ${r.preco4_reveillon?brl(r.preco4_reveillon):"—"} / ${r.preco7_reveillon?brl(r.preco7_reveillon):"—"}`); return a.length?`<li class="mt"><span>↳ ${a.join(" · ")}</span></li>`:""; };
 function mercHTML(){
+  /* 05/12/2026 (Rodrigo abriu a Miss Bardot e viu lanchas que não são ela): o card mostra em destaque só a MESMA lancha anunciada por outras agências.
+     Outras lanchas de tamanho parecido ficam fechadas num botão próprio, "não são esta lancha", e só entram as que tiveram as fotos conferidas (conferido_em). */
   const d=boatRow(S.cur)?.dados; if(!Array.isArray(S.merc) || !d || isEscB(S.cur)) return "";
   const pe=+d.pes||0, ca=+d.capacidade||0, base=S.merc.filter(r=>r.ativo!==false);
   const mesma=base.filter(r=>r.lancha===S.cur);
-  const rs=base.filter(r=>!r.lancha && (r.pessoas==null || !ca || Math.abs(r.pessoas-ca)<=3) && (r.pes==null || !pe || Math.abs(r.pes-pe)<=4) && (r.pes!=null || r.pessoas!=null)).sort((a,b)=>(a.preco4??1e9)-(b.preco4??1e9));
-  if(!rs.length && !mesma.length) return `<details class="merc"><summary>📊 Mercado: nenhuma lancha parecida cadastrada</summary></details>`;
-  const p4=rs.map(r=>r.preco4).filter(v=>v>0), p7=rs.map(r=>r.preco7).filter(v=>v>0), nos=S.prices||{}, vi=[...rs,...mesma].map(r=>r.visto_em).sort()[0];
-  const m4=mesma.map(r=>r.preco4).filter(v=>v>0), a4=rs.map(r=>r.preco4_alta).filter(v=>v>0), rv=x=>x?brl(x):"—";
-  return `<details class="merc" data-mo="a_merc"${S.mnOpen?.a_merc?" open":""}><summary>📊 Mercado (${rs.length}): 4h ${mercFaixa(p4)} · 7h ${mercFaixa(p7)}${a4.length?` · alta 4h ${mercFaixa(a4)}`:""}${mesma.length?` · mesma lancha em outra agência: 4h ${mercFaixa(m4)}`:""}</summary>
-    ${mesma.length?`<small style="margin-top:6px">Esta mesma lancha anunciada por outras agências:</small><ul>${mesma.map(mercLi).join("")}</ul>`:""}
-    ${rs.length?`${mesma.length?`<small style="margin-top:6px">Outras lanchas parecidas (concorrentes):</small>`:""}<ul>${rs.map(mercLi).join("")}</ul>`:""}
-    <small>Nossa hoje (4h / 7h): baixa ${rv(nos.baixa)} / ${rv(nos.baixa7)} · média ${rv(nos.media)} / ${rv(nos.media7)} · alta ${rv(nos.alta)} / ${rv(nos.alta7)}. Valores 4h / 7h; "+" = anunciado como "a partir de"; ↳ = preço de alta ou Réveillon que o próprio concorrente publica (a maioria só diz "sob consulta"); ✓ = fotos do anúncio conferidas com as nossas. Concorrentes são outras lanchas de tamanho parecido (até 4 pés e 3 pessoas de diferença), não esta lancha. Lanchas nossas revendidas por outras agências aparecem só na própria lancha. Visto em ${vi?vi.split("-").reverse().join("/"):"—"}.</small></details>`;
+  const rs=base.filter(r=>!r.lancha && r.conferido_em && (r.pessoas==null || !ca || Math.abs(r.pessoas-ca)<=3) && (r.pes==null || !pe || Math.abs(r.pes-pe)<=4) && (r.pes!=null || r.pessoas!=null)).sort((a,b)=>(a.preco4??1e9)-(b.preco4??1e9));
+  const nos=S.prices||{}, rv=x=>x?brl(x):"—", vi=[...rs,...mesma].map(r=>r.visto_em).sort().reverse()[0];
+  const m4=mesma.map(r=>r.preco4).filter(v=>v>0), m7=mesma.map(r=>r.preco7).filter(v=>v>0);
+  const p4=rs.map(r=>r.preco4).filter(v=>v>0), p7=rs.map(r=>r.preco7).filter(v=>v>0);
+  const outras = rs.length ? `<details class="merc" data-mo="a_merc2"${S.mnOpen?.a_merc2?" open":""} style="margin:8px 0 2px"><summary style="font-weight:500;font-size:12.5px">Outras lanchas parecidas, NÃO são esta lancha (${rs.length}): 4h ${mercFaixa(p4)} · 7h ${mercFaixa(p7)}</summary><ul>${rs.map(mercLi).join("")}</ul><small>Outras embarcações de tamanho parecido (até 4 pés e 3 pessoas de diferença), com fotos conferidas. Servem só de referência de preço.</small></details>` : "";
+  return `<details class="merc" data-mo="a_merc"${S.mnOpen?.a_merc?" open":""}><summary>📊 Mercado: ${mesma.length ? `esta lancha em outra agência: 4h ${mercFaixa(m4)}${m7.length?` · 7h ${mercFaixa(m7)}`:""}` : `nenhuma agência anuncia esta lancha${rs.length?` · ${rs.length} parecidas`:""}`}</summary>
+    ${mesma.length?`<small style="margin-top:6px">Esta mesma lancha anunciada por outras agências (fotos conferidas):</small><ul>${mesma.map(mercLi).join("")}</ul>`:`<small style="margin-top:6px">Não achamos esta lancha anunciada por outra agência.</small>`}
+    ${outras}
+    <small>Nossa hoje (4h / 7h): baixa ${rv(nos.baixa)} / ${rv(nos.baixa7)} · média ${rv(nos.media)} / ${rv(nos.media7)} · alta ${rv(nos.alta)} / ${rv(nos.alta7)}. "+" = anunciado como "a partir de"; ↳ = preço de alta ou Réveillon que o próprio anúncio publica (a maioria só diz "sob consulta"). Visto em ${vi?vi.split("-").reverse().join("/"):"—"}.</small></details>`;
 }
 function pricesHTML(){ prRender=true; try{ return pricesBody(); } finally{ prRender=false; } }
 function pricesBody(){
