@@ -725,8 +725,8 @@ h1,h2,h3{line-height:1.15}
 .hero h1{font-size:clamp(42px,7.4vw,84px);line-height:.96;letter-spacing:-.035em;max-width:11ch}
 .hero .hero-lead{font-size:clamp(18px,1.4vw + 12px,22px);line-height:1.4;max-width:34ch;opacity:.92}
 .hero-text{gap:20px}
-.hero-rev{background:none;border:0;padding:0;font-size:15px;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:5px}
-.hero-rev:hover{text-decoration-color:currentColor}
+.hero-rev{background:none;border:0;padding:0;font-size:15px;text-decoration:none} /* sem a linha embaixo (Rodrigo 2026-12-05) */
+.hero-rev:hover{opacity:.85}
 .hero-text .guar{background:rgba(0,0,0,.32);border:0;border-radius:14px}
 .trust{background:rgba(234,244,246,.07);border:0;border-radius:20px}
 .trust li{border-top:0;padding:10px 0}
@@ -761,7 +761,7 @@ h1,h2,h3{line-height:1.15}
 .barra .bwa:active{transform:scale(.95)}
 @media (max-width:600px){
   .hero-text{justify-items:start;text-align:left;gap:16px}
-  .hero-rev{justify-self:start}
+  .hero-rev{justify-self:center} /* no celular o selo fica no meio (Rodrigo 2026-12-05) */
   .hero h1{margin-inline:0;font-size:clamp(44px,13vw,56px);max-width:none}
   .hero .hero-lead{font-size:18px;line-height:1.4}
   .trust{text-align:left}
