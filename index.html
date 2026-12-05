@@ -444,7 +444,7 @@ a[data-gsi]{position:relative;overflow:hidden}.gsio{position:absolute;inset:0;op
 .lead-dlg .lok{color:#1f7a4d;font-size:14px;font-weight:600;margin:0 0 12px}
 .lead-dlg .lby{display:flex;gap:6px;margin:0 0 12px}.lead-dlg .lby button{flex:1;padding:9px 8px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;background:transparent;color:var(--ink);font:500 14px/1.2 var(--body);cursor:pointer}
 .lead-dlg .lby button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-#grev-dlg .reviews{margin:12px 0 16px}#grev-dlg .btn{width:100%;justify-content:center}#grev-dlg .grev-from{margin:4px 0 0;font-size:13px;color:var(--muted)}
+#grev-dlg .reviews{margin:12px 0 16px}#grev-dlg .reviews q{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}#grev-dlg .reviews q.full{display:block}#grev-dlg .grev-nota{font-size:22px;color:var(--ink)}#grev-dlg .rev-head{flex-wrap:wrap}#grev-dlg .btn{width:100%;justify-content:center}#grev-dlg .grev-from{margin:4px 0 0;font-size:13px;color:var(--muted)}
 .lead-dlg .lsum{display:grid;gap:2px;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--sea) 8%,transparent);font-size:14px}.lead-dlg .lsum b{font-size:15px}
 .lead-dlg .lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 0}.lead-dlg .lrow .lacc{width:auto;margin:0;border:0;padding:6px 0}.lead-dlg .lrow a{font-size:14px;color:inherit}
 .lead-dlg .lx{position:absolute;top:10px;right:10px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer;padding:6px 10px}
@@ -1754,15 +1754,26 @@ function checkAppUpdate(){
 }
 /* selo do Google: abre as avaliações numa janelinha, sem sair do site (2026-10-24); o Google abre em outra aba */
 function openGRev(){
-  const revs = BOATS.find(x=>x.slug==="miss-bardot")?.reviews || [];
   let dl=document.getElementById("grev-dlg");
   if(!dl){ dl=document.createElement("dialog"); dl.id="grev-dlg"; dl.className="stop-dlg lead-dlg"; dl.setAttribute("aria-labelledby","grev-t"); document.body.appendChild(dl);
-    dl.onclick=e=>{ if(e.target===dl || e.target.closest(".lx")) dl.close(); }; }
-  dl.innerHTML=`<button type="button" class="lx" aria-label="${t("leadClose")}">✕</button><h3 id="grev-t">${t("reviewsTitle")}</h3>
-    <p class="rev-head"><span class="stars" aria-hidden="true">★★★★★</span>${t("heroRev")}</p><p class="grev-from">${t("gRevFrom")}</p>
-    <ul class="reviews">${revs.map(([n,d,q])=>`<li><span class="stars" aria-label="${t("stars5")}">★★★★★</span><q>${q}</q><small>${n} · ${new Date(d+"-15").toLocaleDateString(t("locale"),{month:"short",year:"numeric"})}</small></li>`).join("")}</ul>
-    ${document.documentElement.classList.contains("is-app") || /iphone|ipad|ipod|android/i.test(navigator.userAgent) ? "" /* no app e no celular o link sairia do site (abre o app do Google); só no computador (2026-10-24) */ : `<a class="btn" href="${GOOGLE_REVIEWS}" target="_blank" rel="noopener">${t("gRevAll")}</a>`}`;
-  dl.showModal();
+    dl.onclick=e=>{ if(e.target===dl || e.target.closest(".lx")) { dl.close(); return; } const q=e.target.closest("q"); if(q) q.classList.toggle("full"); }; }
+  /* janelinha do selo do topo (Rodrigo 2026-12-05): nota e total reais do Google, depoimentos mais recentes e o link para o Google em todo lugar (computador, celular e app) */
+  const draw = rows => {
+    const mes = d => d ? new Date(String(d).length===7 ? d+"-15T12:00" : String(d).slice(0,10)+"T12:00").toLocaleDateString(t("locale"),{month:"short",year:"numeric"}) : "";
+    const st = k => "★".repeat(k)+"☆".repeat(5-k);
+    let head = `<span class="stars" aria-hidden="true">★★★★★</span>${t("heroRev")}`, list;
+    if(rows.length){
+      const media = rows.reduce((a,x)=>a+(+x.nota||0),0)/rows.length, mtxt=(Math.round(media*10)/10).toFixed(1).replace(".", lang==="en"?".":",");
+      head = `<strong class="grev-nota">${mtxt}</strong><span class="stars" aria-hidden="true">${st(Math.round(media))}</span>${t(rows.length===1?"gRevCnt1":"gRevCnt",{n:rows.length})}`;
+      list = rows.filter(x=>x.texto).slice(0,12).map(x=>`<li><span class="stars" aria-label="${t("siteRevStars",{n:x.nota})}">${st(x.nota)}</span><q>${esc(x.texto)}</q><small>${esc(x.autor)}${x.data?" · "+mes(x.data):""}</small></li>`);
+    } else list = (BOATS.find(x=>x.slug==="miss-bardot")?.reviews || []).map(([n,d,q])=>`<li><span class="stars" aria-label="${t("stars5")}">★★★★★</span><q>${q}</q><small>${n} · ${mes(d)}</small></li>`);
+    dl.innerHTML=`<button type="button" class="lx" aria-label="${t("leadClose")}">✕</button><h3 id="grev-t">${t("reviewsTitle")}</h3>
+    <p class="rev-head">${head}</p><p class="grev-from">${t("gRevFrom")}</p>
+    <ul class="reviews">${list.join("")}</ul>
+    <a class="btn" href="${GOOGLE_REVIEWS}" target="_blank" rel="noopener">${t("gRevAll")}</a>`;
+  };
+  draw([]); dl.showModal();
+  fetchGRevs("miss-bardot").then(rows=>{ if(rows.length && dl.open) draw(rows); });
 }
 document.addEventListener("click", e => { const a=e.target.closest(".hero-rev,.pr-grev,.fx-g"); if(!a) return; e.preventDefault(); openGRev(); });
 const t = (k,vars={}) => (UI[lang][k] ?? UI.pt[k]).replace(/\{(\w+)\}/g,(m,v)=>vars[v] ?? m);
@@ -2277,9 +2288,13 @@ const esc = x => String(x??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;","
 /* avaliações do Google de cada lancha (2026-11-04): o Grok copia do perfil no Google e diz a lancha (tabela avaliacoes_google).
    Aparecem com o selo do Google, nunca como avaliação feita no site, e não entram nas estrelinhas da busca (regra do Google) */
 const GOOGLE_BL = "https://share.google/zCKATgMtWBwdo8w2F", gRevs = new Map(), gFold = x => String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+/* avaliações do Google de uma lancha, buscadas uma vez só (página da lancha e janelinha do selo do topo usam a mesma) */
+function fetchGRevs(slug){
+  const p = gRevs.get(slug) || fetch(SB_URL+"/rest/v1/avaliacoes_google?select=autor,nota,texto,data&lancha=eq."+encodeURIComponent(slug)+"&order=data.desc.nullslast&limit=2000", {headers:{apikey:AGENDA_KEY}}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+  gRevs.set(slug, p); return p;
+}
 function loadGRevs(b){
-  const p = gRevs.get(b.slug) || fetch(SB_URL+"/rest/v1/avaliacoes_google?select=autor,nota,texto,data&lancha=eq."+encodeURIComponent(b.slug)+"&order=data.desc.nullslast&limit=2000", {headers:{apikey:AGENDA_KEY}}).then(r=>r.ok?r.json():[]).catch(()=>[]);
-  gRevs.set(b.slug, p);
+  const p = fetchGRevs(b.slug);
   p.then(rows=>{ const box=document.getElementById("g-revs"); if(!box || route.slug!==b.slug || !rows.length) return;
     const st = k => "★".repeat(k)+"☆".repeat(5-k), mes = d => d ? new Date(d.length===7 ? d+"-15T12:00" : d+"T12:00").toLocaleDateString(t("locale"),{month:"short",year:"numeric"}) : "";
     /* um sistema só (2026-11-04): quando o Grok já lançou avaliações, a página mostra só elas (as do código ficam só até lá) */
@@ -3304,7 +3319,7 @@ document.addEventListener("click",e=>{ const x=e.target.closest("[data-cat]"); i
 addEventListener("hashchange",()=>{ const k=location.hash==="#escunas"?"escuna":location.hash==="#frota"?"lancha":null; if(k && k!==cat && !route.slug){ cat=k; render(false); } });
 /* faixa de confiança rolando logo abaixo do topo (repaginada 2026-11-16): nota do Google + o padrão das lanchas; para quando a pessoa toca */
 function faixaHTML(){
-  const its = [`<a class="fx-it fx-g" href="${GOOGLE_REVIEWS}" target="_blank" rel="noopener"><span class="fx-st" aria-hidden="true">★★★★★</span>${t("heroRev")}</a>`,
+  const its = [ /* a nota do Google saiu daqui: agora é o selo do topo (2026-12-05), para não repetir */
     ...(UI[lang].fx||UI.pt.fx).map(x=>`<span class="fx-it"><span class="fx-dot" aria-hidden="true"></span>${x}</span>`)]; /* itens que não se repetem no quadro de confiança (pedido 2026-11-16) */
   const h = its.join("");
   return `<div class="faixa" role="region" aria-label="${t("trustTitle")}"><div class="fx-tr">${h}<span class="fx-dup" aria-hidden="true">${h.replace(/<a /g,'<a tabindex="-1" ')}</span></div></div>`;
@@ -3332,9 +3347,9 @@ function home(){
   return `
   <section class="hero${CID?"":" hero-foto"}" id="inicio">
     <div class="wrap hero-grid"><div class="hero-text">
+      ${CID?"":`<a class="hero-rev" href="${GOOGLE_REVIEWS}" target="_blank" rel="noopener"><span aria-hidden="true">★★★★★</span> ${t("heroRev")}</a>` /* selo discreto no topo (Rodrigo 2026-12-05): toque abre a janelinha com os depoimentos e o link do Google */}
       <h1>${t("heroTitle")}</h1>
       <p class="hero-lead">${t("heroLead")}</p>
-      ${CID?`<a class="hero-rev" href="${GOOGLE_REVIEWS}" target="_blank" rel="noopener"><span aria-hidden="true">★★★★★</span> ${t("heroRev")}</a>`:""}
       <div class="ctas">${noWaBtns()?"":`<a class="btn wa-btn" href="${greenWa()}" target="_blank" rel="noopener">${WA_SVG}${t("waCtaB")}</a>`}${HERO_MEET?`<a class="btn" href="${pathFor(lang,"miss-bardot")}">${t("heroMeet")}</a>`:""}<a class="btn${HERO_MEET?" ghost":""}" href="${pathFor(lang)}#frota" data-scroll="frota">${t("heroAll")}</a></div>
       ${guarHTML(false)}
     </div>
