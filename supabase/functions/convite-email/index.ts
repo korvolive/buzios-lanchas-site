@@ -52,6 +52,12 @@ Deno.serve(async req => {
     const { data: c } = await db.from("convites").select("email, nome, resgatado_em").eq("bloqueio_id", b.id).maybeSingle();
     if (!c?.email || c.resgatado_em) return json({ status: "sem_email" });
     const { data: an } = await db.from("anotacoes").select("pessoas, embarque, hora_ini, hora_fim, telefone").eq("bloqueio_id", b.id).maybeSingle();
+    // cliente que já tem conta pelo WhatsApp (pelo número ou com este e-mail anotado): não cria outra conta pelo convite.
+    // O link do WhatsApp (?c=) liga o passeio na conta dele (caso Maria Joy Galles 2026-12-05, conta repetida).
+    const telD = String(an?.telefone || "").replace(/\D/g, "");
+    const jaConta = (telD.length >= 10 && ((await db.rpc("conta_do_celular", { t: telD })).data || []).some((x: { cliente: boolean }) => x.cliente))
+      || !!(await db.rpc("_uid_email_informado", { e: c.email })).data;
+    if (jaConta) return json({ status: "ja_tem_conta", email: c.email });
     // o e-mail vai no idioma do cliente, pelo DDI do WhatsApp dele, não no de quem cadastrou o passeio (Rodrigo, 2026-10-22)
     const cc = String(an?.telefone || "").match(/^\s*\+(\d{1,3})\b/)?.[1];
     if (cc) lang = cc === "55" ? "pt" : ES_DDI.includes(cc) ? "es" : "en";

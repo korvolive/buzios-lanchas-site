@@ -155,7 +155,7 @@ Deno.serve(async req => {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(c)) return json({ erro: "link" }, 400);
       const { data: r0, error: e0 } = await db.rpc("_convite_pagar", { p_codigo: c });
       if (e0) { console.error("convite_pagar", e0.message); return json({ erro: "falhou" }, 500); }
-      const r = r0 as { link?: string; erro?: string; precisa_conta?: boolean; nome?: string; tel?: string; wa?: string; email?: string };
+      const r = r0 as { link?: string; erro?: string; precisa_conta?: boolean; nome?: string; tel?: string; wa?: string; email?: string; reusar?: string };
       if (r.erro) return json({ erro: r.erro }, 400);
       if (r.link) return json({ ok: true, link: r.link });
       if (b.acao === "convite_info") {
@@ -176,11 +176,20 @@ Deno.serve(async req => {
       if (nome.length < 2) nome = "Cliente";
       const informado = String(r.email || "").trim().toLowerCase();
       const email = `wa${tl}${SEM}`;
-      const { data: nu, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true,
-        user_metadata: { lang: b.lang || "pt", full_name: nome, sem_email: true, ...(semSenha ? { sem_senha: true } : {}), ...(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(informado) ? { email_informado: informado } : {}) } });
+      const meta = { lang: b.lang || "pt", full_name: nome, sem_email: true, ...(semSenha ? { sem_senha: true } : {}), ...(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(informado) ? { email_informado: informado } : {}) };
+      // conta "esperando" do convite por e-mail (painel lançou com e-mail e o convite-email criou a conta, nunca usada):
+      // vira a conta do WhatsApp em vez de nascer uma segunda (caso Maria Joy Galles 2026-12-05). _convite_pagar só manda
+      // reusar conta sem login, sem e-mail confirmado, sem cadastro, sem pedido e fora da equipe.
+      const reusar = /^[0-9a-f-]{36}$/i.test(String(r.reusar || "")) ? String(r.reusar) : "";
+      const antes = reusar ? (await db.auth.admin.getUserById(reusar)).data?.user : null;
+      if (reusar && !antes) return json({ erro: "falhou" }, 400);
+      const { data: nu, error } = antes
+        ? await db.auth.admin.updateUserById(antes.id, { email, password: senha, email_confirm: true, user_metadata: { ...meta, convite: null } })
+        : await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: meta });
       if (error || !nu?.user) return json({ erro: erroConta(error) }, 400);
+      const desfaz = async () => { if (antes) await db.auth.admin.updateUserById(antes.id, { email: antes.email, email_confirm: false }); else await db.auth.admin.deleteUser(nu.user.id); };
       const { error: ce } = await db.from("clientes").insert({ user_id: nu.user.id, nome, whatsapp: r.wa || `+${tl.slice(0, 2)} ${tl.slice(2)}`, whatsapp_ok_em: new Date().toISOString(), pais: tl.startsWith("55") ? "BR" : null });
-      if (ce) { await db.auth.admin.deleteUser(nu.user.id); return json({ erro: ce.code === "23505" ? "ja_tem" : "falhou" }, 400); }
+      if (ce) { await desfaz(); return json({ erro: ce.code === "23505" ? "ja_tem" : "falhou" }, 400); }
       const { data: r1, error: e1 } = await db.rpc("_convite_pagar", { p_codigo: c, p_uid: nu.user.id });
       const link = (r1 as { link?: string } | null)?.link || "";
       if (e1 || !link) console.error("convite_pagar depois da conta", e1?.message, JSON.stringify(r1));
