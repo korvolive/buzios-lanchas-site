@@ -1,17 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-05)
 
 ## Corpus Check
-- 350 files · ~580,767 words
+- 351 files · ~581,343 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
 ## Summary
-- 2397 nodes · 4074 edges · 208 communities (105 shown, 103 thin omitted)
+- 2398 nodes · 4074 edges · 209 communities (105 shown, 104 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4054889f`
+- Built from commit: `06f04566`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -152,8 +152,8 @@
 1. `public.jetskis` - 36 edges
 2. `public.jetski_usos` - 30 edges
 3. `avisarDonos()` - 20 edges
-4. `public.origem_reserva()` - 19 edges
-5. `asaas()` - 19 edges
+4. `asaas()` - 19 edges
+5. `public.origem_reserva()` - 19 edges
 6. `public.adicionar_lancha_pre_reserva()` - 19 edges
 7. `public._ligar_passeio()` - 17 edges
 8. `public.dono_aprovacao_ver()` - 17 edges
@@ -167,15 +167,15 @@
   supabase/sql/2026-11-05_revisao-diaria.sql → supabase/sql/2026-11-04_avaliacoes-google-por-lancha.sql
 - `public.recusas_dono_cliente()` --reads_from--> `public.aprovacoes_dono`  [EXTRACTED]
   supabase/sql/2026-12-01_dono-recusa-bloqueia-lancha.sql → supabase/sql/2026-11-17_dono-aprova-pre-reserva.sql
-- `public.origem_reserva()` --reads_from--> `public.papeis_painel`  [EXTRACTED]
-  supabase/sql/2026-12-05_origem-nome-empresa.sql → supabase/sql/2026-10-30_papeis-operador-auditor.sql
-- `public.origem_reserva()` --reads_from--> `public.vendas_manuais`  [EXTRACTED]
-  supabase/sql/2026-12-05_origem-nome-empresa.sql → supabase/sql/2026-10-30_whatsapp-condicional-vendedor.sql
+- `public.salvar_pix()` --writes_to--> `public.avisos_seguranca`  [EXTRACTED]
+  supabase/sql/2026-11-22_revisao-diaria.sql → supabase/sql/2026-11-21_seguranca-saque.sql
+- `public._trocar_telefone_conta()` --writes_to--> `public.avisos_seguranca`  [EXTRACTED]
+  supabase/sql/2026-11-22_zzz-trocar-telefone-conta.sql → supabase/sql/2026-11-21_seguranca-saque.sql
 
 ## Import Cycles
 - None detected.
 
-## Communities (208 total, 103 thin omitted)
+## Communities (209 total, 104 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -598,21 +598,21 @@ Cohesion: 0.07
 Nodes (27): public._preco_vendedor(), public._desc_parceiro(), public.aprovacoes_dono, public.dono_aprovacao_ver(), public.dono_aprovar(), public.dono_recusar(), public.tg_jetski_cortesia_mesmo_dono(), donos_cortesia_jetski (+19 more)
 
 ## Knowledge Gaps
-- **103 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **104 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `vendedores`, `public`, `public.consultas`, `public.consultas`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.jetski_usos` connect `public.jetskis` to `public.bloqueios`, `public.donos`, `2026-11-15_jetski-pedido.sql`, `public`, `public.tg_anotacao_jetski_segura`?**
+- **Why does `public.origem_reserva()` connect `public.consultas` to `public.bloqueios`, `public.bloqueios`, `vendedores`, `public.donos`, `public`, `public.pagamentos_pp`?**
   _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.origem_reserva()` connect `public.consultas` to `public.bloqueios`, `public.bloqueios`, `vendedores`, `public.donos`, `public`, `public.pagamentos_pp`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `public.jetski_usos` connect `public.jetskis` to `public.bloqueios`, `public.donos`, `2026-11-15_jetski-pedido.sql`, `public`, `public.tg_anotacao_jetski_segura`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06825396825396825 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
