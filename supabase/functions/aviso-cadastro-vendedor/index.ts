@@ -3,7 +3,7 @@
 // Fila public.avisos_cadastro_vendedor (trigger em cliente_vendedor, arquivo 2026-12-05_aviso-cadastro-parceiro.sql).
 // Manda só para os administradores: push (app e iPhone) e e-mail. Nada vai ao cliente nem ao vendedor. Sem emoji.
 // POST {acao:"enviar"} com x-chave (resgate_config.chave): pg_net na hora e cron de 15 em 15 min se sobrou aviso.
-// POST {acao:"ver", id} com x-chave: devolve os textos de um aviso sem mandar nada (teste).
+// POST {acao:"ver", id} ou {acao:"ver", cliente, vendedor} com x-chave: devolve os textos sem mandar nada (teste).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -130,9 +130,14 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   try {
     if (b.acao === "enviar") return json(await enviar());
+    // teste sem mandar nada: {acao:"ver", id} de um aviso da fila, ou {acao:"ver", cliente, vendedor} (uuid) como se fosse agora
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (b.acao === "ver" && Number(b.id) > 0) {
       const { data: a } = await db.from("avisos_cadastro_vendedor").select("*").eq("id", Number(b.id)).maybeSingle();
       return a ? json(await montar(a)) : json({ erro: "id" }, 404);
+    }
+    if (b.acao === "ver" && UUID.test(String(b.cliente)) && UUID.test(String(b.vendedor))) {
+      return json(await montar({ cliente: b.cliente, vendedor: b.vendedor, criado_em: new Date().toISOString() }));
     }
     return json({ erro: "acao" }, 400);
   } catch (e) {

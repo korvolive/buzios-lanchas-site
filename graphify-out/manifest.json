@@ -3522,9 +3522,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/aviso-cadastro-vendedor/index.ts": {
-    "mtime": 1796508455.688462,
-    "seen": 1796508479.7037423,
-    "ast_hash": "9fc1513a245010092be096545e7cc93f",
+    "mtime": 1796508558.5257556,
+    "seen": 1796508606.0905967,
+    "ast_hash": "fade7ccb792e41dc5a4c812a583f66b1",
     "semantic_hash": ""
   }
 }
