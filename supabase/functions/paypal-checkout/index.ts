@@ -850,13 +850,8 @@ async function fechar(o: any, c: any, p: any, lancha: string, nome: string) {
     return json({ pago: true });
   }
   const ok = await confirmarSozinho(p.id);
-  // no chat de atendimento: confirmada, o notificar já escreve "reserva confirmada"; senão registra o pagamento
-  const cv = ok ? null : (await db.from("conversas").select("id").eq("tipo", "suporte").eq("cliente", p.cliente).maybeSingle()).data;
-  if (cv) {
-    const tx = `Pagamento do sinal recebido pelo PayPal: ${texto}. Agora a Búzios Lanchas confirma a sua reserva.`;
-    const { data: m } = await db.from("mensagens").insert({ conversa: cv.id, autor: null, texto: tx, sistema: "pago:" + texto, pedido: p.id }).select("id").maybeSingle();
-    if (m) await db.from("conversas").update({ ultima_em: agora, ultima_msg: tx.slice(0, 80), encerrada_em: null }).eq("id", cv.id);
-  }
+  // chat de atendimento sem aviso de sinal pago (Rodrigo 2026-12-05): o chat fica só para contato de verdade;
+  // o pagamento sai por e-mail, celular e WhatsApp
   await avisarAdmins(nome, texto, lancha, p.data, p.id, ok).catch(e => console.error(e));
   // repasse ao dono (Rodrigo 2026-10-25): o dinheiro do PayPal fica na Búzios; avisa na hora para mandar a parte do dono o quanto antes
   const { data: rp } = await db.from("pedidos").select("lancha, repasse_dono").eq("id", p.id).maybeSingle();

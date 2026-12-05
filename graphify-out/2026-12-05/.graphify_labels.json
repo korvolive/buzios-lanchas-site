@@ -206,6 +206,7 @@
   "204": "2026-11-30_comissao-vendedor-zero.sql",
   "205": "2026-11-28_gasto-meta-diario.sql",
   "206": "public.donos",
+  "207": "2026-12-05_referencia-mercado-temporada.sql",
   "209": "aviso-equipe/index.ts",
   "214": "public.pix_estatico"
 }
