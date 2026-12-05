@@ -54,7 +54,9 @@ Deno.serve(async req => {
     const linhas = [`Cliente: ${cli}`, `Data: ${dataBR(pd.data)}`, `Horário: ${horario}`, ...(info.pessoas ? [`Pessoas: ${info.pessoas}`] : []),
       `Valor pago: ${info.valor} por ${info.forma}`, ...(info.repasse ? [`Parte do dono: ${info.repasse}${info.sem_conta_dono ? " (fica no saldo dele até a conta no Asaas ser aprovada)" : ""}`] : []),
       ...(quem ? [`Quem trouxe: ${quem}`] : [])];
-    const assunto = `Sinal pago: ${lancha} · ${dataBR(pd.data)}${cli ? " · " + cli : ""}`;
+    // Rodrigo 2026-12-05: venda de parceiro/vendedor aparece já no assunto (lancha, data e quem vendeu), para ver se estão rendendo.
+    const venda = o?.tipo === "vendedor" || o?.tipo === "parceiro";
+    const assunto = `Sinal pago: ${lancha} · ${dataBR(pd.data)}${cli ? " · " + cli : ""}${venda && quem ? " · " + quem : ""}`;
     // 2026-11-14 (revisão de segurança, OK do Rodrigo): o e-mail sai uma vez só por pedido; repetir a chamada só devolve as informações.
     const ja = (await db.from("auditoria").select("id").eq("tabela", "pedidos").eq("operacao", "AVISO_SINAL_EMAIL").eq("registro", String(pd.id)).limit(1)).data;
     if (ja?.length) return json({ emails: 0, info, repetido: true });
@@ -66,7 +68,7 @@ Deno.serve(async req => {
       if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) continue;
       const meta = { ...(u.user_metadata || {}) };
       const primeiro = String(meta.nome || meta.full_name || "").trim().split(" ")[0];
-      const msg = { lang: "pt", oi: primeiro ? `Olá, ${primeiro}!` : "Olá!", texto: `Sinal pago: ${lancha}.`, linhas, nota: "A reserva já está confirmada e o cliente recebeu o recibo.", botao: "Abrir as reservas" };
+      const msg = { lang: "pt", oi: primeiro ? `Olá, ${primeiro}!` : "Olá!", texto: venda && quem ? `Sinal pago: ${lancha}. Venda: ${quem}.` : `Sinal pago: ${lancha}.`, linhas, nota: "A reserva já está confirmada e o cliente recebeu o recibo.", botao: "Abrir as reservas" };
       await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg, assunto } });
       const { error } = await db.auth.signInWithOtp({ email: u.email, options: { shouldCreateUser: false, emailRedirectTo: "https://www.lanchaembuzios.com.br/login/" } });
       await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: null, assunto: null } });
