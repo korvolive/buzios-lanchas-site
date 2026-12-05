@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "scripts/prerender.mjs": {
-    "mtime": 1796434278.2955756,
-    "seen": 1796434470.7338133,
-    "ast_hash": "77f849e4fe2ff9976d2a359faadaed4c",
+    "mtime": 1796436799.1987123,
+    "seen": 1796437105.289043,
+    "ast_hash": "3f0ce1916c23251b9f4032a2f1985ad5",
     "semantic_hash": ""
   },
   "supabase/functions/alerta-equipe/index.ts": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796434302.4281824,
-    "seen": 1796434470.7343802,
-    "ast_hash": "b9c9b0374e8bca99d5ef4fc853fbacb2",
+    "mtime": 1796436799.197744,
+    "seen": 1796437105.289433,
+    "ast_hash": "3aab0750388afbc166d123794db186e8",
     "semantic_hash": ""
   },
   "login/index.html": {
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "scripts/enquadrar.py": {
-    "mtime": 1796434312.7896414,
-    "seen": 1796434470.7337978,
-    "ast_hash": "9b2a074da8282d97da8ce45a73a0c895",
+    "mtime": 1796436799.199271,
+    "seen": 1796437105.2890277,
+    "ast_hash": "028a2b8cabdf7866229b9678d137c057",
     "semantic_hash": ""
   },
   "img/mb-15-t.jpg": {
@@ -3489,12 +3489,6 @@
     "mtime": 1796434083.185134,
     "seen": 1796434470.7343504,
     "ast_hash": "055fbaae62c091a2ce88e235e424e32a",
-    "semantic_hash": ""
-  },
-  "scripts/proporcao.py": {
-    "mtime": 1796434278.281146,
-    "seen": 1796434470.7338147,
-    "ast_hash": "deeab962cdfe1c977bed3503234b224b",
     "semantic_hash": ""
   }
 }
