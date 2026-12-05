@@ -3274,17 +3274,23 @@ const ferHead = () => `<div class="psh"><b>${t("pr_pico").split(" · ")[0]}</b><
 const ferSubH = k => `<div class="fsub"><div class="fsh"><b>${k==="pico" ? t("fer_sub") : t("pr_"+k).split(" · ")[0]}</b><small>${t("prm_"+k, carnV())}</small></div>`;
 /* admin: mesmo modelo enxuto do dono (Rodrigo 2026-11-14). A contagem "Vale em X de Y" é a salva; os chips mudam o texto na hora (afer) */
 const aFerChips = () => { const off=S.prices.sem_feriados||[], on=FERIADOS.filter(k=>ferProx(k).length); return `<details class="mferc" data-mo="a_ferc"${S.mnOpen?.a_ferc?" open":""}><summary>${t("ferN",{n:on.filter(k=>!off.includes(k)).length, m:on.length})}</summary>${ferChips(off, "data-afer", "")}</details>`; };
-/* referência de mercado (Rodrigo 2026-11-23): preços que os concorrentes anunciam para lanchas parecidas (pés ±4, pessoas ±3), para a Búzios não ficar mais cara. Só o administrador (tabela referencia_mercado, RLS) */
+/* referência de mercado (Rodrigo 2026-11-23): preços que os concorrentes anunciam para lanchas parecidas (pés ±4, pessoas ±3), para a Búzios não ficar mais cara. Só o administrador (tabela referencia_mercado, RLS).
+   05/12/2026 (Rodrigo: conferir por foto, não só por nome/tamanho): anúncio que é a MESMA embarcação de uma lancha nossa (coluna lancha) aparece só nela, em "Mesma lancha";
+   não entra como concorrente de outra (ex.: a Gratidão revendida não aparece na Gratidão XX). Anúncio que sumiu do site (ativo=false) fica de fora. ✓ = fotos conferidas. */
 const mercFaixa = a => a.length ? (Math.min(...a)===Math.max(...a) ? brl(a[0]) : brl(Math.min(...a))+" a "+brl(Math.max(...a))) : "—";
+const mercLi = r => `<li><a${r.fonte?` href="${esc(r.fonte)}" target="_blank" rel="noopener"`:""} title="${esc((r.obs||"")+(r.conferido_em?" · fotos conferidas em "+r.conferido_em.split("-").reverse().join("/"):" · fotos ainda não conferidas"))}">${r.conferido_em?"✓ ":""}${esc(r.operador)} · ${esc(r.descricao)}</a><b>${r.preco4?brl(r.preco4):"—"} / ${r.preco7?brl(r.preco7):"—"}${r.a_partir_de?" +":""}</b></li>`;
 function mercHTML(){
   const d=boatRow(S.cur)?.dados; if(!Array.isArray(S.merc) || !d || isEscB(S.cur)) return "";
-  const pe=+d.pes||0, ca=+d.capacidade||0; if(!pe && !ca) return "";
-  const rs=S.merc.filter(r=>(r.pessoas==null || !ca || Math.abs(r.pessoas-ca)<=3) && (r.pes==null || !pe || Math.abs(r.pes-pe)<=4) && (r.pes!=null || r.pessoas!=null)).sort((a,b)=>(a.preco4??1e9)-(b.preco4??1e9));
-  if(!rs.length) return `<details class="merc"><summary>📊 Mercado: nenhuma lancha parecida cadastrada</summary></details>`;
-  const p4=rs.map(r=>r.preco4).filter(v=>v>0), p7=rs.map(r=>r.preco7).filter(v=>v>0), nos=S.prices||{}, vi=rs.map(r=>r.visto_em).sort()[0];
-  return `<details class="merc" data-mo="a_merc"${S.mnOpen?.a_merc?" open":""}><summary>📊 Mercado (${rs.length}): 4h ${mercFaixa(p4)} · 7h ${mercFaixa(p7)}</summary>
-    <ul>${rs.map(r=>`<li><a${r.fonte?` href="${esc(r.fonte)}" target="_blank" rel="noopener"`:""} title="${esc(r.obs||"")}">${esc(r.operador)} · ${esc(r.descricao)}</a><b>${r.preco4?brl(r.preco4):"—"} / ${r.preco7?brl(r.preco7):"—"}${r.a_partir_de?" +":""}</b></li>`).join("")}</ul>
-    <small>Nossa 4h hoje: baixa ${nos.baixa?brl(nos.baixa):"—"} · média ${nos.media?brl(nos.media):"—"} · alta ${nos.alta?brl(nos.alta):"—"}. Valores 4h / 7h; "+" = anunciado como "a partir de". Concorrentes não mostram temporada (feriado e Réveillon sob consulta). Visto em ${vi?vi.split("-").reverse().join("/"):"—"}.</small></details>`;
+  const pe=+d.pes||0, ca=+d.capacidade||0, base=S.merc.filter(r=>r.ativo!==false);
+  const mesma=base.filter(r=>r.lancha===S.cur);
+  const rs=base.filter(r=>!r.lancha && (r.pessoas==null || !ca || Math.abs(r.pessoas-ca)<=3) && (r.pes==null || !pe || Math.abs(r.pes-pe)<=4) && (r.pes!=null || r.pessoas!=null)).sort((a,b)=>(a.preco4??1e9)-(b.preco4??1e9));
+  if(!rs.length && !mesma.length) return `<details class="merc"><summary>📊 Mercado: nenhuma lancha parecida cadastrada</summary></details>`;
+  const p4=rs.map(r=>r.preco4).filter(v=>v>0), p7=rs.map(r=>r.preco7).filter(v=>v>0), nos=S.prices||{}, vi=[...rs,...mesma].map(r=>r.visto_em).sort()[0];
+  const m4=mesma.map(r=>r.preco4).filter(v=>v>0);
+  return `<details class="merc" data-mo="a_merc"${S.mnOpen?.a_merc?" open":""}><summary>📊 Mercado (${rs.length}): 4h ${mercFaixa(p4)} · 7h ${mercFaixa(p7)}${mesma.length?` · mesma lancha em outra agência: 4h ${mercFaixa(m4)}`:""}</summary>
+    ${mesma.length?`<small style="margin-top:6px">Esta mesma lancha anunciada por outras agências:</small><ul>${mesma.map(mercLi).join("")}</ul>`:""}
+    ${rs.length?`${mesma.length?`<small style="margin-top:6px">Outras lanchas parecidas (concorrentes):</small>`:""}<ul>${rs.map(mercLi).join("")}</ul>`:""}
+    <small>Nossa 4h hoje: baixa ${nos.baixa?brl(nos.baixa):"—"} · média ${nos.media?brl(nos.media):"—"} · alta ${nos.alta?brl(nos.alta):"—"}. Valores 4h / 7h; "+" = anunciado como "a partir de"; ✓ = fotos do anúncio conferidas com as nossas. Concorrentes são outras lanchas de tamanho parecido (até 4 pés e 3 pessoas de diferença), não esta lancha. Lanchas nossas revendidas por outras agências aparecem só na própria lancha. Visto em ${vi?vi.split("-").reverse().join("/"):"—"}.</small></details>`;
 }
 function pricesHTML(){ prRender=true; try{ return pricesBody(); } finally{ prRender=false; } }
 function pricesBody(){
@@ -8289,7 +8295,7 @@ async function loadBlocks(){ loadWaSent(); loadCond(); loadVM(); /* quando o con
     db("rpc/lista_visualizadores",{method:"POST",body:{}}).then(v=>{ S.staff=v; }, ()=>{ S.staff=null; }).then(()=>{ if(my===loadSeq && S.tab==="lancha") bgView(); });
     if(S.admin) db(`precos?select=*&lancha=eq.${encodeURIComponent(l)}`).then(r=>{ S.no7=false; return r; }, e=>{ if(e.status!==400) throw e; S.no7=true; /* colunas de 7 horas ainda não criadas */ return db(`precos?select=baixa,media,alta,pico,reveillon&lancha=eq.${encodeURIComponent(l)}`); })
       .then(r=>{ S.prices=r[0]||{}; }, e=>{ S.prices = (e.status===404||e.status===400) ? false : null; }).then(()=>{ if(my===loadSeq && S.tab==="lancha") bgView(); });
-    if(S.admin && S.merc==null){ S.merc=undefined; db("referencia_mercado?select=operador,descricao,pes,pessoas,preco4,preco7,a_partir_de,obs,fonte,visto_em").then(r=>{ S.merc=r; }, ()=>{ S.merc=false; /* tabela ainda não criada */ }).then(()=>{ if(my===loadSeq && S.tab==="lancha") bgView(); }); }
+    if(S.admin && S.merc==null){ S.merc=undefined; db("referencia_mercado?select=operador,descricao,pes,pessoas,preco4,preco7,a_partir_de,obs,fonte,visto_em,lancha,conferido_em,ativo").catch(()=>db("referencia_mercado?select=operador,descricao,pes,pessoas,preco4,preco7,a_partir_de,obs,fonte,visto_em") /* colunas novas ainda não publicadas */).then(r=>{ S.merc=r; }, ()=>{ S.merc=false; /* tabela ainda não criada */ }).then(()=>{ if(my===loadSeq && S.tab==="lancha") bgView(); }); }
     S.neto=null; if(S.admin) db(`precos_neto?select=chave,neto,comissao,ref,taxa_pct&lancha=eq.${encodeURIComponent(l)}`).then(r=>{ S.hasTaxa=true; return r; }, e=>{ if(e.status!==400) throw e; S.hasTaxa=false; /* sem a coluna taxa_pct ainda */ return db(`precos_neto?select=chave,neto,comissao,ref&lancha=eq.${encodeURIComponent(l)}`); }).catch(e=>{ if(e.status!==400) throw e; return db(`precos_neto?select=chave,neto,comissao&lancha=eq.${encodeURIComponent(l)}`); /* sem a coluna ref ainda */ }).then(r=>{ S.neto=Object.fromEntries(r.map(x=>[x.chave,x])); S.hasRef=r.some(x=>"ref" in x); }, e=>{ S.neto=false; /* tabela ainda não criada: editor antigo */ }).then(()=>{ if(my===loadSeq && S.tab==="lancha") bgView(); });
     if(S.photosOf!==l || S.photos==="err"){ S.photos=null; S.pend=[]; } S.photosOf=l; /* mesma lancha: mantém as fotos na tela enquanto recarrega, sem voltar para "…" */
     loadPhotos(l).then(()=>{ if(l===S.cur && S.tab==="lancha" && view==="main"){ if(busyTyping()) phPaint(); bgView(); } }); /* pessoa digitando em outro card: as fotos aparecem mesmo assim, sem apagar o que ela digita (2026-11-15) */ /* desenha quando chegam, mesmo se outra recarga começou no meio (antes ficava preso em "…") (2026-11-14) */
