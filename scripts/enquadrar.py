@@ -22,7 +22,7 @@ LIMITE = 0.8  # foto sem nada detectado: corte que mostra menos que isto da foto
 PASTA, FOTOS = ARGS[0], ARGS[1:]
 PERMITIDO = "https://sqoperylsqcbcjpcrlnp.supabase.co/storage/v1/object/public/lanchas/"
 MODELO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "login", "lancha.tflite")
-QUADROS = (7 / 6, 4 / 5)  # mesmo aspect-ratio de .gallery .main.tall (computador) e do @media (max-width:880px) (celular)
+QUADROS = (7 / 6, 3 / 4)  # quadro mais estreito de .gallery .main.tall (computador 7:6, celular 3:4); desde 2026-12-05 o quadro segue a foto (quadro() no index.html) e só foto mais alta que isso corta
 
 
 def abre(f):

@@ -116,6 +116,15 @@ try {
   fs.writeFileSync(path.join(ROOT, "img/enquadramento.json"), JSON.stringify(E)); /* o editor de enquadramento do app parte do automático */
   console.log(`enquadramento: ${Object.keys(E).length} de ${fotos.length} fotos com corte ajustado`);
 } catch (e) { console.error("enquadramento: galeria centralizada:", e.message); }
+/* proporção de cada foto da galeria (2026-12-05): o quadro segue a foto, para ela aparecer inteira como no card da página inicial.
+   Se falhar, o site mede a foto quando ela carrega */
+try {
+  const fotos = await page.evaluate(() => [...new Set([...BOATS, ...[...HIDDEN.values()].map(x => x.b)].flatMap(b => (b.photos || []).map(p => p[0])).filter(Boolean))]).then(l => [...new Set(l.map(f => FC[f] || f))]);
+  const R = JSON.parse(execFileSync("python3", ["-I", path.join(ROOT, "scripts/proporcao.py"), path.join(ROOT, "img"), ...fotos], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], timeout: 300000 }));
+  if (!SOURCE.includes("const FOTO_R = {}; /*FOTO_R*/")) throw new Error("marcador FOTO_R não encontrado");
+  SOURCE = SOURCE.replace("const FOTO_R = {}; /*FOTO_R*/", () => `const FOTO_R = ${JSON.stringify(R).replace(/</g, "\\u003c")};`);
+  console.log(`proporção: ${Object.keys(R).length} de ${fotos.length} fotos medidas`);
+} catch (e) { console.error("proporção: o site mede as fotos ao carregar:", e.message); }
 for (const slug of [null, ...slugs]) for (const l of LANGS) await snap(l, slug);
 await browser.close();
 server.close();
