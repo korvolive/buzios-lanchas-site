@@ -1360,6 +1360,8 @@ function bindLang(){ const s=document.getElementById("lang"); if(s) s.onchange=(
 /* ===== conta só com WhatsApp (2026-10-23): e-mail opcional; liga com o segredo WA_ATIVO=1 no Supabase ===== */
 const SEMX = /@sem-email\.lanchaembuzios\.com\.br$/i; /* e-mail que não existe, só por dentro do login */
 const realEm = e => SEMX.test(e||"") ? "" : (e||"");
+/* Usuários: e-mail (o da conta ou o que o cliente deu no WhatsApp, email_inf) e WhatsApp juntos (Rodrigo 2026-12-05) */
+const uContato = u => [realEm(u.email)||u.email_inf||"", u.telefone||""].filter(Boolean).join(" · ");
 const semEmail = () => SEMX.test(ses?.user?.email||"");
 const emPend = () => !!(ses?.user?.user_metadata?.email_pendente && !ses?.user?.email_confirmed_at);
 const CW = SB+"/functions/v1/cadastro-whatsapp";
@@ -6391,9 +6393,9 @@ function usuariosHTML(){
     ${S.userF==="cli" ? clisCardHTML() : ""}
     ${(S.userF==="mar" ? [["mar_fixo",u=>u.fixo.length>0],["mar_free",u=>u.freelancer]] : [[null,()=>true]]).map(([g,gf])=>`<div class="ugrp">${g?`<h3 class="ugt">${t("ug_"+g)}</h3>`:""}<div class="ulist">${L.filter(gf).map(u=>{ const R=roleList(u);
       const wa=waOf(u.telefone||u.convTel||"");
-      return `<div class="uline" data-q="${esc(fold([u.nome||u.convNome,u.email,u.telefone||u.convTel].join(" ")))}" data-lid="${u.user_id}"><button type="button" class="urow" data-uid="${u.user_id}">${face(u.user_id,u.nome||u.convNome||u.email,"face lg")}
+      return `<div class="uline" data-q="${esc(fold([u.nome||u.convNome,u.email,u.email_inf,u.telefone||u.convTel].join(" ")))}" data-lid="${u.user_id}"><button type="button" class="urow" data-uid="${u.user_id}">${face(u.user_id,u.nome||u.convNome||u.email,"face lg")}
         <span class="ubody"><strong>${u.nome?esc(u.nome):u.convNome?`${esc(u.convNome)} <small class="muted">· ${t("convSent")}</small>`:`<em class="muted">${t("noName")}</em>`}${S.verIds?.has(u.user_id)?" "+vbadge(t("verUser")):""}${u.user_id===ses.user.id?` <small class="muted">(${t("you")})</small>`:""}</strong>
-        <small class="muted">${esc(realEm(u.email)||u.telefone||"")}</small>
+        <small class="muted">${esc(uContato(u))}</small>
         <span class="rtags">${S.bloq?.has(u.user_id)?`<span class="rtag r-bloq">${t("ubTag")}</span>`:""}${R.length ? R.map(roleTag).join("") : `<span class="rtag r-sem">${t("role_sem")}</span>`}</span></span><span class="car" aria-hidden="true">›</span></button>${wa?`<a class="uwa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="${t("userWa",{name:esc(u.nome||u.email)})}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${WA_PATH}"/></svg></a>`:""}</div>`; }).join("")}</div></div>`).join("")}
     <p class="muted uq0" hidden>${t("usersQNone")}</p>`;
 }
@@ -6438,7 +6440,7 @@ function openUser(uid, msg=""){
   sheet.innerHTML = `<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button>
     <div class="avbig">${face(uid,u.nome||u.convNome||u.email,"face xl")}</div>
     <h2 style="text-align:center;margin-bottom:2px">${u.nome?esc(u.nome):u.convNome?`${esc(u.convNome)} <small class="muted" style="font-size:13px;font-weight:500">· ${t("convSent")}</small>`:`<em class="muted">${t("noName")}</em>`}${S.verIds?.has(uid)?" "+vbadge(t("verUser")):""}${u.vendedor?vtag():""}</h2>
-    <p class="muted" style="margin:0 0 4px;text-align:center;word-break:break-all">${esc(realEm(u.email)||u.telefone||"")}</p>${u.google?`<p style="margin:0 0 6px;text-align:center"><span class="gtag"><b>G</b>${t("gAcc")}</span></p>`:""}
+    <p class="muted" style="margin:0 0 4px;text-align:center;word-break:break-all">${esc(uContato(u))}</p>${u.google?`<p style="margin:0 0 6px;text-align:center"><span class="gtag"><b>G</b>${t("gAcc")}</span></p>`:""}
     <p class="uverif" id="uverif" hidden></p>
     <p class="muted" style="margin:0 0 12px;text-align:center;font-size:13px">${t("userSince",{d:fmtD(u.criado_em)})}${u.ultimo_acesso?" · "+t("userLast",{d:fmtD(u.ultimo_acesso)}):""}${u.cliente?" · "+t(+u.passeios===1?"cliTrip1":"cliTripsN",{n:u.passeios}):""}</p>
     <div class="uav">${me ? `<button type="button" class="btn sec" id="umyf">📷 ${t("userPhoto")}</button>`
