@@ -28,6 +28,7 @@
   "29": "avaliacao/index.ts",
   "30": "central-auto/index.ts",
   "31": "aviso-cadastro-vendedor/index.ts",
+  "32": "public.cupons",
   "33": "public._pre_reserva_volta",
   "35": "steps",
   "36": "donos",
@@ -87,6 +88,7 @@
   "91": "marca.js",
   "92": "2026-11-16_convite-consulta-vencida.sql",
   "93": "public.pagamentos_pp",
+  "94": "public.relatorio_lucro",
   "95": "env",
   "96": "2026-11-16_teste-publicar-supabase.sql",
   "97": "aviso-aprovacao/index.ts",
@@ -140,6 +142,7 @@
   "149": "a1_preco_base_servidor",
   "150": "caixaPedido",
   "151": "2026-11-21_celular-sem-nono-digito.sql",
+  "152": "2026-11-15_jetski-pedido.sql",
   "153": "2026-11-19_paypal-excecao-por-pedido.sql",
   "154": "2026-11-16_consultas-site-fecham-sozinhas.sql",
   "156": "rastreio.js",
@@ -151,7 +154,6 @@
   "162": "2026-11-20_saque-buzios.sql",
   "163": "2026-11-22_zzzzz-horario-real-sem-sobreposicao.sql",
   "164": "2026-11-23_referencia-mercado-diretor.sql",
-  "166": "ref_npm_supabase",
   "168": "2026-11-20_limpa-pedido-cliente-colunas-novas.sql",
   "169": "conversoes-navegador.js",
   "170": "2026-10-31_seguranca-travas.sql",
@@ -189,5 +191,6 @@
   "205": "2026-11-28_gasto-meta-diario.sql",
   "206": "public.donos",
   "207": "2026-12-05_referencia-mercado-temporada.sql",
+  "210": "2026-11-05_socios-nome-completo-e-convites-pendentes.sql",
   "214": "public.pix_estatico"
 }
