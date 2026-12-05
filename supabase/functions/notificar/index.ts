@@ -933,16 +933,8 @@ Deno.serve(async req => {
         const recibo = !!pid && !!(await db.from("pagamentos_pp").select("pedido").eq("pedido", pid).maybeSingle()).data;
         emails.cliente = await mandarEmail(an.cliente_conta, "cliente", { ...p, donos, resto, recibo, nomes: { [an.cliente_conta]: c?.nome || an.cliente || "" } }).catch(e => (console.error(e), false));
       }
-      // no chat de atendimento do cliente: a Búzios Lanchas confirma e lembra o restante no embarque
-      if (an?.cliente_conta) {
-        const { data: ped } = await db.from("pedidos").select("id").eq("bloqueio_id", b.id).maybeSingle();
-        const { data: cv } = await db.from("conversas").select("id").eq("tipo", "suporte").eq("cliente", an.cliente_conta).maybeSingle();
-        if (cv && ped) { // só pedido do site (o sinal passou pela Búzios Lanchas)
-          const tx = `Pagamento do sinal confirmado: sua reserva na ${lancha} em ${dataBR(b.data)} está confirmada!` + (resto ? ` Na hora do embarque, você paga o restante (${resto}) direto ao responsável pela lancha.` : "") + (jt.jet ? ` O jetski (das ${jt.jet}) já está pago e o dono dele leva até a lancha.` : "");
-          const { data: m } = await db.from("mensagens").insert({ conversa: cv.id, autor: null, texto: tx, sistema: "ok:" + restoN, pedido: ped?.id || null }).select("id").maybeSingle();
-          if (m) await db.from("conversas").update({ ultima_em: new Date().toISOString(), ultima_msg: tx.slice(0, 80), encerrada_em: null }).eq("id", cv.id);
-        }
-      }
+      // "Pagamento do sinal confirmado" não vai mais para o chat de atendimento (Rodrigo 2026-12-05): ninguém usa o chat,
+      // o aviso só criava notificação à toa. O cliente já recebe a confirmação por e-mail (acima), celular e WhatsApp.
       return json({ enviados, emails });
     }
 

@@ -2804,6 +2804,9 @@
       "supabase_sql_2026_11_30_recusas_dono_para_vps_public_recusas_dono_cliente",
       "v"
     ],
+    "207": [
+      "supabase_sql_2026_12_05_referencia_mercado_temporada"
+    ],
     "209": [
       "supabase_functions_aviso_equipe_index",
       "supabase_functions_aviso_equipe_index_cors",
@@ -3025,6 +3028,7 @@
     "204": 1.0,
     "205": 1.0,
     "206": 0.07396870554765292,
+    "207": 1.0,
     "209": 0.4,
     "214": 1.0
   },
