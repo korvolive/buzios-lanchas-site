@@ -1,4 +1,4 @@
-# Graph Report - buzios-lanchas-site  (2026-12-05)
+# Graph Report - buzios-lanchas-site  (2026-12-06)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
