@@ -338,6 +338,7 @@ a[data-gsi]{position:relative;overflow:hidden}.gsio{position:absolute;inset:0;op
   .strip{max-width:100%;justify-self:stretch}
 }
 .gallery .main img.blur{display:none}
+@media (min-width:881px){.wrap-boat .boat{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}.gallery .main.tall{max-width:100%}} /* computador: coluna das fotos mais larga (quadro de preço mais estreito), galeria uns 12% maior sem cortar nada (dono 2026-12-05: "no computador tá pequeno também") */
 @media (max-width:600px){.gallery .main.tall{width:auto;max-width:none;justify-self:stretch;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px))) calc(-1*max(16px,env(safe-area-inset-right,0px)));border-radius:0}} /* celular: foto da galeria de ponta a ponta, uns 9% maior sem cortar nada (dono 2026-12-05: "ficou pequeno") */
 .gallery .main img.fit{position:absolute;inset:0;object-fit:cover;object-position:var(--gd,center);transform:scale(var(--zd,1));transform-origin:var(--gd,center)} /* galeria: quadro fixo; corte que mostra a lancha e as pessoas inteiras (FOTO_P, 2026-11-13/15); foto que não cabe usa a versão completada (FOTO_C) */
 .strip img{object-position:var(--gm,center)}
@@ -3477,7 +3478,7 @@ const escBoxHTML = b => `<h2>${t("escPriceT")}</h2><p class="pr-incl" style="mar
         <a class="btn wa-btn" id="esc-wa" href="${wa(t("waEsc",{boat:b.name}))}" target="_blank" rel="noopener">${WA_SVG}${t("escAsk")}</a>`;
 function boatPage(b){
   return `
-  <div class="wrap">
+  <div class="wrap wrap-boat">
     <div class="crumb"><a href="${pathFor(lang)}${isEsc(b)?"#escunas":"#frota"}">${t(isEsc(b)?"crumbEsc":"crumbFleet")}</a> / ${esc(b.name)}</div>
     <div class="boat">
       <div class="b-info">
