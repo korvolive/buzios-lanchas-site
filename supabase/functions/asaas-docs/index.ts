@@ -135,26 +135,30 @@ const OQUE: Record<string, Record<string, string>> = {
   es: { doc: "documento con foto", selfie: "selfie", ambos: "documento con foto y selfie" },
 };
 const MOTIVO: Record<string, Record<string, string>> = {
-  pt: { ilegivel: "a foto ficou sem nitidez e não deu para ler os dados", reflexo: "a foto ficou com reflexo e não deu para ler os dados", cortado: "o documento apareceu cortado ou incompleto (precisa aparecer inteiro)", selfie: "a selfie não ficou boa (rosto inteiro, sem óculos escuros nem boné, em lugar claro)", vencido: "o documento está vencido", titular: "o documento não é do titular do cadastro (em empresa, precisa ser do sócio administrador)", outro: "o Asaas não conseguiu conferir o que foi enviado" },
-  en: { ilegivel: "the photo was blurry and the details could not be read", reflexo: "the photo had glare and the details could not be read", cortado: "the document was cut off or incomplete (it must show entirely)", selfie: "the selfie was not clear (whole face, no sunglasses or cap, good light)", vencido: "the document is expired", titular: "the document is not from the account holder (for a company, it must be the managing partner)", outro: "Asaas could not verify what was sent" },
-  es: { ilegivel: "la foto salió borrosa y no se pudieron leer los datos", reflexo: "la foto tenía reflejo y no se pudieron leer los datos", cortado: "el documento salió cortado o incompleto (tiene que verse entero)", selfie: "la selfie no salió bien (cara entera, sin lentes de sol ni gorra, con buena luz)", vencido: "el documento está vencido", titular: "el documento no es del titular de la cuenta (en empresa, tiene que ser del socio administrador)", outro: "Asaas no pudo verificar lo que se envió" },
+  pt: { ilegivel: "a foto ficou sem nitidez e não deu para ler os dados", reflexo: "a foto ficou com reflexo e não deu para ler os dados", cortado: "o documento apareceu cortado ou incompleto (precisa aparecer inteiro)", selfie: "a selfie não ficou boa (rosto inteiro, sem óculos escuros nem boné, em lugar claro)", vencido: "o documento está vencido", titular: "o documento não é do titular do cadastro (em empresa, precisa ser do sócio administrador)", cnh_digital: "a CNH digital precisa ir completa, com o QR Code: baixe o PDF no app CNH do Brasil (gov.br) e envie o arquivo, não um print nem foto da tela", outro: "o Asaas não conseguiu conferir o que foi enviado" },
+  en: { ilegivel: "the photo was blurry and the details could not be read", reflexo: "the photo had glare and the details could not be read", cortado: "the document was cut off or incomplete (it must show entirely)", selfie: "the selfie was not clear (whole face, no sunglasses or cap, good light)", vencido: "the document is expired", titular: "the document is not from the account holder (for a company, it must be the managing partner)", cnh_digital: "the digital driver's license must be sent complete, with the QR code: download the PDF in the official app and send the file, not a screenshot", outro: "Asaas could not verify what was sent" },
+  es: { ilegivel: "la foto salió borrosa y no se pudieron leer los datos", reflexo: "la foto tenía reflejo y no se pudieron leer los datos", cortado: "el documento salió cortado o incompleto (tiene que verse entero)", selfie: "la selfie no salió bien (cara entera, sin lentes de sol ni gorra, con buena luz)", vencido: "el documento está vencido", titular: "el documento no es del titular de la cuenta (en empresa, tiene que ser del socio administrador)", cnh_digital: "la licencia digital tiene que ir completa, con el código QR: descarga el PDF en la app oficial y envía el archivo, no una captura de pantalla", outro: "Asaas no pudo verificar lo que se envió" },
 };
 // texto do Asaas sem quebra de linha nem espaço sobrando (o WhatsApp recusa parâmetro com \n ou 4 espaços), no máximo 160 letras
 const limpa = (s: unknown) => String(s ?? "").replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").replace(/[<>{}]/g, "").trim().slice(0, 160);
+// texto livre do Asaas: acaba numa frase inteira (nada de "Para obter o arquivo correto:" cortado no meio)
+const frase = (r0: string) => { if (r0.length <= 160) return r0.replace(/[:,;]\s*$/, "."); const r = r0.slice(0, 160); const i = Math.max(r.lastIndexOf(". "), r.lastIndexOf("! "), r.lastIndexOf("? ")); return i >= 40 ? r.slice(0, i + 1) : r.slice(0, 156).replace(/\s+\S*$/, "") + "..."; };
 function motivoRej(dc: any) {
   const rej = (dc?.data || []).filter((d: any) => d.status === "REJECTED");
   const tipos = new Set(rej.map((d: any) => d.type));
   const oque = tipos.has("IDENTIFICATION_SELFIE") && tipos.size === 1 ? "selfie" : tipos.has("IDENTIFICATION_SELFIE") ? "ambos" : "doc";
-  const r = limpa(dc?.rejectReasons);
+  const r = String(dc?.rejectReasons ?? "").replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").replace(/[<>{}]/g, "").trim().slice(0, 400);
   const n = r.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const motivo = /reflex|flash|brilho|glare/.test(n) ? "reflexo"
+  // CNH digital sem o QR Code (Alex/Ângela 06/12): o texto do Asaas é longo e saía cortado no meio; vira motivo próprio com a instrução
+  const motivo = /qr ?code|cnh digital|cnh-e|carteira digital/.test(n) ? "cnh_digital"
+    : /reflex|flash|brilho|glare/.test(n) ? "reflexo"
     : /ilegiv|legib|nitid|qualidade|borr|desfoc|escur|resoluc|blur|illegib|leitura/.test(n) ? "ilegivel"
     : /cortad|borda|incomplet|verso|inteir|parcial/.test(n) ? "cortado"
     : /vencid|validade|expirad/.test(n) ? "vencido"
     : /titular|socio|administrador|divergen|nao corresponde|terceiro|outra pessoa|nao pertence/.test(n) ? "titular"
     : /selfie|rosto|face|biometr|prova de vida/.test(n) ? "selfie"
     : oque === "selfie" ? "selfie" : "outro";
-  return { oque, motivo, motivo_txt: motivo === "outro" && r.length >= 6 ? r : "", rej };
+  return { oque, motivo, motivo_txt: motivo === "outro" && r.length >= 6 ? frase(r) : "", rej };
 }
 const motivoTexto = (l: string, m: { motivo: string; motivo_txt: string }) => m.motivo === "outro" && m.motivo_txt && l === "pt" ? m.motivo_txt : MOTIVO[l][m.motivo] || MOTIVO[l].outro;
 const PUSH_REJ: Record<string, (o: string, m: string) => { title: string; body: string }> = {
