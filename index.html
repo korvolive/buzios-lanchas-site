@@ -237,7 +237,7 @@ html.is-app #hdr-login{display:none}
 }
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;transition:transform .2s,border-color .2s}
 .card:hover{transform:translateY(-3px);border-color:var(--sea)}
-.card .ph{aspect-ratio:4/3}
+.card .ph{aspect-ratio:4/3;overflow:hidden} /* overflow: capa com zoom manual (2026-12-06) não passa do quadro */
 .card .body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
 .card h3{font-size:24px;font-weight:700}
 /* texto do card sempre com 3 linhas, para pés/pessoas e preço ficarem na mesma altura em todos */
@@ -3373,7 +3373,7 @@ function home(){
         <a class="card${b.featured?" feat":""}" data-boat="${b.slug}" data-o="${i}" href="${pathFor(lang,b.slug)}${q?"?"+q:""}">
           ${b.featured?`<span class="tag">${t("featured")}</span>`:b.example?`<span class="tag ex">${t("example")}</span>`:""}
           <span class="c-rw" data-rate="${b.slug}" hidden><span class="c-rate" role="button" tabindex="0" aria-expanded="false"></span><span class="c-rev"></span></span>
-          <div class="ph-wrap">${b.photos?`<div class="ph"><img src="${imgSrc(b.photos[0],"m")}" srcset="${imgSrc(b.photos[0],1)} 360w, ${imgSrc(b.photos[0],"m")} 800w" sizes="(max-width:700px) 92vw, 380px" alt="${altOf(b,0)}" style="object-position:${b.photos[0][2]||"center"}" loading="lazy"></div>`:ph(t("boatPhoto"))}<div class="c-head"><h3>${esc(b.name)}</h3>${specs(b)}</div></div>
+          <div class="ph-wrap">${b.photos?`<div class="ph"><img src="${imgSrc(b.photos[0],"m")}" srcset="${imgSrc(b.photos[0],1)} 360w, ${imgSrc(b.photos[0],"m")} 800w" sizes="(max-width:700px) 92vw, 380px" alt="${altOf(b,0)}" style="${capaSt(b.photos[0])}" loading="lazy"></div>`:ph(t("boatPhoto"))}<div class="c-head"><h3>${esc(b.name)}</h3>${specs(b)}</div></div>
           <div class="body">${isEsc(b)?"":`<p class="c-jet" data-jetc="${b.slug}" hidden></p>`}
             <ul class="c-items" data-items="${b.slug}">${cardItems(b)}</ul>
             <div class="price-from">${isEsc(b)?`<div class="pf-esc"><strong>${t("escCard")}</strong></div>`:`<div class="pf-v" data-pf="${b.slug}">${pfSemData(b)}</div>`}<span class="go">${t(isEsc(b)?"seeEsc":"seeBoat")}</span></div>
@@ -3417,7 +3417,16 @@ const okG = g => g && typeof g==="object" && typeof g.d==="string" && typeof g.m
 /* 2026-11-19 (pedido do dono: "isso tem que ser automático", só zoom e enquadramento mostrando o máximo da lancha):
    o ajuste manual salvo (g) não vale mais na galeria. Zoom acima de 1 só tirava informação (Spartana foto 2 ficou com 1,88x e
    a lancha saiu do quadro). O g continua guardado no banco, sem uso */
-const enq = p => { const e=FOTO_P[p[0]]; return e ? `--gd:${okPos(e[0])};--gm:${okPos(e[1])}` : ""; };
+/* 2026-12-06 (pedido do dono: "eu mesmo enquadro qualquer foto de qualquer lancha"): ajuste manual de volta, só pelo administrador
+   no painel (Fotos > tocar na foto). Campo novo e = {p:"X% Y%", z} no item da lista, um ajuste só porque o quadro é 4:3 no computador
+   e no celular. Vale só para aquela foto, no lugar do automático (FOTO_P); sem e, fica o automático. O g antigo (quadros 7:6 e 4:5)
+   continua ignorado. Zoom de 1 a 2,5: com object-fit cover e escala >= 1 a foto sempre preenche o quadro, nunca sobra faixa vazia */
+const okE = e => e && typeof e==="object" && !Array.isArray(e) && /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(e.p) ? {p:e.p, z:Math.min(okZ(e.z),2.5)} : null; /* só "X% Y%"; qualquer outra coisa fica no automático */
+const enqM = p => okE(p?.[3]);
+const enq = p => { const m=enqM(p); if(m) return `--gd:${m.p};--gm:${m.p};--zd:${m.z};--zm:${m.z}`;
+  const e=FOTO_P[p[0]]; return e ? `--gd:${okPos(e[0])};--gm:${okPos(e[1])}` : ""; };
+/* capa do card da página inicial (mesmo quadro 4:3): com ajuste manual usa o mesmo corte da galeria */
+const capaSt = p => { const m=FOTO_C[p[0]] ? null : enqM(p); /* foto trocada pela completa na galeria: o ajuste é da outra imagem */ return m ? `object-position:${m.p};transform:scale(${m.z});transform-origin:${m.p}` : `object-position:${okPos(p[2]||"center")}`; };
 const imgSrc = (p,thumb,jpg) => /^https?:/.test(p[0]) ? (thumb==="m"&&!jpg&&FOTO_M[p[0]] ? FOTO_M[p[0]] : p[0] + (thumb===1?"-t":"") + ".jpg") : "/img/"+p[0] + (thumb===1?"-t":thumb==="m"&&!jpg?"-m":"") + (jpg?".jpg":".webp");
 const absImg = p => /^https?:/.test(p[0]) ? imgSrc(p) : SITE+imgSrc(p,0,true);
 /* texto das fotos: o do app vale em português; em inglês e espanhol, e nas fotos sem texto, entra o do Claude (lanchas_ia) se houver */
@@ -3810,7 +3819,7 @@ Promise.all([fetch(AGENDA_URL.replace("bloqueios","fotos")+"?select=lancha,lista
   .then(([rows])=>{ let mudou=false;
     rows.forEach(r=>{ const b=BOATS.find(x=>x.slug===r.lancha); if(!b || !Array.isArray(r.lista) || !r.lista.length) return;
       /* só aceita foto do Storage do projeto (ou nome de arquivo local) e enquadramento simples: nada do banco vira código na página */
-      const P=r.lista.filter(x=>okFoto(x.f)).map(x=>{ const g=okG(x.g); return g ? [x.f, typeof x.a==="string"?x.a:"", okPos(x.p), g] : [x.f, typeof x.a==="string"?x.a:"", okPos(x.p)]; }); if(!P.length) return;
+      const P=r.lista.filter(x=>okFoto(x.f)).map(x=>{ const e=okE(x.e); return e ? [x.f, typeof x.a==="string"?x.a:"", okPos(x.p), e] : [x.f, typeof x.a==="string"?x.a:"", okPos(x.p)]; }); if(!P.length) return;
       if(JSON.stringify(P)!==JSON.stringify(b.photos)){ b.photos=P; mudou=true; } });
     if(mudou){ const y=scrollY; render(false); scrollTo(0,y); } })
   .catch(()=>{}).finally(()=>window.fotosDone=true);
