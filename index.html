@@ -975,7 +975,7 @@ html:not(.on-boat) .langs{background:var(--bg)}
 html:not(.on-boat) .langs button[aria-pressed="true"]{background:var(--sea-deep);color:#fff}
 /* cartões: foto maior, nome e tamanho por cima da foto */
 html:not(.on-boat) .ph-wrap{position:relative}
-html:not(.on-boat) .card .ph{aspect-ratio:1/1}
+html:not(.on-boat) .card .ph{aspect-ratio:4/3} /* computador: mesmo formato da galeria (4:3); no quadrado a foto deitada perdia a proa e a popa (Gratidão XX, 2026-12-06) */
 html:not(.on-boat) .ph-wrap .c-head{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:56px 16px 14px;background:linear-gradient(180deg,rgba(4,33,44,0),rgba(4,33,44,.8));justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:4px}
 html:not(.on-boat) .ph-wrap .c-head h3{color:#fff;font-size:26px;margin:0}
 html:not(.on-boat) .ph-wrap .specs,html:not(.on-boat) .ph-wrap .specs b{color:#fff}
