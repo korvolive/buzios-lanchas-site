@@ -9149,6 +9149,7 @@ function renderTrip(){
       if(consultaFor){ const cid=consultaFor.id; await RPC("apagar_consulta",{cid}).catch(()=>{}); S.cons=(S.cons||[]).filter(x=>x.id!==cid); S.reqCount=Math.max(0,(S.reqCount||1)-1); } /* aprovada: virou passeio, a consulta sai da lista */
       /* marinheiro escolhido (ou trocado) num passeio fechado: avisa ele no celular e por e-mail */
       if(nota.marinheiro && !isPending(nota) && (tripNew || nota.marinheiro!==n.marinheiro || isPending(n))) callFn({tipo:"marinheiro", id:row.id}).catch(()=>{});
+      if(S.admin && nota.ajudante_id && nota.ajudante_id!==n.ajudante_id) callFn({tipo:"ajudante", id:row.id}).catch(()=>{}); /* ajudante escalado: aviso no celular e por e-mail, sem nada do cliente (Rodrigo 2026-12-06) */
       if(pedidoFor){ await db(`pedidos?id=eq.${pedidoFor.id}`,{method:"PATCH",body:{status:"aprovado", bloqueio_id:row.id, lancha:nboat, data:nd, horario:nslot, pessoas:nota.pessoas, atualizado_em:new Date().toISOString()}});
         toast(t("approved",{boat:boatName(nboat)})); const ap=pedidoFor; callFn({tipo:"aprovado", id:row.id}).catch(()=>{}); fnPost("pedido-indisponivel",{pid:ap.id}); /* outros pedidos do mesmo horário: "Não fechado" e o cliente é avisado */ closeDay(); S.reqF="aprovado"; await loadBlocks();
         return notifyOwner(ap, {lancha:nboat, data:nd, horario:nslot}, nota); }

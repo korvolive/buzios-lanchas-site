@@ -5,6 +5,7 @@
 // POST { tipo: "fotos",    lancha: <slug> }  (o dono, depois de enviar fotos) avisa o administrador para aprovar
 // POST { tipo: "pedido",   id: <pedido> }    (o próprio cliente, uma vez) avisa o administrador (no celular e por e-mail)
 // POST { tipo: "marinheiro", id: <bloqueio> }  (administrador ou dono da lancha) avisa o marinheiro escolhido para pilotar (celular e e-mail)
+// POST { tipo: "ajudante", id: <bloqueio> }  (só o administrador) avisa o ajudante escalado no passeio (celular e e-mail; sem nada do cliente) (Rodrigo 2026-12-06)
 // POST { tipo: "recusou", id: <bloqueio> }  (o marinheiro que acabou de sair do passeio) avisa os donos da lancha e o administrador (celular e e-mail)
 // POST { tipo: "embarque", id: <bloqueio>, antes?: <local antigo> }  (administrador, dono ou marinheiro fixo) avisa o cliente com conta que o local de embarque mudou;
 //                       quando é o marinheiro fixo, avisa também o dono e o administrador (celular e e-mail)
@@ -125,6 +126,11 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     pt: p => ({ title: "Você vai pilotar", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.pt[p.horario] || p.horario}. Toque para ver o passeio.` }),
     en: p => ({ title: "You will drive", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.en[p.horario] || p.horario}. Tap to see the trip.` }),
     es: p => ({ title: "Vas a pilotar", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.es[p.horario] || p.horario}. Toca para ver el paseo.` }),
+  },
+  ajudante: {
+    pt: p => ({ title: "Você vai ajudar no passeio", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.pt[p.horario] || p.horario}. Toque para ver o passeio.` }),
+    en: p => ({ title: "You will crew a trip", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.en[p.horario] || p.horario}. Tap to see the trip.` }),
+    es: p => ({ title: "Vas a ayudar en el paseo", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.es[p.horario] || p.horario}. Toca para ver el paseo.` }),
   },
   fotos: {
     pt: p => ({ title: "Fotos novas para aprovar", body: `${p.lancha}: ${p.n} foto${p.n > 1 ? "s" : ""} esperando a sua aprovação. Toque para ver.` }),
@@ -378,6 +384,11 @@ const MAIL: Record<string, Record<string, (p: any) => any>> = {
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `You were chosen to drive ${p.lancha}.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make it, tell us in the app with \"I can't make it\".", botao: "See my trips" }),
     es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Te eligieron para pilotar ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dueño de la lancha: ${d}`)], nota: "Si no puedes ir, avisa en la app con \"No voy a poder ir\".", botao: "Ver mis paseos" }),
   },
+  ajud: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Você foi escalado como ajudante na ${p.lancha}.`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.marinheiro ? [`Marinheiro: ${p.marinheiro}`] : [])], nota: "Os seus passeios ficam no app, em Minha agenda.", botao: "Ver meus passeios" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `You were assigned as deckhand on ${p.lancha}.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.marinheiro ? [`Skipper: ${p.marinheiro}`] : [])], nota: "Your trips are in the app, under My schedule.", botao: "See my trips" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Te asignaron como ayudante en ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.marinheiro ? [`Marinero: ${p.marinheiro}`] : [])], nota: "Tus paseos están en la app, en Mi agenda.", botao: "Ver mis paseos" }),
+  },
   mar_conf: {
     pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `O passeio da ${p.lancha} está confirmado. Guarde o horário:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dono da lancha: ${d}`)], nota: "Se não puder ir, avise o dono da lancha na hora.", botao: "Abrir o app" }),
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `The ${p.lancha} tour is confirmed. Note the time:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make it, tell the boat owner right away.", botao: "Open the app" }),
@@ -497,6 +508,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   op_comprovante: { pt: p => `Comprovante do Lucas para conferir: ${p.lancha}${dd(p)}`, en: p => `Receipt from Lucas to check: ${p.lancha}${dd(p)}`, es: p => `Comprobante de Lucas para revisar: ${p.lancha}${dd(p)}` },
   op_alteracao: { pt: p => `Alteração do Lucas para aprovar: ${p.lancha}${dd(p)}`, en: p => `Change from Lucas to approve: ${p.lancha}${dd(p)}`, es: p => `Cambio de Lucas para aprobar: ${p.lancha}${dd(p)}` },
   mar: { pt: p => `Você vai pilotar: ${p.lancha}${dd(p)}`, en: p => `You will skipper: ${p.lancha}${dd(p)}`, es: p => `Vas a pilotar: ${p.lancha}${dd(p)}` },
+  ajud: { pt: p => `Você vai ajudar: ${p.lancha}${dd(p)}`, en: p => `You will crew: ${p.lancha}${dd(p)}`, es: p => `Vas a ayudar: ${p.lancha}${dd(p)}` },
   mar_conf: { pt: p => `Passeio confirmado: ${p.lancha}${dd(p)}`, en: p => `Tour confirmed: ${p.lancha}${dd(p)}`, es: p => `Paseo confirmado: ${p.lancha}${dd(p)}` },
   mar_alt: { pt: p => `Passeio mudou: ${p.lancha}${dd(p)}`, en: p => `Tour changed: ${p.lancha}${dd(p)}`, es: p => `El paseo cambió: ${p.lancha}${dd(p)}` },
   mar_vespera: { pt: p => `Amanhã tem passeio: ${p.lancha}${dd(p)}`, en: p => `Tour tomorrow: ${p.lancha}${dd(p)}`, es: p => `Mañana hay paseo: ${p.lancha}${dd(p)}` },
@@ -517,7 +529,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   avisarCli: { pt: p => `Avise o cliente: passeio em breve na ${p.lancha}`, en: p => `Remind the client: tour soon on ${p.lancha}`, es: p => `Avisa al cliente: paseo pronto en ${p.lancha}` },
   cliente: { pt: p => `Reserva confirmada: ${p.lancha}${dd(p)}`, en: p => `Booking confirmed: ${p.lancha}${dd(p)}`, es: p => `Reserva confirmada: ${p.lancha}${dd(p)}` },
 };
-async function mandarEmail(userId: string, tipo: "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio", p: any) {
+async function mandarEmail(userId: string, tipo: "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "ajud", p: any) {
   const { data } = await db.auth.admin.getUserById(userId);
   const u = data?.user;
   if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) return false; // conta só com WhatsApp: sem e-mail de verdade
@@ -694,7 +706,7 @@ async function donoInicios() {
 async function marAvisos() {
   const agora = new Date(Date.now() - 3 * 3600 * 1000), hoje = agora.toISOString().slice(0, 10), hora = agora.getUTCHours() + agora.getUTCMinutes() / 60;
   const amanha = new Date(agora.getTime() + 864e5).toISOString().slice(0, 10), ate = new Date(agora.getTime() + 120 * 864e5).toISOString().slice(0, 10);
-  const { data: bs, error } = await db.from("bloqueios").select("id, lancha, data, horario, revenda, anotacoes(cliente, pessoas, embarque, hora_ini, hora_fim, valor, sinal, marinheiro), realizados(aconteceu)").gte("data", hoje).lte("data", ate);
+  const { data: bs, error } = await db.from("bloqueios").select("id, lancha, data, horario, revenda, anotacoes(cliente, pessoas, embarque, hora_ini, hora_fim, valor, sinal, marinheiro, ajudante_id), realizados(aconteceu)").gte("data", hoje).lte("data", ate);
   if (error) { console.error("mar_avisos", error.message); return 0; }
   const um = (x: any) => Array.isArray(x) ? x[0] : x;
   const vale = (bs || []).filter(b => { const a = um(b.anotacoes);
@@ -714,7 +726,7 @@ async function marAvisos() {
   let n = 0;
   for (const b of vale) {
     const a = um(b.anotacoes), donosL = (ds || []).filter(d => d.lancha === b.lancha).map(d => d.user_id);
-    const alvo = [...new Set([a.marinheiro, ...(fx || []).filter(m => m.lancha === b.lancha).map(m => m.user_id)].filter(Boolean))]
+    const alvo = [...new Set([a.marinheiro, a.ajudante_id, ...(fx || []).filter(m => m.lancha === b.lancha).map(m => m.user_id)].filter(Boolean))]
       .filter(u => !donosL.includes(u) && !adms.has(u));
     if (!alvo.length) continue;
     const ass = [b.data, b.horario, a.hora_ini || "", a.hora_fim || "", a.embarque || ""].join("|");
@@ -739,10 +751,11 @@ async function marAvisos() {
       const lancha = nomesL.get(b.lancha) || b.lancha;
       const { data: pd } = await db.from("perfis").select("user_id, nome, telefone").in("user_id", donosL.concat(["00000000-0000-0000-0000-000000000000"]));
       const donos = (pd || []).filter(x => x.nome).map(x => x.nome + (x.telefone ? ` · WhatsApp ${x.telefone}` : ""));
-      const nome = (fx || []).find(m => m.user_id === u)?.nome || (await db.from("freelancers").select("nome").eq("user_id", u).maybeSingle()).data?.nome || "";
+      const soAjud = u === a.ajudante_id && u !== a.marinheiro && !fixoDe(u); // ajudante (Rodrigo 2026-12-06): mesmos lembretes, sem cliente nem contato do dono
+      const nome = (fx || []).find(m => m.user_id === u)?.nome || (await db.from("freelancers").select("nome").eq("user_id", u).maybeSingle()).data?.nome || (soAjud ? (await db.from("ajudantes").select("nome").eq("user_id", u).eq("lancha", b.lancha).maybeSingle()).data?.nome : "") || "";
       for (const t of manda) {
         n += await enviar([u], t, { id: b.id, lancha, data: b.data, hor: { pt: horario(b, a, "pt"), en: horario(b, a, "en"), es: horario(b, a, "es") }, embarque: a.embarque || "", pessoas: a.pessoas || "" }, "/login/").catch(e => (console.error("mar push", e), 0));
-        await mandarEmail(u, t as any, { b, a, lancha, data: dataBR(b.data), embarque: a.embarque || "", pessoas: a.pessoas ? String(a.pessoas) : "", cliente: fixoDe(u) || a.marinheiro === u ? a.cliente || "" : "", donos, nomes: { [u]: nome } }).catch(e => console.error("mar email", e));
+        await mandarEmail(u, t as any, { b, a, lancha, data: dataBR(b.data), embarque: a.embarque || "", pessoas: a.pessoas ? String(a.pessoas) : "", cliente: !soAjud && (fixoDe(u) || a.marinheiro === u) ? a.cliente || "" : "", donos: soAjud ? [] : donos, nomes: { [u]: nome } }).catch(e => console.error("mar email", e));
       }
     }
   }
@@ -957,6 +970,24 @@ Deno.serve(async req => {
       const donos = (ps || []).filter(x => x.user_id !== m && x.nome).map(x => x.nome + (x.telefone ? ` · WhatsApp ${x.telefone}` : ""));
       const fixo = !!(await db.from("marinheiros").select("user_id").eq("user_id", m).eq("lancha", b.lancha).maybeSingle()).data;
       const email = await mandarEmail(m, "mar", { b, a: an, lancha, data: dataBR(b.data), pessoas: an?.pessoas ? String(an.pessoas) : "", embarque: an?.embarque || "", cliente: fixo ? an?.cliente || "" : "", donos, nomes: { [m]: nome } }).catch(e => (console.error(e), false));
+      return json({ enviados, email });
+    }
+
+    if (tipo === "ajudante") {
+      // ajudante escalado pelo administrador: só o passeio, nada do cliente (Rodrigo 2026-12-06)
+      if (!admin) return json({ erro: "só o administrador" }, 403);
+      const { data: b } = await db.from("bloqueios").select("id, lancha, data, horario").eq("id", id).maybeSingle();
+      if (!b) return json({ erro: "passeio não encontrado" }, 404);
+      const { data: an } = await db.from("anotacoes").select("ajudante_id, marinheiro, pessoas, embarque, hora_ini, hora_fim").eq("bloqueio_id", b.id).maybeSingle();
+      const aj = an?.ajudante_id;
+      if (!aj || aj === uid) return json({ enviados: 0 });
+      const lancha = await nomeLancha(b.lancha);
+      const enviados = await enviar([aj], "ajudante", { ...b, lancha }, "/login/");
+      const nome = (await db.from("ajudantes").select("nome").eq("user_id", aj).eq("lancha", b.lancha).maybeSingle()).data?.nome
+        || (await db.from("perfis").select("nome").eq("user_id", aj).maybeSingle()).data?.nome || "";
+      const mar = an?.marinheiro ? (await db.from("marinheiros").select("nome").eq("user_id", an.marinheiro).eq("lancha", b.lancha).maybeSingle()).data?.nome
+        || (await db.from("freelancers").select("nome").eq("user_id", an.marinheiro).maybeSingle()).data?.nome || "" : "";
+      const email = await mandarEmail(aj, "ajud", { b, a: an, lancha, data: dataBR(b.data), pessoas: an?.pessoas ? String(an.pessoas) : "", embarque: an?.embarque || "", marinheiro: mar, nomes: { [aj]: nome } }).catch(e => (console.error(e), false));
       return json({ enviados, email });
     }
 
