@@ -8972,9 +8972,11 @@ function renderTrip(){
       const v=(await RPC("vendedor_do_cliente",{tel:d}).catch(()=>[]))?.[0]; if(my!==seq) return; if(!v){ vdc.hidden=true; return; }
       if(!S.avPr) S.avPr=await db("precos?select=*").catch(()=>[]);
       const pr=(S.avPr||[]).find(x=>x.lancha===nboat), base = pr && nd && nslot ? valorNaData(pr, nd, hSlot(nslot), valOpts(pr)) : 0;
-      const cli = base ? (v.parceiro && v.primeiro ? base : Math.round(base*(1+(+v.pct||0)/100)/10)*10) : 0; /* parceiro: 1º passeio paga a tabela (2026-11-02) */ if(my!==seq) return;
+      /* desconto pelo QR ligado, 1º passeio (2026-12-06, mesma conta do banco desde 2026-11-16): tabela - desconto + comissão; antes mostrava só a tabela. 0% de comissão vale 0 (antes virava 5%) */
+      const pct=Math.min(Math.max(+v.pct||0,0),10), d1=v.parceiro && v.primeiro ? Math.min(Math.max(+((await db("vendedores?select=desc_pct&codigo=eq."+encodeURIComponent(v.codigo)).catch(()=>[]))?.[0]?.desc_pct)||0,0),10) : 0;
+      const com1=Math.round(base*pct/100), cli = base ? (v.parceiro && v.primeiro ? base-Math.round(base*d1/100)+com1 : Math.round(base*(1+pct/100)/10)*10) : 0; if(my!==seq) return;
       S.vdcBase = base || null;
-      vdc.innerHTML = `💼 ${t("vdcV",{n:esc(v.empresa||v.nome)})}<br><small>${cli ? t("vdcVal",{v:brl(cli),c:brl(v.parceiro && v.primeiro ? Math.round(base*(+v.pct||5)/100) : cli-base)}) : t("vdcNoVal")}</small>${cli?` <button type="button" class="link" id="vdcuse">${t("vdcUse")}</button>`:""}`;
+      vdc.innerHTML = `💼 ${t("vdcV",{n:esc(v.empresa||v.nome)})}<br><small>${cli ? t("vdcVal",{v:brl(cli),c:brl(v.parceiro && v.primeiro ? com1 : cli-base)}) : t("vdcNoVal")}</small>${cli?` <button type="button" class="link" id="vdcuse">${t("vdcUse")}</button>`:""}`;
       vdc.hidden=false; const u=document.getElementById("vdcuse"); if(u) u.onclick=()=>{ const vi=document.getElementById("n-valor"); if(vi){ vi.value=cli; vi.dispatchEvent(new Event("input",{bubbles:true})); } }; };
     S.vdcChk=()=>{ clearTimeout(tmr); return chk(); };
     const later=()=>{ clearTimeout(tmr); tmr=setTimeout(chk,600); };
