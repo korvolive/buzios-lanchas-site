@@ -96,8 +96,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/asaas/index.ts": {
-    "mtime": 1796593072.4074838,
-    "seen": 1796593086.4453468,
+    "mtime": 1796593792.8314135,
+    "seen": 1796593843.1657012,
     "ast_hash": "4ce7c4c45d8d4b5e2a73f039c626b1d4",
     "semantic_hash": ""
   },
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1796592839.220584,
-    "seen": 1796593086.4465675,
-    "ast_hash": "a686d326be03d863cde4726965d6a6d2",
+    "mtime": 1796593824.4714148,
+    "seen": 1796593843.166364,
+    "ast_hash": "ad7c84873fac4920c98e890b0484a6cd",
     "semantic_hash": ""
   },
   "pagar/index.html": {
@@ -1854,9 +1854,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/asaas-docs/index.ts": {
-    "mtime": 1796593072.4074838,
-    "seen": 1796593086.4453316,
-    "ast_hash": "9bdda15006f827ec1e09ae8240d89f6c",
+    "mtime": 1796593803.4061363,
+    "seen": 1796593843.1656914,
+    "ast_hash": "9417f065c526958c40dd5350391f94b4",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_passeio-bloqueado-em-manutencao.sql": {
@@ -2508,9 +2508,9 @@
     "semantic_hash": ""
   },
   "documento/index.html": {
-    "mtime": 1796592839.0627205,
-    "seen": 1796593086.4465544,
-    "ast_hash": "179b4787a3d2df93027cede01423b1d1",
+    "mtime": 1796593824.4507613,
+    "seen": 1796593843.1663551,
+    "ast_hash": "a05bb595b30748fda725bd381c5a0fc6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_repasse-pendente-pronto-so-com-dinheiro-caido.sql": {
