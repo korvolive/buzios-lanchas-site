@@ -9,7 +9,7 @@
 //    Fora da janela de 24 h do cliente, sai o modelo reserva_indisponivel (Utilidade) e a resposta do cliente volta para o Lucas.
 //  - Se o administrador já tiver aprovado ou recusado, a página só mostra isso.
 // Modos:
-//  POST {} com x-chave (pg_cron a cada minuto): manda o aviso aos donos das pré-reservas novas, das 7h às 22h de Brasília.
+//  POST {} com x-chave (pg_cron a cada minuto): manda o aviso aos donos das pré-reservas novas a qualquer hora (Rodrigo 06/12).
 //  POST {acao:"ver"|"aprovar"|"recusar", t}: a página /aprovar/ (o token é a única credencial; validado no servidor).
 //  POST {teste:"modelos"} com x-chave: situação dos modelos (só leitura).
 // resgate_config.dono_aprov_ativo liga/desliga o envio aos donos. Sem nomes de pessoas da empresa e sem emoji nos textos.
@@ -195,21 +195,23 @@ const nomeLancha = async (slug: string) => (await db.from("lanchas").select("nom
 // ---------- aviso aos donos (cron) ----------
 async function avisarDonos(cfg: any) {
   const agora = Date.now(), br = new Date(agora - 3 * 3600e3), hBR = br.getUTCHours(), hoje = br.toISOString().slice(0, 10);
-  if (hBR < 7 || hBR >= 22) return { fora_do_horario: true };
+  // Rodrigo 06/12 (Angela, pré-reserva da noite só chegou ao dono às 7h): aviso ao DONO sai a qualquer hora, dono quer ganhar
+  // dinheiro. De madrugada só fica parado o que fala com o CLIENTE (link automático e "seguimos aguardando") e o lembrete do prazo.
+  const noite = hBR < 7 || hBR >= 22;
   // modelos cadastrados antes do primeiro pedido, para a Meta já ter aprovado quando precisar (confere 1 vez a cada 24 h)
   if (velho(cfg.dono_modelo_em) || velho(cfg.indisp_modelo_em) || velho(cfg.fim_modelo_em)) {
     const k = await d360Key();
     if (k) await criarModelos(k, await modelos(k), cfg).catch(e => console.error("criar modelos", e));
   }
   const fim = await avisarResolvidas().catch(e => (console.error("resolvidas", e), -1));
-  await linkReservaAuto().catch(e => console.error("link auto", e));
+  if (!noite) await linkReservaAuto().catch(e => console.error("link auto", e));
   const { data: todas } = await db.from("lanchas").select("slug, nome, reserva_auto, dados");
   const L = new Map((todas || []).map(l => [l.slug, l]));
   const CONF = new Set((todas || []).filter(confirmaDono).map(l => l.slug));
   // Prazo do dono vale para TODA lancha em que o dono aprova (sem reserva automática), em Búzios também (Rodrigo 22/11, viagem):
   // lembrete ao dono + aviso à equipe; sem resposta, o cliente recebe "seguimos aguardando" + até 2 opções livres. Nada espera o Rodrigo.
   const PRZ = new Set((todas || []).filter(l => !l.reserva_auto || confirmaDono(l)).map(l => l.slug));
-  const prazos = PRZ.size ? await prazosDono(PRZ, L).catch(e => (console.error("prazos", e), -1)) : 0;
+  const prazos = PRZ.size && !noite ? await prazosDono(PRZ, L).catch(e => (console.error("prazos", e), -1)) : 0;
   const COLS = "id, lancha, data, horario, hora_ini, hora_fim, pessoas, telefone, neto_garantido, grupo, criado_em, criado_por";
   const { data: cs0, error } = await db.from("consultas").select(COLS)
     .not("criado_por", "is", null).is("recusada_em", null).is("virou_pedido_em", null).is("grupo", null)
@@ -326,7 +328,7 @@ function confirmaDono(l: any) {
 }
 // Dono sem resposta: lembrete em 30 min (15 se o passeio é hoje), com aviso à equipe. Mais 30 min (15) sem resposta: o cliente
 // recebe UMA mensagem gentil (seguimos aguardando + até 2 opções parecidas para consultar) e a equipe é avisada. O pedido continua
-// valendo: se o dono aprovar depois, segue para o pagamento normalmente. Só roda das 7h às 22h (o cron sai antes fora disso).
+// valendo: se o dono aprovar depois, segue para o pagamento normalmente. Só roda das 7h às 22h; aviso enviado de madrugada conta o prazo a partir das 7h.
 const PRAZO_MIN = (hoje: boolean) => hoje ? 15 : 30;
 // deno-lint-ignore no-explicit-any
 async function prazosDono(CONF: Set<string>, L: Map<string, any>) {
@@ -339,7 +341,8 @@ async function prazosDono(CONF: Set<string>, L: Map<string, any>) {
   const feitos = new Set<string>();
   for (const a of rs || []) {
     const min = PRAZO_MIN(a.data === hoje) * 60e3;
-    const base = a.lembrete_em ? Date.parse(a.lembrete_em) : Date.parse(a.enviado_em);
+    // aviso que saiu de madrugada: o prazo do dono só começa a contar às 7h (ele estava dormindo)
+    const base = Math.max(a.lembrete_em ? Date.parse(a.lembrete_em) : Date.parse(a.enviado_em), Date.parse(`${hoje}T10:00:00Z`));
     if (agora - base < min) continue;
     const v = (await db.rpc("dono_aprovacao_ver", { tok: a.token })).data;
     if (v?.estado !== "pendente") continue;
