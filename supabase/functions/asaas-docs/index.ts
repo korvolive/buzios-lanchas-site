@@ -3,7 +3,7 @@
 // POST { user_id, link: true } -> o mesmo + url: link do Asaas para a pessoa enviar o documento e a selfie (só administrador ou robô),
 //   para o administrador mandar direto quando a página do Asaas travar no aparelho dela (2026-11-16)
 // POST { lembrar: true } (robô, 1 vez por dia) -> push para quem ainda não enviou o documento e a selfie, até concluir (recusado: aviso próprio abaixo)
-// POST { rejeitados: true, simular? } (robô, 10 em 10 min e webhook) -> documento recusado: push + WhatsApp com o motivo e o link, UMA vez por recusa (sem lembrete diário)
+// POST { rejeitados: true, simular?, aprovadas? } (robô, 10 em 10 min e webhook; aprovadas = confere também as já aprovadas, que o robô faz 1x/hora) -> documento recusado: push + WhatsApp com o motivo e o link, UMA vez por recusa (sem lembrete diário)
 // POST { acao: "reenvio", t } (página /documento/, sem login) -> situação e link novo do Asaas da pessoa dona do token
 // POST { todos: true } -> { contas: [{ user_id, nome, ...situação }] }              (todas as contas ainda não aprovadas)
 // Quem pode: administrador logado (tabela admins) ou o robô (x-chave = resgate_config.chave). Só leitura no Asaas.
@@ -203,16 +203,31 @@ async function modeloRej(key: string, cfg: any) {
   return ok;
 }
 const janela = () => { const h = (new Date().getUTCHours() + 21) % 24; return h >= 8 && h < 21; }; // Brasília, sem horário de verão
-async function avisarRejeitados(simular: boolean) {
+async function avisarRejeitados(simular: boolean, todasAprovadas = false) {
   const { data: cfg } = await db.from("resgate_config").select("docrej_ativo, docrej_modelo_em").eq("id", 1).maybeSingle();
-  const { data: cs0 } = await db.from("asaas_contas").select("user_id, nome, rejeicao_chave, rejeicao_motivo, rejeicao_em, rejeicao_proximo, rejeicao_avisos, reenvio_token").is("aprovada_em", null).limit(30);
-  const cs = await semDispensados(cs0 || []); // comissão 0% sem nada a receber: sem aviso de documento recusado (Rodrigo 2026-11-30)
+  const COLS = "user_id, nome, rejeicao_chave, rejeicao_motivo, rejeicao_em, rejeicao_proximo, rejeicao_avisos, reenvio_token";
+  const { data: cs0 } = await db.from("asaas_contas").select(COLS).is("aprovada_em", null).limit(60);
+  // conta já aprovada também pode ser reprovada depois (Alex/Ângela 06/12: o Asaas recusou documento e selfie depois de aprovar
+  // e passou a recusar toda transferência para ele, mas aprovada_em continuava preenchido e ninguém via). Uma vez por hora
+  // (rodada dos minutos 0-9) confere também as aprovadas; a que deixou de estar APPROVED perde o aprovada_em e entra no fluxo normal.
+  const reconf = todasAprovadas || new Date().getUTCMinutes() < 10; // aviso de recusa do Asaas (webhook) confere na hora
+  const { data: ap0 } = reconf ? await db.from("asaas_contas").select(COLS).not("aprovada_em", "is", null).not("wallet_id", "is", null).limit(200) : { data: [] as any[] };
+  const aprovadas = new Set((ap0 || []).map((c: any) => c.user_id));
+  const cs = await semDispensados([...(cs0 || []), ...(ap0 || [])]); // comissão 0% sem nada a receber: sem aviso de documento recusado (Rodrigo 2026-11-30)
   const out: any[] = [];
   let key = "", modelos: string[] | null = null;
   for (const c of cs || []) {
     const bruto: { dc?: any } = {};
     const s: any = await situacao(c.user_id, false, bruto);
     if (s.sem_chave || !bruto.dc?.data) continue; // o Asaas não respondeu: não mexe em nada
+    if (aprovadas.has(c.user_id)) {
+      if (!s.geral || s.geral === "APPROVED") continue; // continua aprovada (ou o Asaas não disse): nada a fazer
+      // voltou para análise/recusa no Asaas: tira o aprovada_em (repasse automático e "Transferir Saldo" esperam; quando o Asaas
+      // aprovar de novo, situacao() e o robô de 10 em 10 min marcam outra vez)
+      if (!simular) await db.from("asaas_contas").update({ aprovada_em: null }).eq("user_id", c.user_id);
+      out.push({ user_id: c.user_id, estado: "desaprovada", geral: s.geral });
+      console.log("conta voltou para análise no Asaas", c.user_id, s.geral);
+    }
     const m = motivoRej(bruto.dc);
     if (s.geral === "APPROVED" || !m.rej.length) {
       // reenviou (em análise) ou aprovou: para os lembretes
@@ -322,7 +337,7 @@ Deno.serve(async (req) => {
         await db.from("resgate_config").update({ docrej_modelo_em: null }).eq("id", 1);
         return json({ aprovados: await modeloRej(key, {}), modelos: situacaoModelos });
       }
-      return json(await avisarRejeitados(b.simular === true));
+      return json(await avisarRejeitados(b.simular === true, b.aprovadas === true));
     }
     if (b.lembrar === true) {
       if (!ch) return json({ erro: "acesso" }, 403); // só o robô

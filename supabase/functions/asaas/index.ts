@@ -1320,7 +1320,7 @@ Deno.serve(async req => {
       if (/DOCUMENT_REJECTED|GENERAL_APPROVAL_REJECTED/.test(String(b.event))) {
         const ch = (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data?.chave;
         // em segundo plano: o Asaas recebe o "ok" na hora
-        const p = ch ? fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/asaas-docs", { method: "POST", headers: { "content-type": "application/json", "x-chave": ch }, body: JSON.stringify({ rejeitados: true }) }).catch(e => console.error("rejeitados webhook", e)) : null;
+        const p = ch ? fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/asaas-docs", { method: "POST", headers: { "content-type": "application/json", "x-chave": ch }, body: JSON.stringify({ rejeitados: true, aprovadas: true }) }).catch(e => console.error("rejeitados webhook", e)) : null;
         // deno-lint-ignore no-explicit-any
         if (p) { const er = (globalThis as any).EdgeRuntime; if (er?.waitUntil) er.waitUntil(p); else await p; }
       }
