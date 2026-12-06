@@ -297,11 +297,30 @@ async function cliente(uid: string, cpfNovo: string, semDoc = false) {
 }
 
 // ok: a reserva já entrou na agenda sozinha; senão (data ocupada nesse meio tempo) o administrador resolve
-const PUSH: Record<string, (n: string, v: string, l: string, d: string, ok: boolean) => { title: string; body: string }> = {
-  pt: (n, v, l, d, ok) => ok ? { title: "Passeio reservado ✅", body: `${n} pagou ${v} pelo site. ${l}, ${d}: a reserva já está confirmada na agenda.` } : { title: "Sinal pago, mas a data está ocupada ⚠️", body: `${n} pagou ${v} (${l}, ${d}), mas a lancha já tinha outro passeio. Toque para resolver.` },
-  en: (n, v, l, d, ok) => ok ? { title: "Tour booked ✅", body: `${n} paid ${v} on the site. ${l}, ${d}: the booking is already confirmed in the calendar.` } : { title: "Deposit paid, but the date is taken ⚠️", body: `${n} paid ${v} (${l}, ${d}), but the boat already had another tour. Tap to sort it out.` },
-  es: (n, v, l, d, ok) => ok ? { title: "Paseo reservado ✅", body: `${n} pagó ${v} en el sitio. ${l}, ${d}: la reserva ya está confirmada en la agenda.` } : { title: "Seña pagada, pero la fecha está ocupada ⚠️", body: `${n} pagó ${v} (${l}, ${d}), pero la lancha ya tenía otro paseo. Toca para resolverlo.` },
+// f: forma de pagamento e se foi sinal ou valor total (Rodrigo 2026-12-06: "chegou a notificação, já sei o método que foi pago")
+const PUSH: Record<string, (n: string, v: string, l: string, d: string, ok: boolean, f: string) => { title: string; body: string }> = {
+  pt: (n, v, l, d, ok, f) => ok ? { title: "Passeio reservado ✅", body: `${n} pagou ${v} pelo site, ${f}. ${l}, ${d}: a reserva já está confirmada na agenda.` } : { title: "Sinal pago, mas a data está ocupada ⚠️", body: `${n} pagou ${v} ${f} (${l}, ${d}), mas a lancha já tinha outro passeio. Toque para resolver.` },
+  en: (n, v, l, d, ok, f) => ok ? { title: "Tour booked ✅", body: `${n} paid ${v} on the site, ${f}. ${l}, ${d}: the booking is already confirmed in the calendar.` } : { title: "Deposit paid, but the date is taken ⚠️", body: `${n} paid ${v} ${f} (${l}, ${d}), but the boat already had another tour. Tap to sort it out.` },
+  es: (n, v, l, d, ok, f) => ok ? { title: "Paseo reservado ✅", body: `${n} pagó ${v} en el sitio, ${f}. ${l}, ${d}: la reserva ya está confirmada en la agenda.` } : { title: "Seña pagada, pero la fecha está ocupada ⚠️", body: `${n} pagó ${v} ${f} (${l}, ${d}), pero la lancha ya tenía otro paseo. Toca para resolverlo.` },
 };
+// forma (pix | cartao | paypal, n parcelas) + sinal ou valor total; r: quanto falta receber no embarque (null: não dá para saber, não diz)
+const FORMA: Record<string, (m: string, n: number, r: number | null) => string> = {
+  pt: (m, n, r) => `${m === "pix" ? "no Pix" : m === "paypal" ? "pelo PayPal" : n > 1 ? `no cartão em ${n}x` : "no cartão"}${r == null ? "" : r > 0.005 ? ` (sinal; faltam ${brl(r)} no embarque)` : " (valor total)"}`,
+  en: (m, n, r) => `${m === "pix" ? "by Pix" : m === "paypal" ? "with PayPal" : n > 1 ? `by card in ${n} installments` : "by card"}${r == null ? "" : r > 0.005 ? ` (deposit; ${brl(r)} due at boarding)` : " (full amount)"}`,
+  es: (m, n, r) => `${m === "pix" ? "por Pix" : m === "paypal" ? "con PayPal" : n > 1 ? `con tarjeta en ${n} cuotas` : "con tarjeta"}${r == null ? "" : r > 0.005 ? ` (seña; faltan ${brl(r)} en el embarque)` : " (valor total)"}`,
+};
+// quanto falta receber no embarque: anotação da reserva (valor e sinal), senão o pedido (preço e sinal)
+async function restoPedido(pid: number): Promise<number | null> {
+  try {
+    const { data: p } = await db.from("pedidos").select("bloqueio_id, preco_cliente, sinal_valor").eq("id", pid).maybeSingle();
+    if (!p) return null;
+    const a = p.bloqueio_id ? (await db.from("anotacoes").select("valor, sinal").eq("bloqueio_id", p.bloqueio_id).maybeSingle()).data : null;
+    const aV = +(a?.valor || 0), aS = +(a?.sinal || 0);
+    const total = aV > 0 ? aV : +p.preco_cliente || 0, sinal = aS > 0 ? aS : +p.sinal_valor || 0;
+    if (!(total > 0) || !(sinal > 0)) return null;
+    return Math.max(0, Math.round((total - sinal) * 100) / 100);
+  } catch (e) { console.error("restoPedido", e); return null; }
+}
 // confirma a reserva sozinha e manda os mesmos avisos do botão Aprovar (dono, cliente, chat, outros pedidos do horário)
 async function confirmarSozinho(pid: number) {
   const { data, error } = await db.rpc("confirmar_pago", { pid });
@@ -397,8 +416,9 @@ async function origem(q: Record<string, number>) {
   catch (e) { console.error("origem", e); return null; }
 }
 const comQuem = (m: { title: string; body: string }, o: any, l: string) => { const t = quemTxt(o, l); return t ? { ...m, body: `${m.body} ${QUEM_ROT[l]}: ${t}.` } : m; };
-async function avisarAdmins(nome: string, valor: string, lancha: string, dia: string, pid: number, ok: boolean) {
+async function avisarAdmins(nome: string, valor: string, lancha: string, dia: string, pid: number, ok: boolean, metodo: string, np: number) {
   const o = await origem({ p_pedido: pid });
+  const r = await restoPedido(pid);
   const { data: k } = await db.from("push_config").select("publica, privada").eq("id", 1).maybeSingle();
   if (!k) return;
   webpush.setVapidDetails("mailto:" + await contato(), k.publica, k.privada);
@@ -406,7 +426,7 @@ async function avisarAdmins(nome: string, valor: string, lancha: string, dia: st
   const { data: subs } = await db.from("push_subs").select("endpoint, p256dh, auth, lang").in("user_id", (adm || []).map((a: any) => a.user_id));
   for (const s of subs || []) {
     const l = ["pt", "en", "es"].includes(s.lang) ? s.lang : "pt";
-    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...comQuem(PUSH[l](nome || "—", valor, lancha, dataBR(dia), ok), o, l), url: "/login/", tag: `as-${pid}` }), { TTL: 86400, urgency: "high" }); }
+    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...comQuem(PUSH[l](nome || "—", valor, lancha, dataBR(dia), ok, FORMA[l](metodo, np, r)), o, l), url: "/login/", tag: `as-${pid}` }), { TTL: 86400, urgency: "high" }); }
     catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await db.from("push_subs").delete().eq("endpoint", s.endpoint); }
   }
 }
@@ -707,7 +727,7 @@ async function conferir(asaasId: string, status = false) {
   const nome = String((await db.from("clientes").select("nome").eq("user_id", p.cliente).maybeSingle()).data?.nome || "").trim().split(/\s+/)[0];
   // chat de atendimento sem aviso de sinal pago (Rodrigo 2026-12-05): o chat fica só para contato de verdade;
   // o pagamento sai por e-mail, celular e WhatsApp
-  await avisarAdmins(nome, brl(+row.valor), lancha, p.data, p.id, ok).catch(e => console.error(e));
+  await avisarAdmins(nome, brl(+row.valor), lancha, p.data, p.id, ok, row.metodo === "pix" ? "pix" : "cartao", n).catch(e => console.error(e));
   return true;
 }
 

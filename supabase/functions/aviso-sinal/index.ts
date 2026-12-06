@@ -29,14 +29,14 @@ Deno.serve(async req => {
     const corpo = await req.json().catch(() => ({}));
     const id = Number(corpo.id);
     if (!(id > 0)) return json({ erro: "id" }, 400);
-    const { data: pd } = await db.from("pedidos").select("id, cliente, lancha, data, horario, pessoas, bloqueio_id, repasse_dono, hora_ini, hora_fim").eq("id", id).maybeSingle();
+    const { data: pd } = await db.from("pedidos").select("id, cliente, lancha, data, horario, pessoas, bloqueio_id, repasse_dono, hora_ini, hora_fim, preco_cliente, sinal_valor").eq("id", id).maybeSingle();
     if (!pd) return json({ erro: "pedido não encontrado" }, 404);
-    const pa = (await db.from("pagamentos_asaas").select("metodo, valor, pago_em, wallet_id").eq("pedido", id).not("pago_em", "is", null).order("pago_em", { ascending: false }).limit(1).maybeSingle()).data;
+    const pa = (await db.from("pagamentos_asaas").select("metodo, valor, pago_em, wallet_id, parcelas").eq("pedido", id).not("pago_em", "is", null).order("pago_em", { ascending: false }).limit(1).maybeSingle()).data;
     const pp = pa ? null : (await db.from("pagamentos_pp").select("pago_em, pago_valor").eq("pedido", id).not("pago_em", "is", null).maybeSingle()).data;
     const pagoEm = pa?.pago_em || pp?.pago_em;
     if (!pagoEm) return json({ erro: "sem pagamento" }, 404);
 
-    const an = pd.bloqueio_id ? (await db.from("anotacoes").select("cliente, pessoas, hora_ini, hora_fim").eq("bloqueio_id", pd.bloqueio_id).maybeSingle()).data : null;
+    const an = pd.bloqueio_id ? (await db.from("anotacoes").select("cliente, pessoas, hora_ini, hora_fim, valor, sinal").eq("bloqueio_id", pd.bloqueio_id).maybeSingle()).data : null;
     const cli = String((await db.from("clientes").select("nome").eq("user_id", pd.cliente).maybeSingle()).data?.nome || an?.cliente || "").trim();
     const lancha = (await db.from("lanchas").select("nome").eq("slug", pd.lancha).maybeSingle()).data?.nome || pd.lancha;
     const hi = an?.hora_ini || pd.hora_ini, hf = an?.hora_fim || pd.hora_fim;
@@ -44,19 +44,28 @@ Deno.serve(async req => {
     let o: any = null;
     try { const r = await db.rpc("origem_reserva", { p_pedido: pd.id, ...(pd.bloqueio_id ? { p_bloqueio: pd.bloqueio_id } : {}) }); o = r.data; } catch (_) { o = null; }
     const quem = o?.tipo && QUEM[o.tipo] ? QUEM[o.tipo](String(o.nome || "").trim()) : "";
+    // forma de pagamento com parcelas e se foi sinal ou valor total (Rodrigo 2026-12-06); a VPS mostra info.forma no WhatsApp
+    const np = pa && Array.isArray(pa.parcelas) && pa.parcelas.length > 1 ? pa.parcelas.length : 1;
+    const formaBase = pa ? (pa.metodo === "cartao" ? (np > 1 ? `cartão em ${np}x` : "cartão") : "Pix") : "PayPal";
+    const aV = +(an?.valor || 0), aS = +(an?.sinal || 0);
+    const total = aV > 0 ? aV : +pd.preco_cliente || 0, sinalV = aS > 0 ? aS : +pd.sinal_valor || 0;
+    const resto = total > 0 && sinalV > 0 ? Math.max(0, Math.round((total - sinalV) * 100) / 100) : null;
+    const tipo = resto == null ? "" : resto > 0.005 ? "sinal" : "valor total";
+    const tipoTxt = resto == null ? "" : resto > 0.005 ? `sinal; faltam ${brl(resto)} no embarque` : "valor total";
     const info = {
       pedido: pd.id, cliente: cli, lancha, data: pd.data, horario, pessoas: an?.pessoas || pd.pessoas || null,
-      valor: pa ? brl(pa.valor) : String(pp?.pago_valor || ""), forma: pa ? (pa.metodo === "cartao" ? "cartão" : "Pix") : "PayPal",
+      valor: pa ? brl(pa.valor) : String(pp?.pago_valor || ""), forma: formaBase + (tipoTxt ? ` (${tipoTxt})` : ""), forma_base: formaBase, tipo, resto: resto != null && resto > 0.005 ? brl(resto) : "",
       repasse: +pd.repasse_dono > 0 ? brl(pd.repasse_dono) : "", sem_conta_dono: !!pa && !pa.wallet_id && +pd.repasse_dono > 0, quem, pago_em: pagoEm,
     };
     if (corpo.email === false || Date.now() - Date.parse(pagoEm) > 6 * 3600 * 1000) return json({ emails: 0, info });
 
     const linhas = [`Cliente: ${cli}`, `Data: ${dataBR(pd.data)}`, `Horário: ${horario}`, ...(info.pessoas ? [`Pessoas: ${info.pessoas}`] : []),
-      `Valor pago: ${info.valor} por ${info.forma}`, ...(info.repasse ? [`Parte do dono: ${info.repasse}${info.sem_conta_dono ? " (fica no saldo dele até a conta no Asaas ser aprovada)" : ""}`] : []),
+      `Valor pago: ${info.valor}`, `Forma de pagamento: ${formaBase}`, ...(tipo ? [`Pago: ${tipo === "sinal" ? `sinal (faltam ${info.resto} no embarque)` : "valor total"}`] : []), ...(info.repasse ? [`Parte do dono: ${info.repasse}${info.sem_conta_dono ? " (fica no saldo dele até a conta no Asaas ser aprovada)" : ""}`] : []),
       ...(quem ? [`Quem trouxe: ${quem}`] : [])];
     // Rodrigo 2026-12-05: venda de parceiro/vendedor aparece já no assunto (lancha, data e quem vendeu), para ver se estão rendendo.
     const venda = o?.tipo === "vendedor" || o?.tipo === "parceiro";
-    const assunto = `Sinal pago: ${lancha} · ${dataBR(pd.data)}${cli ? " · " + cli : ""}${venda && quem ? " · " + quem : ""}`;
+    const rot = tipo === "valor total" ? "Pagamento total" : "Sinal pago";
+    const assunto = `${rot} (${formaBase}): ${lancha} · ${dataBR(pd.data)}${cli ? " · " + cli : ""}${venda && quem ? " · " + quem : ""}`;
     // 2026-11-14 (revisão de segurança, OK do Rodrigo): o e-mail sai uma vez só por pedido; repetir a chamada só devolve as informações.
     const ja = (await db.from("auditoria").select("id").eq("tabela", "pedidos").eq("operacao", "AVISO_SINAL_EMAIL").eq("registro", String(pd.id)).limit(1)).data;
     if (ja?.length) return json({ emails: 0, info, repetido: true });
@@ -68,7 +77,7 @@ Deno.serve(async req => {
       if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) continue;
       const meta = { ...(u.user_metadata || {}) };
       const primeiro = String(meta.nome || meta.full_name || "").trim().split(" ")[0];
-      const msg = { lang: "pt", oi: primeiro ? `Olá, ${primeiro}!` : "Olá!", texto: venda && quem ? `Sinal pago: ${lancha}. Venda: ${quem}.` : `Sinal pago: ${lancha}.`, linhas, nota: "A reserva já está confirmada e o cliente recebeu o recibo.", botao: "Abrir as reservas" };
+      const msg = { lang: "pt", oi: primeiro ? `Olá, ${primeiro}!` : "Olá!", texto: `${rot} por ${formaBase}: ${lancha}.${venda && quem ? ` Venda: ${quem}.` : ""}`, linhas, nota: "A reserva já está confirmada e o cliente recebeu o recibo.", botao: "Abrir as reservas" };
       await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg, assunto } });
       const { error } = await db.auth.signInWithOtp({ email: u.email, options: { shouldCreateUser: false, emailRedirectTo: "https://www.lanchaembuzios.com.br/login/" } });
       await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: null, assunto: null } });
