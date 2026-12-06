@@ -1,17 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-06)
 
 ## Corpus Check
-- 361 files · ~592,437 words
+- 362 files · ~592,525 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
 ## Summary
-- 2464 nodes · 4299 edges · 212 communities (108 shown, 104 thin omitted)
+- 2465 nodes · 4299 edges · 213 communities (108 shown, 105 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6e80fd4f`
+- Built from commit: `c533e5fd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -158,26 +158,26 @@
 5. `asaas()` - 19 edges
 6. `public.adicionar_lancha_pre_reserva()` - 19 edges
 7. `public.origem_reserva()` - 19 edges
-8. `public._ligar_passeio()` - 17 edges
-9. `public.dono_aprovacao_ver()` - 17 edges
+8. `public.dono_aprovacao_ver()` - 17 edges
+9. `public._ligar_passeio()` - 17 edges
 10. `public._conta_vazia()` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `rastreio_visitas_wa_tel8` --indexes--> `public.rastreio_visitas`  [EXTRACTED]
   supabase/sql/2026-11-29_consultas-arquivo-e-funil-vendas.sql → supabase/sql/2026-11-19_rastreio-server-side.sql
 - `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
-  supabase/sql/2026-11-15_jetski-revisao-geral.sql → supabase/sql/2026-11-15_jetski.sql
-- `public.apagar_avaliacao_google()` --writes_to--> `public.avaliacoes_google`  [EXTRACTED]
-  supabase/sql/2026-11-05_revisao-diaria.sql → supabase/sql/2026-11-04_avaliacoes-google-por-lancha.sql
-- `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
   supabase/sql/2026-11-15_jetski-cortesia-opcional.sql → supabase/sql/2026-11-15_jetski.sql
 - `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
   supabase/sql/2026-11-15_jetski-lucas.sql → supabase/sql/2026-11-15_jetski.sql
+- `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
+  supabase/sql/2026-11-15_jetski-revisao-geral.sql → supabase/sql/2026-11-15_jetski.sql
+- `public.apagar_avaliacao_google()` --writes_to--> `public.avaliacoes_google`  [EXTRACTED]
+  supabase/sql/2026-11-05_revisao-diaria.sql → supabase/sql/2026-11-04_avaliacoes-google-por-lancha.sql
 
 ## Import Cycles
 - None detected.
 
-## Communities (212 total, 104 thin omitted)
+## Communities (213 total, 105 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -612,21 +612,21 @@ Cohesion: 0.50
 Nodes (3): a_comprovante_segura, public.anexar_comprovante_passeio(), public._comprovante_segura()
 
 ## Knowledge Gaps
-- **104 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **105 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.dono_aprovacao_ver`, `vendedores`, `public`, `public.consultas`, `public._convite_pagar`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.origem_reserva()` connect `public` to `public.pedidos`, `public.bloqueios`, `public.dono_aprovacao_ver`, `public.bloqueios`, `public.donos`, `public.consultas`, `public._convite_pagar`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Why does `public._convite_pagar()` connect `public._convite_pagar` to `public.cupons`, `public.pedidos`, `public.bloqueios`, `public.pagamentos_pp`, `public.minhas_conversas_v4`, `public`, `public.creditos`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public.creditos` connect `public.creditos` to `public._pre_reserva_volta`, `public._convite_pagar`, `public.bloqueios`, `public.dono_aprovacao_ver`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06890756302521009 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**

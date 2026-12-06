@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 2464 nodes · 4299 edges · 212 communities (108 shown, 104 thin omitted)
+- 2465 nodes · 4299 edges · 213 communities (108 shown, 105 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6e80fd4f`
+- Built from commit: `c533e5fd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -175,7 +175,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (212 total, 104 thin omitted)
+## Communities (213 total, 105 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -610,13 +610,13 @@ Cohesion: 0.50
 Nodes (3): a_comprovante_segura, public.anexar_comprovante_passeio(), public._comprovante_segura()
 
 ## Knowledge Gaps
-- **104 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **105 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.dono_aprovacao_ver`, `vendedores`, `public`, `public.consultas`, `public._convite_pagar`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public.jetskis` connect `public.jetskis` to `public.pedidos`, `public.bloqueios`, `public.pagamentos_pp`, `2026-11-17_jetski-repasse-cancelado.sql`, `public.donos`, `public.jetski_usos`, `public.lanchas`, `2026-11-15_jetski-pedido.sql`, `public._convite_pagar`?**
@@ -624,7 +624,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public.creditos` connect `public.creditos` to `public._pre_reserva_volta`, `public._convite_pagar`, `public.bloqueios`, `public.dono_aprovacao_ver`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06890756302521009 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
