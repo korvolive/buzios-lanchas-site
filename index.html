@@ -3567,13 +3567,20 @@ function render(toTop=true){
 /* largura de um cartão + espaço e quantos cabem por vez; a seta e o "1 de N" usam a mesma conta (antes a seta passava 3 e o contador contava 4, e a última lancha ficava numa página escondida, Rodrigo 2026-11-18) */
 function carPasso(g){ const c=g.querySelector(".card:not([hidden])"); if(!c) return {st:300,por:1};
   const gap=parseFloat(getComputedStyle(g).columnGap)||14, st=c.getBoundingClientRect().width+gap; return {st, por:Math.max(1,Math.round((g.clientWidth+gap)/st))}; }
+/* páginas fixas do carrossel (Rodrigo 2026-12-06): a página N começa sempre no cartão N*por (1ª = Miss Bardot); a última encosta no fim.
+   Antes a seta andava "por" cartões a partir de onde estava: voltando do fim (que não cai numa página cheia) ficava "1 de N" com a Miss Bardot escondida e cartão cortado.
+   Vale para qualquer número de lanchas, em qualquer largura. */
+function carX(g,c){ if(!c) return 0; const pl=parseFloat(getComputedStyle(g).scrollPaddingLeft)||0;
+  return Math.max(0,Math.min(g.scrollWidth-g.clientWidth, g.scrollLeft+c.getBoundingClientRect().left-g.getBoundingClientRect().left-pl)); }
+function carPag(g,cs,por,pags){ if(g.scrollLeft>g.scrollWidth-g.clientWidth-8) return pags-1;
+  let p=0; for(let k=1;k<pags;k++){ if(carX(g,cs[k*por])<=g.scrollLeft+8) p=k; } return p; } /* página = última cujo 1º cartão já passou pela borda esquerda */
 /* carrossel da vitrine no celular: setas e "1 de N" acompanham o arraste */
 function carSync(reset){
   const g=app.querySelector(".fleet-car .grid"); if(!g) return;
   if(reset) g.scrollLeft=0;
   const cs=[...g.querySelectorAll(".card")].filter(c=>!c.hidden), n=cs.length, {st:w,por}=carPasso(g);
   const on=g.scrollWidth>g.clientWidth+4, pags=Math.max(1,Math.ceil(n/por)); /* conta páginas: 4 lanchas por página no computador, 1 no celular */
-  const fim=g.scrollLeft>g.scrollWidth-g.clientWidth-8, i=fim?pags:Math.min(pags,Math.round(g.scrollLeft/(w*por))+1);
+  const i=carPag(g,cs,por,pags)+1;
   const tr=app.querySelector(".car-track i"); if(tr) tr.style.width=(on?i/pags*100:0)+"%";
   const pv=app.querySelector(".car-btn.prev"), nx=app.querySelector(".car-btn.next"), ct=app.querySelector(".car-count");
   pv.disabled=g.scrollLeft<8; nx.disabled=g.scrollLeft>g.scrollWidth-g.clientWidth-8;
@@ -3584,8 +3591,9 @@ function carSync(reset){
 document.addEventListener("scroll",e=>{ if(e.target.classList&&e.target.matches(".fleet-car .grid")) carSync(); },true);
 addEventListener("resize",()=>carSync());
 document.addEventListener("click",e=>{ const bt=e.target.closest(".car-btn"); if(!bt) return;
-  const g=app.querySelector(".fleet-car .grid"), {st,por}=carPasso(g);
-  g.scrollBy({left:+bt.dataset.car*st*por,behavior:"smooth"}); }); /* só as setas passam; no computador passam o grupo visível inteiro (2026-11-16) */
+  const g=app.querySelector(".fleet-car .grid"); if(!g) return; const {por}=carPasso(g), cs=[...g.querySelectorAll(".card")].filter(c=>!c.hidden);
+  const pags=Math.max(1,Math.ceil(cs.length/por)), alvo=Math.min(pags-1,Math.max(0,carPag(g,cs,por,pags)+ +bt.dataset.car));
+  g.scrollTo({left:carX(g,cs[alvo*por]),behavior:"smooth"}); }); /* só as setas passam; no computador passam o grupo visível inteiro (2026-11-16) */
 /* filtro da vitrine: esconde as lanchas que não comportam o grupo ou não têm nenhum horário livre no período */
 /* card com data no filtro (Rodrigo 2026-11-17): mostra o valor de 4h daquela data (temporada, feriado, Réveillon, Carnaval, preço especial), não o "a partir de" da baixa.
    Período com vários dias: só os dias livres da lancha; valores diferentes = "a partir de" o menor. Sem data volta ao "a partir de" geral */
