@@ -3743,7 +3743,7 @@ const capTxt = (s,n) => s && n ? s.replace(/\b(até|up to|hasta) \d{1,3} (pessoa
 function capSync(){ BOATS.forEach(b=>{ const n=b.capacity; if(!n) return; b.description=capTxt(b.description,n); b.tagline=capTxt(b.tagline,n);
   Object.values(b.i18n||{}).forEach(o=>{ if(o){ o.description=capTxt(o.description,n); o.tagline=capTxt(o.tagline,n); } }); }); }
 /* vídeo das lanchas cadastradas pelo app (o arquivo fica no site, em video/): slug -> [vídeo, capa] */
-const VIDEO_DB = { spartana:["video/spartana.mp4","img/spartana-video.jpg"], chefe:["video/chefe.mp4","img/chefe-video.jpg"] };
+const VIDEO_DB = { spartana:["video/spartana.mp4","img/spartana-video.jpg"], chefe:["video/chefe.mp4","img/chefe-video.jpg"], "menino-da-ilha":["video/menino-da-ilha.mp4","img/menino-da-ilha-video.jpg"] };
 /* cada cidade mostra só as lanchas dela (CIDADE, lá em cima); lancha sem cidade = Búzios */
 /* posicao = ordem na vitrine escolhida pelo administrador no app (2026-11-14); banco sem a coluna: volta para a consulta antiga */
 const lanchasURL = c => AGENDA_URL.replace("bloqueios","lanchas")+"?select=slug,nome,dados"+c+"&dados=not.is.null&dados->>exemplo=is.null&ativa=is.true&order=nome";
