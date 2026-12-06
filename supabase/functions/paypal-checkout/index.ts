@@ -78,11 +78,30 @@ const MAIL: Record<string, any> = {
   es: { oi: (n: string) => `¡Hola${n ? " " + n : ""}!`, texto: (l: string, d: string) => `La lancha ${l} está disponible el ${d}. Para confirmar tu reserva, paga la seña con PayPal (cuenta PayPal o tarjeta de crédito):`, nota: "El resto se paga al embarcar, directamente al responsable de la lancha.", botao: "Pagar la seña" },
 };
 // pagamento automático confirma a reserva sozinho (Rodrigo, 2026-10-25); ok=false: a data ficou ocupada nesse meio tempo e o administrador resolve
-const PUSH: Record<string, (n: string, v: string, l: string, d: string, ok: boolean) => { title: string; body: string }> = {
-  pt: (n, v, l, d, ok) => ok ? { title: "Passeio reservado ✅", body: `${n} pagou ${v} pelo PayPal. ${l}, ${d}: a reserva já está confirmada na agenda.` } : { title: "Sinal pago, mas a data está ocupada ⚠️", body: `${n} pagou ${v} pelo PayPal (${l}, ${d}), mas a lancha já tinha outro passeio. Toque para resolver.` },
-  en: (n, v, l, d, ok) => ok ? { title: "Tour booked ✅", body: `${n} paid ${v} with PayPal. ${l}, ${d}: the booking is already confirmed in the calendar.` } : { title: "Deposit paid, but the date is taken ⚠️", body: `${n} paid ${v} with PayPal (${l}, ${d}), but the boat already had another tour. Tap to sort it out.` },
-  es: (n, v, l, d, ok) => ok ? { title: "Paseo reservado ✅", body: `${n} pagó ${v} con PayPal. ${l}, ${d}: la reserva ya está confirmada en la agenda.` } : { title: "Seña pagada, pero la fecha está ocupada ⚠️", body: `${n} pagó ${v} con PayPal (${l}, ${d}), pero la lancha ya tenía otro paseo. Toca para resolverlo.` },
+// t: sinal ou valor total (Rodrigo 2026-12-06: o aviso diz a forma de pagamento e o que foi pago)
+const PUSH: Record<string, (n: string, v: string, l: string, d: string, ok: boolean, t: string) => { title: string; body: string }> = {
+  pt: (n, v, l, d, ok, t) => ok ? { title: "Passeio reservado ✅", body: `${n} pagou ${v} pelo PayPal${t}. ${l}, ${d}: a reserva já está confirmada na agenda.` } : { title: "Sinal pago, mas a data está ocupada ⚠️", body: `${n} pagou ${v} pelo PayPal${t} (${l}, ${d}), mas a lancha já tinha outro passeio. Toque para resolver.` },
+  en: (n, v, l, d, ok, t) => ok ? { title: "Tour booked ✅", body: `${n} paid ${v} with PayPal${t}. ${l}, ${d}: the booking is already confirmed in the calendar.` } : { title: "Deposit paid, but the date is taken ⚠️", body: `${n} paid ${v} with PayPal${t} (${l}, ${d}), but the boat already had another tour. Tap to sort it out.` },
+  es: (n, v, l, d, ok, t) => ok ? { title: "Paseo reservado ✅", body: `${n} pagó ${v} con PayPal${t}. ${l}, ${d}: la reserva ya está confirmada en la agenda.` } : { title: "Seña pagada, pero la fecha está ocupada ⚠️", body: `${n} pagó ${v} con PayPal${t} (${l}, ${d}), pero la lancha ya tenía otro paseo. Toca para resolverlo.` },
 };
+// r: quanto falta receber no embarque (null: não dá para saber, não diz)
+const TIPO: Record<string, (r: number | null) => string> = {
+  pt: r => r == null ? "" : r > 0.005 ? ` (sinal; faltam ${brlv(r)} no embarque)` : " (valor total)",
+  en: r => r == null ? "" : r > 0.005 ? ` (deposit; ${brlv(r)} due at boarding)` : " (full amount)",
+  es: r => r == null ? "" : r > 0.005 ? ` (seña; faltan ${brlv(r)} en el embarque)` : " (valor total)",
+};
+// quanto falta receber no embarque: anotação da reserva (valor e sinal), senão o pedido (preço e sinal)
+async function restoPedido(pid: number): Promise<number | null> {
+  try {
+    const { data: p } = await db.from("pedidos").select("bloqueio_id, preco_cliente, sinal_valor").eq("id", pid).maybeSingle();
+    if (!p) return null;
+    const a = p.bloqueio_id ? (await db.from("anotacoes").select("valor, sinal").eq("bloqueio_id", p.bloqueio_id).maybeSingle()).data : null;
+    const aV = +(a?.valor || 0), aS = +(a?.sinal || 0);
+    const total = aV > 0 ? aV : +p.preco_cliente || 0, sinal = aS > 0 ? aS : +p.sinal_valor || 0;
+    if (!(total > 0) || !(sinal > 0)) return null;
+    return Math.max(0, Math.round((total - sinal) * 100) / 100);
+  } catch (e) { console.error("restoPedido", e); return null; }
+}
 // pagamento só até 40 minutos antes do início combinado do passeio (Rodrigo 2026-11-11; era 1 hora antes do horário fixo)
 // sem horário combinado: manhã e dia 10h, tarde 14h, noite 20h (Brasília, UTC-3); com horário: rpc inicio_combinado (pedido.hora_ini ou anotacoes.hora_ini)
 const INICIO: Record<string, number> = { manha: 10, dia: 10, tarde: 14, noite: 20 };
@@ -405,6 +424,7 @@ async function origem(q: Record<string, number>) {
 const comQuem = (m: { title: string; body: string }, o: any, l: string) => { const t = quemTxt(o, l); return t ? { ...m, body: `${m.body} ${QUEM_ROT[l]}: ${t}.` } : m; };
 async function avisarAdmins(nome: string, valor: string, lancha: string, dia: string, pid: number, ok: boolean) {
   const o = await origem({ p_pedido: pid });
+  const r = await restoPedido(pid);
   const { data: k } = await db.from("push_config").select("publica, privada").eq("id", 1).maybeSingle();
   if (!k) return 0;
   webpush.setVapidDetails("mailto:korvolive@gmail.com", k.publica, k.privada);
@@ -413,7 +433,7 @@ async function avisarAdmins(nome: string, valor: string, lancha: string, dia: st
   let n = 0;
   for (const s of subs || []) {
     const l = ["pt", "en", "es"].includes(s.lang) ? s.lang : "pt";
-    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...comQuem(PUSH[l](nome || "—", valor, lancha, dataBR(dia), ok), o, l), url: "/login/", tag: `pp-${pid}` }), { TTL: 86400, urgency: "high" }); n++; }
+    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...comQuem(PUSH[l](nome || "—", valor, lancha, dataBR(dia), ok, TIPO[l](r)), o, l), url: "/login/", tag: `pp-${pid}` }), { TTL: 86400, urgency: "high" }); n++; }
     catch (e: any) { console.error("push falhou", e?.statusCode); if (e?.statusCode === 404 || e?.statusCode === 410) await db.from("push_subs").delete().eq("endpoint", s.endpoint); }
   }
   return n;
