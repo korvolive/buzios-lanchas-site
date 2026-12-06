@@ -4019,7 +4019,10 @@ async function openBoatForm(l){
       l ? null /* editar não mexe nos itens: eles ficam no card da aba Lancha */ : db("itens",{method:"POST", body:{lancha:slug, opcionais:tipo==="escuna" ? [] : ITEMS.map(i=>i[0]).filter(i=>opc.includes(i)), atualizado_em:new Date().toISOString()}, prefer:"resolution=merge-duplicates,return=minimal"}).catch(()=>{})]);
     const row={slug, nome, dados, ativa};
     if(l){ Object.assign(boatRow(l), row); Object.assign(S.boats.find(x=>x.slug===l)||{}, row); }
-    else{ S.all=[...S.all, row].sort((a,c)=>a.nome.localeCompare(c.nome)); S.boats=S.all; } /* só o administrador cadastra: ele vê todas */
+    else{ /* lancha nova nasce oculta e sem reserva automática no banco: a linha local leva os dois, senão os cards "No site" e "Reserva automática" só apareciam depois de recarregar o app (Menino da Ilha, 2026-12-06) */
+      Object.assign(row, {oculta:true, reserva_auto:false});
+      db("lanchas?select=oculta,reserva_auto&slug=eq."+encodeURIComponent(slug)).then(r=>{ if(r?.[0] && boatRow(slug)){ Object.assign(boatRow(slug), r[0]); if(S.cur===slug && S.tab==="lancha") mainView(); } }, ()=>{});
+      S.all=[...S.all, row].sort((a,c)=>a.nome.localeCompare(c.nome)); S.boats=S.all; } /* só o administrador cadastra: ele vê todas */
     S.cur=slug; store.set("dono-boat",slug); S.tab="lancha"; store.set("dono-tab","lancha"); closeDay();
     if(!l){ S.photos=[]; S.pend=[]; await phUpload(files); }
     await loadBlocks(); toast(t(l?"nbSaved":"nbCreated"));
