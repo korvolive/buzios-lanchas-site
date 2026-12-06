@@ -2876,6 +2876,9 @@
       "v_id",
       "v_precos"
     ],
+    "210": [
+      "supabase_sql_2026_12_06_funil_apaga_testes"
+    ],
     "211": [
       "supabase_sql_2026_10_30_comprovante_no_passeio",
       "supabase_sql_2026_10_30_comprovante_no_passeio_a_comprovante_segura",
@@ -3100,6 +3103,7 @@
     "207": 1.0,
     "208": 0.2857142857142857,
     "209": 0.06906906906906907,
+    "210": 1.0,
     "211": 0.5,
     "212": 0.5
   },
@@ -3216,7 +3220,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.dono_aprovacao_ver`, `vendedores`, `public`, `public.consultas`, `public._convite_pagar`?",
-      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.016) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3236,7 +3240,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.creditos` connect `public.creditos` to `public._pre_reserva_volta`, `public._convite_pagar`, `public.bloqueios`, `public.dono_aprovacao_ver`?",
-      "why": "High betweenness centrality (0.012) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
