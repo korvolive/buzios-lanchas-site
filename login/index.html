@@ -9159,12 +9159,12 @@ function renderTrip(){
         const m = await mailInvite(row.id, ""); return openInvite(m.email, nota, row, m.st); }
       toast(pending ? t("holdSaved",{h:holdDur(row.data)}) : confirmed ? t("holdConfirmed") : tripNew ? t("tripSaved") : t("noteSaved"));
       let embDone=false;
-      /* lancha, data, horário, pessoas ou horas mudados num passeio fechado: avisa o cliente igual à alteração aprovada (2026-10-30) */
+      /* lancha, data, horário, pessoas ou horas mudados num passeio fechado: avisa o cliente igual à alteração aprovada (2026-10-30). Pessoas/horas que estavam vazias e só foram preenchidas não contam como mudança (Rodrigo 2026-12-06, caso Kenner) */
       const ag2=new Date(), agora2=`${String(ag2.getHours()).padStart(2,"0")}:${String(ag2.getMinutes()).padStart(2,"0")}`;
       const jaComecou = soHoras && row.data===todayISO() && [(n.hora_ini||SLOT_INI[r.horario]||""), (nota.hora_ini||SLOT_INI[r.horario]||"")].some(x=>x && x.slice(0,5)<=agora2); /* atraso registrado durante o passeio: o cliente já viveu, sem mensagem (2026-11-21) */
       if(S.admin && !S.papel && !tripNew && !pending && !isPending(n) && !jaComecou && (nota.cliente || nota.telefone)){
         const hh=x=>(x||"").slice(0,5), antes={lancha:r.lancha, data:r.data, horario:r.horario, pessoas:n.pessoas??null, valor:n.valor??null, hora_ini:n.hora_ini||null, hora_fim:n.hora_fim||null, embarque:n.embarque||null};
-        if(row.lancha!==r.lancha || row.data!==r.data || row.horario!==r.horario || +(nota.pessoas||0)!==+(n.pessoas||0) || hh(nota.hora_ini)!==hh(n.hora_ini) || hh(nota.hora_fim)!==hh(n.hora_fim) || (nota.embarque && n.embarque && nota.embarque!==n.embarque)){
+        if(row.lancha!==r.lancha || row.data!==r.data || row.horario!==r.horario || (n.pessoas && +(nota.pessoas||0)!==+n.pessoas) || (hh(n.hora_ini) && hh(nota.hora_ini)!==hh(n.hora_ini)) || (hh(n.hora_fim) && hh(nota.hora_fim)!==hh(n.hora_fim)) || (nota.embarque && n.embarque && nota.embarque!==n.embarque)){
           const aid=await RPC("registrar_alteracao",{bid:row.id, p_antes:antes}).catch(()=>null);
           if(aid){ callFn({tipo:"alterado", id:aid}).catch(()=>{}); if(nota.embarque && n.embarque && nota.embarque!==n.embarque){ embDone=true; callFn({tipo:"embarque", id:row.id}).catch(()=>{}); }
             const a={id:aid, status:"aprovada", condicional:false, antes, bloqueios:{id:row.id, lancha:row.lancha, data:row.data, horario:row.horario, anotacoes:{...n, ...nota}}};
