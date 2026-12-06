@@ -55,12 +55,12 @@ async function push(subs: any[], msg: (l: string) => { title: string; body: stri
 
 // quem é o vendedor: nome da empresa primeiro (igual ao painel e aos avisos de sinal pago), depois pessoa, depois código
 async function vendedorTxt(uid: string) {
-  const { data: v } = await db.from("vendedores").select("codigo, empresa, parceiro").eq("user_id", uid).maybeSingle();
+  const { data: v } = await db.from("vendedores").select("codigo, empresa").eq("user_id", uid).maybeSingle();
   const pf = (await db.from("perfis").select("nome").eq("user_id", uid).maybeSingle()).data?.nome;
   const cl = (await db.from("clientes").select("nome").eq("user_id", uid).maybeSingle()).data?.nome;
   const nome = String(v?.empresa || "").trim() || String(pf || "").trim() || String(cl || "").trim() || String(v?.codigo || "");
   const dono = !!(await db.from("donos").select("user_id").eq("user_id", uid).limit(1).maybeSingle()).data;
-  const tipo = v?.parceiro ? "parceiro" : dono ? "dono de lancha" : "vendedor";
+  const tipo = dono ? "dono de lancha" : "vendedor"; // parceiros e vendedores viraram um grupo só (Rodrigo 2026-12-06)
   return { txt: `${tipo} ${nome}`.trim(), codigo: v?.codigo || "" };
 }
 async function montar(a: any) {
@@ -71,7 +71,7 @@ async function montar(a: any) {
   const hora = quando(a.criado_em);
   const push = { title: `Cadastro pelo ${v.txt}`, body: nova ? `${cli} criou a conta em ${hora}.` : `${cli} entrou pelo link em ${hora} (já tinha conta desde ${quando(c!.criado_em, false)}).` };
   const linhas = [`Cliente: ${cli}`, `Pelo: ${v.txt}${v.codigo ? ` (código ${v.codigo})` : ""}`, `Horário: ${hora}`,
-    nova ? "Conta criada agora" : `Já tinha conta desde ${quando(c!.criado_em, false)}; agora ficou ligado a este parceiro`];
+    nova ? "Conta criada agora" : `Já tinha conta desde ${quando(c!.criado_em, false)}; agora ficou ligado a este vendedor`];
   const assunto = `Cadastro novo: ${cli} · ${v.txt}`;
   return { push, linhas, assunto, cli, v: v.txt };
 }
@@ -84,7 +84,7 @@ async function emailAdmins(m: any) {
     if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) continue;
     const meta = { ...(u.user_metadata || {}) };
     const pr = String(meta.nome || meta.full_name || "").trim().split(" ")[0];
-    const msg = { lang: "pt", oi: pr ? `Olá, ${pr}!` : "Olá!", texto: `Cadastro novo pelo ${m.v}.`, linhas: m.linhas, nota: "O cliente fica ligado a esse parceiro/vendedor por 2 anos.", botao: "Abrir o painel" };
+    const msg = { lang: "pt", oi: pr ? `Olá, ${pr}!` : "Olá!", texto: `Cadastro novo pelo ${m.v}.`, linhas: m.linhas, nota: "O cliente fica ligado a esse vendedor por 2 anos.", botao: "Abrir o painel" };
     await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg, assunto: m.assunto } });
     const { error } = await db.auth.signInWithOtp({ email: u.email, options: { shouldCreateUser: false, emailRedirectTo: `${SITE}/login/` } });
     await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: null, assunto: null } });

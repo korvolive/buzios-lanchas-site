@@ -1902,6 +1902,7 @@ let PARC_JA = false; /* cliente logado que já tem passeio (pendente ou aprovado
    Mesma conta do banco (pedido_vendedor): tabela - desconto + comissão */
 const parcD = v => Math.min(Math.max(+v?.desconto || 0, 0), 10);
 const parcPreco = (base, v=VEND) => Math.round(base) - Math.round(base*parcD(v)/100) + Math.round(base*vPct(v)/100);
+const vDsc = v => !!v?.parceiro && parcD(v) > 0; /* "dá desconto pelo QR Code" ligado e com % (Rodrigo 2026-12-06): só então os textos falam de desconto */
 const parc1 = v => !!v?.parceiro && v===VEND && !PARC_JA && parcD(v) > 0;
 const parcDe = (base, b=null) => parc1(VEND) && base && !ownBoat(VEND,b) ? Math.round(base*(1+vPct(VEND)/100)/10)*10 : 0;
 const parcBox = (base, c, b) => { const de=parcDe(base,b); return de>c ? `<p class="parc">🎁 ${t("parcDesc",{n:esc(VEND.empresa||VEND.nome), v:money(de-c)})}</p>` : ""; };
@@ -2610,16 +2611,15 @@ async function saveMine(){
   try{ const tok=await clientToken(); const r=await fetch(SB_URL+"/rest/v1/rpc/salvar_pcts",{method:"POST",headers:{apikey:AGENDA_KEY,authorization:"Bearer "+tok,"content-type":"application/json"},body:JSON.stringify({p:ME.pcts})});
     if(r.ok) ME.pcts=await r.json(); }catch(e){}
 }
-/* quem veio pelo link: o vendedor é o atendimento dele, com nome e WhatsApp (as comissões nunca aparecem) */
+/* quem veio pelo link: as comissões nunca aparecem. O WhatsApp é sempre o da Búzios Lanchas com o código do vendedor (ref.), o Lucas atende
+   e o vínculo/comissão vêm pelo link (Rodrigo 2026-12-06: parceiros e vendedores viraram um grupo só; antes o vendedor recebia no próprio celular) */
 const viaVend = b => !!VEND && !ME && !isTeam() && !ownBoat(VEND,b);
-const vendWaHref = (b, msg) => VEND?.parceiro ? wa(`${msg || t("waFleet")} (ref. ${VEND.codigo})`) /* parceiro: o atendimento é da Búzios Lanchas */ : "https://wa.me/"+String(VEND?.telefone||"").replace(/\D/g,"")+"?text="+encodeURIComponent(msg || t(b?"waVendBoat":"waVend",{n:VEND.nome, boat:b?.name||""}));
+const vendWaHref = (b, msg) => wa(`${msg || t("waFleet")} (ref. ${VEND.codigo})`);
 /* mensagem ao vendedor com a lancha, a data, o horário, as pessoas e o valor que o cliente vê */
 const vendPickMsg = b => { const base=bzBase(b,pick.date,pick.slot,priceFor(b,pick.date,pick.slot)), v=base?cliPrice(base,pctKey(seasonOf(pick.date,b).key,pick.date),VEND,b):0;
-  if(VEND.parceiro){ const sl=slotOf(pick.slot); return pick.date && sl ? t(sl.night?"waNight":"waAvail",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), h:sl.hours, people:peopleLabel(pick.people)}) + (v ? t("waPrice",{p:brl(v)}) : "") : ""; }
-  return t("waVendPick",{n:VEND.nome, boat:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), people:peopleLabel(pick.people)}) + (v ? t("waPrice",{p:brl(v)}) : ""); };
-const vendCard = b => { if(VEND?.parceiro && !ME) return `<div class="vcont">${parc1(VEND)?"🎁 ":""}${t(parc1(VEND)?"parcBy":"parcBy2",{n:esc(VEND.empresa||VEND.nome)})}<a id="vend-wa" href="${vendWaHref(b)}" target="_blank" rel="noopener">${t("vendWa")}</a></div>`;
-  const w=String(VEND?.telefone||"").replace(/\D/g,""); if(!VEND || ME || w.length<10) return "";
-  return `<div class="vcont">${t("vendBy",{n:esc(VEND.empresa||VEND.nome)})}<a id="vend-wa" href="${vendWaHref(b)}" target="_blank" rel="noopener">${b&&viaVend(b)?t("vendWaN",{n:esc(VEND.empresa||VEND.nome.split(" ")[0])}):t("vendWa")}</a></div>`; }; /* vendedor agência: aparece o nome da empresa, sem logo (2026-11-04) */
+  const sl=slotOf(pick.slot); return pick.date && sl ? t(sl.night?"waNight":"waAvail",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), h:sl.hours, people:peopleLabel(pick.people)}) + (v ? t("waPrice",{p:brl(v)}) : "") : ""; };
+const vendCard = b => { if(!VEND || ME) return ""; /* "Indicação de <empresa ou nome>" + WhatsApp da Búzios; com desconto pelo QR ligado, o 🎁 do 1º passeio */
+  return `<div class="vcont">${parc1(VEND)?"🎁 ":""}${t(parc1(VEND)?"parcBy":"parcBy2",{n:esc(VEND.empresa||VEND.nome)})}<a id="vend-wa" href="${vendWaHref(b)}" target="_blank" rel="noopener">${t("vendWa")}</a></div>`; };
 /* link do vendedor (?v=CODIGO): fica guardado neste aparelho até chegar o link de outro vendedor (2026-10-22) */
 const vRpc = (f, body, tok) => fetch(SB_URL+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json",...(tok?{authorization:"Bearer "+tok}:{})},body:JSON.stringify(body)}).then(r=>r.ok?r.json():Promise.reject(r.status));
 /* funil do link do vendedor (2026-11-22): cada etapa, uma vez por aparelho, sem dado pessoal (código do vendedor + etapa + número aleatório do aparelho) */
@@ -2647,7 +2647,7 @@ function loadVend(){
   const parcJa = () => VEND?.parceiro && isClient() ? clientToken().then(tok=>fetch(SB_URL+"/rest/v1/pedidos?select=id&vendedor_cod=eq."+encodeURIComponent(VEND.codigo)+"&status=in.(pendente,aprovado)&limit=1",{headers:{apikey:AGENDA_KEY,authorization:"Bearer "+tok}})).then(r=>r.ok?r.json():[]).then(r=>{ PARC_JA = Array.isArray(r) && r.length>0; }).catch(()=>{}) : null;
   if(jobs.length) Promise.all(jobs).then(parcJa).then(bzCarrega).then(()=>{ if(VEND && vendOkLs()) VEND_LIGADO = true; /* WhatsApp já confirmado neste aparelho */ if(VEND && !isClient()) funil("abriu"); applyStatic(); if(VEND||ME||ADM){ const y=scrollY; render(false); scrollTo(0,y); } }); /* a janelinha do WhatsApp não abre mais sozinha: os valores ficam abertos e o WhatsApp é pedido no Solicitar reserva (Rodrigo 2026-11-22) */
 }
-document.addEventListener("click", e => { if(e.target.closest?.("#vend-wa") && VEND && !VEND.parceiro) funil("wa_vendedor"); });
+document.addEventListener("click", e => { if(e.target.closest?.("#vend-wa") && VEND) funil("wa_vendedor"); });
 /* quem já é da equipe abriu o link ou QR de um vendedor: nada muda, só avisa e deixa entrar normal (2026-10-25) */
 function equipeDlg(){
   document.querySelector("dialog[open]")?.close();
@@ -2672,17 +2672,17 @@ function openVendLead(force, op){
   const dl=document.createElement("dialog"); dl.className="stop-dlg lead-dlg"; dl.setAttribute("aria-labelledby","vl-t"); document.body.appendChild(dl);
   const reg=detectReg(), sv=lsGet("consulta-dados")||{}, ddi=sv.ddi || (LEAD_DDI.find(x=>x[0]===reg)||LEAD_DDI[0])[1];
   const flag=r=>r.replace(/./g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
-  const plogo = VEND.parceiro && VEND.empresa ? `<div class="vlogos" hidden><span class="vlb" aria-label="Búzios Lanchas">${BZ_MARK}</span><span class="vlx">×</span><img alt="${esc(VEND.empresa)}" src="${parcLogo(VEND.codigo)}"></div>` : "";
+  const plogo = VEND.empresa ? /* logo da empresa para qualquer vendedor que tenha img/parceiros/<código>.png (2026-12-06) */ `<div class="vlogos" hidden><span class="vlb" aria-label="Búzios Lanchas">${BZ_MARK}</span><span class="vlx">×</span><img alt="${esc(VEND.empresa)}" src="${parcLogo(VEND.codigo)}"></div>` : "";
   dl.innerHTML=`<button type="button" class="lx" aria-label="${t("leadClose")}">✕</button>${plogo}<h3 id="vl-t">${t("vlT")}</h3>
-    <p>${VL_RESERVA?t(VEND.parceiro?"vlSubRP":"vlSubR",{n:esc(VEND.empresa||VEND.nome)}):VEND.parceiro?t(VEND.empresa?"vlSubP":"vlSubPp",{n:esc(VEND.empresa||VEND.nome)}):t(VEND.empresa?"vlSubVe":"vlSubV",{n:esc(VEND.empresa||"")})}</p>
+    <p>${VL_RESERVA?t(vDsc(VEND)?"vlSubRP":"vlSubR",{n:esc(VEND.empresa||VEND.nome)}):vDsc(VEND)?t(VEND.empresa?"vlSubP":"vlSubPp",{n:esc(VEND.empresa||VEND.nome)}):t(VEND.empresa?"vlSubVe":"vlSubV",{n:esc(VEND.empresa||"")})}</p>
     <label>${t("leadName")}<input id="vl-n" type="text" autocomplete="name" autocapitalize="words" value="${esc(sv.nome||"")}"></label>
     <label>${t("leadWa")}<span class="lphone"><select id="vl-c" aria-label="DDI">${LEAD_DDI.map(([r,c])=>`<option value="${c}"${c===ddi?" selected":""}>${flag(r)} +${c}</option>`).join("")}</select><input id="vl-w" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(sv.tel||"")}" placeholder="${ddi==="55"?"(22) 99999-9999":""}"></span></label>
     <p class="lerr" id="vl-err" aria-live="polite"></p>
     <button type="button" class="btn" id="vl-go">${t("vlCode")}</button>
     <p class="lrow"><button type="button" class="lacc" id="vl-no">${t("vlNo")}</button><a href="/login/?v=${encodeURIComponent(VEND.codigo)}">${t("accHave")}</a></p>
     <small>${t("vlPriv")}</small>
-    <div class="vlq" hidden><h3>${t("vlQT")}</h3><p>${VEND.parceiro?t("vlQP",{n:esc(VEND.empresa||VEND.nome)}):t("vlQV")}</p>
-      <button type="button" class="btn" id="vl-qback">${t(VEND.parceiro?"vlQBackP":"vlQBackV")}</button><button type="button" class="lacc vlqx" id="vl-qx">${t(VEND.parceiro?"vlQXP":"vlQXV")}</button></div>`;
+    <div class="vlq" hidden><h3>${t("vlQT")}</h3><p>${vDsc(VEND)?t("vlQP",{n:esc(VEND.empresa||VEND.nome)}):t("vlQV")}</p>
+      <button type="button" class="btn" id="vl-qback">${t(vDsc(VEND)?"vlQBackP":"vlQBackV")}</button><button type="button" class="lacc vlqx" id="vl-qx">${t(vDsc(VEND)?"vlQXP":"vlQXV")}</button></div>`;
   const $=id=>dl.querySelector("#"+id), err=$("vl-err"), lg=dl.querySelector(".vlogos img");
   if(lg){ lg.onload=()=>{ lg.parentNode.hidden=false; }; lg.onerror=()=>lg.parentNode.remove(); if(lg.complete && lg.naturalWidth) lg.parentNode.hidden=false; }
   const skip=()=>{ try{ sessionStorage.setItem("vend-lead-skip","1"); }catch(e){} funil("fechou"); dl.close(); };
@@ -2720,7 +2720,7 @@ function vlLibera(dl){ try{ localStorage.setItem("vend-ok",VEND.codigo); }catch(
   const fora = !document.documentElement.classList.contains("is-app") && !TWA && !/BuziosLanchasIOS/.test(ua) && !off;
   const play = /android/i.test(ua) ? PLAY_URL+"&referrer="+encodeURIComponent("utm_source=vendedor&utm_content="+VEND.codigo) : ios && APP_STORE_URL ? APP_STORE_URL : "";
   const app = fora && !!play;
-  dl.innerHTML=`<h3>${t("vcOkT")}</h3><p>${t(VEND.parceiro?"vcOkP":"vcOkV")}</p>`+(app
+  dl.innerHTML=`<h3>${t("vcOkT")}</h3><p>${t(vDsc(VEND)?"vcOkP":"vcOkV")}</p>`+(app
     ? `<p>${t("vcApp")}</p><a class="btn" href="${play}">${t(ios?"vcAppBtnIOS":"vcAppBtn")}</a><button type="button" class="btn sec" id="vl-x">${t("vcAppNo")}</button>`
     : `<button type="button" class="btn" id="vl-x">${t("vlSee")}</button>`);
   dl.querySelector("#vl-x").onclick=()=>dl.close(); const y=scrollY; render(false); scrollTo(0,y); }
@@ -3170,7 +3170,7 @@ const WA_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="tru
 /* link de vendedor/parceiro sem conta: os valores só aparecem depois de confirmar o WhatsApp com o código (2026-10-26) */
 const vendOkLs = () => { try{ return !!VEND && localStorage.getItem("vend-ok")===VEND.codigo; }catch(e){ return false; } };
 const precoTrancado = () => false; /* desde 2026-11-22 (Rodrigo) quem chega pelo link vê os valores sem confirmar o WhatsApp; a confirmação ficou no Solicitar reserva */
-const lockHTML = () => `<div class="pr-lock"><p>${t(VEND?.parceiro?"lockP":"lockV")}</p><button type="button" class="btn" data-unlock>${t("lockBtn")}</button></div>`;
+const lockHTML = () => `<div class="pr-lock"><p>${t(vDsc(VEND)?"lockP":"lockV")}</p><button type="button" class="btn" data-unlock>${t("lockBtn")}</button></div>`;
 document.addEventListener("click", e => { if(e.target.closest("[data-unlock]")){ e.preventDefault(); e.stopPropagation(); openVendLead(true); } }, true);
 const noWaBtns = () => !!VEND && !ME && !isTeam() && !VEND_LIGADO;
 const greenWa = () => topWa();
@@ -3180,7 +3180,7 @@ document.addEventListener("click", e => { const b=e.target.closest(".more-btn");
   const el=b.parentElement.querySelector(b.dataset.more); const open=el.classList.toggle("short")===false;
   b.textContent = open ? t("seeLess") : b.dataset.m; });
 const topWa = () => VEND && VEND_LIGADO && !ME && !isTeam() ? wa(`${t("waFleet")} (ref. ${VEND.codigo})`) /* cliente já ligado: o suporte é da Búzios Lanchas */
-  : VEND && !ME && !isTeam() && String(VEND.telefone||"").replace(/\D/g,"").length>=10 ? vendWaHref(null) : wa(t("waFleet"));
+  : VEND && !ME && !isTeam() ? vendWaHref(null) : wa(t("waFleet"));
 function applyStatic(){
   document.documentElement.lang = t("locale");
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
@@ -3613,7 +3613,7 @@ function cardPreco(c, b, dias, off, dias7){
   const de=when.de||dias?.[0], ate=when.ate||de;
   if(off){ el.innerHTML=`<strong class="pf-off">${t(de===ate?"pfOff":"pfOffR")}</strong>`; return; }
   const d = de===ate ? fmtShort(de) : t("cardRange",{de:fmtShort(de),ate:fmtShort(ate)}), lab=t(ME&&!VEND?"vendOn":"cardOn",{d});
-  if(precoTrancado()){ el.innerHTML=`<span>${lab}</span><br><strong class="pf-cta" role="button" tabindex="0" data-unlock>${t(VEND?.parceiro?"lockCardP":"lockCard")}</strong>`; return; }
+  if(precoTrancado()){ el.innerHTML=`<span>${lab}</span><br><strong class="pf-cta" role="button" tabindex="0" data-unlock>${t(vDsc(VEND)?"lockCardP":"lockCard")}</strong>`; return; }
   if(!showPrice()){ el.innerHTML=`<span>${lab}</span><br><strong class="pf-cta" role="button" tabindex="0" data-ver-valor>${t("pfVer")}</strong>`; return; }
   const vs=(dias||[]).map(x=>cardDia(b,x)).filter(v=>v>0);
   if(!vs.length){ el.innerHTML=`<span>${lab}</span><br><strong>${t("onRequest")}</strong>`; return; }
