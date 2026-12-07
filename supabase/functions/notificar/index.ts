@@ -70,6 +70,11 @@ const dataBR = (d: string) => d.split("-").reverse().join("/");
 // prazo curto do relançamento de pré-reserva vencida, pelo dia do passeio (Rodrigo 25/11: prazo curto se fala, para o cliente pagar rápido)
 const PRZ: Record<string, Record<string, string>> = { pt: { m40: "40 minutos", h1: "1 hora", h2: "2 horas" }, en: { m40: "40 minutes", h1: "1 hour", h2: "2 hours" }, es: { m40: "40 minutos", h1: "1 hora", h2: "2 horas" } };
 const przDe = (data: string) => { const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); const n = Math.round((Date.parse(data + "T12:00:00Z") - Date.parse(hoje + "T12:00:00Z")) / 864e5); return n <= 0 ? "m40" : n === 1 ? "h1" : "h2"; };
+const ROT_MAR: Record<string, Record<string, string>> = {
+  pt: { mar_conf: "Confirmado", mar_alt: "Mudou", mar_vespera: "Amanhã", mar_inicio: "Hoje" },
+  en: { mar_conf: "Confirmed", mar_alt: "Changed", mar_vespera: "Tomorrow", mar_inicio: "Today" },
+  es: { mar_conf: "Confirmado", mar_alt: "Cambió", mar_vespera: "Mañana", mar_inicio: "Hoy" },
+};
 const TXT: Record<string, Record<string, (p: any) => { title: string; body: string }>> = {
   aprovado: {
     pt: p => ({ title: "Passeio novo na sua agenda", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.pt[p.horario] || p.horario}. A Búzios Lanchas confirmou o passeio.${p.jet ? ` Com jetski das ${p.jet}.` : ""}${p.semMar ? " Escolha quem vai pilotar." : ""}` }),
@@ -177,6 +182,12 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     pt: p => ({ title: `Passeio confirmado: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} pessoas`] : [])].join(" · ") }),
     en: p => ({ title: `Tour confirmed: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.en}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} people`] : [])].join(" · ") }),
     es: p => ({ title: `Paseo confirmado: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.es}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} personas`] : [])].join(" · ") }),
+  },
+  // vários avisos ao mesmo marinheiro/ajudante na mesma rodada (ex.: escalado em 14 passeios de uma vez, 2026-12-07): um aviso só com a lista
+  mar_lista: {
+    pt: p => ({ title: `Sua agenda de passeios (${p.itens.length})`, body: p.itens.map((i: any) => `${ROT_MAR.pt[i.t]}: ${i.lancha} ${dataBR(i.data).slice(0, 5)} ${i.hor.pt}`).join(" · ") }),
+    en: p => ({ title: `Your tour schedule (${p.itens.length})`, body: p.itens.map((i: any) => `${ROT_MAR.en[i.t]}: ${i.lancha} ${dataBR(i.data).slice(0, 5)} ${i.hor.en}`).join(" · ") }),
+    es: p => ({ title: `Tu agenda de paseos (${p.itens.length})`, body: p.itens.map((i: any) => `${ROT_MAR.es[i.t]}: ${i.lancha} ${dataBR(i.data).slice(0, 5)} ${i.hor.es}`).join(" · ") }),
   },
   mar_alt: {
     pt: p => ({ title: `Passeio mudou: ${p.lancha}`, body: [`Agora: ${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
@@ -397,6 +408,11 @@ const MAIL: Record<string, Record<string, (p: any) => any>> = {
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `You were assigned as deckhand on ${p.lancha}.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.marinheiro ? [`Skipper: ${p.marinheiro}`] : [])], nota: "Your trips are in the app, under My schedule.", botao: "See my trips" }),
     es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Te asignaron como ayudante en ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.marinheiro ? [`Marinero: ${p.marinheiro}`] : [])], nota: "Tus paseos están en la app, en Mi agenda.", botao: "Ver mis paseos" }),
   },
+  mar_lista: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: "Estes passeios estão na sua agenda. Guarde os horários:", linhas: [...p.itens.map((i: any) => [`${ROT_MAR.pt[i.t]}: ${i.lancha}`, i.data, i.hor.pt, ...(i.embarque ? [`Embarque: ${i.embarque}`] : []), ...(i.pessoas ? [`${i.pessoas} pessoas`] : []), ...(i.cliente ? [`Cliente: ${i.cliente}`] : [])].join(" · ")), ...p.donos.map((d: any) => `Dono da lancha: ${d}`)], nota: "Se não puder ir a algum, avise o dono da lancha na hora.", botao: "Abrir o app" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: "These tours are on your schedule. Note the times:", linhas: [...p.itens.map((i: any) => [`${ROT_MAR.en[i.t]}: ${i.lancha}`, i.data, i.hor.en, ...(i.embarque ? [`Boarding: ${i.embarque}`] : []), ...(i.pessoas ? [`${i.pessoas} people`] : []), ...(i.cliente ? [`Client: ${i.cliente}`] : [])].join(" · ")), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make one, tell the boat owner right away.", botao: "Open the app" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: "Estos paseos están en tu agenda. Anota los horarios:", linhas: [...p.itens.map((i: any) => [`${ROT_MAR.es[i.t]}: ${i.lancha}`, i.data, i.hor.es, ...(i.embarque ? [`Embarque: ${i.embarque}`] : []), ...(i.pessoas ? [`${i.pessoas} personas`] : []), ...(i.cliente ? [`Cliente: ${i.cliente}`] : [])].join(" · ")), ...p.donos.map((d: any) => `Dueño de la lancha: ${d}`)], nota: "Si no puedes ir a alguno, avisa al dueño de la lancha enseguida.", botao: "Abrir la app" }),
+  },
   mar_conf: {
     pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `O passeio da ${p.lancha} está confirmado. Guarde o horário:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dono da lancha: ${d}`)], nota: "Se não puder ir, avise o dono da lancha na hora.", botao: "Abrir o app" }),
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `The ${p.lancha} tour is confirmed. Note the time:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make it, tell the boat owner right away.", botao: "Open the app" }),
@@ -517,6 +533,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   op_alteracao: { pt: p => `Alteração do Lucas para aprovar: ${p.lancha}${dd(p)}`, en: p => `Change from Lucas to approve: ${p.lancha}${dd(p)}`, es: p => `Cambio de Lucas para aprobar: ${p.lancha}${dd(p)}` },
   mar: { pt: p => `Você vai pilotar: ${p.lancha}${dd(p)}`, en: p => `You will skipper: ${p.lancha}${dd(p)}`, es: p => `Vas a pilotar: ${p.lancha}${dd(p)}` },
   ajud: { pt: p => `Você vai ajudar: ${p.lancha}${dd(p)}`, en: p => `You will crew: ${p.lancha}${dd(p)}`, es: p => `Vas a ayudar: ${p.lancha}${dd(p)}` },
+  mar_lista: { pt: p => `Sua agenda de passeios (${p.itens.length})`, en: p => `Your tour schedule (${p.itens.length})`, es: p => `Tu agenda de paseos (${p.itens.length})` },
   mar_conf: { pt: p => `Passeio confirmado: ${p.lancha}${dd(p)}`, en: p => `Tour confirmed: ${p.lancha}${dd(p)}`, es: p => `Paseo confirmado: ${p.lancha}${dd(p)}` },
   mar_alt: { pt: p => `Passeio mudou: ${p.lancha}${dd(p)}`, en: p => `Tour changed: ${p.lancha}${dd(p)}`, es: p => `El paseo cambió: ${p.lancha}${dd(p)}` },
   mar_vespera: { pt: p => `Amanhã tem passeio: ${p.lancha}${dd(p)}`, en: p => `Tour tomorrow: ${p.lancha}${dd(p)}`, es: p => `Mañana hay paseo: ${p.lancha}${dd(p)}` },
@@ -537,7 +554,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   avisarCli: { pt: p => `Avise o cliente: passeio em breve na ${p.lancha}`, en: p => `Remind the client: tour soon on ${p.lancha}`, es: p => `Avisa al cliente: paseo pronto en ${p.lancha}` },
   cliente: { pt: p => `Reserva confirmada: ${p.lancha}${dd(p)}`, en: p => `Booking confirmed: ${p.lancha}${dd(p)}`, es: p => `Reserva confirmada: ${p.lancha}${dd(p)}` },
 };
-async function mandarEmail(userId: string, tipo: "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "ajud", p: any) {
+async function mandarEmail(userId: string, tipo: "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "mar_lista" | "ajud", p: any) {
   const { data } = await db.auth.admin.getUserById(userId);
   const u = data?.user;
   if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) return false; // conta só com WhatsApp: sem e-mail de verdade
@@ -732,6 +749,7 @@ async function marAvisos() {
   for (const l of lanchas) nomesL.set(l, (await db.from("lanchas").select("nome").eq("slug", l).maybeSingle()).data?.nome || l);
   const hIni = (b: any, a: any) => a.hora_ini ? (([h, m]) => h + (m || 0) / 60)(String(a.hora_ini).split(":").map(Number)) : INI[b.horario] ?? 99;
   let n = 0;
+  const fila = new Map<string, { nome: string; donos: Set<string>; itens: any[] }>();
   for (const b of vale) {
     const a = um(b.anotacoes), donosL = (ds || []).filter(d => d.lancha === b.lancha).map(d => d.user_id);
     const alvo = [...new Set([a.marinheiro, a.ajudante_id, ...(fx || []).filter(m => m.lancha === b.lancha).map(m => m.user_id)].filter(Boolean))]
@@ -761,11 +779,26 @@ async function marAvisos() {
       const donos = (pd || []).filter(x => x.nome).map(x => x.nome + (x.telefone ? ` · WhatsApp ${x.telefone}` : ""));
       const soAjud = u === a.ajudante_id && u !== a.marinheiro && !fixoDe(u); // ajudante (Rodrigo 2026-12-06): mesmos lembretes, sem cliente nem contato do dono
       const nome = (fx || []).find(m => m.user_id === u)?.nome || (await db.from("freelancers").select("nome").eq("user_id", u).maybeSingle()).data?.nome || (soAjud ? (await db.from("ajudantes").select("nome").eq("user_id", u).eq("lancha", b.lancha).maybeSingle()).data?.nome : "") || "";
-      for (const t of manda) {
-        n += await enviar([u], t, { id: b.id, lancha, data: b.data, hor: { pt: horario(b, a, "pt"), en: horario(b, a, "en"), es: horario(b, a, "es") }, embarque: a.embarque || "", pessoas: a.pessoas || "" }, "/login/").catch(e => (console.error("mar push", e), 0));
-        await mandarEmail(u, t as any, { b, a, lancha, data: dataBR(b.data), embarque: a.embarque || "", pessoas: a.pessoas ? String(a.pessoas) : "", cliente: !soAjud && (fixoDe(u) || a.marinheiro === u) ? a.cliente || "" : "", donos: soAjud ? [] : donos, nomes: { [u]: nome } }).catch(e => console.error("mar email", e));
-      }
+      const hor = { pt: horario(b, a, "pt"), en: horario(b, a, "en"), es: horario(b, a, "es") };
+      const cliente = !soAjud && (fixoDe(u) || a.marinheiro === u) ? a.cliente || "" : "";
+      const f = fila.get(u) || { nome, donos: new Set<string>(), itens: [] as any[] };
+      if (!soAjud) donos.forEach(d => f.donos.add(d));
+      for (const t of manda) f.itens.push({ t, b, a, lancha, data: b.data, hor, embarque: a.embarque || "", pessoas: a.pessoas ? String(a.pessoas) : "", cliente });
+      fila.set(u, f);
     }
+  }
+  // um aviso por pessoa por rodada: o e-mail sai pelo login do Supabase, que recusa um segundo e-mail ao mesmo endereço em menos de 60 s
+  for (const [u, f] of fila) {
+    if (f.itens.length === 1) {
+      const i = f.itens[0];
+      n += await enviar([u], i.t, { id: i.b.id, lancha: i.lancha, data: i.data, hor: i.hor, embarque: i.embarque, pessoas: i.pessoas }, "/login/").catch(e => (console.error("mar push", e), 0));
+      await mandarEmail(u, i.t, { b: i.b, a: i.a, lancha: i.lancha, data: dataBR(i.data), embarque: i.embarque, pessoas: i.pessoas, cliente: i.cliente, donos: [...f.donos], nomes: { [u]: f.nome } }).catch(e => console.error("mar email", e));
+      continue;
+    }
+    f.itens.sort((x: any, y: any) => (x.data + x.b.horario).localeCompare(y.data + y.b.horario));
+    const itens = f.itens.map((i: any) => ({ ...i, dataBR: dataBR(i.data) }));
+    n += await enviar([u], "mar_lista", { id: `lista-${u.slice(0, 8)}`, itens }, "/login/").catch(e => (console.error("mar push", e), 0));
+    await mandarEmail(u, "mar_lista", { b: itens[0].b, a: itens[0].a, itens: itens.map((i: any) => ({ ...i, data: i.dataBR })), donos: [...f.donos], nomes: { [u]: f.nome } }).catch(e => console.error("mar email", e));
   }
   return n;
 }
