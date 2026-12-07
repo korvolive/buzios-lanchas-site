@@ -4233,6 +4233,7 @@ function ajudHTML(){
 /* passeios do marinheiro: a v2 traz o nome e o WhatsApp do cliente (fixo: todos da lancha; freelancer: só os dele) (2026-11-03); sem o SQL, a antiga */
 const sailorTrips = () => db("rpc/passeios_marinheiro_v2",{method:"POST",body:{}})
   .catch(e => e.status===404||e.status===400 ? db("rpc/passeios_marinheiro",{method:"POST",body:{}}) : Promise.reject(e)).catch(()=>null);
+/* "Não vou poder ir" (Rodrigo 2026-12-07): só para marinheiro contratado/freelancer. Dono que pilota a própria lancha não vê o botão (evita clique sem querer); se não puder ir, fala direto com o Rodrigo. O banco também recusa (recusar_passeio). */
 /* tela do marinheiro: só visualiza. Fixo vê todos os passeios da lancha; freelancer só os dele (o banco já filtra) */
 function sailorHTML(){
   const rows=S.myTrips||[];
@@ -4245,7 +4246,7 @@ function sailorHTML(){
           <span>${t("boarding")}: ${esc(r.embarque||boarding(r.lancha,r.horario))}</span>
           <span class="tmeta">${r.cliente?`<i class="who">${esc(r.cliente)}${waOf(r.telefone).length>=8?`<a class="twa wam" href="https://wa.me/${waOf(r.telefone)}" target="_blank" rel="noopener" aria-label="${t("waClient",{name:esc(r.cliente||"")})}">${WA_ICON}</a>`:""}</i>`:""}${r.pessoas?`<i>${r.pessoas} ${t("people").toLowerCase()}</i>`:""}<i class="${r.eu?"me":""}">⚓ ${r.eu?t("youPilot"):r.marinheiro?esc(r.marinheiro):t("sailorUnset")}</i>${r.ajudante?`<i>🤝 ${esc(r.ajudante)}</i>`:""}</span>
           ${r.obs?`<span>${esc(r.obs)}</span>`:""}
-          ${r.eu?`<button type="button" class="link danger" style="margin:4px 0 0;padding:4px 0;text-align:left" data-refuse="${r.id}">${t("cantGo")}</button>`:""}</span></div>`; }).join("")}</div>` : `<p class="muted" style="margin:0">${t("sailorNone")}</p>`}</div>`;
+          ${r.eu&&!S.admin&&!(S.own||[]).includes(r.lancha)?`<button type="button" class="link danger" style="margin:4px 0 0;padding:4px 0;text-align:left" data-refuse="${r.id}">${t("cantGo")}</button>`:""}</span></div>`; }).join("")}</div>` : `<p class="muted" style="margin:0">${t("sailorNone")}</p>`}</div>`;
 }
 /* ============ fotos da lancha (tabela fotos; site lê a mesma lista, a 1ª é a capa) ============
    administrador: envia (já vai ao ar), exclui, reordena e aprova as fotos que os donos enviam.
@@ -8198,7 +8199,7 @@ function bindMainRest(){
     }catch(err){ fail(authErr(err)); }
   };
   app.querySelectorAll("[data-refuse]").forEach(x=>x.onclick=async()=>{ if(!confirm(t("cantGoQ"))) return; x.disabled=true;
-    try{ await db("rpc/recusar_passeio",{method:"POST",body:{bid:+x.dataset.refuse}}); callFn({tipo:"recusou", id:+x.dataset.refuse}).catch(()=>{}); /* avisa o dono no celular e por e-mail */ S.myTrips = await sailorTrips(); toast(t("refusedOk")); mainView(); }
+    try{ const rr = await db("rpc/recusar_passeio",{method:"POST",body:{bid:+x.dataset.refuse}}); if(rr==="dono"){ S.myTrips = await sailorTrips(); mainView(); return; } callFn({tipo:"recusou", id:+x.dataset.refuse}).catch(()=>{}); /* avisa o dono no celular e por e-mail */ S.myTrips = await sailorTrips(); toast(t("refusedOk")); mainView(); }
     catch(e){ x.disabled=false; toast(t("saveErr")); } });
   const reloadSailors = async () => { S.sailors = await db("rpc/lista_marinheiros",{method:"POST",body:{}}); mainView(); };
   /* dono como marinheiro fixo: o próprio dono se escolhe, ou o administrador escolhe qualquer dono da lancha */
