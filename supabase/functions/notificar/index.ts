@@ -185,9 +185,9 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
   },
   // vários avisos ao mesmo marinheiro/ajudante na mesma rodada (ex.: escalado em 14 passeios de uma vez, 2026-12-07): um aviso só com a lista
   mar_lista: {
-    pt: p => ({ title: `Sua agenda de passeios (${p.itens.length})`, body: p.itens.map((i: any) => `${ROT_MAR.pt[i.t]}: ${i.lancha} ${dataBR(i.data).slice(0, 5)} ${i.hor.pt}`).join(" · ") }),
-    en: p => ({ title: `Your tour schedule (${p.itens.length})`, body: p.itens.map((i: any) => `${ROT_MAR.en[i.t]}: ${i.lancha} ${dataBR(i.data).slice(0, 5)} ${i.hor.en}`).join(" · ") }),
-    es: p => ({ title: `Tu agenda de paseos (${p.itens.length})`, body: p.itens.map((i: any) => `${ROT_MAR.es[i.t]}: ${i.lancha} ${dataBR(i.data).slice(0, 5)} ${i.hor.es}`).join(" · ") }),
+    pt: p => ({ title: `Sua agenda de passeios (${p.total})`, body: p.itens.map((i: any) => i.t === "mais" ? `e mais ${i.n} no app` : `${ROT_MAR.pt[i.t]}: ${i.lancha} ${dataBR(i.data).slice(0, 5)} ${i.hor.pt}`).join(" · ") }),
+    en: p => ({ title: `Your tour schedule (${p.total})`, body: p.itens.map((i: any) => i.t === "mais" ? `and ${i.n} more in the app` : `${ROT_MAR.en[i.t]}: ${i.lancha} ${dataBR(i.data).slice(0, 5)} ${i.hor.en}`).join(" · ") }),
+    es: p => ({ title: `Tu agenda de paseos (${p.total})`, body: p.itens.map((i: any) => i.t === "mais" ? `y ${i.n} más en la app` : `${ROT_MAR.es[i.t]}: ${i.lancha} ${dataBR(i.data).slice(0, 5)} ${i.hor.es}`).join(" · ") }),
   },
   mar_alt: {
     pt: p => ({ title: `Passeio mudou: ${p.lancha}`, body: [`Agora: ${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
@@ -795,9 +795,11 @@ async function marAvisos() {
       await mandarEmail(u, i.t, { b: i.b, a: i.a, lancha: i.lancha, data: dataBR(i.data), embarque: i.embarque, pessoas: i.pessoas, cliente: i.cliente, donos: [...f.donos], nomes: { [u]: f.nome } }).catch(e => console.error("mar email", e));
       continue;
     }
-    f.itens.sort((x: any, y: any) => (x.data + x.b.horario).localeCompare(y.data + y.b.horario));
+    f.itens.sort((x: any, y: any) => x.data.localeCompare(y.data) || hIni(x.b, x.a) - hIni(y.b, y.a));
     const itens = f.itens.map((i: any) => ({ ...i, dataBR: dataBR(i.data) }));
-    n += await enviar([u], "mar_lista", { id: `lista-${u.slice(0, 8)}`, itens }, "/login/").catch(e => (console.error("mar push", e), 0));
+    // push curto (limite ~4 KB): até 6 passeios e "+N"; id muda a cada rodada para uma lista não apagar a anterior no celular
+    const resto = itens.length - 6, curtos = itens.slice(0, 6).concat(resto > 0 ? [{ t: "mais", n: resto }] : []);
+    n += await enviar([u], "mar_lista", { id: `lista-${u.slice(0, 8)}-${Date.now().toString(36)}`, itens: curtos, total: itens.length }, "/login/").catch(e => (console.error("mar push", e), 0));
     await mandarEmail(u, "mar_lista", { b: itens[0].b, a: itens[0].a, itens: itens.map((i: any) => ({ ...i, data: i.dataBR })), donos: [...f.donos], nomes: { [u]: f.nome } }).catch(e => console.error("mar email", e));
   }
   return n;

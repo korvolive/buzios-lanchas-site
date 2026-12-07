@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/notificar/index.ts": {
-    "mtime": 1796607780.2270594,
-    "seen": 1796607845.2562032,
-    "ast_hash": "147e08905521a120d3cdfb8fcb35ff65",
+    "mtime": 1796609333.3105502,
+    "seen": 1796609340.9305258,
+    "ast_hash": "b382d29e7b92fef7076562b001aab112",
     "semantic_hash": ""
   },
   "supabase/functions/paypal-checkout/index.ts": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1796607636.3828375,
-    "seen": 1796607845.2566016,
-    "ast_hash": "f8c9284b9d34c99f78b2bd1dcdacdc04",
+    "mtime": 1796609333.3068984,
+    "seen": 1796609340.930825,
+    "ast_hash": "ecc964d6ec26e1c876853f1264319fd3",
     "semantic_hash": ""
   },
   "pagar/index.html": {

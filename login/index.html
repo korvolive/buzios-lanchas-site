@@ -4060,8 +4060,8 @@ async function openBoatForm(l){
     const row={slug, nome, dados, ativa};
     if(l){ Object.assign(boatRow(l), row); Object.assign(S.boats.find(x=>x.slug===l)||{}, row); }
     else{ /* lancha nova nasce oculta e sem reserva automática no banco: a linha local leva os dois, senão os cards "No site" e "Reserva automática" só apareciam depois de recarregar o app (Menino da Ilha, 2026-12-06) */
-      Object.assign(row, {oculta:true, reserva_auto:false});
-      db("lanchas?select=oculta,reserva_auto&slug=eq."+encodeURIComponent(slug)).then(r=>{ if(r?.[0] && boatRow(slug)){ Object.assign(boatRow(slug), r[0]); if(S.cur===slug && S.tab==="lancha") mainView(); } }, ()=>{});
+      Object.assign(row, {oculta:true, reserva_auto:false, cartao_embarque:false});
+      db("lanchas?select=oculta,reserva_auto,cartao_embarque&slug=eq."+encodeURIComponent(slug)).then(r=>{ if(r?.[0] && boatRow(slug)){ Object.assign(boatRow(slug), r[0]); if(S.cur===slug && S.tab==="lancha") mainView(); } }, ()=>{});
       S.all=[...S.all, row].sort((a,c)=>a.nome.localeCompare(c.nome)); S.boats=S.all; } /* só o administrador cadastra: ele vê todas */
     S.cur=slug; store.set("dono-boat",slug); S.tab="lancha"; store.set("dono-tab","lancha"); closeDay();
     if(!l){ S.photos=[]; S.pend=[]; await phUpload(files); }
@@ -9176,7 +9176,7 @@ function renderTrip(){
       if(consultaFor){ const cid=consultaFor.id; await RPC("apagar_consulta",{cid}).catch(()=>{}); S.cons=(S.cons||[]).filter(x=>x.id!==cid); S.reqCount=Math.max(0,(S.reqCount||1)-1); } /* aprovada: virou passeio, a consulta sai da lista */
       /* marinheiro escolhido (ou trocado) num passeio fechado: avisa ele no celular e por e-mail */
       if(nota.marinheiro && !isPending(nota) && (tripNew || nota.marinheiro!==n.marinheiro || isPending(n))) callFn({tipo:"marinheiro", id:row.id}).catch(()=>{});
-      if(S.admin && nota.ajudante_id && nota.ajudante_id!==n.ajudante_id) callFn({tipo:"ajudante", id:row.id}).catch(()=>{}); /* ajudante escalado: aviso no celular e por e-mail, sem nada do cliente (Rodrigo 2026-12-06) */
+      if(S.admin && nota.ajudante_id && !isPending(nota) && nota.ajudante_id!==n.ajudante_id) callFn({tipo:"ajudante", id:row.id}).catch(()=>{}); /* ajudante escalado: aviso no celular e por e-mail, sem nada do cliente (Rodrigo 2026-12-06); pré-reserva sem sinal não avisa, o aviso "confirmado" sai sozinho quando o sinal entrar */
       if(pedidoFor){ await db(`pedidos?id=eq.${pedidoFor.id}`,{method:"PATCH",body:{status:"aprovado", bloqueio_id:row.id, lancha:nboat, data:nd, horario:nslot, pessoas:nota.pessoas, atualizado_em:new Date().toISOString()}});
         toast(t("approved",{boat:boatName(nboat)})); const ap=pedidoFor; callFn({tipo:"aprovado", id:row.id}).catch(()=>{}); fnPost("pedido-indisponivel",{pid:ap.id}); /* outros pedidos do mesmo horário: "Não fechado" e o cliente é avisado */ closeDay(); S.reqF="aprovado"; await loadBlocks();
         return notifyOwner(ap, {lancha:nboat, data:nd, horario:nslot}, nota); }
