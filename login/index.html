@@ -502,7 +502,6 @@ html.chon #top,html.chon #app,html.chon .sheet-bg{display:none!important}html.ch
 /* "Aceito cartão no embarque" (2026-12-07): texto à esquerda, chave à direita */
 .ceb{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ceb .cebx{min-width:0}
-.ceb .cebx h2{font-size:1rem}
 .sw{position:relative;flex:0 0 auto;width:48px;height:28px;cursor:pointer}
 .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .sw span{position:absolute;inset:0;border-radius:14px;background:#c9ced6;transition:background .2s}
@@ -3670,7 +3669,7 @@ function itemsHTML(){
   return `<div class="card itc"><h2>✨ ${t("itemsT")}</h2><p class="muted" style="margin-top:0">${t("itemsSub")}</p>
     <h3 style="font-size:15px;margin:14px 0 0">${t("itemsBasic")}</h3><div class="items">${BASIC_ITEMS.map(it=>`<span>${itemName(it)}</span>`).join("")}</div>
     <h3 style="font-size:15px;margin:16px 0 0">⭐ ${t("itemsGold")}</h3><div class="items gold" id="items">${ITEMS.filter(it=>GOLD_ITEMS.includes(it[0])).sort((a,b)=>GOLD_ITEMS.indexOf(a[0])-GOLD_ITEMS.indexOf(b[0])).map(itBtn).join("")}</div>
-    <h3 style="font-size:15px;margin:16px 0 0">${t("itemsOpt")}</h3><div class="items" id="items2">${ITEMS.filter(it=>!GOLD_ITEMS.includes(it[0])).map(itBtn).join("")}</div>${cupDonoHTML()}</div>`;
+    <h3 style="font-size:15px;margin:16px 0 0">${t("itemsOpt")}</h3><div class="items" id="items2">${ITEMS.filter(it=>!GOLD_ITEMS.includes(it[0])).map(itBtn).join("")}</div>${cupDonoHTML()}${cartaoEmbHTML()}</div>`;
 }
 /* ============ lancha nova (só administrador): cadastrada aqui, entra no site sozinha ============
    Os dados ficam em lanchas.dados (rpc salvar_lancha); valores, itens e fotos usam as tabelas de sempre.
@@ -3729,12 +3728,12 @@ document.addEventListener("click", async e=>{ const x=e.target.closest("[data-or
 document.addEventListener("change", async e=>{ const x=e.target; if(x.id!=="vis-on") return; const o=!x.checked, l=S.cur; x.disabled=true;
   try{ await db("rpc/ocultar_lancha",{method:"POST",body:{l,o}}); const b=boatRow(l); if(b) b.oculta=o; toast(t(o?"visOffOk":"visOnOk")); mainView(); }
   catch(err){ x.checked=!o; x.disabled=false; toast(t("saveErr")); } });
-/* "Aceito cartão no embarque" (Rodrigo 2026-12-07): o dono da lancha (ou o administrador) liga se tem máquina de cartão.
+/* "Aceito cartão no embarque" (Rodrigo 2026-12-07; no fim de "O que oferece"): o dono da lancha (ou o administrador) liga se tem máquina de cartão.
    Os avisos ao cliente dizem "Pix, dinheiro ou cartão" (ligado) ou "Pix ou dinheiro em espécie" (desligado). */
 function cartaoEmbHTML(){
   const b=boatRow(S.cur); if(!b || !("cartao_embarque" in b) || !(S.admin || (S.own||[]).includes(S.cur))) return "";
   const on=!!b.cartao_embarque;
-  return `<div class="card ceb"><div class="cebx"><h2 style="margin:0 0 4px">💳 ${t("cebT")}</h2><p class="muted" style="margin:0">${t(on?"cebOn":"cebOff")}</p></div><label class="sw"><input type="checkbox" id="ceb-on"${on?" checked":""} aria-label="${esc(t("cebT"))}"><span></span></label></div>`;
+  return `<div class="ceb" style="margin-top:18px"><div class="cebx"><h3 style="font-size:15px;margin:0 0 4px">💳 ${t("cebT")}</h3><p class="muted" style="margin:0">${t(on?"cebOn":"cebOff")}</p></div><label class="sw"><input type="checkbox" id="ceb-on"${on?" checked":""} aria-label="${esc(t("cebT"))}"><span></span></label></div>`;
 }
 document.addEventListener("change", async e=>{ const x=e.target; if(x.id!=="ceb-on") return; const ligado=x.checked, l=S.cur; x.disabled=true;
   try{ await db("rpc/definir_cartao_embarque",{method:"POST",body:{s:l,ligado}}); const b=boatRow(l); if(b) b.cartao_embarque=ligado; toast(t(ligado?"cebOnOk":"cebOffOk")); mainView(); }
@@ -6922,7 +6921,7 @@ function mainView(){
     + (S.tab==="lista" && S.myTrips?.length && !isRO() ? sailorHTML() : "") + (S.tab==="lista" && S.isAjud ? ajudHTML() : "") /* o fixo já vê a agenda toda da lancha */
     + (S.tab==="lista" && isRO() ? `<p class="msg ro">${t("roNote")}</p>` : "")
     + (S.err ? `<p class="msg err">${t("loadErr")} <button class="link" id="retry">${t("retry")}</button></p>` : "")
-    + (S.tab==="vendas" ? (v=>asAvisoHTML(true) + recebHTML(true) + v)(vendHTML()) + asContaHTML(true) : S.tab==="planilha" ? `<div id="pvbox">${planilhaHTML()}</div>` : S.tab==="usuarios" ? usuariosHTML() : S.tab==="conversas" ? convsTabHTML() : S.tab==="pedidos" ? pedidosHTML() : S.jetSel && (S.tab==="lista" || S.tab==="lancha") ? jetHTML() : S.tab==="lista" ? listHTML() : S.tab==="lancha" ? foldCard("nosite",siteVisHTML()) + foldCard("rauto",autoResHTML()) + cartaoEmbHTML() + foldCard("info",boatInfoHTML()) + pricesHTML() /* desconto de grupo pequeno também fica dentro de "Valores da lancha", no fim (2026-10-31) */ /* períodos especiais ficam dentro de "Valores da lancha" (2026-10-23) */ /* "Mudanças feitas pelo dono" saiu (2026-10-26: os valores já têm limites) */ + foldCard("own",ownPricesHTML()) + foldCard("ph",photosHTML()) + foldCard("it",itemsHTML()) + foldCard("jcort",jetCortHTML()) /* cortesia de jet ski do mesmo dono (Rodrigo 2026-11-19) */ + foldCard("dono",ownersHTML()) + (S.asConta && S.asDocs?.status==="ok" ? "" : foldCard("as",asContaHTML())) + foldCard("pixd",donoPixHTML()) + foldCard("mar",marHTML()) /* ranking dos marinheiros saiu daqui: virou o 🏆 no topo (Rodrigo 2026-11-19) */ /* jet ski saiu daqui: é escolhido na lista de embarcações, como uma lancha (Rodrigo 2026-11-17) */ + foldCard("mnt",mntHTML()) /* manutenção no fim: uso raro (2026-10-23) */ + (S.asConta && S.asDocs?.status==="ok" ? foldCard("as",asContaHTML()) : "") /* conta aprovada: o selo vai no fim, como rodapé (Rodrigo 2026-11-14) */ : (isRO() ? "" : `<p class="how muted">${t("how")}</p>`) + calendarHTML())
+    + (S.tab==="vendas" ? (v=>asAvisoHTML(true) + recebHTML(true) + v)(vendHTML()) + asContaHTML(true) : S.tab==="planilha" ? `<div id="pvbox">${planilhaHTML()}</div>` : S.tab==="usuarios" ? usuariosHTML() : S.tab==="conversas" ? convsTabHTML() : S.tab==="pedidos" ? pedidosHTML() : S.jetSel && (S.tab==="lista" || S.tab==="lancha") ? jetHTML() : S.tab==="lista" ? listHTML() : S.tab==="lancha" ? foldCard("nosite",siteVisHTML()) + foldCard("rauto",autoResHTML()) + foldCard("info",boatInfoHTML()) + pricesHTML() /* desconto de grupo pequeno também fica dentro de "Valores da lancha", no fim (2026-10-31) */ /* períodos especiais ficam dentro de "Valores da lancha" (2026-10-23) */ /* "Mudanças feitas pelo dono" saiu (2026-10-26: os valores já têm limites) */ + foldCard("own",ownPricesHTML()) + foldCard("ph",photosHTML()) + foldCard("it",itemsHTML()) + foldCard("jcort",jetCortHTML()) /* cortesia de jet ski do mesmo dono (Rodrigo 2026-11-19) */ + foldCard("dono",ownersHTML()) + (S.asConta && S.asDocs?.status==="ok" ? "" : foldCard("as",asContaHTML())) + foldCard("pixd",donoPixHTML()) + foldCard("mar",marHTML()) /* ranking dos marinheiros saiu daqui: virou o 🏆 no topo (Rodrigo 2026-11-19) */ /* jet ski saiu daqui: é escolhido na lista de embarcações, como uma lancha (Rodrigo 2026-11-17) */ + foldCard("mnt",mntHTML()) /* manutenção no fim: uso raro (2026-10-23) */ + (S.asConta && S.asDocs?.status==="ok" ? foldCard("as",asContaHTML()) : "") /* conta aprovada: o selo vai no fim, como rodapé (Rodrigo 2026-11-14) */ : (isRO() ? "" : `<p class="how muted">${t("how")}</p>`) + calendarHTML())
     + (S.admin && !S.notes ? `<p class="msg err">${t("needSql")}</p>` : "") + PW_LINK();
   if(S.tab==="lancha") foldCards(app);
   fitTabs();
