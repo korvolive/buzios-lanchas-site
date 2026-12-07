@@ -72,10 +72,17 @@ const SYM: Record<string, string> = { USD: "US$", EUR: "€", GBP: "£", BRL: "R
 const fmt = (m: string, v: number) => `${SYM[m] || m} ${Number(v).toLocaleString(m === "BRL" ? "pt-BR" : "en-US", { minimumFractionDigits: Number.isInteger(+v) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const lang = (x: string) => (["pt", "en", "es"].includes(x) ? x : "en");
 const dataBR = (d: string) => d.split("-").reverse().join("/");
+// como o cliente paga o restante no embarque (Rodrigo 2026-12-07): chave "Aceito cartão no embarque" da lancha; diz só o que é aceito
+const FORMA_RESTO: Record<string, [string, string]> = {
+  pt: ["em Pix ou dinheiro em espécie", "em Pix, dinheiro ou cartão"],
+  en: ["by Pix or in cash (please bring Brazilian reais)", "by Pix, cash or card"],
+  es: ["por Pix o en efectivo (trae reales en efectivo)", "por Pix, en efectivo o con tarjeta"],
+};
+const cartaoEmb = async (slug: string) => !!(await db.from("lanchas").select("cartao_embarque").eq("slug", slug).maybeSingle()).data?.cartao_embarque;
 const MAIL: Record<string, any> = {
-  pt: { oi: (n: string) => `Olá${n ? ", " + n : ""}!`, texto: (l: string, d: string) => `A lancha ${l} está disponível em ${d}. Para confirmar a sua reserva, pague o sinal pelo PayPal (conta PayPal ou cartão de crédito):`, nota: "O restante é pago na hora do embarque, direto ao responsável pela lancha.", botao: "Pagar o sinal" },
-  en: { oi: (n: string) => `Hi${n ? " " + n : ""}!`, texto: (l: string, d: string) => `The boat ${l} is available on ${d}. To confirm your booking, pay the deposit with PayPal (PayPal account or credit card):`, nota: "The balance is paid at boarding, directly to the boat's crew.", botao: "Pay the deposit" },
-  es: { oi: (n: string) => `¡Hola${n ? " " + n : ""}!`, texto: (l: string, d: string) => `La lancha ${l} está disponible el ${d}. Para confirmar tu reserva, paga la seña con PayPal (cuenta PayPal o tarjeta de crédito):`, nota: "El resto se paga al embarcar, directamente al responsable de la lancha.", botao: "Pagar la seña" },
+  pt: { oi: (n: string) => `Olá${n ? ", " + n : ""}!`, texto: (l: string, d: string) => `A lancha ${l} está disponível em ${d}. Para confirmar a sua reserva, pague o sinal pelo PayPal (conta PayPal ou cartão de crédito):`, nota: "O restante é pago na hora do embarque, direto ao responsável pela lancha, {f}.", botao: "Pagar o sinal" },
+  en: { oi: (n: string) => `Hi${n ? " " + n : ""}!`, texto: (l: string, d: string) => `The boat ${l} is available on ${d}. To confirm your booking, pay the deposit with PayPal (PayPal account or credit card):`, nota: "The balance is paid at boarding, directly to the boat's crew, {f}.", botao: "Pay the deposit" },
+  es: { oi: (n: string) => `¡Hola${n ? " " + n : ""}!`, texto: (l: string, d: string) => `La lancha ${l} está disponible el ${d}. Para confirmar tu reserva, paga la seña con PayPal (cuenta PayPal o tarjeta de crédito):`, nota: "El resto se paga al embarcar, directamente al responsable de la lancha, {f}.", botao: "Pagar la seña" },
 };
 // pagamento automático confirma a reserva sozinho (Rodrigo, 2026-10-25); ok=false: a data ficou ocupada nesse meio tempo e o administrador resolve
 // t: sinal ou valor total (Rodrigo 2026-12-06: o aviso diz a forma de pagamento e o que foi pago)
@@ -255,7 +262,7 @@ const MAIL_PIX: Record<string, (l: string, d: string) => string> = {
   en: (l, d) => `The boat ${l} is available on ${d}. To confirm your booking, pay the deposit on our payment page:`,
   es: (l, d) => `La lancha ${l} está disponible el ${d}. Para confirmar tu reserva, paga la seña en nuestra central de pago:`,
 };
-async function email(uid: string, url: string, lancha: string, dia: string, valor: string, pix = false) {
+async function email(uid: string, url: string, lancha: string, dia: string, valor: string, pix = false, cartao = false) {
   const { data } = await db.auth.admin.getUserById(uid);
   const u = data?.user;
   if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) return false; // conta só com WhatsApp: o link vai pelo WhatsApp
@@ -263,7 +270,7 @@ async function email(uid: string, url: string, lancha: string, dia: string, valo
   const l = lang(meta.lang);
   const primeiro = String(meta.nome || meta.full_name || "").trim().split(" ")[0];
   const M = MAIL[l];
-  const msg = { lang: l, oi: M.oi(primeiro), texto: pix ? MAIL_PIX[l](lancha, dataBR(dia)) : M.texto(lancha, dataBR(dia)), linhas: [valor], nota: M.nota, botao: M.botao, url };
+  const msg = { lang: l, oi: M.oi(primeiro), texto: pix ? MAIL_PIX[l](lancha, dataBR(dia)) : M.texto(lancha, dataBR(dia)), linhas: [valor], nota: M.nota.replace("{f}", (FORMA_RESTO[l] || FORMA_RESTO.pt)[cartao ? 1 : 0]), botao: M.botao, url };
   const assunto = { pt: `Pagamento da reserva: ${lancha} · ${dataBR(dia)}`, en: `Booking payment: ${lancha} · ${dataBR(dia)}`, es: `Pago de la reserva: ${lancha} · ${dataBR(dia)}` }[l]; // assunto com o motivo (Rodrigo 2026-10-22)
   await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg, assunto } });
   const { error } = await db.auth.signInWithOtp({ email: u.email, options: { shouldCreateUser: false, emailRedirectTo: `${SITE}/login/` } });
@@ -545,7 +552,11 @@ Deno.serve(async req => {
       const espera_dono = p.status === "pendente" && !p.sinal_liberado_em && !c.pago_em && !p.comprovante_em;
       // conta criada pelo link sem senha (Rodrigo 2026-12-01): depois de pagar, a página oferece "Crie sua senha" para entrar no app
       const sem_senha = await semSenha(p.cliente);
-      return json({ sem_senha, muda, espera_dono, pix_topo, preco_novo, recibo, cliente_id: pp ? Deno.env.get("PAYPAL_CLIENT_ID") || "" : "", pp_prazo: !ppPrazo(p) || !!g.length, ambiente: API.includes("sandbox") ? "sandbox" : "live",
+      // forma do restante no embarque (Rodrigo 2026-12-07): grupo só diz cartão se todas as lanchas aceitam
+      const slugs: string[] = g.length ? g.map((m: any) => m.lancha) : [p.lancha];
+      const { data: ce } = await db.from("lanchas").select("slug, cartao_embarque").in("slug", slugs);
+      const cartao_emb = slugs.every((x) => (ce || []).some((r: any) => r.slug === x && r.cartao_embarque));
+      return json({ sem_senha, cartao_emb, muda, espera_dono, pix_topo, preco_novo, recibo, cliente_id: pp ? Deno.env.get("PAYPAL_CLIENT_ID") || "" : "", pp_prazo: !ppPrazo(p) || !!g.length, ambiente: API.includes("sandbox") ? "sandbox" : "live",
         pedido: p.id, lancha, data: p.data, horario: p.horario, hora_ini: p.hora_ini, hora_fim: p.hora_fim, pessoas: g.length ? g.reduce((a: number, m: any) => a + (+m.pessoas || 0), 0) || p.pessoas : p.pessoas, nome, moeda: c.moeda, valor: +c.valor, texto: fmt(c.moeda, +c.valor),
         sinal_brl: g.length ? (g.reduce((a: number, m: any) => a + sinalDe(m), 0) || null) : +p.sinal_valor > 0 ? +p.sinal_valor + (+p.jetski_valor || 0) : null, resto_brl: resto, itens,
         // jetski (Rodrigo 2026-11-15): a central mostra a lancha e o jetski em linhas separadas; o sinal da lancha é só da lancha; cort = minutos de cortesia (opcional)
@@ -594,7 +605,7 @@ Deno.serve(async req => {
       const url = `${SITE}/pagar/?p=${pid}&k=${c.token}`, texto = fmt(moeda, valor);
       await db.from("pedidos").update({ paypal_link: url, paypal_valor: texto, atualizado_em: new Date().toISOString() }).eq("id", pid);
       const lancha = (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha;
-      const enviado = b.email === false ? false : await email(p.cliente, url, lancha, p.data, texto, moeda === "BRL").catch(e => (console.error(e), false));
+      const enviado = b.email === false ? false : await email(p.cliente, url, lancha, p.data, texto, moeda === "BRL", await cartaoEmb(p.lancha).catch(() => false)).catch(e => (console.error(e), false));
       // WhatsApp automático: só na primeira vez que o link é criado (mudar o valor depois não manda de novo)
       const wa = b.email === false || old ? false : await waPagamento(p, c.token, lancha, texto).catch(e => (console.error("wa", e), false));
       return json({ link: url, texto, email: enviado, wa });
