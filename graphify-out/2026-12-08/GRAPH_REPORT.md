@@ -1,7 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-08)
 
 ## Corpus Check
-- 367 files · ~597,602 words
+- 368 files · ~598,093 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6668e224`
+- Built from commit: `5dba2240`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -673,15 +673,15 @@ Nodes (4): a_consulta_origem, public.atendimento_origem, public.lancha_confirma_
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.aprovacoes_dono`, `pedidos`, `public.consultas`, `public._convite_pagar`, `public.creditos`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._convite_pagar()` connect `public._convite_pagar` to `public.cupons`, `public.bloqueios`, `public.minhas_conversas_v4`, `public.aprovacoes_dono`, `anon`, `public.pagamentos_pp`, `public.creditos`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `public.origem_reserva()` connect `public.aprovacoes_dono` to `public.bloqueios`, `public.bloqueios`, `public.vendedores`, `anon`, `public._convite_pagar`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public.creditos` connect `public.creditos` to `public.anotacoes`, `public.bloqueios`, `public.aprovacoes_dono`, `anon`, `public._convite_pagar`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06890756302521009 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
