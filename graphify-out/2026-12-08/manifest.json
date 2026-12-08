@@ -3610,5 +3610,11 @@
     "seen": 1796695084.1903389,
     "ast_hash": "518e43fcdb83b1d61c9acb1c05faad22",
     "semantic_hash": ""
+  },
+  "supabase/sql/2026-12-08_pix-vencimento-aberto.sql": {
+    "mtime": 1796695773.052548,
+    "seen": 1796695775.1058981,
+    "ast_hash": "8e8d590e895b6ff08c0f2ff49f4a060c",
+    "semantic_hash": ""
   }
 }
