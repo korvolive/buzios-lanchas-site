@@ -1307,7 +1307,10 @@ const spH = ms => +new Date(ms).toLocaleString("en-US",{timeZone:"America/Sao_Pa
 const holdEnd = (criado, d) => { const ini=Date.parse(criado), dl=new Date(ini-3*36e5).toISOString().slice(0,10), n=Math.round((Date.parse(d+"T12:00:00Z")-Date.parse(dl+"T12:00:00Z"))/864e5);
   const h=n>=7 ? 12 : n>=2 ? 6 : n===1 ? (["baixa","media"].includes(seasonKey(d)) ? 3 : 2) : 1, fim=ini+h*36e5; if(n<1) return fim;
   /* véspera liberada à noite (pedido 77, 2026-11-19): vai para as 8h do dia do passeio; 2+ dias: 9h */
-  const ab=n===1?8:9, hr=spH(fim); if(hr>=ab && hr<23) return fim; const dia=new Date(fim-3*36e5).toISOString().slice(0,10); return Date.parse(dia+"T00:00:00Z")+(ab+3)*36e5+(hr>=23?864e5:0); };
+  const ab=n===1?8:9, hr=spH(fim); if(hr>=ab && hr<23) return fim;
+  /* 7+ dias (Rodrigo 2026-12-08, igual ao _prazo_pre_fim): madrugada vira 22h do mesmo dia da pré-reserva, se sobrarem 4 h */
+  if(n>=7 && ini>=Date.parse("2026-12-08T17:00:00Z")){ const f22=Date.parse(dl+"T00:00:00Z")+25*36e5; if(f22>=ini+4*36e5) return f22; }
+  const dia=new Date(fim-3*36e5).toISOString().slice(0,10); return Date.parse(dia+"T00:00:00Z")+(ab+3)*36e5+(hr>=23?864e5:0); };
 /* lembrete do sinal nunca de madrugada: pontos entre 23h e 7h (Brasília) são pulados */
 const quietSP = ms => { const h=spH(ms); return h>=23 || h<7; };
 const fmtAte = x => new Date(x).toLocaleString(t("locale"),{timeZone:"America/Sao_Paulo", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
