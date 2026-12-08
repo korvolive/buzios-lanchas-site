@@ -3,6 +3,7 @@
 // O cliente paga Pix ou cartão com todas as taxas por conta dele (o valor sobe para a Búzios receber o sinal inteiro).
 // Split: a parte do dono (pedidos.repasse_dono) vai direto para a subconta Asaas do dono; o resto (comissão da Búzios + vendedor) fica na conta da Búzios.
 // GET  ?p&k                                  valores de Pix e cartão para a página
+// POST {acao:"pix_estatico", p, k, vigia?}       QR Pix sem vencimento (estrangeiro na página; vigia: também em reais)
 // POST {acao:"pagar", p, k, metodo, n?, cpf?} a página: cria (ou reaproveita) a cobrança e devolve o Pix ou o link do cartão (n = 1 a 6 parcelas; cartão só com 5+ dias até o passeio)
 // POST {acao:"conferir", p, k}                a página: confere no Asaas se já foi pago
 // POST {acao:"conta", ...dados} (login)      dono: cria a subconta Asaas dele (o Asaas manda o e-mail para ele ativar e mandar os documentos)
@@ -1520,7 +1521,9 @@ Deno.serve(async req => {
       const x = await carregar(Number(b.p), b.k);
       if (!x) return json({ erro: "link" }, 404);
       const { p, c } = x;
-      if (String(c.moeda || "BRL") === "BRL" || x.g.length > 1) return json({ erro: "pix" }, 400);
+      // reais também (Rodrigo 2026-12-08: vigia manda o Pix no WhatsApp a qualquer cliente que não consegue pagar);
+      // grupo não: o QR estático só liga um pedido (ligarEstatico), o grupo usa o Pix com vencimento já gerado
+      if (x.g.length > 1 || (String(c.moeda || "BRL") === "BRL" && !b.vigia)) return json({ erro: "pix" }, 400);
       if (c.pago_em) return json({ pago: true });
       if (p.status !== "pendente" || !p.sinal_liberado_em || p.prazo_vencido_em) return json({ erro: "status" }, 409);
       if (await tardeCombinado(p)) return json({ erro: "passou" }, 409);
