@@ -24,7 +24,7 @@
 //                       E lembra os donos no app ~2 horas antes do passeio da Búzios Lanchas (cliente, WhatsApp, embarque, restante; tabela dono_inicio_avisos).
 //                       Também avisa o cliente do crédito que vence em 30 dias e do crédito que venceu (chat, celular e e-mail; Rodrigo 2026-11-02).
 //                       E avisa o cliente com conta quando a meia diária condicional se resolve (ficou em 4 horas ou voltou para a diária).
-//                       E apaga a pré-reserva (valor lançado, sinal zero) que passou do prazo sem sinal (12 h, 6 h, 2 h ou 1 h, conforme a distância até o passeio): a data volta livre no site e o administrador é avisado.
+//                       E apaga a pré-reserva (valor lançado, sinal zero) que passou do prazo sem sinal (6 h, 2 h ou 1 h, conforme a distância até o passeio): a data volta livre no site e o administrador é avisado.
 // As chaves do envio são criadas aqui mesmo na primeira vez e ficam em push_config (ninguém do app lê).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -810,16 +810,20 @@ async function marAvisos() {
 // Só passeios de hoje em diante e sem pedido do site ligado (pedido aprovado tem fluxo próprio).
 // 2026-11-18: dias contados da criação e, com passeio a 2+ dias, o prazo nunca vence entre 23h e 9h (vai para as 9h), igual ao _prazo_pre_fim do banco.
 // Véspera aqui fica em 2 h; a trava a0_pre_prazo_segura do banco segura até o prazo certo (3 h na baixa/média).
+const PRAZO6 = Date.parse("2026-12-08T21:00:00Z"); // pré-reservas criadas daqui em diante: 2+ dias = 6 h (Rodrigo 2026-12-08)
 const spHora = (ms: number) => new Date(ms - 3 * 3600e3).getUTCHours();
 const prazoFim = (criado: string, data: string) => {
   const ini = Date.parse(criado), dl = new Date(ini - 3 * 3600e3).toISOString().slice(0, 10);
   const n = Math.round((Date.parse(data + "T12:00:00Z") - Date.parse(dl + "T12:00:00Z")) / 864e5);
-  const fim = ini + (n >= 7 ? 12 : n >= 2 ? 6 : n === 1 ? 2 : 1) * 3600e3;
+  const novo = ini >= PRAZO6, fim = ini + (n >= 7 && !novo ? 12 : n >= 2 ? 6 : n === 1 ? 2 : 1) * 3600e3;
   if (n < 1) return fim;
+  // 6 h (Rodrigo 2026-12-08, igual ao _prazo_pre_fim): nunca entre 23h e 9h; lançada 17h-19h vence às 22h, depois das 19h às 9h
+  const f22 = Date.parse(dl + "T00:00:00Z") + 25 * 3600e3;
+  if (n >= 2 && novo && fim >= f22 + 3600e3 && f22 >= ini + 3 * 3600e3) return f22;
   // véspera liberada à noite (pedido 77, 2026-11-19): vai para as 8h do dia do passeio; 2+ dias: 9h
   const ab = n === 1 ? 8 : 9, h = spHora(fim); if (h >= ab && h < 23) return fim;
   // 7+ dias (Rodrigo 2026-12-08, igual ao _prazo_pre_fim): madrugada vira 22h do mesmo dia da pré-reserva, se sobrarem 4 h
-  if (n >= 7 && ini >= Date.parse("2026-12-08T17:00:00Z")) { const f22 = Date.parse(dl + "T00:00:00Z") + 25 * 3600e3; if (f22 >= ini + 4 * 3600e3) return f22; }
+  if (n >= 7 && !novo && ini >= Date.parse("2026-12-08T17:00:00Z") && f22 >= ini + 4 * 3600e3) return f22;
   return Date.parse(new Date(fim - 3 * 3600e3).toISOString().slice(0, 10) + "T00:00:00Z") + (ab + 3) * 3600e3 + (h >= 23 ? 864e5 : 0);
 };
 async function vencerPre() {
