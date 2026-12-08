@@ -27,18 +27,18 @@
   --bg:#f3f7f8; --surface:#ffffff; --ink:#0c2430; --muted:#55707b; --line:#d6e2e6;
   --sea:#0b5c73; --sea-deep:#06394a; --brass:#c99a2e; --brass-ink:#3d2c06; --chip:#e3eff2;
   --half:#f6e7bf; --half-ink:#5a4105; --full:#06394a; --full-ink:#ffffff; --bad:#b3261e;
-  --cfree:#e7f5ec; --cfree-line:#8fcaa4; --cfree-ink:#1d6b3b; --cbusy:#c0392b; --cbusy-ink:#ffffff;
+  --cfree:#e7f5ec; --cfree-line:#8fcaa4; --cfree-ink:#1d6b3b; --cbusy:#c0392b; --cbusy-ink:#ffffff; --cpre:#f08a24; --cpre2:#ffd9b0; --cpre-ink:#3d1c00;
   --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
   --body:"Figtree",ui-sans-serif,system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#071a22; --surface:#0d2531; --ink:#e6f1f4; --muted:#93aeb8; --line:#1d3a47;
   --sea:#4fb3cc; --sea-deep:#0a2e3b; --brass:#e0b54d; --brass-ink:#2a1e03; --chip:#123241;
-  --half:#4a3a12; --half-ink:#f6e3ad; --full:#4fb3cc; --full-ink:#04202a; --bad:#ff8a80; --cfree:#123524; --cfree-line:#2f7a4f; --cfree-ink:#bff0d2; --cbusy:#c0392b; --cbusy-ink:#ffffff; color-scheme:dark}}
+  --half:#4a3a12; --half-ink:#f6e3ad; --full:#4fb3cc; --full-ink:#04202a; --bad:#ff8a80; --cfree:#123524; --cfree-line:#2f7a4f; --cfree-ink:#bff0d2; --cbusy:#c0392b; --cbusy-ink:#ffffff; --cpre:#f08a24; --cpre2:#ffd9b0; --cpre-ink:#3d1c00; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#071a22; --surface:#0d2531; --ink:#e6f1f4; --muted:#93aeb8; --line:#1d3a47;
   --sea:#4fb3cc; --sea-deep:#0a2e3b; --brass:#e0b54d; --brass-ink:#2a1e03; --chip:#123241;
-  --half:#4a3a12; --half-ink:#f6e3ad; --full:#4fb3cc; --full-ink:#04202a; --bad:#ff8a80; --cfree:#123524; --cfree-line:#2f7a4f; --cfree-ink:#bff0d2; --cbusy:#c0392b; --cbusy-ink:#ffffff; color-scheme:dark}
+  --half:#4a3a12; --half-ink:#f6e3ad; --full:#4fb3cc; --full-ink:#04202a; --bad:#ff8a80; --cfree:#123524; --cfree-line:#2f7a4f; --cfree-ink:#bff0d2; --cbusy:#c0392b; --cbusy-ink:#ffffff; --cpre:#f08a24; --cpre2:#ffd9b0; --cpre-ink:#3d1c00; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);min-height:100vh;-webkit-tap-highlight-color:transparent}
@@ -233,6 +233,14 @@ input:focus,select.in:focus{outline:none;border-color:var(--sea)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:12px 0 0}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1.5px solid var(--line);background:var(--surface)}
 .legend i.free{background:var(--cfree);border-color:var(--cfree-line)} .legend i.half{background:linear-gradient(135deg,var(--cbusy) 50%,var(--cfree) 50%);border-color:var(--cbusy)} .legend i.full{background:var(--cbusy);border-color:var(--cbusy)}
+/* pré-reserva sem sinal pago (Rodrigo 2026-12-08): laranja listrado, diferente do vermelho (pago) e do amarelo (manutenção); só a parte do período pendente fica listrada */
+.day{position:relative;overflow:hidden}.day>b,.day>small{position:relative;z-index:1}
+.day.pm::before,.day.pt::before,.day.pf::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,var(--cpre) 0 7px,var(--cpre2) 7px 14px);pointer-events:none}
+.day.pm::before{clip-path:polygon(0 0,100% 0,0 100%)} .day.pt::before{clip-path:polygon(100% 0,100% 100%,0 100%)}
+.day.pall{border-color:var(--cpre)} .day.full.pm:not(.pall) b,.day.full.pm:not(.pall) small,.day.full.pt:not(.pall) b,.day.full.pt:not(.pall) small{text-shadow:0 0 3px #000,0 0 3px #000} .day.pf{color:var(--cpre-ink)} .day.pf b,.day.pf small{text-shadow:0 0 3px #fff4e8,0 0 3px #fff4e8}
+.day small .pre{display:block;font-weight:800}@media(max-width:640px){.day.pf small .pl,.day.pm small .pl,.day.pt small .pl,.day small .pi{display:none}} .day small .pi{font-style:normal} /* celular: o triângulo já mostra o período; cabe só o ⏳ e a hora */
+.legend i.pre{background:repeating-linear-gradient(45deg,var(--cpre) 0 3px,var(--cpre2) 3px 6px);border-color:var(--cpre)}
+.opt em.pre{color:var(--cpre-ink);background:var(--cpre2);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .up{list-style:none;margin:0;padding:0}
 .up li button{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 2px}
 .up li:first-child button{border-top:0}
@@ -3015,6 +3023,15 @@ document.addEventListener("input", e => {
     else if(g._all.some(o=>o.value===keep) && !hit.some(o=>o.value===keep)) sel.value = ""; }
 });
 const daySize = s => s ? s.size - (s.has("noite")?1:0) : 0;
+/* pré-reserva sem sinal pago (Rodrigo 2026-12-08): continua bloqueando a data, só muda o visual. O funcionário recebe pre/pre_ate prontos do banco */
+const preOf = r => !!r && !r.stm && !r.revenda && !!r.nota && (r.nota.pre!=null ? !!r.nota.pre : isPending(r.nota) && r.nota.origem!=="fora" && r.data>=todayISO());
+const preAte = r => { const x = r.nota?.pre_ate || r.pagar_ate; return x ? Date.parse(x) : r.criado_em ? holdEnd(r.criado_em, r.data) : null; };
+const preHora = (ms, curto) => { if(ms==null || isNaN(ms)) return ""; if(ms<=Date.now()) return t("preVenc"); /* curto (célula do calendário): só a hora; o prazo nunca passa do dia seguinte */ const o={timeZone:"America/Sao_Paulo"}, dt=new Date(ms), dd=dt.toLocaleDateString("en-CA",o), hm=hhmm(dt.toLocaleTimeString("en-GB",{...o,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}));
+  return curto || dd===new Date().toLocaleDateString("en-CA",o) ? hm : dt.toLocaleDateString(t("locale"),{...o,day:"2-digit",month:"2-digit"})+" "+hm; };
+/* classes do dia: pm = manhã pendente, pt = tarde pendente, pf = dia todo pendente; pall = tudo o que está ocupado é pré-reserva (borda laranja) */
+function dayPre(s){ if(!s || !s.size) return {cls:"", ate:null}; const occ=[...s].filter(([h])=>h!=="noite"), pk=occ.filter(([,r])=>preOf(r)).map(([h])=>h); if(!pk.length) return {cls:"", ate:null};
+  const cls = pk.includes("dia") || (pk.includes("manha") && pk.includes("tarde")) ? " pf" : pk.includes("manha") ? " pm" : " pt", ates=occ.filter(([,r])=>preOf(r)).map(([,r])=>preAte(r)).filter(x=>x!=null);
+  return {cls: cls+(pk.length===occ.length?" pall":""), ate: ates.length ? Math.min(...ates) : null}; }
 function dayState(s){ if(!s || !s.size) return "free"; return (s.has("dia") || (s.has("manha") && s.has("tarde"))) ? "full" : s.has("manha") ? "half hm" : "half ht"; }
 const withNight = (s,txt,key) => s.has("noite") ? (txt ? txt+"+"+t(key==="c"?"c_noite":"slot_noite") : t(key==="c"?"c_noite":"slot_noite")) : txt;
 const cellLabel = s => !s||!s.size ? "" : withNight(s, !daySize(s) ? "" : s.has("dia") ? t("c_dia") : s.has("manha")&&s.has("tarde") ? t("c_manha")+"<br>"+t("c_tarde") : s.has("manha") ? t("c_manha") : t("c_tarde"), "c");
@@ -3035,13 +3052,13 @@ function calendarHTML(comPlan){
   let cells = Array.from({length:first},()=>`<span class="day empty"></span>`).join("");
   for(let d=1; d<=days; d++){
     const k=`${y}-${pad(mo+1)}-${pad(d)}`, s=S.blocks.get(k), past=k<td;
-    const mt=mntOn(k);
-    cells += `<button type="button" class="day ${dayState(s)}${mt?" mnt":""}${k===td?" today":""}${past?" past":""}" data-d="${k}"${past?" disabled":""} aria-label="${fmtLong(k)}${mt?": "+t("mntLeg"):""}${s&&s.size?": "+dayLabel(s):""}"><b>${d}</b><small>${mt&&!(s&&s.size)?t("mntShort"):(s&&s.size)?cellLabel(s):t("free")}</small></button>`;
+    const mt=mntOn(k), pr=past ? {cls:"",ate:null} : dayPre(s), ph=pr.cls ? preHora(pr.ate, true) : "";
+    cells += `<button type="button" class="day ${dayState(s)}${pr.cls}${mt?" mnt":""}${k===td?" today":""}${past?" past":""}" data-d="${k}"${past?" disabled":""} aria-label="${fmtLong(k)}${mt?": "+t("mntLeg"):""}${s&&s.size?": "+dayLabel(s):""}${pr.cls?": "+t("preLeg")+(ph?" "+t("preAte",{h:ph}):""):""}"><b>${d}</b><small>${mt&&!(s&&s.size)?t("mntShort"):(s&&s.size)?(pr.cls?`<span class="pl">${cellLabel(s)}</span>`:cellLabel(s)):t("free")}${pr.cls?`<span class="pre"><i class="pi">⏳ </i>${ph||t("preShort")}</span>`:""}</small></button>`;
   }
   return `<div class="card">
     <div class="cal-head"><button type="button" id="pm" aria-label="${t("prev")}"${calPrev()?"":" disabled"}>‹</button><h2>${cap(m.toLocaleDateString(t("locale"),{month:"long",year:"numeric"}))}</h2><button type="button" id="nm" aria-label="${t("next")}">›</button></div>
     <div class="cal">${wds.map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <div class="legend"><span><i class="free"></i>${t("free")}</span><span><i class="half"></i>${t("half")}</span><span><i class="full"></i>${t("full")}</span>${mntList().length?`<span><i class="mntl"></i>${t("mntLeg")}</span>`:""}</div>
+    <div class="legend"><span><i class="free"></i>${t("free")}</span><span><i class="half"></i>${t("half")}</span><span><i class="full"></i>${t("full")}</span><span><i class="pre"></i>${t("preLeg")}</span>${mntList().length?`<span><i class="mntl"></i>${t("mntLeg")}</span>`:""}</div>
     ${(pb=>{ const sm=monthSummaryHTML(); return pb ? `<div class="sumrow">${sm || '<span></span>'}${pb}</div>` : sm; })(comPlan && planOk() ? `<button type="button" class="btn sec planbtn pl2" id="planbtn"><span aria-hidden="true">📊</span><span>${({pt:"Planilha",en:"Spreadsheet",es:"Planilla"})[lang]||"Planilha"}</span></button>` : "") /* só "Planilha" e o ícone, para o quadro não crescer (Rodrigo 2026-11-14) */ /* "Modo planilha" pequeno dentro do resumo do mês (Rodrigo 2026-11-14) */}
   </div>`;
 }
@@ -4135,6 +4152,7 @@ Object.assign(T.pt, {csMesmo:"Mais {n} do mesmo cliente: {b}"});
 Object.assign(T.en, {csMesmo:"{n} more from the same client: {b}"});
 Object.assign(T.es, {csMesmo:"{n} más del mismo cliente: {b}"});
 Object.assign(T.pt, {rpaSemCp:"Pago por fora · falta o comprovante", rpaAnexa:"Anexar comprovante", rpaDepois:"Já paguei, comprovante depois", rpaDepoisQ:"Marcar como já pago por fora? O envio automático não acontece mais. O comprovante você anexa depois aqui mesmo."}); Object.assign(T.en, {rpaSemCp:"Paid separately · receipt missing", rpaAnexa:"Attach receipt", rpaDepois:"Already paid, receipt later", rpaDepoisQ:"Mark as already paid separately? The automatic payout will no longer happen. You can attach the receipt here later."}); Object.assign(T.es, {rpaSemCp:"Pagado por fuera · falta el comprobante", rpaAnexa:"Adjuntar comprobante", rpaDepois:"Ya pagué, comprobante después", rpaDepoisQ:"¿Marcar como ya pagado por fuera? El envío automático ya no ocurre. El comprobante lo adjuntas aquí después."});
+Object.assign(T.pt, {preLeg:"Aguardando sinal", preAte:"vence {h}", preShort:"sinal", preVenc:"venceu"}); Object.assign(T.en, {preLeg:"Awaiting deposit", preAte:"expires {h}", preShort:"deposit", preVenc:"expired"}); Object.assign(T.es, {preLeg:"Esperando la seña", preAte:"vence {h}", preShort:"seña", preVenc:"venció"});
 Object.assign(T.pt, {pedBoxT:"📋 Pedidos e pré-reservas ({n})"}); Object.assign(T.en, {pedBoxT:"📋 Requests and pre-bookings ({n})"}); Object.assign(T.es, {pedBoxT:"📋 Pedidos y prerreservas ({n})"});
 Object.assign(T.pt, {crT:"🚫 Recusadas", crSub:"Consultas recusadas por você ou que ficaram 48 horas sem resposta depois da nossa mensagem. Se o cliente voltar a se interessar, toque em Resgatar: ela volta para as consultas, desde que a embarcação ainda esteja livre nesse dia e horário. Quando a data passa, ela é apagada sozinha.", crAuto:"sem resposta, recusada {d}", crMan:"recusada {d}", crPrazo:"sem resposta, vai para Recusadas {d}", crResp:"Cliente respondeu", crRespOk:"Anotado. O prazo agora vai até {d}.", crRes:"Resgatar", crResQ:"Resgatar a consulta de {name}? Ela volta para as consultas se a embarcação ainda estiver livre.", crResOk:"Consulta resgatada.", crOk:"Consulta recusada. Ela fica em Recusadas até a data do passeio."});
 Object.assign(T.en, {grpNoQ:"This applies to all {n} boats in this group.", grpResPart:"{a} of {n} group boats came back. The others are already booked on that day and time.", grpEdH:"Group request: if you change the date or time, the other boats in the group change too."});
@@ -8339,14 +8357,14 @@ function bindMainRest(){
 /* ===== agenda: busca os horários marcados do mês na tela e os próximos dias (com os dados do cliente) ===== */
 let loadSeq = 0;
 const noteCols = () => `anotacoes(origem,cliente,telefone,pessoas,valor,sinal,obs${S.marOk?",marinheiro,marinheiro_recusou":""}${S.ccOk?",cliente_conta":""}${S.embOk?",embarque":""}${S.ajOk?",ajudante":""}${S.ajIdOk?",ajudante_id":""}${S.hrOk?",hora_ini,hora_fim":""}${S.admin?",neto_dono":""})`;
-const rowOf = r => ({id:r.id, lancha:r.lancha, data:r.data, horario:r.horario, revenda:r.revenda||null, stm:r.status_manual||null, nota:(Array.isArray(r.anotacoes)?r.anotacoes[0]:r.anotacoes)||null});
+const rowOf = r => ({id:r.id, lancha:r.lancha, data:r.data, horario:r.horario, revenda:r.revenda||null, stm:r.status_manual||null, criado_em:r.criado_em||null, nota:(Array.isArray(r.anotacoes)?r.anotacoes[0]:r.anotacoes)||null});
 /* funcionário lê pela função do banco, que esconde os valores quando o dono não deixa ver */
 async function fetchVis(de, ate, desc){
   const r = (await db("rpc/passeios_visualizador",{method:"POST", body:{l:S.cur, de:de||null, ate:ate||null}})).map(rowOf);
   return desc ? r.reverse() : r;
 }
 async function fetchRows(q){
-  if(S.notes){ const withMar=S.marOk, withCc=S.ccOk, withEmb=S.embOk, withAj=S.ajOk, withHr=S.hrOk, withMn=S.mnOk; try{ return (await db(`bloqueios?select=id,lancha,data,horario,revenda,status_manual,${noteCols()}&${q}`)).map(rowOf); }
+  if(S.notes){ const withMar=S.marOk, withCc=S.ccOk, withEmb=S.embOk, withAj=S.ajOk, withHr=S.hrOk, withMn=S.mnOk; try{ return (await db(`bloqueios?select=id,lancha,data,horario,revenda,status_manual,criado_em,${noteCols()}&${q}`)).map(rowOf); }
     catch(e){ if(e.status!==400 && e.status!==404) throw e;
       if(withMn){ S.mnOk=false; return fetchRows(q); } /* anotação do marinheiro ainda não criada */
       if(withHr){ S.hrOk=false; return fetchRows(q); } /* colunas do horário combinado ainda não criadas */
@@ -8398,6 +8416,9 @@ async function loadBlocks(){ loadWaSent(); loadCond(); loadVM(); /* quando o con
         .then(r=>{ if(S.cur!==l) return; S.pastMonths=[...new Set(r.map(x=>String(x.data).slice(0,7)))].sort(); const b=document.getElementById("pm"); if(b) b.disabled=!calPrev(); }, ()=>{ if(S.pmFor===l) S.pmFor=null; /* deu erro: tenta de novo na próxima vez que a tela abrir (revisão 2026-11-03) */ }); }
     if(!ro && !S.feitos) S.feitos = Object.fromEntries((await db("realizados?select=bloqueio_id,aconteceu").catch(()=>[])).map(r=>[r.bloqueio_id, r.aconteceu]));
     if(my!==loadSeq) return;
+    if(!ro){ const pend=rows.filter(preOf); /* prazo da pré-reserva: o combinado no pedido (pagar_ate) passa por cima do padrão */
+      if(pend.length) await db(`pedidos?select=bloqueio_id,pagar_ate&status=eq.pendente&pagar_ate=not.is.null&bloqueio_id=in.(${pend.map(r=>r.id).join(",")})`).then(a=>a.forEach(x=>{ const r=pend.find(z=>z.id===x.bloqueio_id); if(r) r.pagar_ate=x.pagar_ate; })).catch(()=>{});
+      if(my!==loadSeq) return; }
     S.blocks = new Map(); rows.forEach(r=>{ if(!S.blocks.has(r.data)) S.blocks.set(r.data,new Map()); S.blocks.get(r.data).set(r.horario,r); });
     S.upcoming = up.sort((x,z)=>x.data<z.data?-1:x.data>z.data?1:SLOT_ORDER[x.horario]-SLOT_ORDER[z.horario]); S.err="";
   }catch(e){ if(my!==loadSeq || !ses) return; S.err="load"; }
@@ -8646,7 +8667,7 @@ function renderSheet(busy){
   sheet.innerHTML = `<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button><h2>${fmtLong(d)}</h2><p class="muted" style="margin-top:0">${t(isRO()?"roSheetSub":"sheetSub")}</p>${mntOn(d)?`<p class="msg err">${t("mntDay")}</p>`:""}
     ${["manha","tarde","dia",...(hasNight(d)?["noite"]:[])].map(k=>{ const r=s.get(k), on=!!r, inc = (k==="manha"||k==="tarde") && dia && !on, mt = !on && !!mntOn(d);
       return `<button type="button" class="opt${busy===k?" saving":""}" role="checkbox" aria-checked="${on}" data-s="${k}"${inc||busy||isRO()?" disabled":""}>
-        <span class="box"></span><div><strong>${t("slot_"+k)}</strong><span>${on && r.nota?.hora_ini ? slotHours(k, r.nota) : t("hours_"+k)}</span></div><em>${on?t("rented"):inc?t("inDay"):mt?t("mntLeg"):t("free")}</em></button>`
+        <span class="box"></span><div><strong>${t("slot_"+k)}</strong><span>${on && r.nota?.hora_ini ? slotHours(k, r.nota) : t("hours_"+k)}</span></div>${on && preOf(r) ? `<em class="pre">⏳ ${t("preLeg")}${(h=>h?" · "+t("preAte",{h}):"")(preHora(preAte(r)))}</em>` : `<em>${on?t("rented"):inc?t("inDay"):mt?t("mntLeg"):t("free")}</em>`}</button>`
         + (on && S.notes && !(isRO() && !noteLine(r.nota)) ? `<button type="button" class="note-btn" data-n="${k}">${r.nota&&noteLine(r.nota) ? `<span>${noteLine(r.nota)}</span><b>${isRO()?"›":"✎"}</b>` : t("addNote")}</button>` : ""); }).join("")}
     <button class="btn" id="sheetx" style="margin-top:6px">${t("close")}</button>`;
   document.getElementById("sheetx").onclick = closeDay;
