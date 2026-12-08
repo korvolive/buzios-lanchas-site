@@ -4,12 +4,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      auto:
+        description: "true = só publica se as lanchas do banco mudaram (usado pelo painel, função publicar-site)"
+        required: false
+        default: "false"
   schedule:
     - cron: "*/10 * * * *" # lancha nova ou editada no app: publica sozinho (só quando o banco mudou)
 
 # um envio por vez (2026-11-18): um envio antigo que termina depois não sobrescreve o mais novo
 concurrency:
-  group: deploy-hostgator-${{ github.event_name == 'schedule' && 'auto' || 'push' }} # a verificação automática fica numa fila à parte para não tomar o lugar de um envio de push
+  group: deploy-hostgator-${{ (github.event_name == 'schedule' || inputs.auto == 'true') && 'auto' || 'push' }} # a verificação automática (agendada ou pedida pelo painel) fica numa fila à parte para não tomar o lugar de um envio de push
   cancel-in-progress: false
 
 permissions:
@@ -25,12 +30,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Conferir se as lanchas do app mudaram (só na verificação automática)
+      - name: Conferir se as lanchas do app mudaram (só na verificação automática ou pedida pelo painel)
         id: db
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.auto == 'true'
         run: node scripts/db-mudou.mjs
       - name: Gerar páginas para o Google (início e lanchas, em pt, en e es) e sitemap.xml
-        if: github.event_name != 'schedule' || steps.db.outputs.mudou == 'true'
+        if: (github.event_name != 'schedule' && inputs.auto != 'true') || steps.db.outputs.mudou == 'true'
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
@@ -47,14 +52,14 @@ jobs:
             printf '<Files "apple-app-site-association">\nForceType application/json\n</Files>\n' > .well-known/.htaccess
           fi
       - name: Compressão e cache no servidor (.htaccess, sem apagar o que já existe lá)
-        if: github.event_name != 'schedule' || steps.db.outputs.mudou == 'true'
+        if: (github.event_name != 'schedule' && inputs.auto != 'true') || steps.db.outputs.mudou == 'true'
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: bash scripts/htaccess.sh
       - name: Enviar arquivos por FTP
-        if: github.event_name != 'schedule' || steps.db.outputs.mudou == 'true'
+        if: (github.event_name != 'schedule' && inputs.auto != 'true') || steps.db.outputs.mudou == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
