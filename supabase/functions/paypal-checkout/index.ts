@@ -263,9 +263,10 @@ async function fotoInfo(p: any, c: any, g: any[], vg: string) {
   let fotografo: any = null;
   const confirmada = p.status === "aprovado" && !!p.bloqueio_id;
   if (p.fotografo) {
-    const { data: f } = await db.from("fotografos").select("id, nome, foto, inclui, instagram, whatsapp").eq("id", p.fotografo).maybeSingle();
-    if (f) fotografo = { id: f.id, nome: f.nome, foto: f.foto, inclui: f.inclui || [], instagram: f.instagram || null, valor: +p.fotografo_valor || 0,
-      whatsapp: confirmada ? f.whatsapp || null : null };
+    // contato (WhatsApp e Instagram) só depois do sinal pago e da reserva confirmada (Rodrigo 2026-12-09)
+    const { data: f } = await db.from("fotografos").select("id, nome, foto, qtd_fotos, qtd_videos, drone, prazo, instagram, whatsapp").eq("id", p.fotografo).maybeSingle();
+    if (f) fotografo = { id: f.id, nome: f.nome, foto: f.foto, qtd_fotos: f.qtd_fotos, qtd_videos: f.qtd_videos, drone: !!f.drone, prazo: f.prazo, valor: +p.fotografo_valor || 0,
+      instagram: confirmada ? f.instagram || null : null, whatsapp: confirmada ? f.whatsapp || null : null };
   }
   const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !c.order_id && !p.comprovante_em && !g.length;
   let fotografos: any[] | null = null, foto_lotado = false, foto_cap: number | null = null;
