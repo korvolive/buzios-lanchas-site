@@ -30,6 +30,8 @@ create table if not exists public.fotografos (
   atualizado_em timestamptz not null default now()
 );
 alter table public.fotografos enable row level security;
+-- exemplos em vídeo (Rodrigo 2026-12-09): até 3 links (YouTube, Vimeo, Instagram ou Google Drive); fotos de exemplo ficam em "fotos"
+alter table public.fotografos add column if not exists videos jsonb not null default '[]'::jsonb check (jsonb_typeof(videos) = 'array' and jsonb_array_length(videos) <= 3);
 
 create table if not exists public.fotografo_dias (
   id bigint generated always as identity primary key,
@@ -207,12 +209,13 @@ revoke all on function public.tg_pedido_fotografo_dia() from public, anon, authe
 create or replace function public.fotografos_site(p_data date default null)
 returns jsonb language sql stable security definer set search_path to 'public' as $$
   select coalesce(jsonb_agg(jsonb_build_object(
-      'id', f.id, 'nome', f.nome, 'foto', f.foto, 'fotos', f.fotos, 'bio', f.bio, 'inclui', f.inclui, 'obs', f.obs,
+      'id', f.id, 'nome', f.nome, 'foto', f.foto, 'fotos', f.fotos, 'videos', f.videos, 'bio', f.bio, 'inclui', f.inclui, 'obs', f.obs,
       'instagram', f.instagram, 'valor', public.fotografo_valor(f.diaria, f.comissao_pct),
       'livre', p_data is null or not exists (select 1 from public.fotografo_dias d where d.fotografo = f.id and d.data = p_data and d.removido_em is null))
     order by public.fotografo_valor(f.diaria, f.comissao_pct), f.nome), '[]'::jsonb)
   from public.fotografos f
-  where f.ativo and not f.oculto and f.diaria is not null
+  where f.ativo and not f.oculto and f.diaria is not null and f.foto is not null
+    and jsonb_array_length(f.fotos) + jsonb_array_length(f.videos) >= 2
 $$;
 revoke all on function public.fotografos_site(date) from public;
 grant execute on function public.fotografos_site(date) to anon, authenticated;
@@ -278,13 +281,21 @@ begin
   end if;
   if p ? 'foto' then
     v.foto := nullif(p->>'foto', '');
-    if v.foto is not null and v.foto !~ ('^https://sqoperylsqcbcjpcrlnp\.supabase\.co/storage/v1/object/public/lanchas/fotografo-' || v_id::text || '/[A-Za-z0-9._-]+$') then raise exception 'FOTOS'; end if;
+    -- foto do perfil: enviada pelo app ou a do Google (quem entrou com o Google já tem foto)
+    if v.foto is not null and v.foto !~ ('^https://sqoperylsqcbcjpcrlnp\.supabase\.co/storage/v1/object/public/lanchas/fotografo-' || v_id::text || '/[A-Za-z0-9._-]+$')
+       and v.foto !~ '^https://lh3\.googleusercontent\.com/[A-Za-z0-9._~=/-]{1,350}$' then raise exception 'FOTOS'; end if;
   end if;
   if p ? 'fotos' then
     if jsonb_typeof(p->'fotos') <> 'array' or jsonb_array_length(p->'fotos') > 8 then raise exception 'FOTOS'; end if;
     if exists (select 1 from jsonb_array_elements_text(p->'fotos') x
                where x !~ ('^https://sqoperylsqcbcjpcrlnp\.supabase\.co/storage/v1/object/public/lanchas/fotografo-' || v_id::text || '/[A-Za-z0-9._-]+$')) then raise exception 'FOTOS'; end if;
     v.fotos := p->'fotos';
+  end if;
+  if p ? 'videos' then
+    if jsonb_typeof(p->'videos') <> 'array' or jsonb_array_length(p->'videos') > 3 then raise exception 'VIDEOS'; end if;
+    if exists (select 1 from jsonb_array_elements_text(p->'videos') x
+               where x !~ '^https://(www\.|m\.)?(youtube\.com/(watch\?v=|shorts/)|youtu\.be/|vimeo\.com/|instagram\.com/(reel|reels|p)/|drive\.google\.com/)[A-Za-z0-9._~=?&/%-]{1,200}$') then raise exception 'VIDEOS'; end if;
+    v.videos := p->'videos';
   end if;
   if adm and p ? 'comissao_pct' then
     pc := (p->>'comissao_pct')::int;
@@ -293,8 +304,12 @@ begin
   end if;
   if adm and p ? 'oculto' then v.oculto := coalesce((p->>'oculto')::boolean, true); end if;
   if adm and p ? 'ativo' then v.ativo := coalesce((p->>'ativo')::boolean, true); end if;
+  -- foto de perfil obrigatória para aparecer no site (Rodrigo 2026-12-09)
+  if not v.oculto and v.foto is null then raise exception 'SEM_FOTO'; end if;
+  -- e pelo menos 2 exemplos do trabalho (fotos ou vídeos), para o cliente ver o que está contratando
+  if not v.oculto and jsonb_array_length(v.fotos) + jsonb_array_length(v.videos) < 2 then raise exception 'SEM_EXEMPLOS'; end if;
   update public.fotografos set nome = v.nome, bio = v.bio, obs = v.obs, whatsapp = v.whatsapp, instagram = v.instagram, diaria = v.diaria,
-    inclui = v.inclui, foto = v.foto, fotos = v.fotos, comissao_pct = v.comissao_pct, oculto = v.oculto, ativo = v.ativo, atualizado_em = now()
+    inclui = v.inclui, foto = v.foto, fotos = v.fotos, videos = v.videos, comissao_pct = v.comissao_pct, oculto = v.oculto, ativo = v.ativo, atualizado_em = now()
    where id = v_id;
   return v_id;
 end $$;
