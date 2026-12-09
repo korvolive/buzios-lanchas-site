@@ -178,6 +178,32 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     es: p => ({ title: "Avisa al cliente: paseo pronto", body: `${p.cliente || "Cliente"} · ${p.lancha} · ${p.hora}. Todavía no tiene cuenta en la app: toca para mandar el aviso por WhatsApp.` }),
   },
   // avisos ao marinheiro (Rodrigo 2026-12-01): confirmado, alterado, véspera e ~2 h antes, com data, horário e embarque
+  // fotógrafo (Rodrigo 2026-12-09): passeio confirmado com data, horário, embarque e o contato do cliente; o cliente recebe o contato do fotógrafo
+  foto_conf: {
+    pt: p => ({ title: `Passeio confirmado: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : [])].join(" · ") }),
+    en: p => ({ title: `Tour confirmed: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.en}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : [])].join(" · ") }),
+    es: p => ({ title: `Paseo confirmado: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.es}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : [])].join(" · ") }),
+  },
+  foto_alt: {
+    pt: p => ({ title: `Passeio mudou: ${p.lancha}`, body: [`Agora: ${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+    en: p => ({ title: `Tour changed: ${p.lancha}`, body: [`Now: ${dataBR(p.data)} · ${p.hor.en}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : [])].join(" · ") }),
+    es: p => ({ title: `El paseo cambió: ${p.lancha}`, body: [`Ahora: ${dataBR(p.data)} · ${p.hor.es}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+  },
+  foto_vespera: {
+    pt: p => ({ title: `Amanhã: ${p.lancha}`, body: [p.hor.pt, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+    en: p => ({ title: `Tomorrow: ${p.lancha}`, body: [p.hor.en, ...(p.embarque ? [`Boarding: ${p.embarque}`] : [])].join(" · ") }),
+    es: p => ({ title: `Mañana: ${p.lancha}`, body: [p.hor.es, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+  },
+  foto_inicio: {
+    pt: p => ({ title: `Hoje: ${p.lancha}`, body: [p.hor.pt, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+    en: p => ({ title: `Today: ${p.lancha}`, body: [p.hor.en, ...(p.embarque ? [`Boarding: ${p.embarque}`] : [])].join(" · ") }),
+    es: p => ({ title: `Hoy: ${p.lancha}`, body: [p.hor.es, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+  },
+  foto_cli: {
+    pt: p => ({ title: "Seu fotógrafo do passeio", body: `${p.foto} vai embarcar com vocês na ${p.lancha} e desembarca no mesmo local.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
+    en: p => ({ title: "Your tour photographer", body: `${p.foto} will board ${p.lancha} with you and get off at the same place.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
+    es: p => ({ title: "Tu fotógrafo del paseo", body: `${p.foto} va a embarcar con ustedes en ${p.lancha} y desembarca en el mismo lugar.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
+  },
   mar_conf: {
     pt: p => ({ title: `Passeio confirmado: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} pessoas`] : [])].join(" · ") }),
     en: p => ({ title: `Tour confirmed: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.en}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} people`] : [])].join(" · ") }),
@@ -413,6 +439,26 @@ const MAIL: Record<string, Record<string, (p: any) => any>> = {
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: "These tours are on your schedule. Note the times:", linhas: [...p.itens.map((i: any) => [`${ROT_MAR.en[i.t]}: ${i.lancha}`, i.data, i.hor.en, ...(i.embarque ? [`Boarding: ${i.embarque}`] : []), ...(i.pessoas ? [`${i.pessoas} people`] : []), ...(i.cliente ? [`Client: ${i.cliente}`] : [])].join(" · ")), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make one, tell the boat owner right away.", botao: "Open the app" }),
     es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: "Estos paseos están en tu agenda. Anota los horarios:", linhas: [...p.itens.map((i: any) => [`${ROT_MAR.es[i.t]}: ${i.lancha}`, i.data, i.hor.es, ...(i.embarque ? [`Embarque: ${i.embarque}`] : []), ...(i.pessoas ? [`${i.pessoas} personas`] : []), ...(i.cliente ? [`Cliente: ${i.cliente}`] : [])].join(" · ")), ...p.donos.map((d: any) => `Dueño de la lancha: ${d}`)], nota: "Si no puedes ir a alguno, avisa al dueño de la lancha enseguida.", botao: "Abrir la app" }),
   },
+  foto_conf: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Você tem um passeio confirmado pela Búzios Lanchas como fotógrafo, na ${p.lancha}. Você embarca e desembarca junto com o grupo, no mesmo local:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas} + você`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : [])], nota: "O cliente também recebeu o seu contato. Chegue uns minutos antes do horário. Os seus passeios ficam no app.", botao: "Ver meus passeios" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `You have a tour confirmed by Búzios Lanchas as photographer, on ${p.lancha}. You board and get off with the group, at the same place:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.mapa ? [`Map: ${p.mapa}`] : []), ...(p.pessoas ? [`People: ${p.pessoas} + you`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.tel ? [`Client's WhatsApp: ${p.tel}`] : [])], nota: "The client also got your contact. Arrive a few minutes early. Your tours are in the app.", botao: "See my tours" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Tienes un paseo confirmado por Búzios Lanchas como fotógrafo, en ${p.lancha}. Embarcas y desembarcas junto con el grupo, en el mismo lugar:`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Personas: ${p.pessoas} + tú`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp del cliente: ${p.tel}`] : [])], nota: "El cliente también recibió tu contacto. Llega unos minutos antes. Tus paseos están en la app.", botao: "Ver mis paseos" }),
+  },
+  foto_alt: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `O passeio da ${p.lancha} em que você vai como fotógrafo mudou. Veja como ficou:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : [])], nota: "Se não puder ir, fale com a Búzios Lanchas na hora.", botao: "Ver meus passeios" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `The ${p.lancha} tour where you are the photographer changed. Here is how it is now:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.mapa ? [`Map: ${p.mapa}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.tel ? [`Client's WhatsApp: ${p.tel}`] : [])], nota: "If you can't make it, tell Búzios Lanchas right away.", botao: "See my tours" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `El paseo de ${p.lancha} en el que vas como fotógrafo cambió. Así quedó:`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp del cliente: ${p.tel}`] : [])], nota: "Si no puedes ir, avisa a Búzios Lanchas enseguida.", botao: "Ver mis paseos" }),
+  },
+  foto_vespera: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Lembrete: amanhã você fotografa o passeio da ${p.lancha}.`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : [])], nota: "Chegue uns minutos antes do horário.", botao: "Ver meus passeios" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Reminder: tomorrow you photograph the ${p.lancha} tour.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.mapa ? [`Map: ${p.mapa}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.tel ? [`Client's WhatsApp: ${p.tel}`] : [])], nota: "Arrive a few minutes early.", botao: "See my tours" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Recordatorio: mañana fotografías el paseo de ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp del cliente: ${p.tel}`] : [])], nota: "Llega unos minutos antes.", botao: "Ver mis paseos" }),
+  },
+  foto_cli: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Você contratou um fotógrafo para o seu passeio na ${p.lancha}. Segue o contato dele:`, linhas: [`Fotógrafo: ${p.foto}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), ...(p.ig ? [`Instagram: @${p.ig}`] : []), `Data: ${p.data}`, `Horário: ${p.horario}`], nota: "Ele embarca junto com vocês e desembarca no mesmo local. O fotógrafo ocupa um lugar na lancha.", botao: "Ver minha reserva" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `You hired a photographer for your tour on ${p.lancha}. Here is their contact:`, linhas: [`Photographer: ${p.foto}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), ...(p.ig ? [`Instagram: @${p.ig}`] : []), `Date: ${p.data}`, `Time: ${p.horario}`], nota: "They board with you and get off at the same place. The photographer takes one seat on the boat.", botao: "See my booking" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Contrataste un fotógrafo para tu paseo en ${p.lancha}. Este es su contacto:`, linhas: [`Fotógrafo: ${p.foto}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), ...(p.ig ? [`Instagram: @${p.ig}`] : []), `Fecha: ${p.data}`, `Horario: ${p.horario}`], nota: "Embarca con ustedes y desembarca en el mismo lugar. El fotógrafo ocupa un lugar en la lancha.", botao: "Ver mi reserva" }),
+  },
   mar_conf: {
     pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `O passeio da ${p.lancha} está confirmado. Guarde o horário:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Dono da lancha: ${d}`)], nota: "Se não puder ir, avise o dono da lancha na hora.", botao: "Abrir o app" }),
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `The ${p.lancha} tour is confirmed. Note the time:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make it, tell the boat owner right away.", botao: "Open the app" }),
@@ -534,6 +580,10 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   mar: { pt: p => `Você vai pilotar: ${p.lancha}${dd(p)}`, en: p => `You will skipper: ${p.lancha}${dd(p)}`, es: p => `Vas a pilotar: ${p.lancha}${dd(p)}` },
   ajud: { pt: p => `Você vai ajudar: ${p.lancha}${dd(p)}`, en: p => `You will crew: ${p.lancha}${dd(p)}`, es: p => `Vas a ayudar: ${p.lancha}${dd(p)}` },
   mar_lista: { pt: p => `Sua agenda de passeios (${p.itens.length})`, en: p => `Your tour schedule (${p.itens.length})`, es: p => `Tu agenda de paseos (${p.itens.length})` },
+  foto_conf: { pt: p => `Passeio confirmado como fotógrafo: ${p.lancha}${dd(p)}`, en: p => `Tour confirmed as photographer: ${p.lancha}${dd(p)}`, es: p => `Paseo confirmado como fotógrafo: ${p.lancha}${dd(p)}` },
+  foto_alt: { pt: p => `Passeio mudou: ${p.lancha}${dd(p)}`, en: p => `Tour changed: ${p.lancha}${dd(p)}`, es: p => `El paseo cambió: ${p.lancha}${dd(p)}` },
+  foto_vespera: { pt: p => `Amanhã tem passeio: ${p.lancha}${dd(p)}`, en: p => `Tour tomorrow: ${p.lancha}${dd(p)}`, es: p => `Mañana hay paseo: ${p.lancha}${dd(p)}` },
+  foto_cli: { pt: p => `Seu fotógrafo do passeio: ${p.lancha}${dd(p)}`, en: p => `Your tour photographer: ${p.lancha}${dd(p)}`, es: p => `Tu fotógrafo del paseo: ${p.lancha}${dd(p)}` },
   mar_conf: { pt: p => `Passeio confirmado: ${p.lancha}${dd(p)}`, en: p => `Tour confirmed: ${p.lancha}${dd(p)}`, es: p => `Paseo confirmado: ${p.lancha}${dd(p)}` },
   mar_alt: { pt: p => `Passeio mudou: ${p.lancha}${dd(p)}`, en: p => `Tour changed: ${p.lancha}${dd(p)}`, es: p => `El paseo cambió: ${p.lancha}${dd(p)}` },
   mar_vespera: { pt: p => `Amanhã tem passeio: ${p.lancha}${dd(p)}`, en: p => `Tour tomorrow: ${p.lancha}${dd(p)}`, es: p => `Mañana hay paseo: ${p.lancha}${dd(p)}` },
@@ -554,7 +604,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   avisarCli: { pt: p => `Avise o cliente: passeio em breve na ${p.lancha}`, en: p => `Remind the client: tour soon on ${p.lancha}`, es: p => `Avisa al cliente: paseo pronto en ${p.lancha}` },
   cliente: { pt: p => `Reserva confirmada: ${p.lancha}${dd(p)}`, en: p => `Booking confirmed: ${p.lancha}${dd(p)}`, es: p => `Reserva confirmada: ${p.lancha}${dd(p)}` },
 };
-async function mandarEmail(userId: string, tipo: "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "mar_lista" | "ajud", p: any) {
+async function mandarEmail(userId: string, tipo: "foto_conf" | "foto_alt" | "foto_vespera" | "foto_cli" | "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "mar_lista" | "ajud", p: any) {
   const { data } = await db.auth.admin.getUserById(userId);
   const u = data?.user;
   if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) return false; // conta só com WhatsApp: sem e-mail de verdade
@@ -723,6 +773,69 @@ async function donoInicios() {
   return n;
 }
 
+// fotógrafo do passeio (Rodrigo 2026-12-09): depois do sinal pago (pedido aprovado, passeio na agenda), o fotógrafo recebe no app e por e-mail
+// data, horário, embarque (embarca e desembarca junto) e o nome e WhatsApp do cliente; o cliente recebe o contato do fotógrafo.
+// Também avisa o fotógrafo se mudar data/horário/embarque, na véspera (18h-22h) e ~2 h antes. Tabela foto_avisos (uma vez cada).
+async function fotoAvisos() {
+  const agora = new Date(Date.now() - 3 * 3600 * 1000), hoje = agora.toISOString().slice(0, 10), hora = agora.getUTCHours() + agora.getUTCMinutes() / 60;
+  const amanha = new Date(agora.getTime() + 864e5).toISOString().slice(0, 10), ate = new Date(agora.getTime() + 400 * 864e5).toISOString().slice(0, 10);
+  const { data: ps, error } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, embarque, bloqueio_id, motivo, fotografo")
+    .eq("status", "aprovado").not("fotografo", "is", null).not("bloqueio_id", "is", null).gte("data", hoje).lte("data", ate).limit(200);
+  if (error) { if (!/fotografo/.test(error.message)) console.error("foto_avisos", error.message); return 0; }
+  const L = (ps || []).filter(p => p.motivo !== "credito");
+  if (!L.length) return 0;
+  const { data: ja } = await db.from("foto_avisos").select("pedido_id, quem, tipo, assinatura").in("pedido_id", L.map(p => p.id));
+  const feito = new Map((ja || []).map(x => [`${x.pedido_id}|${x.quem}|${x.tipo}`, x.assinatura || ""]));
+  const acordado = hora >= 7 && hora < 23;
+  let n = 0;
+  for (const p of L) {
+    const { data: a } = await db.from("anotacoes").select("cliente, telefone, pessoas, embarque, hora_ini, hora_fim").eq("bloqueio_id", p.bloqueio_id).maybeSingle();
+    const { data: f } = await db.from("fotografos").select("user_id, nome, whatsapp, instagram").eq("id", p.fotografo).maybeSingle();
+    if (!f) continue;
+    const b = { id: p.bloqueio_id, data: p.data, horario: p.horario };
+    const an = { hora_ini: a?.hora_ini || p.hora_ini, hora_fim: a?.hora_fim || p.hora_fim };
+    const embarque = a?.embarque || p.embarque || "";
+    const ass = [p.data, p.horario, an.hora_ini || "", an.hora_fim || "", embarque].join("|");
+    const lancha = (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha;
+    const cl = (await db.from("clientes").select("nome, whatsapp").eq("user_id", p.cliente).maybeSingle()).data;
+    const cliente = String(a?.cliente || cl?.nome || "").trim(), tel = String(a?.telefone || cl?.whatsapp || "").trim();
+    const hor = { pt: horario(b, an, "pt"), en: horario(b, an, "en"), es: horario(b, an, "es") };
+    const hIni = an.hora_ini ? (([h, m]) => h + (m || 0) / 60)(String(an.hora_ini).split(":").map(Number)) : INI[p.horario] ?? 99;
+    const k = (q: string, t: string) => `${p.id}|${q}|${t}`;
+    // grava antes de mandar (rodadas podem se sobrepor): só manda quem conseguiu gravar
+    const marca = async (quem: string, tipo: string, assinatura: string | null) => {
+      const { data: ok } = await db.from("foto_avisos").upsert({ pedido_id: p.id, quem, tipo, assinatura, em: new Date().toISOString() }, { onConflict: "pedido_id,quem,tipo", ignoreDuplicates: true }).select("tipo");
+      return !!ok?.length;
+    };
+    const dados = { b, a: an, lancha, data: dataBR(p.data), embarque, mapa: MAPA[embarque] || "", pessoas: a?.pessoas || p.pessoas || "", cliente, tel: telLeg(tel) || tel, nomes: { [f.user_id]: f.nome } };
+    const push = { id: `foto-${p.id}`, lancha, data: p.data, hor, embarque, cliente };
+    if (acordado && !feito.has(k("f", "conf"))) {
+      if (await marca("f", "conf", ass)) {
+        n += await enviar([f.user_id], "foto_conf", push, "/login/").catch(e => (console.error("foto push", e), 0));
+        await mandarEmail(f.user_id, "foto_conf", dados).catch(e => console.error("foto email", e));
+      }
+    } else if (acordado && feito.get(k("f", "conf")) !== ass) {
+      const { data: up } = await db.from("foto_avisos").update({ assinatura: ass, em: new Date().toISOString() }).eq("pedido_id", p.id).eq("quem", "f").eq("tipo", "conf").eq("assinatura", feito.get(k("f", "conf")) || "").select("tipo");
+      if (up?.length) {
+        n += await enviar([f.user_id], "foto_alt", push, "/login/").catch(e => (console.error("foto push", e), 0));
+        await mandarEmail(f.user_id, "foto_alt", dados).catch(e => console.error("foto email", e));
+      }
+    }
+    if (p.data === amanha && hora >= 18 && hora < 22 && !feito.has(k("f", "vespera")) && await marca("f", "vespera", null)) {
+      n += await enviar([f.user_id], "foto_vespera", push, "/login/").catch(e => (console.error("foto push", e), 0));
+      await mandarEmail(f.user_id, "foto_vespera", dados).catch(e => console.error("foto email", e));
+    }
+    if (p.data === hoje && hora >= Math.max(hIni - 2, 7) && hora < hIni && !feito.has(k("f", "inicio")) && await marca("f", "inicio", null))
+      n += await enviar([f.user_id], "foto_inicio", push, "/login/").catch(e => (console.error("foto push", e), 0));
+    // cliente: contato do fotógrafo, uma vez
+    if (acordado && p.cliente && !feito.has(k("c", "conf")) && await marca("c", "conf", null)) {
+      const wa = telLeg(String(f.whatsapp || "")) || String(f.whatsapp || "");
+      n += await enviar([p.cliente], "foto_cli", { id: `fotocli-${p.id}`, lancha, foto: f.nome, wa }, "/login/").catch(e => (console.error("foto push cli", e), 0));
+      await mandarEmail(p.cliente, "foto_cli", { b, a: an, lancha, data: dataBR(p.data), foto: f.nome, wa, ig: f.instagram || "" }).catch(e => console.error("foto email cli", e));
+    }
+  }
+  return n;
+}
 // avisos ao marinheiro (Rodrigo 2026-12-01: o fixo da Midas não sabia o horário do passeio; "marinheiros informados mais vezes").
 // Quem recebe: quem vai pilotar (anotacoes.marinheiro) e o marinheiro fixo da lancha; fora quem é dono da lancha ou administrador (já têm os avisos deles).
 // Passeio com cliente, sem revenda, que não é pré-reserva (valor lançado e sinal zero) e ainda não aconteceu. No app e por e-mail (muitos não ativam o app).
@@ -932,7 +1045,7 @@ Deno.serve(async req => {
     if (corpo.tipo === "fim") { const ch = req.headers.get("x-chave") || "";
       const cfg = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
       if (!(cfg?.chave && ch === cfg.chave)) return json({ erro: "chave" }, 403); }
-    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
+    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), fotografo: await fotoAvisos().catch(e => (console.error("foto_avisos", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     // o próprio servidor (pagamento automático confirmou a reserva, função asaas/paypal-checkout) entra como administrador
     const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", sistema = !!srk && token === srk;

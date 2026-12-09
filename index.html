@@ -52,6 +52,11 @@ if(window.fbq){if(window.rastreioNegado&&rastreioNegado())fbq('consent','revoke'
 .jet-note{margin:0 0 4px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:13.5px;line-height:1.45}.jet-note b{display:block;margin-bottom:2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.jet-cup span{display:block;font-weight:600}.jet-cup small{font-weight:400}.jet-slots{margin-top:2px}.jet-res{font-weight:600}.jet-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.jet-tags .jet-key{margin:0}.jet-gift{background:color-mix(in srgb,var(--sea) 14%,transparent)}
 .c-jet{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--brass,#8a6508)}
 .jet-info{margin-top:6px;border:0;background:none;padding:0;color:var(--accent,#0a66c2);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;align-self:flex-start}.jet-inf .jet-galh{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.jet-inf .jet-galh img{flex:0 0 100%;max-height:52vh;object-fit:cover;scroll-snap-align:start}.jet-inf .jet-md{font-weight:400;opacity:.7}.jet-inf .jet-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.jet-tb{width:100%;border-collapse:collapse;margin:4px 0 8px}.jet-tb td{padding:6px 0;border-bottom:1px solid rgba(0,0,0,.08)}.jet-tb td:last-child{text-align:right;font-weight:600}.jet-inote{font-size:14px;opacity:.8;margin:6px 0 12px}.jet-add{width:100%}
+.foto-box{margin:0 0 6px}.foto-sub{margin:-4px 0 10px;font-size:14px;opacity:.8}.foto-cs{display:grid;gap:8px;margin:0 0 10px}
+.foto-c{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line,#e2ddd2);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--card,transparent)}.foto-c.on{border-color:var(--brass,#b8860b);box-shadow:0 0 0 2px rgba(184,134,11,.35)}.foto-c.off{cursor:default;opacity:.6}
+.foto-av{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:0 0 56px;display:grid;place-items:center;background:var(--chip);font-size:24px}.foto-cb{display:grid;gap:2px;min-width:0}.foto-pr{font-size:14px;font-weight:600}.foto-tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.foto-tg span{font-size:12px;border-radius:999px;padding:2px 8px;background:rgba(184,134,11,.14)}.foto-cb .jet-info{margin-top:2px;justify-self:start}
+.foto-no{border:1.5px dashed var(--line,#e2ddd2);border-radius:12px;padding:10px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}.foto-no[aria-checked=true]{border-style:solid;border-color:var(--brass,#b8860b)}
+.foto-dlg .foto-hd{display:flex;gap:12px;align-items:center;margin:4px 36px 10px 0}.foto-dlg .foto-hd h3{margin:0}.foto-dlg .foto-av{width:72px;height:72px;flex-basis:72px}.foto-bio{margin:0 0 6px;line-height:1.5}.foto-ul{margin:0 0 8px;padding-left:20px;line-height:1.6}
 .stop-dlg.jet-dlg{max-width:min(720px,94vw);width:min(720px,calc(100vw - 24px));padding:14px 16px 16px;overflow-y:auto}.stop-dlg.jet-dlg h3{margin:4px 36px 10px 0}.jet-gal{display:grid;gap:8px}.jet-gal img{width:100%;border-radius:10px}.jet-x{float:right;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NVP9L5DF" height="0" width="0" style="display:none;visibility:hidden"></iframe><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1672637870274530&ev=PageView&noscript=1"><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1109274748603588&ev=PageView&noscript=1"></noscript>
@@ -1982,7 +1987,7 @@ function takePending(b){
   let r=null; try{ r=JSON.parse(localStorage.getItem("reserva-pendente")); }catch(e){}
   if(!r || r.slug!==b.slug || Date.now()-r.t>7200000) return;
   try{ localStorage.removeItem("reserva-pendente"); }catch(e){}
-  Object.assign(pick,{date:r.date, slot:r.slot, people:r.people, board:r.board||""}); if(r.jet?.id && (r.jet.min || r.jet.c)) { pick.jet={id:String(r.jet.id), min:r.jet.min!=null&&r.jet.min!==""?+r.jet.min:null, c:+r.jet.c||0, ini:r.jet.ini==null?null:+r.jet.ini}; if(pick.jet.c) pick.jetC=true; } /* jetski escolhido antes de criar a conta volta junto (revisão 2026-11-15); o jetRender confere se ainda está livre */ autoBook = isClient();
+  Object.assign(pick,{date:r.date, slot:r.slot, people:r.people, board:r.board||"", foto:typeof r.foto==="string"?r.foto:null}); /* fotógrafo escolhido antes de criar a conta volta junto; o fotoRender confere se ainda está livre */ if(r.jet?.id && (r.jet.min || r.jet.c)) { pick.jet={id:String(r.jet.id), min:r.jet.min!=null&&r.jet.min!==""?+r.jet.min:null, c:+r.jet.c||0, ini:r.jet.ini==null?null:+r.jet.ini}; if(pick.jet.c) pick.jetC=true; } /* jetski escolhido antes de criar a conta volta junto (revisão 2026-11-15); o jetRender confere se ainda está livre */ autoBook = isClient();
 }
 const pad = n => String(n).padStart(2,"0");
 const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
@@ -2055,7 +2060,7 @@ const boardFee = x => /porto veleiro/i.test(x||"") ? 10 : /golfinho/i.test(x||""
 const boardsFor = (b,slot) => (b.boarding && slot && (b.boarding[slot] || b.boarding[slotOf(slot).hours])) || []; /* período (manha/tarde) vence a duração (Rodrigo 2026-11-21) */
 const embOf = e => { const e4=e?.["4"]||[], e7=e?.["7"]||[]; if(!e4.length && !e7.length) return null; const o={4:e4.length?e4:e7, 7:e7.length?e7:e4}; for(const k of ["manha","tarde"]) if(Array.isArray(e?.[k]) && e[k].length) o[k]=e[k]; return o; };
 const waBook = (b,iso,slot,n,bd) => { const v=VEND && cliPrice(bzBase(b,iso,slot,priceFor(b,iso,slot)), pctKey(seasonOf(iso,b).key,iso), VEND, b);
-  return wa(t(slotOf(slot).night?"waNight":"waAvail",{name:b.name, date:fmtDate(iso), slot:slotLabel(slot), h:slotOf(slot).hours, people:peopleLabel(n)}) + (v?t("waPrice",{p:brl(v)}):"") + jetWaTxt() + (VEND?` (ref. ${VEND.codigo})`:"")); }; /* jetski escolhido vai junto (2026-11-15) */
+  return wa(t(slotOf(slot).night?"waNight":"waAvail",{name:b.name, date:fmtDate(iso), slot:slotLabel(slot), h:slotOf(slot).hours, people:peopleLabel(n)}) + (v?t("waPrice",{p:brl(v)}):"") + jetWaTxt()+fotoWaTxt() + (VEND?` (ref. ${VEND.codigo})`:"")); }; /* jetski escolhido vai junto (2026-11-15) */
 
 /* Agenda das lanchas: os donos marcam no app /login/ os horários já alugados (banco Supabase).
    A chave é a pública: só lê lancha, data e horário. Se o banco não responder, tudo aparece livre. */
@@ -2196,6 +2201,64 @@ function jetFotos(j, at){
   document.body.appendChild(dl); dl.querySelector(".jet-x").onclick=()=>dl.close(); dl.onclick=e=>{ if(e.target===dl) dl.close(); }; dl.showModal();
   if(at>0) dl.querySelectorAll(".jet-gal img")[at]?.scrollIntoView({block:"start"});
 }
+/* fotógrafo como adicional (Rodrigo 2026-12-09): só aparece com fotógrafo livre na data; um fotógrafo por dia (o banco segura o dia);
+   ele embarca e desembarca junto, no mesmo local, e ocupa um lugar na lancha. O cliente vê só o valor final (diária + comissão, calculado no banco) */
+Object.assign(UI.pt, {fotoT:"Fotógrafo no passeio", fotoSub:"Fotos e vídeos do seu dia no mar, com um fotógrafo a bordo.", fotoNote:"O fotógrafo embarca e desembarca com vocês, no mesmo local de embarque, e ocupa um lugar na lancha.", fotoNone:"Sem fotógrafo", fotoVer:"Ver perfil", fotoQuero:"Quero este fotógrafo", fotoTirar:"Tirar do passeio", fotoSum:"Fotógrafo {n}: {v}", fotoLot:"Com fotógrafo, esta lancha leva até {n} pessoas, porque o fotógrafo ocupa um lugar. Para contratar, diminua o número de pessoas.", fotoBusyErr:"O fotógrafo acabou de ser reservado nessa data. Escolha outro fotógrafo ou envie sem ele.", fotoLotErr:"Com o fotógrafo a bordo, o número de pessoas passa da lotação da lancha. Diminua as pessoas ou envie sem ele.", fotoWa:" Quero também o fotógrafo {n} ({v}).", fotoInc:"O que está incluso", fotoPort:"Trabalhos", fotoValor:"Valor para o dia do passeio", fotoSel:"Escolhido",
+  fi_fotos:"Fotos profissionais", fi_edicao:"Fotos editadas", fi_todas:"Todas as fotos do passeio", fi_video:"Vídeo", fi_reels:"Vídeo curto para Reels", fi_drone:"Imagens de drone", fi_sub:"Fotos dentro da água", fi_entrega24:"Entrega em até 24 h", fi_entrega3:"Entrega em até 3 dias", fi_entrega7:"Entrega em até 7 dias", fi_link:"Entrega por link para baixar"});
+Object.assign(UI.en, {fotoT:"Photographer on your tour", fotoSub:"Photos and videos of your day at sea, with a photographer on board.", fotoNote:"The photographer boards and gets off with you at the same boarding place, and takes one seat on the boat.", fotoNone:"No photographer", fotoVer:"See profile", fotoQuero:"I want this photographer", fotoTirar:"Remove from my tour", fotoSum:"Photographer {n}: {v}", fotoLot:"With a photographer, this boat takes up to {n} people, because the photographer takes one seat. To hire one, lower the number of people.", fotoBusyErr:"The photographer was just booked on that date. Choose another photographer or send without one.", fotoLotErr:"With the photographer on board, the number of people goes over the boat's capacity. Lower the number of people or send without one.", fotoWa:" I also want the photographer {n} ({v}).", fotoInc:"What's included", fotoPort:"Work", fotoValor:"Price for the tour day", fotoSel:"Selected",
+  fi_fotos:"Professional photos", fi_edicao:"Edited photos", fi_todas:"All photos of the tour", fi_video:"Video", fi_reels:"Short video for Reels", fi_drone:"Drone footage", fi_sub:"Underwater photos", fi_entrega24:"Delivery within 24 h", fi_entrega3:"Delivery within 3 days", fi_entrega7:"Delivery within 7 days", fi_link:"Download link delivery"});
+Object.assign(UI.es, {fotoT:"Fotógrafo en el paseo", fotoSub:"Fotos y videos de tu día en el mar, con un fotógrafo a bordo.", fotoNote:"El fotógrafo embarca y desembarca con ustedes, en el mismo lugar de embarque, y ocupa un lugar en la lancha.", fotoNone:"Sin fotógrafo", fotoVer:"Ver perfil", fotoQuero:"Quiero este fotógrafo", fotoTirar:"Quitar del paseo", fotoSum:"Fotógrafo {n}: {v}", fotoLot:"Con fotógrafo, esta lancha lleva hasta {n} personas, porque el fotógrafo ocupa un lugar. Para contratar, reduce el número de personas.", fotoBusyErr:"El fotógrafo acaba de reservarse en esa fecha. Elige otro fotógrafo o envía sin él.", fotoLotErr:"Con el fotógrafo a bordo, el número de personas supera la capacidad de la lancha. Reduce las personas o envía sin él.", fotoWa:" También quiero el fotógrafo {n} ({v}).", fotoInc:"Qué incluye", fotoPort:"Trabajos", fotoValor:"Valor para el día del paseo", fotoSel:"Elegido",
+  fi_fotos:"Fotos profesionales", fi_edicao:"Fotos editadas", fi_todas:"Todas las fotos del paseo", fi_video:"Video", fi_reels:"Video corto para Reels", fi_drone:"Imágenes con dron", fi_sub:"Fotos dentro del agua", fi_entrega24:"Entrega en hasta 24 h", fi_entrega3:"Entrega en hasta 3 días", fi_entrega7:"Entrega en hasta 7 días", fi_link:"Entrega por link de descarga"});
+const FOTOG_C = new Map(); let FOTOG_L = [];
+const loadFotos = d => { if(!FOTOG_C.has(d)) FOTOG_C.set(d, fetch(SB_URL+"/rest/v1/rpc/fotografos_site",{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:JSON.stringify({p_data:d})}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(L=>Array.isArray(L)?L:[])); return FOTOG_C.get(d); };
+const fotoInc = f => (Array.isArray(f.inclui)?f.inclui:[]).filter(k=>UI.pt["fi_"+k]);
+const fotoSel = () => pick.foto && FOTOG_L.find(x=>x.id===pick.foto && x.livre);
+async function fotoRender(b){
+  const box=document.getElementById("foto-box"); if(!box) return;
+  const d=pick.date, L=d ? await loadFotos(d) : [];
+  if(d!==pick.date || !box.isConnected) return; /* trocou a data enquanto carregava: a próxima chamada desenha */
+  FOTOG_L=L; const livres=L.filter(x=>x.livre);
+  if(!livres.length){ box.hidden=true; box.innerHTML=""; if(pick.foto){ pick.foto=null; jetTouch(b); } return; } /* só aparece se tiver fotógrafo livre na data */
+  if(pick.foto && !livres.some(x=>x.id===pick.foto)) pick.foto=null;
+  const cap=+b.capacity||0, lot=cap && +pick.people && +pick.people+1>cap;
+  if(lot && pick.foto) pick.foto=null; /* ele ocupa um lugar: com a lancha cheia, sai do pedido */
+  const card=f=>{ const on=pick.foto===f.id, inc=fotoInc(f);
+    return `<div class="foto-c${on?" on":""}${lot?" off":""}" role="radio" aria-checked="${on}" tabindex="${lot?-1:0}" data-fsel="${esc(f.id)}">
+      ${f.foto?`<img class="foto-av" src="${esc(f.foto)}" alt="${esc(f.nome)}" loading="lazy">`:`<span class="foto-av foto-av0" aria-hidden="true">📷</span>`}
+      <span class="foto-cb"><strong>${esc(f.nome)}</strong><span class="foto-pr">${brl(+f.valor)}</span>
+        ${inc.length?`<span class="foto-tg">${inc.slice(0,3).map(k=>`<span>${t("fi_"+k)}</span>`).join("")}${inc.length>3?`<span>+${inc.length-3}</span>`:""}</span>`:""}
+        <button type="button" class="jet-info" data-finfo="${esc(f.id)}">${t("fotoVer")}</button></span></div>`; };
+  const s=fotoSel();
+  box.innerHTML=`<h2 class="pk-h">${t("fotoT")}</h2><p class="foto-sub">${t("fotoSub")}</p>
+    <div class="foto-cs" role="radiogroup" aria-label="${t("fotoT")}">${livres.map(card).join("")}
+      ${lot?"":`<button type="button" class="foto-no" role="radio" aria-checked="${!pick.foto}" data-fsel="">${t("fotoNone")}</button>`}</div>
+    <div class="jet-note">${lot?t("fotoLot",{n:cap-1}):t("fotoNote")}</div>
+    ${s?`<p class="pk-res jet-res">✓ ${t("fotoSum",{n:esc(s.nome), v:brl(+s.valor)})}</p>`:""}`;
+  box.hidden=false;
+  const go=id=>{ if(lot) return; pick.foto=id||null; fotoRender(b).then(()=>jetTouch(b)); };
+  box.querySelectorAll("[data-fsel]").forEach(c=>{ c.onclick=()=>go(c.dataset.fsel); c.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(c.dataset.fsel); } }; });
+  box.querySelectorAll("[data-finfo]").forEach(bt=>bt.onclick=e=>{ e.stopPropagation(); const f=livres.find(y=>y.id===bt.dataset.finfo); if(f) fotoInfo(f, b, lot); });
+}
+/* janela do perfil, sem sair da página da lancha */
+function fotoInfo(f, b, lot){
+  document.getElementById("jet-dlg")?.remove();
+  const on=pick.foto===f.id, inc=fotoInc(f), port=(Array.isArray(f.fotos)?f.fotos:[]).filter(Boolean);
+  const dl=document.createElement("dialog"); dl.id="jet-dlg"; dl.className="stop-dlg jet-dlg jet-inf foto-dlg";
+  dl.innerHTML=`<button type="button" class="jet-x" aria-label="${t("jetClose")}">✕</button>
+    <div class="foto-hd">${f.foto?`<img class="foto-av" src="${esc(f.foto)}" alt="${esc(f.nome)}">`:`<span class="foto-av foto-av0" aria-hidden="true">📷</span>`}<h3>${esc(f.nome)}</h3></div>
+    ${f.bio?`<p class="foto-bio">${esc(f.bio)}</p>`:""}
+    ${inc.length?`<p class="jet-q">${t("fotoInc")}</p><ul class="foto-ul">${inc.map(k=>`<li>${t("fi_"+k)}</li>`).join("")}</ul>`:""}
+    ${f.obs?`<p class="jet-inote">${esc(f.obs)}</p>`:""}
+    ${port.length?`<p class="jet-q">${t("fotoPort")}</p><div class="jet-gal jet-galh">${port.map(u=>`<img src="${esc(u)}" alt="${esc(f.nome)}" loading="lazy">`).join("")}</div>`:""}
+    <table class="jet-tb"><tbody><tr><td>${t("fotoValor")}</td><td>${brl(+f.valor)}</td></tr></tbody></table>
+    <p class="jet-inote">${lot?t("fotoLot",{n:(+b.capacity||1)-1}):t("fotoNote")}</p>
+    ${lot?"":`<button type="button" class="btn jet-add${on?" sec":""}">${t(on?"fotoTirar":"fotoQuero")}</button>`}`;
+  document.body.appendChild(dl); dl.querySelector(".jet-x").onclick=()=>dl.close(); dl.onclick=e=>{ if(e.target===dl) dl.close(); };
+  const ad=dl.querySelector(".jet-add"); if(ad) ad.onclick=()=>{ dl.close(); pick.foto=on?null:f.id;
+    fotoRender(b).then(()=>{ jetTouch(b); document.getElementById("foto-box")?.scrollIntoView({block:"center",behavior:"smooth"}); }); };
+  dl.showModal();
+}
+function fotoWaTxt(){ const s=fotoSel(); return s ? t("fotoWa",{n:s.nome, v:brl(+s.valor)}) : ""; }
 /* cliente com conta (o login fica guardado pelo app /login/): o pedido também vai para a Búzios Lanchas aprovar */
 const SB_URL = AGENDA_URL.replace("/rest/v1/bloqueios","");
 const lsGet = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
@@ -2254,10 +2317,10 @@ async function showCup(out,b){
 /* pedido enviado (2026-10-24): uma janela clara no meio da tela, para o cliente ter certeza e não tocar de novo,
    com o WhatsApp da Búzios Lanchas em destaque para continuar a conversa (ou do vendedor, se veio pelo link dele) */
 let sentKey="";
-const pickKey = () => [location.pathname, pick.date, pick.slot, pick.people, pick.jet?.ini!=null ? [pick.jet.id,pick.jet.min,pick.jet.c,pick.jet.ini].join(":") : ""].join("|"); /* trocar o jetski também libera pedir de novo */
+const pickKey = () => [location.pathname, pick.date, pick.slot, pick.people, pick.jet?.ini!=null ? [pick.jet.id,pick.jet.min,pick.jet.c,pick.jet.ini].join(":") : "", pick.foto||""].join("|"); /* trocar o jetski também libera pedir de novo */
 function sentDlg(b,cid){
   document.getElementById("sent-dlg")?.remove();
-  const msg=t("waDeposit",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), people:peopleLabel(pick.people)}) + jetWaTxt(); /* jetski do pedido vai junto na mensagem (revisão 2026-11-15) */
+  const msg=t("waDeposit",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), people:peopleLabel(pick.people)}) + jetWaTxt()+fotoWaTxt(); /* jetski do pedido vai junto na mensagem (revisão 2026-11-15) */
   const dl=document.createElement("dialog"); dl.id="sent-dlg"; dl.className="stop-dlg lead-dlg sent-dlg"; dl.setAttribute("aria-labelledby","sent-t");
   dl.innerHTML=`<div class="sent-ok" aria-hidden="true">✓</div><h3 id="sent-t">${t("sentT")}</h3>
     <p class="lsum"><b>${esc(b.name)}</b><span>${[fmtDate(pick.date), slotLabel(pick.slot), peopleLabel(pick.people), pick.board].filter(Boolean).join(" · ")}</span></p>
@@ -2272,13 +2335,14 @@ async function sendPedido(b){
   const body={lancha:b.slug, data:pick.date, horario:pick.slot, pessoas:+pick.people, embarque:pick.board||null}, base=priceFor(b,pick.date,pick.slot);
   if(pick.cup) body.cupom=pick.cup;
   if(pick.jet?.ini!=null && JETS_L.some(x=>x.id===pick.jet.id)){ const h=Math.floor(pick.jet.ini/60), m=pick.jet.ini%60; body.jetski=pick.jet.id; if(pick.jet.min) body.jetski_min=pick.jet.min; if(pick.jet.c) body.jetski_cortesia=pick.jet.c; body.jetski_ini=`${pad(h)}:${pad(m)}`; } /* jetski escolhido: o banco confere e põe o valor (2026-11-15) */
+  if(fotoSel()) body.fotografo=pick.foto; /* o banco confere se está livre, a lotação e põe o valor (2026-12-09) */
   if(ofMatch(b.slug,pick.date,pick.slot)){ body.oferta=OFERTA.id; if(+OFERTA.valor>0) body.preco_base=+OFERTA.valor; } /* o banco confere a oferta e põe horário e valor */
   if(VEND){ body.vendedor_cod=VEND.codigo; if(base){ const bz=Math.max(base-await bzExato(b,pick.date,pick.slot),0); body.preco_base=bz; body.preco_cliente=cliPrice(bz,pctKey(seasonOf(pick.date,b).key,pick.date),VEND,b); } } /* o banco confere o vendedor e o teto */
   const key=JSON.stringify(body);
   if(key===lastReq) return false; /* mesmo pedido tocado duas vezes */
   const tok=await clientToken();
   const r=await fetch(SB_URL+"/rest/v1/pedidos?select=id",{method:"POST",headers:{apikey:AGENDA_KEY,authorization:"Bearer "+tok,"content-type":"application/json",prefer:"return=representation"},body:key});
-  if(!r.ok){ if(pick.cup){ pick.cup=null; CUPS=null; } const m=await r.text().catch(()=>""); throw /PEDIDO_REPETIDO/.test(m) ? "bookDup" : /PEDIDOS_DEMAIS/.test(m) ? "bookMany" : /PROPRIA_LANCHA/.test(m) ? "bookOwn" : /LANCHA_OCULTA/.test(m) ? "bookOff" : /JETSKI_/.test(m) ? (JET_OC.clear(), pick.jet=null, jetRender(b), "jetBusyErr") : r.status; } lastReq=key; /* o banco recusa pedido igual pendente e mais de 5 pendentes (2026-10-24) */
+  if(!r.ok){ if(pick.cup){ pick.cup=null; CUPS=null; } const m=await r.text().catch(()=>""); throw /PEDIDO_REPETIDO/.test(m) ? "bookDup" : /PEDIDOS_DEMAIS/.test(m) ? "bookMany" : /PROPRIA_LANCHA/.test(m) ? "bookOwn" : /LANCHA_OCULTA/.test(m) ? "bookOff" : /JETSKI_/.test(m) ? (JET_OC.clear(), pick.jet=null, jetRender(b), "jetBusyErr") : /FOTOGRAFO_/.test(m) ? (FOTOG_C.clear(), pick.foto=null, fotoRender(b), /LOTACAO/.test(m) ? "fotoLotErr" : "fotoBusyErr") : r.status; } lastReq=key; /* o banco recusa pedido igual pendente e mais de 5 pendentes (2026-10-24) */
   if(pick.cup){ pick.cup=null; CUPS=null; } /* o cupom ficou reservado para este pedido */
   /* avisa a Búzios Lanchas no celular que chegou pedido novo */
   const id=(await r.json().catch(()=>[]))[0]?.id;
@@ -3103,6 +3167,7 @@ const loadCdSet = () => CD_SET ||= cdRpc("lanchas_cupom_dono_v2").then(r=>r.ok ?
   : cdRpc("lanchas_cupom_dono").then(r=>r.ok?r.json():[]).then(a=>new Map(a.map(x=>[typeof x==="string"?x:x.lanchas_cupom_dono,0])))).catch(()=>new Map());
 async function showBoatStatus(b){
   if(!IS_BOT) jetRender(b); /* jetski como adicional (2026-11-15) */
+  if(!IS_BOT) fotoRender(b); /* fotógrafo como adicional (2026-12-09) */
   if(!IS_BOT) loadCdSet().then(M=>{ const el=document.getElementById("cd-tag"); if(!el || !M.has(b.slug)) return; /* sem o valor: o cliente só vê quanto é depois de ganhar (2026-10-30) */ el.hidden=false; });
   /* o noturno só aparece no Réveillon; trocou a data, some e desmarca */
   const nb=app.querySelector("[data-slot=noite]"); if(nb){ nb.hidden=!hasNight(pick.date); if(nb.hidden && pick.slot==="noite"){ pick.slot=""; nb.setAttribute("aria-checked","false"); } }
@@ -3143,11 +3208,11 @@ async function showBoatStatus(b){
   if(ob) ob.onclick = () => { if(!btn.dataset.ready){ if(!pick.date || !pick.slot || !pick.people) missing(); return; } /* lancha ocupada nesse horário: o aviso já está na tela */
     if(jetFalta()) return;
     if(!isClient()){
-      try{ localStorage.setItem("reserva-pendente",JSON.stringify({slug:b.slug, nome:b.name, path:location.pathname, date:pick.date, slot:pick.slot, people:pick.people, board:pick.board, jet:pick.jet||null, t:Date.now()})); }catch(e){}
+      try{ localStorage.setItem("reserva-pendente",JSON.stringify({slug:b.slug, nome:b.name, path:location.pathname, date:pick.date, slot:pick.slot, people:pick.people, board:pick.board, jet:pick.jet||null, foto:pick.foto||null, t:Date.now()})); }catch(e){}
       if(viaVend(b)){ funil("reserva"); if(!VEND_LIGADO) return openVendLead(true, {reserva:true}); if(vendProva()) return openContaValor({reserva:true}); } /* veio pelo link e já confirmou o WhatsApp: cria a conta aqui mesmo, só com a senha, e volta para o pedido (2026-11-22) */
       location.href="/login/?criar=1"; return; }
     ob.disabled=true; lastReq="";
-    sendPedido(b).then(async(pid)=>{ track("pedido_reserva",b,typeof pid==="number"?pid:0); if(viaVend(b)) funil("pedido"); const cid=await chatId(); sentDlg(b,cid); sentKey=pickKey(); ob.textContent=t("sentBtn"); ob.dataset.sent="1"; out.innerHTML=`<div class="pk-res ok"><p>${t("bookSent")}</p>${cid?`<a class="btn" href="/login/?chat=${cid}">💬 ${t("bookChat")}</a><small class="pk-or">${t("bookOrWa")}</small>`:""}<a class="btn${cid?" sec":""}" href="${viaVend(b) ? vendWaHref(b, t("waDeposit",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), people:peopleLabel(pick.people)})+jetWaTxt()) : wa(t("waDeposit",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), people:peopleLabel(pick.people)})+jetWaTxt())}" target="_blank" rel="noopener">${t("depositBtn")}</a></div>`; out.scrollIntoView({block:"center",behavior:"smooth"}); },
+    sendPedido(b).then(async(pid)=>{ track("pedido_reserva",b,typeof pid==="number"?pid:0); if(viaVend(b)) funil("pedido"); const cid=await chatId(); sentDlg(b,cid); sentKey=pickKey(); ob.textContent=t("sentBtn"); ob.dataset.sent="1"; out.innerHTML=`<div class="pk-res ok"><p>${t("bookSent")}</p>${cid?`<a class="btn" href="/login/?chat=${cid}">💬 ${t("bookChat")}</a><small class="pk-or">${t("bookOrWa")}</small>`:""}<a class="btn${cid?" sec":""}" href="${viaVend(b) ? vendWaHref(b, t("waDeposit",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), people:peopleLabel(pick.people)})+jetWaTxt()+fotoWaTxt()) : wa(t("waDeposit",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), people:peopleLabel(pick.people)})+jetWaTxt()+fotoWaTxt())}" target="_blank" rel="noopener">${t("depositBtn")}</a></div>`; out.scrollIntoView({block:"center",behavior:"smooth"}); },
       e=>{ out.innerHTML=`<p class="pk-res busy">${t(typeof e==="string" ? e : "bookErr")}</p>`; }).finally(()=>{ ob.disabled=!!ob.dataset.sent; }); };
   if(ob && ob.dataset.sent && sentKey!==pickKey()){ delete ob.dataset.sent; ob.disabled=false; ob.textContent=t("bookOnline"); } /* mudou data, horário ou pessoas: pode pedir de novo */
   if(pick.date) document.getElementById("pk-date").classList.remove("pk-missing");
@@ -3546,6 +3611,7 @@ function boatPage(b){ if(VEND) setTimeout(()=>funil("lancha"),0); /* abriu a pá
         <h2 class="pk-h">${t("pickTitle")}</h2>
         ${pickerHTML(b)}<div id="pk-out" aria-live="polite"></div>
         <div class="jet-box" id="jet-box" hidden></div>
+        <div class="foto-box" id="foto-box" hidden></div>
         <div class="pr-val" id="pr-val" aria-live="polite"></div>
         ${b.example?`<div class="example-banner">${t("exampleBanner")}</div>`:""}
         ${viaVend(b) ? `<a class="btn" id="book-btn" href="#" hidden></a>
