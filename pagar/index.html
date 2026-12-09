@@ -256,7 +256,7 @@ const fVidHTML = (L, lab) => (Array.isArray(L)?L:[]).filter(u=>/^https:\/\/sqope
 function fotoDlg(f){ const W=FL[lg], on=D.fotografo?.id===f.id, inc=fIncs(f), port=(Array.isArray(f.fotos)?f.fotos:[]).filter(Boolean), lot=!!D.foto_lotado && !on;
   document.getElementById("fdlg")?.remove(); const dl=document.createElement("dialog"); dl.id="fdlg"; dl.className="f-dlg"; dl.dataset.fid=f.id;
   dl.innerHTML=`<button type="button" class="f-x" aria-label="${W.close}">✕</button><div class="f-hd">${fAv(f," f-big")}<h3>${esc(f.nome)}</h3></div>
-    ${f.bio?`<p>${esc(f.bio)}</p>`:""}${inc.length?`<h4>${W.pac}</h4><ul>${inc.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="muted">${W.como}</p>`:""}${f.obs?`<p class="muted">${esc(f.obs)}</p>`:""}
+    ${f.bio?`<p>${esc(f.bio)}</p>`:""}${inc.length?`<h4>${W.pac}</h4><ul>${inc.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${f.obs?`<p class="muted">${esc(f.obs)}</p>`:""}
     ${port.length||(f.videos||[]).length?`<h4>${W.port}</h4>`:""}${port.length?`<div class="f-gal">${port.map(u=>`<img src="${esc(u)}" alt="${esc(f.nome)}" loading="lazy">`).join("")}</div>`:""}${fVidHTML(f.videos, W.vid)}
     ${lot?"":fuBlk(f)}<p class="muted">${lot?W.lot:+D.foto_cap>1?tf(W.noteN,{n:D.foto_cap-1}):W.note}</p>
     ${lot?"":`<button type="button" class="btn${on?" sec":""}" data-fset="${on?"":esc(f.id)}">${on?W.tirar:W.quero}</button>`}`;

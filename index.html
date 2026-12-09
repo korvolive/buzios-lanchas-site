@@ -2309,7 +2309,7 @@ function fotoInfo(f, b, lot){
     <div class="foto-hd">${f.foto?`<img class="foto-av" src="${esc(f.foto)}" alt="${esc(f.nome)}">`:`<span class="foto-av foto-av0" aria-hidden="true">📷</span>`}<h3>${esc(f.nome)}</h3></div>
     ${f.empresa?`<p class="jet-inote" style="margin-top:0">${t("fotoEmpN")}</p>`:""}
     ${f.bio?`<p class="foto-bio">${esc(f.bio)}</p>`:""}
-    ${inc.length?`<p class="jet-q">${t("fotoPac")}</p><ul class="foto-ul">${inc.map(x=>`<li>${x}</li>`).join("")}</ul><p class="jet-inote">${t("fotoComo")}</p>`:""}
+    ${inc.length?`<p class="jet-q">${t("fotoPac")}</p><ul class="foto-ul">${inc.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
     ${f.obs?`<p class="jet-inote">${esc(f.obs)}</p>`:""}
     ${port.length||(f.videos||[]).length?`<p class="jet-q">${t("fotoPort")}</p>`:""}${port.length?`<div class="jet-gal jet-galh">${port.map(u=>`<img src="${esc(u)}" alt="${esc(f.nome)}" loading="lazy">`).join("")}</div>`:""}${fVidHTML(f.videos, t("fotoVidVer"))}
     ${lot?"":fuHTML(f)}
