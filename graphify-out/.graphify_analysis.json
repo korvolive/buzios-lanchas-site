@@ -3084,6 +3084,9 @@
     "236": [
       "supabase_sql_2026_12_09_wa_verificado_midversa"
     ],
+    "237": [
+      "supabase_sql_2026_12_09_fotografo_pacote_25_drone"
+    ],
     "240": [
       "supabase_sql_2026_11_22_revisao_minuciosa_3_pedido_servidor",
       "supabase_sql_2026_11_22_revisao_minuciosa_3_pedido_servidor_a1_preco_base_servidor",
@@ -3333,6 +3336,7 @@
     "234": 1.0,
     "235": 0.6666666666666666,
     "236": 1.0,
+    "237": 1.0,
     "240": 1.0,
     "242": 1.0
   },
@@ -3449,7 +3453,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.donos`, `public.bloqueios`, `public.consultas`, `vendedores`?",
-      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.015) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3459,7 +3463,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `public`, `public.minhas_conversas_v4`, `public.donos`, `public.mb_libera_sinal_sozinho`, `public.pagamentos_pp`, `public`, `public.bloqueios`?",
-      "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3469,7 +3473,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.creditos` connect `public.creditos` to `public.bloqueios`, `public._pre_reserva_volta`, `public.bloqueios`, `public.clientes`?",
-      "why": "High betweenness centrality (0.012) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
