@@ -6916,7 +6916,7 @@ const asPendTxt = d => { if(d.geral==="APPROVED") return `✓ ${t("asAdmAtiva")}
   const udq=document.getElementById("udqr"); if(udq) udq.onchange = async () => { const sim=udq.checked; busy(true);
     try{ await RPC("definir_desconto_qr",{uid, sim}); toast(t(sim?"dqrOn":"dqrOff")); await loadVendIds(); await afterUser(uid); }catch(e){ udq.checked=!sim; busy(false); toast(e.status===404?t("parcSql"):errMsg(e)); } };
   const ufo=document.getElementById("ufotoon"); if(ufo) ufo.onclick = async () => { busy(true);
-    try{ await RPC("fotografo_tornar",{p_uid:uid}); await loadFotoAdm(); toast(t("fadOk")); await afterUser(uid); }catch(e){ busy(false); toast(errMsg(e)); } };
+    try{ await RPC("fotografo_tornar",{p_uid:uid}); await loadFotoAdm(); toast(t("fadOk")); callFn({tipo:"fotografo_novo", id:uid}).catch(()=>{}); /* push + e-mail: o que falta no perfil */ await afterUser(uid); }catch(e){ busy(false); toast(errMsg(e)); } };
   const ufv=document.getElementById("ufotovis"); if(ufv) ufv.onchange = async () => { const f=fotoDe(uid); if(!f) return;
     if(ufv.checked){ const full=(await db(`fotografos?select=foto,diaria,qtd_fotos,qtd_videos,prazo,fotos,videos&id=eq.${f.id}`).catch(()=>[]))?.[0];
       if(!full?.foto || !(+full.diaria>0) || !(+full.qtd_fotos + +full.qtd_videos > 0) || !full.prazo || (full.fotos||[]).length+(full.videos||[]).length<2){ ufv.checked=false; return toast(t("fadVisNeed"), 5000); } }

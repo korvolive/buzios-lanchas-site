@@ -5,6 +5,7 @@
 // POST { tipo: "fotos",    lancha: <slug> }  (o dono, depois de enviar fotos) avisa o administrador para aprovar
 // POST { tipo: "pedido",   id: <pedido> }    (o próprio cliente, uma vez) avisa o administrador (no celular e por e-mail)
 // POST { tipo: "marinheiro", id: <bloqueio> }  (administrador ou dono da lancha) avisa o marinheiro escolhido para pilotar (celular e e-mail)
+// POST { tipo: "fotografo_novo", id: <user_id> }  (só o administrador) avisa quem virou fotógrafo do que falta no perfil (Rodrigo 2026-12-09)
 // POST { tipo: "ajudante", id: <bloqueio> }  (só o administrador) avisa o ajudante escalado no passeio (celular e e-mail; sem nada do cliente) (Rodrigo 2026-12-06)
 // POST { tipo: "recusou", id: <bloqueio> }  (o marinheiro que acabou de sair do passeio) avisa os donos da lancha e o administrador (celular e e-mail)
 // POST { tipo: "embarque", id: <bloqueio>, antes?: <local antigo> }  (administrador, dono ou marinheiro fixo) avisa o cliente com conta que o local de embarque mudou;
@@ -136,6 +137,12 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     pt: p => ({ title: "Você vai pilotar", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.pt[p.horario] || p.horario}. Toque para ver o passeio.` }),
     en: p => ({ title: "You will drive", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.en[p.horario] || p.horario}. Tap to see the trip.` }),
     es: p => ({ title: "Vas a pilotar", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.es[p.horario] || p.horario}. Toca para ver el paseo.` }),
+  },
+  // "Tornar fotógrafo" (Rodrigo 2026-12-09): avisa a pessoa do que falta para o perfil aparecer no site
+  foto_novo: {
+    pt: () => ({ title: "Você agora é fotógrafo da Búzios Lanchas", body: "Complete o seu perfil no app: foto do rosto, diária, pacote e 2 exemplos do seu trabalho. Sem isso o perfil não aparece no site." }),
+    en: () => ({ title: "You are now a Búzios Lanchas photographer", body: "Complete your profile in the app: face photo, daily rate, package and 2 samples of your work. Without them it won't show on the site." }),
+    es: () => ({ title: "Ahora eres fotógrafo de Búzios Lanchas", body: "Completa tu perfil en la app: foto de tu rostro, tarifa, paquete y 2 ejemplos de tu trabajo. Sin eso tu perfil no aparece en el sitio." }),
   },
   ajudante: {
     pt: p => ({ title: "Você vai ajudar no passeio", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.pt[p.horario] || p.horario}. Toque para ver o passeio.` }),
@@ -399,6 +406,11 @@ const TAXA_TXT: Record<string, (l: string, v: number) => string> = {
 };
 const taxa = (e: string, lang: string) => TAXA[e] ? (TAXA_TXT[lang] || TAXA_TXT.pt)(TAXA[e][0], TAXA[e][1]) : "";
 const MAIL: Record<string, Record<string, (p: any) => any>> = {
+  foto_novo: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: "A Búzios Lanchas cadastrou você como fotógrafo. Para o seu perfil aparecer para os clientes na página das lanchas, complete no app:", linhas: ["Foto de perfil (do seu rosto, para o cliente saber quem vai a bordo)", "Sua diária (R$ 200 a R$ 800): você recebe ela inteira", "O pacote: quantas fotos tratadas o cliente escolhe, vídeos, drone e prazo de entrega (24, 48 ou 72 h)", "Pelo menos 2 exemplos do seu trabalho (fotos ou vídeos)", "Seu WhatsApp e a conta para receber"], nota: "Depois de preenchido, a Búzios Lanchas confere e libera o seu perfil no site.", botao: "Completar meu perfil" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: "Búzios Lanchas registered you as a photographer. For your profile to show to clients on the boat pages, complete it in the app:", linhas: ["Profile photo (your face, so clients know who is coming on board)", "Your daily rate (R$ 200 to R$ 800): you get all of it", "The package: how many retouched photos the client picks, videos, drone and delivery time (24, 48 or 72 h)", "At least 2 samples of your work (photos or videos)", "Your WhatsApp and the account to get paid"], nota: "Once it's filled in, Búzios Lanchas checks it and publishes your profile on the site.", botao: "Complete my profile" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: "Búzios Lanchas te registró como fotógrafo. Para que tu perfil aparezca a los clientes en la página de las lanchas, complétalo en la app:", linhas: ["Foto de perfil (de tu rostro, para que el cliente sepa quién sube a bordo)", "Tu tarifa diaria (R$ 200 a R$ 800): la recibes completa", "El paquete: cuántas fotos tratadas elige el cliente, videos, dron y plazo de entrega (24, 48 o 72 h)", "Al menos 2 ejemplos de tu trabajo (fotos o videos)", "Tu WhatsApp y la cuenta para cobrar"], nota: "Cuando lo completes, Búzios Lanchas lo revisa y publica tu perfil en el sitio.", botao: "Completar mi perfil" }),
+  },
   dono: {
     pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `A Búzios Lanchas confirmou um passeio novo na ${p.lancha}.`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : [])], nota: p.semMar ? "Abra a agenda e escolha quem vai pilotar." : "O passeio já está na sua agenda.", botao: "Abrir minha agenda" }),
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Búzios Lanchas confirmed a new trip on ${p.lancha}.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : [])], nota: p.semMar ? "Open the schedule and choose who will drive." : "The trip is already in your schedule.", botao: "Open my schedule" }),
@@ -574,6 +586,7 @@ const MAIL: Record<string, Record<string, (p: any) => any>> = {
 const dd = (p: any) => (p.data ? ` · ${p.data}` : "");
 const qa = (p: any, l: string) => (p.o?.tipo && p.o.tipo !== "site" && quemTxt(p.o, l) ? ` · ${quemTxt(p.o, l)}` : ""); /* assunto: quem trouxe (fora o site direto) */
 const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
+  foto_novo: { pt: () => "Você agora é fotógrafo da Búzios Lanchas", en: () => "You are now a Búzios Lanchas photographer", es: () => "Ahora eres fotógrafo de Búzios Lanchas" },
   cond_ok: { pt: p => `Passeio de 4 horas confirmado: ${p.lancha}${dd(p)}`, en: p => `4-hour tour confirmed: ${p.lancha}${dd(p)}`, es: p => `Paseo de 4 horas confirmado: ${p.lancha}${dd(p)}` },
   cond_voltou: { pt: p => `Seu passeio voltou para a diária: ${p.lancha}${dd(p)}`, en: p => `Your tour is back to the full day: ${p.lancha}${dd(p)}`, es: p => `Tu paseo volvió al día completo: ${p.lancha}${dd(p)}` },
   dono: { pt: p => `Passeio confirmado: ${p.lancha}${dd(p)}`, en: p => `Tour confirmed: ${p.lancha}${dd(p)}`, es: p => `Paseo confirmado: ${p.lancha}${dd(p)}` },
@@ -609,7 +622,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   avisarCli: { pt: p => `Avise o cliente: passeio em breve na ${p.lancha}`, en: p => `Remind the client: tour soon on ${p.lancha}`, es: p => `Avisa al cliente: paseo pronto en ${p.lancha}` },
   cliente: { pt: p => `Reserva confirmada: ${p.lancha}${dd(p)}`, en: p => `Booking confirmed: ${p.lancha}${dd(p)}`, es: p => `Reserva confirmada: ${p.lancha}${dd(p)}` },
 };
-async function mandarEmail(userId: string, tipo: "foto_conf" | "foto_alt" | "foto_vespera" | "foto_cli" | "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "mar_lista" | "ajud", p: any) {
+async function mandarEmail(userId: string, tipo: "foto_novo" | "foto_conf" | "foto_alt" | "foto_vespera" | "foto_cli" | "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "mar_lista" | "ajud", p: any) {
   const { data } = await db.auth.admin.getUserById(userId);
   const u = data?.user;
   if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) return false; // conta só com WhatsApp: sem e-mail de verdade
@@ -1138,6 +1151,16 @@ Deno.serve(async req => {
       const fixo = !!(await db.from("marinheiros").select("user_id").eq("user_id", m).eq("lancha", b.lancha).maybeSingle()).data;
       const ehDono = (ds || []).some(d => d.user_id === m); // dono que pilota não tem o botão "Não vou poder ir" (2026-12-07)
       const email = await mandarEmail(m, "mar", { b, a: an, lancha, ehDono, data: dataBR(b.data), pessoas: an?.pessoas ? String(an.pessoas) : "", embarque: an?.embarque || "", cliente: fixo ? an?.cliente || "" : "", donos, nomes: { [m]: nome } }).catch(e => (console.error(e), false));
+      return json({ enviados, email });
+    }
+
+    if (tipo === "fotografo_novo") {
+      // administrador tornou a pessoa fotógrafo (Usuários): push + e-mail com o que falta no perfil (Rodrigo 2026-12-09)
+      if (!admin) return json({ erro: "só o administrador" }, 403);
+      const { data: f } = await db.from("fotografos").select("user_id, nome").eq("user_id", String(id || "")).eq("ativo", true).maybeSingle();
+      if (!f || f.user_id === uid) return json({ enviados: 0 });
+      const enviados = await enviar([f.user_id], "foto_novo", {}, "/login/").catch(e => (console.error("foto_novo push", e), 0));
+      const email = await mandarEmail(f.user_id, "foto_novo", { b: { horario: "" }, a: null, nomes: { [f.user_id]: f.nome } }).catch(e => (console.error(e), false));
       return json({ enviados, email });
     }
 
