@@ -76,7 +76,7 @@ RewriteRule ^(.*)$ bordazul/$1 [L]
 RewriteCond %{HTTP_HOST} (^|\.)bordazul\.com\.br$ [NC]
 RewriteRule ^buzios/(.*)$ $1 [L]
 RewriteCond %{HTTP_HOST} (^|\.)bordazul\.com\.br$ [NC]
-RewriteRule ^(rj|regiao|petrussia)(/|$) / [R=302,L]
+RewriteRule ^(rj|regiao|petrussia|buziosdicas|vivalagos)(/|$) / [R=302,L]
 # Botão do WhatsApp: link com "?" codificado (/pagar/%3Fp%3D...) ou link curto (/pagar/p49-...) abre a página de pagamento
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^pagar/(\?.*|p[0-9]+-[0-9A-Za-z-]+)$ pagar/index.html [L]
