@@ -3574,8 +3574,10 @@ function bindGallery(b){
   let vez=0;
   const show=n=>{ i=(n+P.length)%P.length; const k=i, eu=++vez, n2=nova(k);
     n2.id="g-main"; n2.className="fit"; n2.style.cssText=enq(P[k]); n2.alt=altOf(b,k); n2.setAttribute("fetchpriority","high");
-    const entra=()=>{ if(eu!==vez) return; const m=document.getElementById("g-main"); if(m) m.replaceWith(n2); document.getElementById("g-blur").src=imgSrc(P[k],1); aquece(k+1); aquece(k-1); };
-    (n2.decode ? n2.decode() : Promise.reject()).then(entra, ()=>{ if(n2.complete) entra(); else { n2.onload=n2.onerror=entra; } });
+    let foi=0; const entra=()=>{ if(foi||eu!==vez) return; foi=1; const m=document.getElementById("g-main"); if(m) m.replaceWith(n2); document.getElementById("g-blur").src=imgSrc(P[k],1); aquece(k+1); aquece(k-1); };
+    /* decode() pode demorar ou nunca terminar em aba escondida: depois que a foto carregou, entra no máximo 150 ms depois mesmo sem ele */
+    const carregou=()=>setTimeout(entra,150); if(n2.complete) carregou(); else { n2.onload=carregou; n2.onerror=entra; }
+    n2.decode?.().then(entra, ()=>{});
     document.getElementById("g-count").textContent=`${i+1} / ${P.length}`;
     document.querySelectorAll("#g-strip button").forEach((t,k)=>{ if(k===i){t.setAttribute("aria-current","true"); t.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});} else t.removeAttribute("aria-current"); }); };
   if(!window.PRERENDER && P.length>1){ const ja=()=>setTimeout(()=>{ aquece(1); aquece(-1); },600); if(document.readyState==="complete") ja(); else addEventListener("load",ja,{once:true}); }
