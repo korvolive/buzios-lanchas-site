@@ -30,7 +30,7 @@ create table if not exists public.fotografos (
   atualizado_em timestamptz not null default now()
 );
 alter table public.fotografos enable row level security;
--- exemplos em vídeo (Rodrigo 2026-12-09): até 3 links (YouTube, Vimeo, Instagram ou Google Drive); fotos de exemplo ficam em "fotos"
+-- exemplos em vídeo (Rodrigo 2026-12-09): até 3 vídeos enviados para o nosso site (sem link externo); fotos de exemplo ficam em "fotos"
 alter table public.fotografos add column if not exists videos jsonb not null default '[]'::jsonb check (jsonb_typeof(videos) = 'array' and jsonb_array_length(videos) <= 3);
 
 create table if not exists public.fotografo_dias (
@@ -111,6 +111,24 @@ returns boolean language sql stable security definer set search_path to 'public'
     when pasta ~ '^fotografo-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then public.pode_fotografo(substr(pasta, 11)::uuid)
     else false end
 $$;
+
+-- vídeos de exemplo do fotógrafo: arquivo no nosso armazenamento (até 50 MB, mp4/mov/webm), público para tocar no site
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('fotografo-videos', 'fotografo-videos', true, 52428800, array['video/mp4', 'video/quicktime', 'video/webm'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+do $p$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'fotografo-videos: todos leem') then
+    create policy "fotografo-videos: todos leem" on storage.objects for select using (bucket_id = 'fotografo-videos');
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'fotografo-videos: ele envia') then
+    create policy "fotografo-videos: ele envia" on storage.objects for insert to authenticated
+      with check (bucket_id = 'fotografo-videos' and (storage.foldername(name))[1] like 'fotografo-%' and public.pode_editar_jetski_pasta((storage.foldername(name))[1]));
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'fotografo-videos: ele apaga') then
+    create policy "fotografo-videos: ele apaga" on storage.objects for delete to authenticated
+      using (bucket_id = 'fotografo-videos' and (storage.foldername(name))[1] like 'fotografo-%' and public.pode_editar_jetski_pasta((storage.foldername(name))[1]));
+  end if;
+end $p$;
 
 -- ===== pedido com fotógrafo =====
 -- confere e põe o valor (o que veio da tela é só pedido); o cliente não troca depois de pedir (só o servidor ou o administrador)
@@ -294,7 +312,7 @@ begin
   if p ? 'videos' then
     if jsonb_typeof(p->'videos') <> 'array' or jsonb_array_length(p->'videos') > 3 then raise exception 'VIDEOS'; end if;
     if exists (select 1 from jsonb_array_elements_text(p->'videos') x
-               where x !~ '^https://(www\.|m\.)?(youtube\.com/(watch\?v=|shorts/)|youtu\.be/|vimeo\.com/|instagram\.com/(reel|reels|p)/|drive\.google\.com/)[A-Za-z0-9._~=?&/%-]{1,200}$') then raise exception 'VIDEOS'; end if;
+               where x !~ ('^https://sqoperylsqcbcjpcrlnp\.supabase\.co/storage/v1/object/public/fotografo-videos/fotografo-' || v_id::text || '/[A-Za-z0-9._-]+$')) then raise exception 'VIDEOS'; end if;
     v.videos := p->'videos';
   end if;
   if adm and p ? 'comissao_pct' then
