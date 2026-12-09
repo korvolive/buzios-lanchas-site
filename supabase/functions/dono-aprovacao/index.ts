@@ -399,7 +399,7 @@ async function linkReservaAuto() {
   const { data: auto } = await db.from("lanchas").select("slug").eq("reserva_auto", true);
   const slugs = (auto || []).map(l => l.slug);
   if (!slugs.length) return 0;
-  const { data: ps, error } = await db.from("pedidos").select("id, sinal_valor, jetski_valor")
+  const { data: ps, error } = await db.from("pedidos").select("id, sinal_valor, jetski_valor, fotografo_valor")
     .eq("status", "pendente").in("lancha", slugs).is("wa_central_em", null).is("comprovante_em", null).gt("sinal_valor", 0)
     // só o pedido que o cliente fez no site: o lançado pelo Lucas/vendedor já tem pré-reserva (bloqueio) e o link sai pelo caminho dele
     .is("bloqueio_id", null).is("vendedor", null)
@@ -413,7 +413,7 @@ async function linkReservaAuto() {
   for (const p of ps || []) {
     const { data: c } = await db.from("pagamentos_pp").select("pedido").eq("pedido", p.id).maybeSingle();
     const r = c ? await call({ acao: "avisar_wa", pid: p.id })
-      : await call({ acao: "link", pid: p.id, valor: +p.sinal_valor + (+p.jetski_valor || 0), moeda: "BRL" });
+      : await call({ acao: "link", pid: p.id, valor: +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0), moeda: "BRL" });
     console.log("link reserva automática", p.id, r?.wa ? "wa" : "sem_wa", JSON.stringify(r?.erro || ""));
     if (r?.wa) { n++; continue; }
     // não saiu (sem WhatsApp no cadastro, modelo recusado...): marca para não tentar de novo a cada minuto e avisa a equipe

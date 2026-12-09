@@ -77,6 +77,14 @@ main{padding-bottom:96px}
 .chwin{position:fixed;inset:0;z-index:30;background:var(--surface)}.chwin[hidden]{display:none}.chwin iframe{border:0;width:100%;height:100%;display:block}
 .chwin .chx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);font-size:24px;font-weight:700;cursor:pointer;z-index:1}.chwin .chx[hidden]{display:none}
 @media (min-width:700px){.chwin{inset:auto 18px 18px auto;width:400px;height:min(640px,calc(100vh - 36px));border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}}
+.f-card h2{margin-top:0}.f-it{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}.f-it.on{border-color:var(--sea-deep)}
+.f-av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:0 0 52px;display:grid;place-items:center;background:var(--chip);font-size:22px}.f-av.f-big{width:72px;height:72px;flex-basis:72px}
+.f-tx{display:grid;gap:1px;flex:1;min-width:0}.f-tx small{color:var(--muted)}.f-ver{border:0;background:none;padding:0;color:var(--sea-deep);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;justify-self:start}
+.f-bt{width:auto;margin:0;padding:9px 14px;flex:0 0 auto}.f-note{margin:6px 0 0}
+.f-dlg{border:0;border-radius:18px;padding:16px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}.f-dlg::backdrop{background:rgba(0,0,0,.45)}
+.f-hd{display:flex;gap:12px;align-items:center;margin:0 36px 8px 0}.f-hd h3{margin:0}.f-x{float:right;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}.f-dlg h4{margin:12px 0 4px}.f-dlg ul{margin:0 0 8px;padding-left:20px}.f-dlg .rows{padding:0}
+.f-vid{margin:8px 0;border-radius:10px;overflow:hidden;background:#000}.f-vid video{display:block;width:100%;max-height:60vh;background:#000}.f-vidl{display:block;margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--chip);color:inherit;text-decoration:none;font-weight:600}
+.f-gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.f-gal img{flex:0 0 85%;max-height:46vh;object-fit:cover;border-radius:10px;scroll-snap-align:start}
 </style>
 </head>
 <body>
@@ -194,6 +202,49 @@ const jHr=s=>{ const [h,m]=String(s).split(":").map(Number); return lg==="en" ? 
 function jetRows(L){ const J=D.jetski; if(!J) return ""; const W=JL[lg], fim=(()=>{ const [h,m]=J.ini.split(":").map(Number), t=h*60+m+(J.min||0)+(J.cort||0); return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`; })();
   const lt=+D.lancha_total||0, v=+J.valor||0, o={d:jDur(J.min||0),c:J.cort?`${J.cort} min`:"",a:jHr(J.ini),b:jHr(fim)}; /* cortesia opcional: só cortesia não soma nada (2026-11-15) */
   return (lt&&v?`<li><span>${W.boat}</span><b>${brl(lt)}</b></li>`:"")+`<li><span>${tf(!J.cort?W.jet:J.min?W.jetCP:W.jetC,o)}</span><b>${v?brl(v):W.free}</b></li>`+(lt&&v?`<li><span>${W.tot}</span><b>${brl(lt+v)}</b></li>`:""); }
+/* fotógrafo (Rodrigo 2026-12-09): linha no resumo; antes de pagar, contratar ou tirar o fotógrafo livre na data; depois de confirmado, o contato dele.
+   Ele embarca e desembarca junto, no mesmo local, e ocupa um lugar na lancha */
+const FL={pt:{row:"Fotógrafo · {n}",dep:"Pague agora: sinal da lancha (50%) + fotógrafo",depJ:"Pague agora: sinal da lancha (50%) + jetski + fotógrafo",t:"Quer um fotógrafo no passeio?",sub:"Fotos e vídeos do seu dia no mar. O valor entra no pagamento de agora.",note:"O fotógrafo embarca e desembarca com vocês, no mesmo local de embarque, e ocupa um lugar na lancha.",lot:"Com fotógrafo, a lancha passaria da lotação, porque o fotógrafo ocupa um lugar. Para contratar, fale com a gente no chat.",add:"Adicionar",rem:"Tirar",ver:"Ver perfil e trabalhos",vid:"Ver vídeo",inc:"O que está incluso",port:"Trabalhos",val:"Valor para o dia do passeio",quero:"Quero este fotógrafo",tirar:"Tirar do passeio",busy:"Esse fotógrafo acabou de ser reservado nessa data. Escolha outro.",lotErr:"Com o fotógrafo, a lancha passaria da lotação.",err:"Não deu para mudar agora. Tente de novo.",gone:"O fotógrafo deste pedido não está mais livre nessa data, porque o prazo para pagar venceu e outro cliente reservou. Tire o fotógrafo abaixo para seguir só com a lancha, ou fale com a gente no chat.",meu:"Seu fotógrafo",meuTx:"Combinem os detalhes pelo WhatsApp. O encontro é no local de embarque.",wa:"Falar com {n} no WhatsApp",fi_fotos:"Fotos profissionais",fi_edicao:"Fotos editadas",fi_todas:"Todas as fotos do passeio",fi_video:"Vídeo",fi_reels:"Vídeo curto para Reels",fi_drone:"Imagens de drone",fi_sub:"Fotos dentro da água",fi_entrega24:"Entrega em até 24 h",fi_entrega3:"Entrega em até 3 dias",fi_entrega7:"Entrega em até 7 dias",fi_link:"Entrega por link para baixar",close:"Fechar"},
+  en:{row:"Photographer · {n}",dep:"Pay now: boat deposit (50%) + photographer",depJ:"Pay now: boat deposit (50%) + jet ski + photographer",t:"Want a photographer on your tour?",sub:"Photos and videos of your day at sea. The price is added to this payment.",note:"The photographer boards and gets off with you at the same boarding place, and takes one seat on the boat.",lot:"With a photographer the boat would go over its capacity, because the photographer takes one seat. To hire one, talk to us in the chat.",add:"Add",rem:"Remove",ver:"See profile and work",vid:"Watch video",inc:"What's included",port:"Work",val:"Price for the tour day",quero:"I want this photographer",tirar:"Remove from my tour",busy:"This photographer was just booked on that date. Choose another one.",lotErr:"With the photographer, the boat would go over its capacity.",err:"Couldn't change it now. Please try again.",gone:"The photographer in this request is no longer free on that date, because the payment deadline passed and another client booked that date. Remove the photographer below to go ahead with the boat only, or talk to us in the chat.",meu:"Your photographer",meuTx:"Agree on the details on WhatsApp. You meet at the boarding place.",wa:"Message {n} on WhatsApp",fi_fotos:"Professional photos",fi_edicao:"Edited photos",fi_todas:"All photos of the tour",fi_video:"Video",fi_reels:"Short video for Reels",fi_drone:"Drone footage",fi_sub:"Underwater photos",fi_entrega24:"Delivery within 24 h",fi_entrega3:"Delivery within 3 days",fi_entrega7:"Delivery within 7 days",fi_link:"Download link delivery",close:"Close"},
+  es:{row:"Fotógrafo · {n}",dep:"Paga ahora: seña de la lancha (50%) + fotógrafo",depJ:"Paga ahora: seña de la lancha (50%) + moto de agua + fotógrafo",t:"¿Quieres un fotógrafo en el paseo?",sub:"Fotos y videos de tu día en el mar. El valor se suma a este pago.",note:"El fotógrafo embarca y desembarca con ustedes, en el mismo lugar de embarque, y ocupa un lugar en la lancha.",lot:"Con fotógrafo, la lancha superaría su capacidad, porque el fotógrafo ocupa un lugar. Para contratarlo, habla con nosotros en el chat.",add:"Agregar",rem:"Quitar",ver:"Ver perfil y trabajos",vid:"Ver video",inc:"Qué incluye",port:"Trabajos",val:"Valor para el día del paseo",quero:"Quiero este fotógrafo",tirar:"Quitar del paseo",busy:"Este fotógrafo acaba de reservarse en esa fecha. Elige otro.",lotErr:"Con el fotógrafo, la lancha superaría su capacidad.",err:"No se pudo cambiar ahora. Inténtalo de nuevo.",gone:"El fotógrafo de este pedido ya no está libre en esa fecha, porque venció el plazo para pagar y otro cliente reservó esa fecha. Quita el fotógrafo abajo para seguir solo con la lancha, o habla con nosotros en el chat.",meu:"Tu fotógrafo",meuTx:"Combinen los detalles por WhatsApp. El encuentro es en el lugar de embarque.",wa:"Hablar con {n} por WhatsApp",fi_fotos:"Fotos profesionales",fi_edicao:"Fotos editadas",fi_todas:"Todas las fotos del paseo",fi_video:"Video",fi_reels:"Video corto para Reels",fi_drone:"Imágenes con dron",fi_sub:"Fotos dentro del agua",fi_entrega24:"Entrega en hasta 24 h",fi_entrega3:"Entrega en hasta 3 días",fi_entrega7:"Entrega en hasta 7 días",fi_link:"Entrega por link de descarga",close:"Cerrar"}};
+const fIncs=f=>(Array.isArray(f.inclui)?f.inclui:[]).filter(k=>FL.pt["fi_"+k]);
+const fAv=(f,c)=>f.foto?`<img class="f-av${c||""}" src="${esc(f.foto)}" alt="${esc(f.nome)}" loading="lazy">`:`<span class="f-av f-av0${c||""}" aria-hidden="true">📷</span>`;
+function fotoRow(){ const F=D.fotografo; return F && +F.valor>0 ? `<li><span>${tf(FL[lg].row,{n:esc(F.nome)})}</span><b>${brl(F.valor)}</b></li>` : ""; }
+let fMsg="";
+/* contratar/tirar: só com o pedido aberto, nada pago, fora de grupo (o servidor manda a lista só nesse caso) */
+function fotoCard(ok){ const W=FL[lg], Lf=D.fotografos||[]; if(!ok || !Array.isArray(D.fotografos) || !Lf.length) return "";
+  const cur=D.fotografo?.id, lot=!!D.foto_lotado;
+  return `<div class="card f-card"><h2>${W.t}</h2><p class="muted" style="margin:0 0 10px">${W.sub}</p>
+    ${Lf.map(f=>{ const on=f.id===cur, inc=fIncs(f); return `<div class="f-it${on?" on":""}">${fAv(f)}<span class="f-tx"><b>${esc(f.nome)}</b><span>${brl(f.valor)}</span>${inc.length?`<small>${inc.slice(0,3).map(k=>esc(W["fi_"+k])).join(" · ")}</small>`:""}<button type="button" class="f-ver" data-fver="${esc(f.id)}">${W.ver}</button></span>
+      ${lot&&!on?"":`<button type="button" class="btn${on?" sec":""} f-bt" data-fset="${on?"":esc(f.id)}">${on?W.rem:W.add}</button>`}</div>`; }).join("")}
+    <p class="muted f-note">${lot&&!cur?W.lot:W.note}</p><div id="fmsg">${fMsg}</div></div>`; }
+/* depois de confirmado: contato do fotógrafo */
+function fotoMeu(conf){ const F=D.fotografo, W=FL[lg]; if(!conf || !F) return "";
+  const w=String(F.whatsapp||"").replace(/\D/g,"");
+  return `<div class="card f-card"><h2>${W.meu}</h2><div class="f-it on">${fAv(F)}<span class="f-tx"><b>${esc(F.nome)}</b>${F.instagram?`<small>@${esc(String(F.instagram).replace(/^@/,""))}</small>`:""}</span></div>
+    <p class="muted f-note">${W.meuTx} ${W.note}</p>${w.length>=10?`<a class="btn" href="https://wa.me/${w}" target="_blank" rel="noopener">${tf(W.wa,{n:esc(F.nome.split(" ")[0])})}</a>`:""}</div>`; }
+/* exemplos em vídeo do fotógrafo: arquivos no nosso armazenamento, tocam aqui mesmo (Rodrigo 2026-12-09: nada de link externo) */
+const fVidHTML = (L, lab) => (Array.isArray(L)?L:[]).filter(u=>/^https:\/\/sqoperylsqcbcjpcrlnp\.supabase\.co\/storage\/v1\/object\/public\/fotografo-videos\//.test(u)).map(u=>`<div class="f-vid"><video src="${esc(u)}#t=0.5" preload="metadata" controls playsinline aria-label="${esc(lab)}"></video></div>`).join("");
+function fotoDlg(f){ const W=FL[lg], on=D.fotografo?.id===f.id, inc=fIncs(f), port=(Array.isArray(f.fotos)?f.fotos:[]).filter(Boolean), lot=!!D.foto_lotado && !on;
+  document.getElementById("fdlg")?.remove(); const dl=document.createElement("dialog"); dl.id="fdlg"; dl.className="f-dlg";
+  dl.innerHTML=`<button type="button" class="f-x" aria-label="${W.close}">✕</button><div class="f-hd">${fAv(f," f-big")}<h3>${esc(f.nome)}</h3></div>
+    ${f.bio?`<p>${esc(f.bio)}</p>`:""}${inc.length?`<h4>${W.inc}</h4><ul>${inc.map(k=>`<li>${esc(W["fi_"+k])}</li>`).join("")}</ul>`:""}${f.obs?`<p class="muted">${esc(f.obs)}</p>`:""}
+    ${port.length||(f.videos||[]).length?`<h4>${W.port}</h4>`:""}${port.length?`<div class="f-gal">${port.map(u=>`<img src="${esc(u)}" alt="${esc(f.nome)}" loading="lazy">`).join("")}</div>`:""}${fVidHTML(f.videos, W.vid)}
+    <ul class="rows"><li><span>${W.val}</span><b>${brl(f.valor)}</b></li></ul><p class="muted">${lot?W.lot:W.note}</p>
+    ${lot?"":`<button type="button" class="btn${on?" sec":""}" data-fset="${on?"":esc(f.id)}">${on?W.tirar:W.quero}</button>`}`;
+  document.body.appendChild(dl); dl.querySelector(".f-x").onclick=()=>dl.close(); dl.onclick=e=>{ if(e.target===dl) dl.close(); }; dl.showModal(); }
+let fBusy=false;
+async function fotoSet(id){ if(fBusy) return; fBusy=true; const W=FL[lg]; document.getElementById("fdlg")?.close();
+  document.querySelectorAll("[data-fset]").forEach(b=>b.disabled=true);
+  try{ const j=await post({acao:"fotografo", f:id||null});
+    fMsg = j.ok ? "" : `<p class="msg err">${j.erro==="ocupado"?W.busy:j.erro==="lotacao"?W.lotErr:W.err}</p>`;
+    const r=await fetch(`${FN}?p=${encodeURIComponent(P)}&k=${encodeURIComponent(K)}`,{headers:{apikey:KEY}}); if(r.ok) D=await r.json();
+    if(AS){ try{ A=await fetch(`${FN_AS}?p=${encodeURIComponent(P)}&k=${encodeURIComponent(K)}`,{headers:{apikey:KEY}}).then(r=>r.json()); if(A.pago) state="paid"; }catch(x){} }
+    AX.alt=null; AX.altLoading=0; AX.altErr=0; /* QR sem vencimento: busca de novo com o valor novo */
+  }catch(x){ fMsg=`<p class="msg err">${W.err}</p>`; }
+  fBusy=false; render(); }
+document.addEventListener("click", e=>{ const s=e.target.closest("[data-fset]"); if(s){ e.preventDefault(); fotoSet(s.dataset.fset); return; }
+  const v=e.target.closest("[data-fver]"); if(v){ const f=(D?.fotografos||[]).find(x=>x.id===v.dataset.fver); if(f) fotoDlg(f); } });
 /* várias lanchas num pagamento só (Rodrigo 2026-11-19): quanto vai para cada lancha e cada jetski, tudo junto no mesmo pagamento */
 /* como o cliente paga o restante no embarque (Rodrigo 2026-12-07): chave "Aceito cartão no embarque" da lancha; diz só o que é aceito */
 const FORMA_RESTO={pt:["em Pix ou dinheiro em espécie","em Pix, dinheiro ou cartão"], en:["by Pix or in cash (please bring Brazilian reais)","by Pix, cash or card"], es:["por Pix o en efectivo (trae reales en efectivo)","por Pix, en efectivo o con tarjeta"]};
@@ -309,6 +360,7 @@ function render(){ const su=document.getElementById("asaas-sup"); if(su) su.text
   if(state==="paid"){ payArea=`<p class="msg ok">✓ ${L.paid}</p>`; }
   else if(gone) payArea=`<p class="msg err">${tf(L.gone,{b:esc(D.lancha)})}</p><a class="btn" href="${livres}">${L.goneBtn}</a>`;
   /* com o Asaas na tela, o Pix manual some (dois QR codes diferentes levavam a pagar em dobro); outro cliente pagando: só o aviso (revisão 2026-10-25) */
+  else if(open && !paid && D.foto_fora) payArea=`<p class="msg err">${FL[lg].gone}</p>${D.chat?`<button type="button" class="btn" data-chat="${D.chat}">💬 ${L.chats}</button>`:""}`;
   else if(open && !paid && D.jetski_fora) payArea=`<p class="msg err">${JL[lg].gone}</p>${D.chat?`<button type="button" class="btn" data-chat="${D.chat}">💬 ${L.chats}</button>`:""}`;
   else if(open && !paid && D.pagando) payArea=`<p class="msg err">${L.busy}</p>`;
   /* data/horário mudado em lancha parceira: o pagamento volta sozinho quando o dono confirmar (a página se atualiza a cada 20 s) */
@@ -319,16 +371,16 @@ function render(){ const su=document.getElementById("asaas-sup"); if(su) su.text
   else if(open && !paid) payArea = ((h=>foreign ? (pixUlt() ? h + pp + (AS && A && A.ativo && A.pix ? asPixHTML(L,true) : pix) : h.includes('data-m="as-pix"') ? h + pp : pix + h + pp) : h + pp + (h.includes('data-m="as-pix"') ? "" : pix))(asHTML())) /* Asaas ligado: sem o Pix manual do CNPJ para brasileiro (Rodrigo 2026-11-11); estrangeiro vê o Pix do CNPJ primeiro, porque muitos já estão no Brasil (Rodrigo 2026-11-14) */ /* forma de pagamento indisponível não aparece, nem com aviso (Rodrigo 2026-12-08: "o que não está disponível é melhor que nem apareça") */;
   else if(!open && !conf) payArea=`<p class="msg err">${L.closed}</p>`;
   /* nenhuma forma de pagar sobrou (Asaas desligado e PayPal fora, por exemplo): diz o que fazer em vez de deixar a área vazia (revisão 2026-12-09) */
-  if(open && !paid && state!=="paid" && !gone && !D.jetski_fora && !D.pagando && !D.espera_dono && !D.preco_novo && (polOk || D.aceite) && !payArea.includes('class="pay"'))
+  if(open && !paid && state!=="paid" && !gone && !D.jetski_fora && !D.foto_fora && !D.pagando && !D.espera_dono && !D.preco_novo && (polOk || D.aceite) && !payArea.includes('class="pay"'))
     payArea += `<p class="msg err">${NOPAY[lg]||NOPAY.pt}</p>${waBtn()}`;
   /* o chat fica só no botão Suporte do canto (2026-10-25); aqui sobra o WhatsApp (sem chat) e Ver meus passeios */
   const my=(R?`<button type="button" class="btn" data-rc="1">${L.rcOpen}</button>`:"")+(conf||paid?`<a class="btn sec" href="/login/">${L.my}</a>`:"");
   const chats=!D.chat?`<div class="card"><h2>${L.chats}</h2>${waBtn()}${my}</div>`:my?`<div class="card">${my}</div>`:"";
   box.innerHTML=`<div class="card"><p class="muted" style="margin:0">${esc(L.hi(D.nome))}</p><h1>${L.title}</h1>
     <ul class="rows"><li><span>${D.itens?(GL[lg]||GL.pt).boats:L.boat}</span><b>${esc(D.lancha)}</b></li><li><span>${L.date}</span><b>${esc(d)}</b></li>
-    <li><span>${L.time}</span><b>${esc(hrsTxt(L))}</b></li><li><span>${L.people}</span><b>${esc(D.pessoas)}</b></li>${D.itens?grpRows():jetRows(L)}</ul>
+    <li><span>${L.time}</span><b>${esc(hrsTxt(L))}</b></li><li><span>${L.people}</span><b>${esc(D.pessoas)}</b></li>${D.itens?grpRows():jetRows(L)+fotoRow()}</ul>
     ${D.muda && open && !paid && !conf && !gone && state!=="paid" ? mudHTML() : ""}
-    <div class="muted">${D.itens?((GL[lg]||GL.pt)[D.itens.some(i=>i.jetski&&+i.jetski.valor>0)?"depJ":"dep"]):D.jetski?.valor>0?JL[lg].dep:L.dep}</div><div class="amt">${esc(D.texto)}</div>${foreign&&brlV?`<div class="muted">${brl(brlV)}</div>`:""}${gone?"":`<p class="muted" style="margin:6px 0 0">${(D.resto_brl>0 ? L.restV.replace("{v}", brl(D.resto_brl)) : D.resto_brl===0 ? L.rest0 : L.rest /* com o valor do restante, em reais (2026-10-25) */).replace("{f}", (FORMA_RESTO[lg]||FORMA_RESTO.pt)[D.cartao_emb?1:0])}</p>`}</div>${gone?"":steps}${payArea?`<div class="card">${payArea}</div>`:""}${csHTML(paid||conf||state==="paid")}${chats}`;
+    <div class="muted">${D.itens?((GL[lg]||GL.pt)[D.itens.some(i=>i.jetski&&+i.jetski.valor>0)?"depJ":"dep"]):D.fotografo?.valor>0?FL[lg][D.jetski?.valor>0?"depJ":"dep"]:D.jetski?.valor>0?JL[lg].dep:L.dep}</div><div class="amt">${esc(D.texto)}</div>${foreign&&brlV?`<div class="muted">${brl(brlV)}</div>`:""}${gone?"":`<p class="muted" style="margin:6px 0 0">${(D.resto_brl>0 ? L.restV.replace("{v}", brl(D.resto_brl)) : D.resto_brl===0 ? L.rest0 : L.rest /* com o valor do restante, em reais (2026-10-25) */).replace("{f}", (FORMA_RESTO[lg]||FORMA_RESTO.pt)[D.cartao_emb?1:0])}</p>`}</div>${fotoCard(open && !paid && !conf && !gone && state!=="paid" && !D.pagando && !D.espera_dono)}${fotoMeu(conf)}${gone?"":steps}${payArea?`<div class="card">${payArea}</div>`:""}${csHTML(paid||conf||state==="paid")}${chats}`;
   csBind();
   if(document.getElementById("pp")) mountPP();
   fabs();
@@ -422,6 +474,7 @@ document.addEventListener("click", async e=>{ const b=e.target.closest("[data-as
     if(j.erro==="preco_novo"){ D.preco_novo={antigo:j.antigo, valor:j.valor}; render(); scrollTo(0,0); return; }
     if(j.erro==="ocupada"){ D.indisponivel=true; render(); return; }
     if(j.erro==="jetski"){ D.jetski_fora=true; render(); return; }
+    if(j.erro==="fotografo"){ D.foto_fora=true; render(); return; }
     if(j.erro==="pagando"||j.erro==="passou"){ msg.innerHTML=`<p class="msg err">${j.erro==="passou"?L.late:L.busy}</p>`; b.disabled=false; return; }
     if(j.erro==="cpf"){ const keep=ci?.value||"", novo=!ci; A.cpf=false; if(D.moeda!=="BRL") AX.pedeCpf=true; render(); const nc=document.getElementById("as-cpf"); if(nc){ nc.value=keep; if(novo) nc.focus(); } const m2=asMsgEl(b.dataset.as); if(m2) m2.innerHTML=`<p class="msg err">${novo?(CPF_NEED[lg]||CPF_NEED.pt):L.asCpfBad}</p>`; return; }
     if(j.erro==="cartao_prazo"){ A.cartao_ok=false; render(); const cp=(j.dias<0||A.cartao_dias<0) ? L.asCardNo : L.asCardPrazo.replace("{n}", j.dias||A.cartao_dias||5); const am=document.getElementById("asmsg"); if(am) am.innerHTML=`<p class="msg err">${cp}</p>`; else box.insertAdjacentHTML("beforeend",`<div class="card"><p class="msg err">${cp}</p></div>`); /* o bloco do cartão some no render: o aviso não pode sumir junto (revisão 2026-11-12) */ return; }
@@ -447,7 +500,7 @@ function loadSdk(){
   return sdk;
 }
 /* o servidor não cobra se a lancha já foi para outro cliente ("ocupada") ou se alguém está pagando agora ("pagando") */
-function vagaErr(j, msg){ if(j.erro==="preco_novo"){ D.preco_novo={antigo:j.antigo, valor:j.valor}; render(); scrollTo(0,0); return true; } if(j.erro==="ocupada"){ D.indisponivel=true; render(); return true; } if(j.erro==="jetski"){ D.jetski_fora=true; render(); return true; } if(j.erro==="passou"){ msg.dataset.vaga="1"; msg.innerHTML=`<p class="msg err">${T[lg].late}</p>`; return true; } if(j.erro==="pagando"){ msg.dataset.vaga="1"; msg.innerHTML=`<p class="msg err">${T[lg].busy}</p>`; return true; } return false; }
+function vagaErr(j, msg){ if(j.erro==="preco_novo"){ D.preco_novo={antigo:j.antigo, valor:j.valor}; render(); scrollTo(0,0); return true; } if(j.erro==="ocupada"){ D.indisponivel=true; render(); return true; } if(j.erro==="jetski"){ D.jetski_fora=true; render(); return true; } if(j.erro==="fotografo"){ D.foto_fora=true; render(); return true; } if(j.erro==="passou"){ msg.dataset.vaga="1"; msg.innerHTML=`<p class="msg err">${T[lg].late}</p>`; return true; } if(j.erro==="pagando"){ msg.dataset.vaga="1"; msg.innerHTML=`<p class="msg err">${T[lg].busy}</p>`; return true; } return false; }
 async function mountPP(){
   const el=document.getElementById("pp"), msg=document.getElementById("ppmsg");
   try{ await loadSdk(); }catch(e){ ppFalhou=true; const bl=el&&el.closest(".pay"); if(bl) bl.remove(); if(!document.querySelector("#box .pay")) render(); return; } /* PayPal não carregou: o quadro some (Rodrigo 2026-12-08) */
@@ -505,7 +558,7 @@ document.addEventListener("click", async e=>{ const c=e.target.closest(".mdia");
 document.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{ lg=b.dataset.lg; try{ localStorage.setItem("pagar-lang",lg); }catch(e){} render(); });
 render();
 /* a página se atualiza sozinha (2026-10-22): a cada 20 s e ao voltar para a aba, até a reserva ser confirmada; só redesenha se o andamento mudou */
-const sig=d=>d?[d.pago_em,d.comprovante_em,d.confirmada,d.status,d.indisponivel,d.pagando,d.jetski_fora,d.preco_novo?.valor,d.texto,d.espera_dono,d.data,d.horario,d.muda].join("|"):"";
+const sig=d=>d?[d.pago_em,d.comprovante_em,d.confirmada,d.status,d.indisponivel,d.pagando,d.jetski_fora,d.foto_fora,d.fotografo?.id,d.fotografo?.whatsapp,(d.fotografos||[]).map(x=>x.id).join(","),d.foto_lotado,d.preco_novo?.valor,d.texto,d.espera_dono,d.data,d.horario,d.muda].join("|"):"";
 /* "Concordo com o novo valor": o servidor atualiza o pedido e o sinal; depois recarrega os valores da página e do Asaas */
 document.addEventListener("click", async e=>{ const b=e.target.closest("[data-pn]"); if(!b || !D?.preco_novo) return; const m=document.getElementById("pnmsg");
   b.disabled=true; if(m) m.innerHTML=`<p class="muted">…</p>`;
