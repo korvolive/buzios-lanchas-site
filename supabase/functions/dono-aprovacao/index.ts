@@ -401,8 +401,9 @@ async function linkReservaAuto() {
   if (!slugs.length) return 0;
   const { data: ps, error } = await db.from("pedidos").select("id, sinal_valor, jetski_valor, fotografo_valor")
     .eq("status", "pendente").in("lancha", slugs).is("wa_central_em", null).is("comprovante_em", null).gt("sinal_valor", 0)
-    // só o pedido que o cliente fez no site: o lançado pelo Lucas/vendedor já tem pré-reserva (bloqueio) e o link sai pelo caminho dele
-    .is("bloqueio_id", null).is("vendedor", null)
+    // só o pedido que o cliente fez no site: o lançado pelo Lucas/vendedor já tem pré-reserva (bloqueio) e o link sai pelo caminho dele.
+    // Pedido do site com vendedor (link/QR do vendedor) também entra desde 09/12: o banco libera sozinho quando o valor confere
+    .is("bloqueio_id", null)
     .gte("sinal_liberado_em", new Date(agora - 12 * 3600e3).toISOString()).lte("sinal_liberado_em", new Date(agora - 60e3).toISOString())
     .order("id").limit(5);
   if (error) throw error;
