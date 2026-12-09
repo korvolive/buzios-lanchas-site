@@ -1,9 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-09)
 
 ## Corpus Check
-- 378 files · ~618,460 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
+- cluster-only mode — file stats not available
 
 ## Summary
 - 2554 nodes · 4535 edges · 232 communities (123 shown, 109 thin omitted)
@@ -177,7 +175,7 @@
 7. `public.origem_reserva()` - 19 edges
 8. `public.fotografos` - 18 edges
 9. `public._ligar_passeio()` - 17 edges
-10. `public.papeis_painel` - 17 edges
+10. `public._conta_vazia()` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
@@ -186,10 +184,10 @@
   supabase/sql/2026-11-15_jetski-lucas.sql → supabase/sql/2026-11-15_jetski.sql
 - `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
   supabase/sql/2026-11-15_jetski-revisao-geral.sql → supabase/sql/2026-11-15_jetski.sql
-- `public.juntar_contas_vazias()` --writes_to--> `public.saude_checagens`  [EXTRACTED]
-  supabase/sql/2026-12-05_contas-repetidas-revisao.sql → supabase/sql/2026-11-16_revisao-geral-dados.sql
 - `rastreio_visitas_wa_tel8` --indexes--> `public.rastreio_visitas`  [EXTRACTED]
   supabase/sql/2026-11-29_consultas-arquivo-e-funil-vendas.sql → supabase/sql/2026-11-19_rastreio-server-side.sql
+- `public.juntar_contas_vazias()` --writes_to--> `public.saude_checagens`  [EXTRACTED]
+  supabase/sql/2026-12-05_contas-repetidas-revisao.sql → supabase/sql/2026-11-16_revisao-geral-dados.sql
 
 ## Import Cycles
 - None detected.
@@ -694,12 +692,12 @@ Nodes (3): a_comprovante_segura, public.anexar_comprovante_passeio(), public._co
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.consultas` to `public.consultas`, `public.bloqueios`, `public.clientes`, `vendedores`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `authenticated`, `public.minhas_conversas_v4`, `public.bloqueios`, `public.manutencoes`, `public`, `public.clientes`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.jetskis` connect `public.jetskis` to `2026-11-19_jetski-repasse-metades.sql`, `2026-11-17_jetski-repasse-cancelado.sql`, `public.jetski_usos`, `public.aprovacoes_dono`, `public.clientes`, `public.lanchas`, `public.marinheiros`, `2026-11-15_jetski-lucas.sql`, `2026-11-15_jetski-pedido.sql`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `public.creditos` connect `public.creditos` to `public.clientes`, `public.consultas`, `public.clientes`, `public.consultas`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public.jetski_usos` connect `public.jetski_usos` to `2026-11-19_jetski-repasse-metades.sql`, `2026-11-17_jetski-repasse-cancelado.sql`, `public.bloqueios`, `public.lanchas`, `public`, `public.jetskis`, `2026-11-15_jetski-lucas.sql`, `public.marinheiros`, `2026-11-15_jetski-pedido.sql`, `public.tg_anotacao_jetski_segura`?**
