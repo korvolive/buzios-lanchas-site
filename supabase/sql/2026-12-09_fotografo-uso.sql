@@ -1,23 +1,23 @@
 -- publicar: auto
 -- Fotógrafo (Rodrigo 2026-12-09): uso das fotos pela Búzios Lanchas. Ao contratar, o cliente escolhe (nada vem marcado):
---   "Pode usar nas redes da Búzios Lanchas" = comissão normal do fotógrafo (padrão 15%), ou
---   "Só para mim (exclusivo)" = comissão + 15 pontos (padrão 30%).
--- O fotógrafo recebe a mesma diária nos dois casos. A escolha fica gravada no pedido com data e hora (foto_uso, foto_uso_em)
+--   "Pode usar nas redes da Búzios Lanchas" = comissão FIXA de 15% da Búzios Lanchas, ou
+--   "Só para mim (exclusivo)" = comissão FIXA de 30%.
+-- Fixa para todos os fotógrafos, independente da diária ou da comissão cadastrada (Rodrigo 09/12).
+-- O fotógrafo recebe sempre a diária neta dele inteira nos dois casos. A escolha fica gravada no pedido com data e hora (foto_uso, foto_uso_em)
 -- e o fotógrafo vê na agenda se pode repassar as fotos. Idempotente.
 alter table public.pedidos add column if not exists foto_uso boolean;
 alter table public.pedidos add column if not exists foto_uso_em timestamptz;
 
--- preço exclusivo: comissão do fotógrafo + 15 pontos, arredondado de 10 em 10 como o normal
-create or replace function public.fotografo_valor_x(diaria numeric, pct int)
+-- preço exclusivo: diária + 30% fixo, arredondado de 10 em 10 como o normal (pct ignorado, fica pela assinatura)
+create or replace function public.fotografo_valor_x(diaria numeric, pct int default null)
 returns numeric language sql immutable set search_path to 'public' as $$
   select case when diaria is null or diaria <= 0 then null
-    else diaria + round(diaria * (greatest(least(coalesce(pct, 15), 20), 5) + 15) / 100.0 / 10) * 10 end
+    else diaria + round(diaria * 30 / 100.0 / 10) * 10 end
 $$;
 
 -- roda depois de pedido_fotografo (ordem alfabética), que põe neto, comissão e valor normais
 create or replace function public.tg_pedido_foto_uso()
 returns trigger language plpgsql set search_path to 'public' as $$
-declare base int;
 begin
   if new.fotografo is null then new.foto_uso := null; new.foto_uso_em := null; return new; end if;
   if tg_op = 'UPDATE' and old.status is distinct from 'pendente' and new.fotografo is not distinct from old.fotografo then
@@ -25,13 +25,11 @@ begin
   end if;
   -- o site manda a escolha junto com o fotógrafo; sem ela, o banco recusa (pedido feito pelo cliente)
   if tg_op = 'INSERT' and new.foto_uso is null and auth.uid() is not null and not public.e_admin() then raise exception 'FOTOGRAFO_USO'; end if;
-  -- comissão base: recém-calculada por pedido_fotografo (fotógrafo novo) ou a combinada antes (só mudou a escolha)
-  if tg_op = 'INSERT' or new.fotografo is distinct from old.fotografo then base := new.fotografo_pct;
-  else base := case when old.foto_uso is false then old.fotografo_pct - 15 else old.fotografo_pct end; end if;
+  -- comissão fixa da Búzios Lanchas: 15% com uso das fotos, 30% exclusivo; o fotógrafo recebe o neto inteiro
   if new.foto_uso is false then
-    new.fotografo_pct := base + 15; new.fotografo_valor := public.fotografo_valor_x(new.fotografo_neto, base);
+    new.fotografo_pct := 30; new.fotografo_valor := public.fotografo_valor_x(new.fotografo_neto, 30);
   else
-    new.fotografo_pct := base; new.fotografo_valor := public.fotografo_valor(new.fotografo_neto, base);
+    new.fotografo_pct := 15; new.fotografo_valor := public.fotografo_valor(new.fotografo_neto, 15);
   end if;
   if tg_op = 'INSERT' or new.foto_uso is distinct from old.foto_uso then new.foto_uso_em := case when new.foto_uso is null then null else now() end; end if;
   return new;
@@ -102,17 +100,34 @@ end $$;
 revoke all on function public.fotografo_agenda(uuid) from public, anon;
 grant execute on function public.fotografo_agenda(uuid) to authenticated;
 
--- site: preço normal (com uso) e exclusivo
+-- site: preço com uso (15%) e exclusivo (30%), fixos
 create or replace function public.fotografos_site(p_data date default null)
 returns jsonb language sql stable security definer set search_path to 'public' as $$
   select coalesce(jsonb_agg(jsonb_build_object(
       'id', f.id, 'nome', f.nome, 'foto', f.foto, 'fotos', f.fotos, 'videos', f.videos, 'bio', f.bio, 'qtd_fotos', f.qtd_fotos, 'qtd_videos', f.qtd_videos, 'drone', f.drone, 'prazo', f.prazo, 'obs', f.obs,
-      'valor', public.fotografo_valor(f.diaria, f.comissao_pct),
-      'valor_x', public.fotografo_valor_x(f.diaria, f.comissao_pct),
+      'valor', public.fotografo_valor(f.diaria, 15),
+      'valor_x', public.fotografo_valor_x(f.diaria, 30),
       'livre', p_data is null or not exists (select 1 from public.fotografo_dias d where d.fotografo = f.id and d.data = p_data and d.removido_em is null))
-    order by public.fotografo_valor(f.diaria, f.comissao_pct), f.nome), '[]'::jsonb)
+    order by f.diaria, f.nome), '[]'::jsonb)
   from public.fotografos f
   where f.ativo and not f.oculto and f.diaria is not null and f.foto is not null
     and jsonb_array_length(f.fotos) + jsonb_array_length(f.videos) >= 2
     and f.prazo is not null and coalesce(f.qtd_fotos, 0) + coalesce(f.qtd_videos, 0) >= 1
 $$;
+
+-- "Tornar fotógrafo" no perfil do usuário em Usuários, igual "Tornar vendedor" (Rodrigo 2026-12-09); funciona também para conta sem e-mail
+create or replace function public.fotografo_tornar(p_uid uuid)
+returns uuid language plpgsql security definer set search_path to 'public', 'auth' as $$
+declare v uuid; nm text;
+begin
+  if not public.e_admin() then raise exception 'SO_ADMIN'; end if;
+  if not exists (select 1 from auth.users where id = p_uid) then raise exception 'SEM_CONTA'; end if;
+  select id into v from public.fotografos where user_id = p_uid;
+  if v is not null then update public.fotografos set ativo = true, atualizado_em = now() where id = v; return v; end if;
+  select coalesce(nullif(btrim(c.nome), ''), nullif(btrim(x.raw_user_meta_data->>'full_name'), ''), nullif(btrim(x.raw_user_meta_data->>'name'), ''))
+    into nm from auth.users x left join public.clientes c on c.user_id = x.id where x.id = p_uid;
+  insert into public.fotografos (user_id, nome) values (p_uid, left(coalesce(nm, 'Fotógrafo'), 60)) returning id into v;
+  return v;
+end $$;
+revoke all on function public.fotografo_tornar(uuid) from public, anon;
+grant execute on function public.fotografo_tornar(uuid) to authenticated;
