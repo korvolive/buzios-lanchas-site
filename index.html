@@ -1652,10 +1652,12 @@ const CIDADES_SITE = {
       ["Japariz","Enseada da Ilha Grande com restaurantes na beira da água, parada para o almoço.","A cove on Ilha Grande with waterfront restaurants, the lunch stop.","Ensenada de Ilha Grande con restaurantes junto al agua, parada para almorzar."],
       ["Lagoa Verde","Piscina natural de água verde e calma, um dos melhores pontos de snorkel da região.","A natural pool of calm green water, one of the best snorkeling spots in the area.","Piscina natural de agua verde y tranquila, uno de los mejores puntos de snorkel de la región."]],
     praias:["Lagoa Azul, Lagoa Verde, Ilhas Botinas e Ilha de Cataguás","Lagoa Azul, Lagoa Verde, the Botinas Islands and Cataguás Island","Lagoa Azul, Lagoa Verde, las Islas Botinas y la Isla de Cataguás"],
-    /* os 3 roteiros de Angra (paradas = índices de rota); o neto de cada um, já com combustível, vem do dono por lancha (próxima etapa) */
-    roteiros:[{id:"ilhas", horas:5, nome:["Ilhas Paradisíacas","Paradise Islands","Islas Paradisíacas"], paradas:[0,1,2,3]},
-      {id:"lagoa-azul", horas:6, nome:["Lagoa Azul e Ilha Grande","Blue Lagoon and Ilha Grande","Laguna Azul e Ilha Grande"], paradas:[4,5,6,7]},
-      {id:"dia-inteiro", horas:8, nome:["Ilhas e Lagoas, dia inteiro","Islands and Lagoons, full day","Islas y Lagunas, día entero"], paradas:[1,0,4,6,7]}]}
+    /* roteiros de Angra (Rodrigo 2026-12-09: começa com 2, no motor de reservas atual): o passeio de 4h vira Ilhas Paradisíacas (manhã ou tarde)
+       e o de 7h vira Lagoa Azul e Ilha Grande. paradas = índices de rota. O neto de cada um (com combustível) é o neto de 4h e de 7h da lancha. */
+    roteiros:[{id:"ilhas", horas:4, slots:["manha","tarde"], nome:["Ilhas Paradisíacas","Paradise Islands","Islas Paradisíacas"], paradas:[0,1,2,3],
+        desc:["Ilhas de água rasa e cristalina perto do continente, com mar calmo. Ótimo para famílias.","Islands with shallow, crystal-clear water close to the mainland, with calm sea. Great for families.","Islas de agua baja y cristalina cerca del continente, con mar tranquilo. Ideal para familias."]},
+      {id:"lagoa-azul", horas:7, slots:["dia"], nome:["Lagoa Azul e Ilha Grande","Blue Lagoon and Ilha Grande","Laguna Azul e Ilha Grande"], paradas:[4,5,6,7],
+        desc:["O passeio mais famoso de Angra: Lagoa Azul, Lagoa Verde e a Ilha Grande, com parada para almoço em Japariz.","Angra's most famous tour: Blue Lagoon, Green Lagoon and Ilha Grande, with a lunch stop in Japariz.","El paseo más famoso de Angra: Laguna Azul, Laguna Verde e Ilha Grande, con parada para almorzar en Japariz."]}]}
 };
 const CIDADE = (()=>{ const h=location.hostname; if(/cabofrio/.test(h)) return "cabo-frio"; if(/arraial/.test(h)) return "arraial";
   try{ const q=new URLSearchParams(location.search).get("cidade"); if(q) sessionStorage.setItem("cidade", q); const c=sessionStorage.getItem("cidade"); if(CIDADES_SITE[c]) return c; }catch(e){}
@@ -1683,7 +1685,13 @@ if(CID){
     u.stRouteP=[`${CID.praias[0]}. Você escolhe onde parar e quanto tempo ficar.`,`${CID.praias[1]}. You choose where to stop and for how long.`,`${CID.praias[2]}. Tú eliges dónde parar y cuánto quedarte.`][k];
     if(CID.roteiros){ const rn=CID.roteiros.map(r=>`${r.nome[k]} (${r.horas}h)`), j=[" e "," and "," y "][k], lista=rn.slice(0,-1).join(", ")+j+rn[rn.length-1];
       u.about2=[`O passeio de lancha em ${N} passa pelas ilhas e lagoas mais bonitas da baía, como ${CID.praias[0]}. Há ${rn.length} roteiros: ${lista}. O combustível já está incluso.`,`A boat tour in ${N} passes the most beautiful islands and lagoons of the bay, such as ${CID.praias[1]}. There are ${rn.length} routes: ${lista}. Fuel is included.`,`El paseo en lancha en ${N} pasa por las islas y lagunas más lindas de la bahía, como ${CID.praias[2]}. Hay ${rn.length} recorridos: ${lista}. El combustible está incluido.`][k];
-      u.routeText=[`Em ${N} você escolhe um de ${rn.length} roteiros: ${lista}.`,`In ${N} you choose one of ${rn.length} routes: ${lista}.`,`En ${N} eliges uno de ${rn.length} recorridos: ${lista}.`][k]; }
+      u.routeText=[`Em ${N} você escolhe um de ${rn.length} roteiros: ${lista}.`,`In ${N} you choose one of ${rn.length} routes: ${lista}.`,`En ${N} eliges uno de ${rn.length} recorridos: ${lista}.`][k];
+      /* cada horário mostra o nome do roteiro: manhã/tarde = roteiro de 4h, dia = roteiro de 7h */
+      CID.roteiros.forEach(r=>r.slots.forEach(sl=>{ if(typeof u["slot_"+sl]==="string") u["slot_"+sl]=`${r.nome[k]}, ${u["slot_"+sl]}`; }));
+      const r4=CID.roteiros.find(r=>r.horas===4), r7=CID.roteiros.find(r=>r.horas===7);
+      if(r4){ u.from4h=`${r4.nome[k]} · ${["a partir de","from","desde"][k]}`; u.from4hLong=u.from4h; u.from4hDate=`${r4.nome[k]} · {d}`; u.cardOn=`${r4.nome[k]} · {d}`; }
+      if(r7){ u.tour7h=`${r7.nome[k]} (7h)`; u.from7hDate=`${r7.nome[k]} · {d}`; u.longText=r7.desc[k]; }
+      u.seoDesc=[`Aluguel de lancha em ${N} (RJ) com marinheiro e combustível inclusos. Passeios privativos pelos roteiros ${lista}.`,`Boat rental in ${N} (RJ) with skipper and fuel included. Private tours on the ${lista} routes.`,`Alquiler de lancha en ${N} (RJ) con marinero y combustible incluidos. Paseos privados por los recorridos ${lista}.`][k]; }
     else u.about2=[`O passeio de lancha em ${N} passa pelas praias e ilhas mais bonitas da região, como ${CID.praias[0]}, e você escolhe quanto tempo ficar em cada uma. Há passeios de 4 e de 7 horas.`,`A boat tour in ${N} passes the most beautiful beaches and islands of the area, such as ${CID.praias[1]}, and you choose how long to stay at each one. There are 4 and 7 hour tours.`,`El paseo en lancha en ${N} pasa por las playas e islas más lindas de la región, como ${CID.praias[2]}, y tú eliges cuánto tiempo quedarte en cada una. Hay paseos de 4 y de 7 horas.`][k];
     /* mensagens de WhatsApp dizem de qual site o cliente veio */
     for(const x in u) if(typeof u[x]==="string") u[x]=u[x].replace(/site Búzios Lanchas/g,"site "+B).replace(/Búzios Lanchas website/g,B+" website").replace(/sitio de Búzios Lanchas/g,"sitio de "+B);

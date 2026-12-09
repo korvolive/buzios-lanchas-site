@@ -3406,7 +3406,7 @@ const prTot = c => { const v=prTotVal(c), old=!(prNetOf(c)>0); return v ? `<span
 const prVend = k => { const v=prTotVal(k); return v ? t("prVend",{p:brl(Math.round(v*1.2/10)*10)}) : ""; };
 function oldPricesHTML(){
   return `<div class="card"><h2>${t("pricesT")}</h2><p class="muted" style="margin-top:0">${t("pricesSub")}</p>
-    <div class="prices p2"><div class="phd"><span></span><b>${t("pr4")}</b>${S.no7?"":`<b>${t("pr7")}</b>`}</div>${SEASON3.map(k=>`<div class="prow"><span><b>${t("pr_"+k).split(" · ")[0]}</b><small>${t("prm_"+k, carnV())}</small></span>${[k, ...(S.no7?[]:[k+"7"])].map(c=>`<input type="number" inputmode="numeric" min="0" step="50" data-pr="${c}" value="${S.prices[c]??""}" placeholder="${t("prOnReq")}" aria-label="${t("pr_"+k).split(" · ")[0]} · ${t(c.endsWith("7")?"pr7":"pr4")}">`).join("")}</div>`).join("")}</div>
+    ${cityOf(S.cur)==="angra"?`<p class="muted" style="margin:0 0 6px">${t("prAngNote")}</p>`:""}<div class="prices p2"><div class="phd"><span></span><b>${prL("pr4",S.cur)}</b>${S.no7?"":`<b>${prL("pr7",S.cur)}</b>`}</div>${SEASON3.map(k=>`<div class="prow"><span><b>${t("pr_"+k).split(" · ")[0]}</b><small>${t("prm_"+k, carnV())}</small></span>${[k, ...(S.no7?[]:[k+"7"])].map(c=>`<input type="number" inputmode="numeric" min="0" step="50" data-pr="${c}" value="${S.prices[c]??""}" placeholder="${t("prOnReq")}" aria-label="${t("pr_"+k).split(" · ")[0]} · ${t(c.endsWith("7")?"pr7":"pr4")}">`).join("")}</div>`).join("")}</div>
     <button class="btn" id="prsave">${t("pricesSave")}</button></div>`;
 }
 /* dono: escolhe o próprio valor neto, até 30% acima ou abaixo da referência do administrador, de R$ 50 em R$ 50 (2026-10-22).
@@ -3723,7 +3723,12 @@ const catOpts = (list, fn) => { const L=(list||[]).filter(b=>!isEscB(b)), E=(lis
   return E.length ? `<optgroup label="${t("grpL")}">${L.map(fn).join("")}</optgroup><optgroup label="${t("grpE")}">${E.map(fn).join("")}</optgroup>` : L.map(fn).join(""); };
 /* cidades (2026-11-03): a cidade da lancha fica em lanchas.dados.cidade; sem valor = Búzios (as lanchas do código são todas de Búzios).
    Enquanto não houver lancha de outra cidade, nada disso aparece (multiCity) */
-const CIDADES = {buzios:"Búzios", "cabo-frio":"Cabo Frio", arraial:"Arraial do Cabo"};
+const CIDADES = {buzios:"Búzios", "cabo-frio":"Cabo Frio", arraial:"Arraial do Cabo", angra:"Angra dos Reis"}; /* Angra (2026-12-08): Bordazul, escondida até ter lancha publicada */
+/* Angra (Rodrigo 2026-12-09): o passeio de 4h é o roteiro Ilhas Paradisíacas e o de 7h é Lagoa Azul e Ilha Grande; o neto já inclui combustível */
+Object.assign(T.pt, {prAng4:"Ilhas Paradisíacas · 4h (R$)", prAng7:"Lagoa Azul e Ilha Grande · 7h (R$)", prAngNote:"Angra dos Reis: o valor neto já inclui o combustível."});
+Object.assign(T.en, {prAng4:"Paradise Islands · 4h (R$)", prAng7:"Blue Lagoon and Ilha Grande · 7h (R$)", prAngNote:"Angra dos Reis: the net price already includes fuel."});
+Object.assign(T.es, {prAng4:"Islas Paradisíacas · 4h (R$)", prAng7:"Laguna Azul e Ilha Grande · 7h (R$)", prAngNote:"Angra dos Reis: el valor neto ya incluye el combustible."});
+const prL = (k, l) => cityOf(l)==="angra" ? t(k==="pr4"?"prAng4":"prAng7") : t(k);
 const cityOf = l => (typeof l==="string" ? boatRow(l) : l)?.dados?.cidade || "buzios";
 const multiCity = () => (S.all||[]).some(b=>cityOf(b)!=="buzios");
 const cityTag = l => multiCity() ? ` <small class="cidt">${esc(CIDADES[cityOf(l)]||"")}</small>` : "";
