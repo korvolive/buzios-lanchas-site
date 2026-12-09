@@ -733,6 +733,23 @@ async function conferir(asaasId: string, status = false) {
   return true;
 }
 
+// fotógrafo de última hora (Rodrigo 2026-12-09): cobrança só do fotógrafo, Pix, separada do sinal (tabela foto_urgentes)
+async function conferirFoto(asaasId: string) {
+  const { data: u } = await db.from("foto_urgentes").select("id, pedido, valor, status, pago_em, asaas_id").eq("asaas_id", asaasId).maybeSingle();
+  if (!u) return false;
+  if (u.status === "pago") return true;
+  const pg = await asaas(`/payments/${encodeURIComponent(asaasId)}`);
+  if (!["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"].includes(pg?.status) || Math.abs(+pg.value - +u.valor) > 0.005 || pg.externalReference !== `FOTO${u.id}`) return false;
+  const { data: r, error } = await db.rpc("foto_urgente_pago", { p_id: u.id });
+  if (error || r?.aviso === "conferir" || r?.aviso === "ja_tinha") {
+    console.error("foto_urgente_pago", u.id, error?.message || JSON.stringify(r));
+    await pushAdmins({ title: "Fotógrafo de última hora: conferir ⚠️", body: `O cliente do pedido ${u.pedido} pagou o fotógrafo (${brl(+u.valor)}), mas ele não entrou sozinho na reserva. Confira no painel.` }, `foto-urg-${u.id}`).catch(e => console.error(e));
+  } else {
+    await pushAdmins({ title: "Fotógrafo de última hora pago", body: `Pedido ${u.pedido}: o cliente pagou o fotógrafo (${brl(+u.valor)} · Pix). Ele já está na reserva.` }, `foto-urg-${u.id}`).catch(e => console.error(e));
+  }
+  return true;
+}
+
 async function quem(req: Request) {
   const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   return (await db.auth.getUser(auth)).data?.user || null;
@@ -1107,7 +1124,10 @@ async function enviarSaldos() {
   const antAuto = await asaas("/anticipations/configurations").then((c: any) => c?.creditCardAutomaticEnabled ?? null).catch(() => null);
   // 1. parte do dono: pago pelo Asaas sem divisão (o dono ainda não tinha conta aprovada)
   const { data: pg } = await db.from("pagamentos_asaas").select(COLS_PG).not("pago_em", "is", null);
-  const doPedido = (id: number) => (pg || []).filter((r: any) => +r.pedido === +id);
+  // fotógrafo de última hora pago à parte (Pix): entra no dinheiro do pedido para o repasse do fotógrafo
+  const { data: fug } = await db.from("foto_urgentes").select("pedido, valor, pago_em, asaas_id").eq("status", "pago").not("pago_em", "is", null).not("asaas_id", "is", null);
+  const fotoRows = (fug || []).map((u: any) => ({ pedido: u.pedido, metodo: "pix", asaas_id: u.asaas_id, valor: +u.valor, liquido: +u.valor, sinal: 0, repasse: 0, wallet_id: null, status: "RECEIVED", pago_em: u.pago_em, credito_em: u.pago_em, foto: true }));
+  const doPedido = (id: number) => [...(pg || []), ...fotoRows].filter((r: any) => +r.pedido === +id);
   const semDiv = [...new Set((pg || []).filter((r: any) => !r.wallet_id || !(+r.repasse > 0)).map((r: any) => +r.pedido))]
     .filter((id) => !(pg || []).some((r: any) => +r.pedido === id && r.wallet_id && +r.repasse > 0));
   if (semDiv.length) {
@@ -1342,6 +1362,7 @@ Deno.serve(async req => {
     if (b?.event && b?.payment?.id) {
       if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await ligarEstatico(String(b.payment.id)).catch(e => console.error("webhook estatico", e?.message));
       if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await conferir(String(b.payment.id), true).catch(e => console.error("webhook", e));
+      if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await conferirFoto(String(b.payment.id)).catch(e => console.error("webhook foto", e));
       if (/^PAYMENT_/.test(String(b.event)) && b.payment?.id) { const { data: rw } = await db.from("pagamentos_asaas").select("id, asaas_id").eq("asaas_id", String(b.payment.id)).not("pago_em", "is", null).maybeSingle(); if (rw) await atualizarCredito(rw).catch(e => console.error("webhook credito", e?.message)); }
       return json({ ok: true });
     }
@@ -1544,12 +1565,52 @@ Deno.serve(async req => {
       const srk2 = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const ppr = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/paypal-checkout", { method: "POST", headers: { authorization: "Bearer " + srk2, apikey: srk2, "content-type": "application/json" }, body: JSON.stringify({ acao: "pendentes" }) })
         .then(r => r.json()).catch(e => (console.error("pendentes", e), null));
+      // fotógrafo de última hora: confere quem pagou (aviso perdido), vence quem não respondeu/pagou e cancela a cobrança aberta
+      const { data: fus } = await db.from("foto_urgentes").select("id, status, asaas_id, pago_em").in("status", ["aceito", "expirado", "recusado", "cancelado"]).not("asaas_id", "is", null).is("pago_em", null).limit(50);
+      for (const u of fus || []) {
+        try {
+          if (await conferirFoto(u.asaas_id)) continue;
+          if (u.status !== "aceito") { if (await cancelar(u.asaas_id)) await db.from("foto_urgentes").update({ asaas_id: null, pix_payload: null, pix_img: null }).eq("id", u.id).is("pago_em", null); }
+        } catch (e) { console.error("foto urgente", u.id, e); }
+      }
+      await db.rpc("foto_urgentes_vencer").then(({ error }) => error && console.error("foto_urgentes_vencer", error.message));
+      // avisa o cliente de quem venceu/recusou (uma vez; o notificar marca)
+      const { data: fvs } = await db.from("foto_urgentes").select("pedido, avisado").in("status", ["expirado", "recusado"]).gt("respondido_em", new Date(Date.now() - 864e5).toISOString()).limit(20);
+      const srkN = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      for (const v of (fvs || []).filter((v: any) => !String(v.avisado || "").includes("r")))
+        await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/notificar", { method: "POST", headers: { authorization: "Bearer " + srkN, apikey: srkN, "content-type": "application/json" }, body: JSON.stringify({ tipo: "foto_urgente", id: v.pedido }) }).catch(e => console.error("notificar foto urg", e));
       const saldos = await enviarSaldos().catch(e => (console.error("saldos", e), null));
       await avisarAntecipadas().catch(e => console.error("antecipadas", e));
       await avisarCartaoAtrasado().catch(e => console.error("cartao atrasado", e));
       await avisarAcertosJetski().catch(e => console.error("acertos jetski", e));
       const entradas = await avisarEntradas().catch(e => (console.error("entradas", e), null));
       return json({ expiradas: n, vencidos: (venc || []).length, prazo_vencido: (semPg || []).length, canceladas: fora, paypal: ppr, saldos, entradas });
+    }
+
+    // fotógrafo de última hora (Rodrigo 2026-12-09): situação do pedido urgente e, depois do aceite, o Pix só do fotógrafo
+    if (b.acao === "foto_urgente") {
+      const x = await carregar(Number(b.p), b.k);
+      if (!x) return json({ erro: "link" }, 404);
+      const { data: u } = await db.from("foto_urgentes").select("*").eq("pedido", x.p.id).order("id", { ascending: false }).limit(1).maybeSingle();
+      if (!u) return json({ urgente: null });
+      const f = (await db.from("fotografos").select("nome, empresa").eq("id", u.fotografo).maybeSingle()).data;
+      const base = { id: u.id, status: u.status, valor: +u.valor, foto_uso: u.foto_uso, nome: f?.nome || "", empresa: !!f?.empresa, pagar_ate: u.pagar_ate, responder_ate: u.responder_ate };
+      if (u.status === "aceito" && u.asaas_id && await conferirFoto(u.asaas_id).catch(() => false)) return json({ urgente: { ...base, status: "pago" } });
+      if (u.status !== "aceito" || !b.pagar) return json({ urgente: { ...base, pix_payload: u.status === "aceito" ? u.pix_payload : null, pix_img: u.status === "aceito" ? u.pix_img : null } });
+      if (new Date(u.pagar_ate).getTime() < Date.now()) return json({ urgente: { ...base, status: "expirado" } });
+      // a lancha primeiro: com o sinal ainda aberto, o valor do fotógrafo entraria duas vezes (no Pix da lancha e neste)
+      if (x.p.status !== "aprovado" && !x.c.pago_em) return json({ urgente: { ...base, sinal: false } });
+      if (u.asaas_id && u.pix_payload) return json({ urgente: { ...base, pix_payload: u.pix_payload, pix_img: u.pix_img } });
+      const cus = await cliente(x.p.cliente, dig(b.cpf), false);
+      if (!cus) return json({ urgente: base, erro: "cpf" }, 400);
+      const lancha = (await db.from("lanchas").select("nome").eq("slug", x.p.lancha).maybeSingle()).data?.nome || x.p.lancha;
+      const pg = await asaas("/payments", { customer: cus, billingType: "PIX", value: +u.valor, dueDate: new Date(Date.now() + 864e5 - 3 * 36e5).toISOString().slice(0, 10),
+        description: `Fotógrafo do passeio · ${lancha} · ${dataBR(x.p.data)}`, externalReference: `FOTO${u.id}` });
+      let q: any = null;
+      try { q = await asaas(`/payments/${pg.id}/pixQrCode`); } catch (e) { await cancelar(pg.id); throw e; }
+      const { data: gravou } = await db.from("foto_urgentes").update({ asaas_id: pg.id, pix_payload: q.payload, pix_img: q.encodedImage, invoice_url: pg.invoiceUrl }).eq("id", u.id).eq("status", "aceito").is("asaas_id", null).select("id");
+      if (!gravou?.length) { await cancelar(pg.id); return json({ erro: "tente" }, 409); }
+      return json({ urgente: { ...base, pix_payload: q.payload, pix_img: q.encodedImage } });
     }
 
     if (b.acao === "pix_estatico") {

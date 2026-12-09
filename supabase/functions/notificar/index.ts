@@ -138,6 +138,22 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     en: p => ({ title: "You will drive", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.en[p.horario] || p.horario}. Tap to see the trip.` }),
     es: p => ({ title: "Vas a pilotar", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.es[p.horario] || p.horario}. Toca para ver el paseo.` }),
   },
+  // fotógrafo de última hora (Rodrigo 2026-12-09): pedido urgente para o fotógrafo; resposta para o cliente
+  foto_urg: {
+    pt: p => ({ title: `Pedido urgente: ${p.lancha} ${p.quando}`, body: `Um cliente quer fotógrafo para hoje/amanhã. Responda no app até ${p.ate}: aceitar ou recusar.` }),
+    en: p => ({ title: `Urgent request: ${p.lancha} ${p.quando}`, body: `A client wants a photographer at short notice. Answer in the app by ${p.ate}: accept or decline.` }),
+    es: p => ({ title: `Pedido urgente: ${p.lancha} ${p.quando}`, body: `Un cliente quiere fotógrafo con poca antelación. Responde en la app hasta las ${p.ate}: aceptar o rechazar.` }),
+  },
+  foto_urg_ok: {
+    pt: p => ({ title: "Fotógrafo confirmado: falta pagar", body: `${p.foto} pode ir no seu passeio na ${p.lancha}. Pague ${p.valor} por Pix até ${p.ate} para garantir.` }),
+    en: p => ({ title: "Photographer confirmed: payment pending", body: `${p.foto} can join your tour on ${p.lancha}. Pay ${p.valor} by Pix by ${p.ate} to secure it.` }),
+    es: p => ({ title: "Fotógrafo confirmado: falta pagar", body: `${p.foto} puede ir en tu paseo en ${p.lancha}. Paga ${p.valor} por Pix hasta las ${p.ate} para asegurarlo.` }),
+  },
+  foto_urg_nao: {
+    pt: p => ({ title: "Fotógrafo indisponível", body: `Infelizmente não foi possível confirmar o fotógrafo para o seu passeio na ${p.lancha}. Nada foi cobrado, e a sua reserva da lancha segue normal.` }),
+    en: p => ({ title: "Photographer unavailable", body: `Unfortunately we couldn't confirm the photographer for your tour on ${p.lancha}. Nothing was charged and your boat booking stays as it is.` }),
+    es: p => ({ title: "Fotógrafo no disponible", body: `Lamentablemente no fue posible confirmar el fotógrafo para tu paseo en ${p.lancha}. No se cobró nada y tu reserva de la lancha sigue normal.` }),
+  },
   // "Tornar fotógrafo" (Rodrigo 2026-12-09): avisa a pessoa do que falta para o perfil aparecer no site
   foto_novo: {
     pt: () => ({ title: "Você agora é fotógrafo da Búzios Lanchas", body: "Complete o seu perfil no app: foto do rosto, diária, pacote e 2 exemplos do seu trabalho. Sem isso o perfil não aparece no site." }),
@@ -1071,7 +1087,7 @@ Deno.serve(async req => {
     const uid = sistema ? "00000000-0000-0000-0000-000000000000" : u?.user?.id;
     if (!uid) return json({ erro: "login" }, 401);
     const { tipo, id } = await req.json().catch(() => ({}));
-    if (sistema && tipo !== "aprovado") return json({ erro: "tipo" }, 403);
+    if (sistema && tipo !== "aprovado" && tipo !== "foto_urgente") return json({ erro: "tipo" }, 403);
     const admin = sistema || !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data;
     const nomeLancha = async (slug: string) => (await db.from("lanchas").select("nome").eq("slug", slug).maybeSingle()).data?.nome || slug;
 
@@ -1152,6 +1168,29 @@ Deno.serve(async req => {
       const ehDono = (ds || []).some(d => d.user_id === m); // dono que pilota não tem o botão "Não vou poder ir" (2026-12-07)
       const email = await mandarEmail(m, "mar", { b, a: an, lancha, ehDono, data: dataBR(b.data), pessoas: an?.pessoas ? String(an.pessoas) : "", embarque: an?.embarque || "", cliente: fixo ? an?.cliente || "" : "", donos, nomes: { [m]: nome } }).catch(e => (console.error(e), false));
       return json({ enviados, email });
+    }
+
+    // fotógrafo de última hora (Rodrigo 2026-12-09): avisos do pedido urgente. Quem chama só dispara; o que vai e para quem sai da tabela.
+    if (tipo === "foto_urgente") {
+      const { data: us } = await db.from("foto_urgentes").select("id, pedido, fotografo, status, valor, avisado, responder_ate, pagar_ate").eq("pedido", Number(id)).order("id", { ascending: false }).limit(1);
+      const u = us?.[0];
+      if (!u) return json({ enviados: 0 });
+      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario").eq("id", u.pedido).maybeSingle();
+      if (!p || (!admin && p.cliente !== uid && !(await db.from("fotografos").select("id").eq("id", u.fotografo).eq("user_id", uid).maybeSingle()).data)) return json({ erro: "sem acesso" }, 403);
+      const { data: f } = await db.from("fotografos").select("user_id, nome").eq("id", u.fotografo).maybeSingle();
+      const lancha = await nomeLancha(p.lancha), hh = (t: string) => new Date(new Date(t).getTime() - 3 * 36e5).toISOString().slice(11, 16).replace(":", "h");
+      const marca = async (k: string) => { if (String(u.avisado).includes(k)) return false;
+        const { data: m } = await db.from("foto_urgentes").update({ avisado: String(u.avisado) + k }).eq("id", u.id).eq("avisado", u.avisado).select("id"); if (m?.length) u.avisado = String(u.avisado) + k; return !!m?.length; };
+      let n = 0;
+      if (u.status === "pedido" && f && await marca("f"))
+        n += await enviar([f.user_id], "foto_urg", { id: `fotourg-${u.id}`, lancha, quando: `${dataBR(p.data)} · ${SLOT.pt[p.horario] || p.horario}`, ate: hh(u.responder_ate) }, "/login/").catch(e => (console.error("foto_urg", e), 0));
+      if (u.status === "aceito" && p.cliente && await marca("a")) {
+        const tk = (await db.from("pagamentos_pp").select("token").eq("pedido", p.id).maybeSingle()).data?.token;
+        n += await enviar([p.cliente], "foto_urg_ok", { id: `fotourg-c-${u.id}`, lancha, foto: f?.nome || "", valor: `R$ ${Number(u.valor).toLocaleString("pt-BR")}`, ate: hh(u.pagar_ate) }, tk ? `/pagar/?p=${p.id}&k=${tk}` : "/login/").catch(e => (console.error("foto_urg_ok", e), 0));
+      }
+      if ((u.status === "recusado" || u.status === "expirado") && p.cliente && await marca("r"))
+        n += await enviar([p.cliente], "foto_urg_nao", { id: `fotourg-c-${u.id}`, lancha }, "/login/").catch(e => (console.error("foto_urg_nao", e), 0));
+      return json({ enviados: n });
     }
 
     if (tipo === "fotografo_novo") {
