@@ -3565,10 +3565,20 @@ function bindGallery(b){
   if(!window.PRERENDER){ const fill=()=>document.querySelectorAll("#g-strip img[data-src]").forEach(m=>{ m.src=m.dataset.src; m.removeAttribute("data-src"); });
     if(document.readyState==="complete") setTimeout(fill,400); else addEventListener("load",()=>setTimeout(fill,400),{once:true}); }
   const mm=document.getElementById("g-main");
-  const show=n=>{ i=(n+P.length)%P.length; const m=document.getElementById("g-main");
-    m.style.cssText=enq(P[i]); m.srcset=`${imgSrc(P[i],"m")} 800w, ${imgSrc(P[i])} 1400w`; m.src=imgSrc(P[i],"m"); m.alt=altOf(b,i); document.getElementById("g-blur").src=imgSrc(P[i],1);
+  /* troca sem pulo (2026-12-09, dono: "as fotos pegam o enquadramento fora do padrão e logo se ajeitam"): antes o enquadramento
+     da foto nova era aplicado na hora, mas a antiga ficava na tela até a nova carregar, e aparecia cortada no lugar errado.
+     Agora a foto nova carrega e decodifica fora da tela, já com o seu enquadramento, e entra inteira de uma vez no lugar da antiga.
+     As vizinhas (anterior e próxima) ficam pré-carregadas para a troca ser imediata */
+  const SZ=mm?.getAttribute("sizes")||"", nova=k=>{ const n=new Image(); n.sizes=SZ; n.srcset=`${imgSrc(P[k],"m")} 800w, ${imgSrc(P[k])} 1400w`; n.src=imgSrc(P[k],"m"); return n; };
+  const pre={}, aquece=k=>{ k=(k+P.length)%P.length; if(!pre[k]) pre[k]=nova(k); };
+  let vez=0;
+  const show=n=>{ i=(n+P.length)%P.length; const k=i, eu=++vez, n2=nova(k);
+    n2.id="g-main"; n2.className="fit"; n2.style.cssText=enq(P[k]); n2.alt=altOf(b,k); n2.setAttribute("fetchpriority","high");
+    const entra=()=>{ if(eu!==vez) return; const m=document.getElementById("g-main"); if(m) m.replaceWith(n2); document.getElementById("g-blur").src=imgSrc(P[k],1); aquece(k+1); aquece(k-1); };
+    (n2.decode ? n2.decode() : Promise.reject()).then(entra, ()=>{ if(n2.complete) entra(); else { n2.onload=n2.onerror=entra; } });
     document.getElementById("g-count").textContent=`${i+1} / ${P.length}`;
     document.querySelectorAll("#g-strip button").forEach((t,k)=>{ if(k===i){t.setAttribute("aria-current","true"); t.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});} else t.removeAttribute("aria-current"); }); };
+  if(!window.PRERENDER && P.length>1){ const ja=()=>setTimeout(()=>{ aquece(1); aquece(-1); },600); if(document.readyState==="complete") ja(); else addEventListener("load",ja,{once:true}); }
   document.getElementById("g-prev").onclick=()=>show(i-1);
   document.getElementById("g-next").onclick=()=>show(i+1);
   document.querySelectorAll("#g-strip button").forEach(t=>t.onclick=()=>show(+t.dataset.g));
