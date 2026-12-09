@@ -2641,7 +2641,8 @@ const vendCard = b => { if(!VEND || ME) return ""; /* "Indicação de <empresa o
 /* link do vendedor (?v=CODIGO): fica guardado neste aparelho até chegar o link de outro vendedor (2026-10-22) */
 const vRpc = (f, body, tok) => fetch(SB_URL+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json",...(tok?{authorization:"Bearer "+tok}:{})},body:JSON.stringify(body)}).then(r=>r.ok?r.json():Promise.reject(r.status));
 /* funil do link do vendedor (2026-11-22): cada etapa, uma vez por aparelho, sem dado pessoal (código do vendedor + etapa + número aleatório do aparelho) */
-const funil = e => { if(!VEND?.codigo || IS_BOT || ME || isTeam()) return; let s="";
+const FUNIL_JA = new Set(); /* cada etapa sai uma vez por página aberta (o banco já guarda só uma por aparelho) */
+const funil = e => { if(!VEND?.codigo || IS_BOT || ME || isTeam() || FUNIL_JA.has(VEND.codigo+e)) return; FUNIL_JA.add(VEND.codigo+e); let s="";
   try{ s=localStorage.getItem("fsid")||""; if(!/^[a-z0-9]{8,40}$/.test(s)){ s=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,24); localStorage.setItem("fsid",s); } }catch(x){ return; }
   fetch(SB_URL+"/rest/v1/rpc/funil_vendedor",{method:"POST",keepalive:true,headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:JSON.stringify({p_cod:VEND.codigo, p_etapa:e, p_sid:s})}).catch(()=>{}); };
 function loadVend(){
@@ -2665,7 +2666,7 @@ function loadVend(){
   const parcJa = () => VEND?.parceiro && isClient() ? clientToken().then(tok=>fetch(SB_URL+"/rest/v1/pedidos?select=id&vendedor_cod=eq."+encodeURIComponent(VEND.codigo)+"&status=in.(pendente,aprovado)&limit=1",{headers:{apikey:AGENDA_KEY,authorization:"Bearer "+tok}})).then(r=>r.ok?r.json():[]).then(r=>{ PARC_JA = Array.isArray(r) && r.length>0; }).catch(()=>{}) : null;
   if(jobs.length) Promise.all(jobs).then(parcJa).then(bzCarrega).then(()=>{ if(VEND && vendOkLs()) VEND_LIGADO = true; /* WhatsApp já confirmado neste aparelho */ if(VEND && !isClient()) funil("abriu"); applyStatic(); if(VEND||ME||ADM){ const y=scrollY; render(false); scrollTo(0,y); } }); /* a janelinha do WhatsApp não abre mais sozinha: os valores ficam abertos e o WhatsApp é pedido no Solicitar reserva (Rodrigo 2026-11-22) */
 }
-document.addEventListener("click", e => { if(e.target.closest?.("#vend-wa") && VEND) funil("wa_vendedor"); });
+document.addEventListener("click", e => { const a=e.target.closest?.("a[href*='wa.me/']"); if(a && VEND) funil(a.id==="vend-wa" ? "wa_vendedor" : "wa_clique"); }); /* qualquer botão de WhatsApp de quem chegou pelo link conta no quadro (2026-12-09) */
 /* quem já é da equipe abriu o link ou QR de um vendedor: nada muda, só avisa e deixa entrar normal (2026-10-25) */
 function equipeDlg(){
   document.querySelector("dialog[open]")?.close();
@@ -3190,7 +3191,7 @@ const vendOkLs = () => { try{ return !!VEND && localStorage.getItem("vend-ok")==
 const precoTrancado = () => false; /* desde 2026-11-22 (Rodrigo) quem chega pelo link vê os valores sem confirmar o WhatsApp; a confirmação ficou no Solicitar reserva */
 const lockHTML = () => `<div class="pr-lock"><p>${t(vDsc(VEND)?"lockP":"lockV")}</p><button type="button" class="btn" data-unlock>${t("lockBtn")}</button></div>`;
 document.addEventListener("click", e => { if(e.target.closest("[data-unlock]")){ e.preventDefault(); e.stopPropagation(); openVendLead(true); } }, true);
-const noWaBtns = () => !!VEND && !ME && !isTeam() && !VEND_LIGADO;
+const noWaBtns = () => false; /* Rodrigo 2026-12-09: quem chega pelo QR/link também vê os botões verdes; eles vão para o número oficial com "(ref. CODIGO)" (topWa), o Lucas atende e a ponte liga o cliente ao vendedor. Antes ficavam escondidos até confirmar o código e ninguém passava da primeira tela */
 const greenWa = () => topWa();
 const waCta = () => noWaBtns() ? "" : `<div class="wa-cta"><p>${t("waCtaP")}</p><a class="btn wa-btn" href="${greenWa()}" target="_blank" rel="noopener">${WA_SVG}${t("waCtaB")}</a></div>`;
 /* "ver mais" do roteiro e das perguntas: começam recolhidos */
@@ -3503,7 +3504,7 @@ function bindGallery(b){
 /* página da escuna: enquanto os horários não são definidos, a reserva é pelo WhatsApp (2026-11-14) */
 const escBoxHTML = b => `<h2>${t("escPriceT")}</h2><p class="pr-incl" style="margin:0 0 14px">${t("escPriceP")}</p>
         <a class="btn wa-btn" id="esc-wa" href="${wa(t("waEsc",{boat:b.name}))}" target="_blank" rel="noopener">${WA_SVG}${t("escAsk")}</a>`;
-function boatPage(b){
+function boatPage(b){ if(VEND) setTimeout(()=>funil("lancha"),0); /* abriu a página de uma lancha (quadro do painel, 2026-12-09) */
   return `
   <div class="wrap wrap-boat">
     <div class="crumb"><a href="${pathFor(lang)}${isEsc(b)?"#escunas":"#frota"}">${t(isEsc(b)?"crumbEsc":"crumbFleet")}</a> / ${esc(b.name)}</div>
