@@ -9388,7 +9388,10 @@ function renderTrip(){
       if(ce){ nota.hora_ini=ce.hi; nota.hora_fim=ce.hf; toast(t("hrShiftM",{a:hhmm(nota.hora_ini), b:hhmm(nota.hora_fim)})); } }
     /* só mudou as horas de um passeio já marcado (mesmo dia e período), ex.: atrasou meia hora: pode registrar mesmo depois de começar (2026-11-21) */
     const soHoras = !tripNew && nd===r.data && nslot===r.horario && nboat===r.lancha;
-    if(showWhen && nd===todayISO() && nslot && !soHoras && (tripNew || nd!==r.data || nslot!==r.horario || (nota.hora_ini||"")!==(r.nota?.hora_ini||"").slice(0,5))){
+    /* passeio de hoje já marcado, mesma lancha: estender/trocar período (ex.: manhã 10h-14h vira 10h-17h com o cliente a bordo) não cai na trava.
+       Administrador edita sempre; dono só se o começo continuar o mesmo. A trava de horário passado vale para passeio novo (2026-12-09) */
+    const mesmoPasseio = !tripNew && nd===r.data && nboat===r.lancha && (S.admin || (nota.hora_ini||SLOT_INI[nslot]||"")===((r.nota?.hora_ini||"").slice(0,5)||SLOT_INI[r.horario]||""));
+    if(showWhen && nd===todayISO() && nslot && !soHoras && !mesmoPasseio &&(tripNew || nd!==r.data || nslot!==r.horario || (nota.hora_ini||"")!==(r.nota?.hora_ini||"").slice(0,5))){
       const ini = nota.hora_ini || SLOT_INI[nslot], ag=new Date(), agora=`${String(ag.getHours()).padStart(2,"0")}:${String(ag.getMinutes()).padStart(2,"0")}`;
       if(ini && ini<=agora){ const el=document.getElementById(nota.hora_ini?"n-hi":"nslots"); el?.closest("fieldset,label")?.classList.add("miss");
         out.innerHTML=`<p class="msg err">${t("pastTime")}</p>`; el?.scrollIntoView({block:"center",behavior:"smooth"}); return; } }
@@ -9452,7 +9455,7 @@ function renderTrip(){
       let embDone=false;
       /* lancha, data, horário, pessoas ou horas mudados num passeio fechado: avisa o cliente igual à alteração aprovada (2026-10-30). Pessoas/horas que estavam vazias e só foram preenchidas não contam como mudança (Rodrigo 2026-12-06, caso Kenner) */
       const ag2=new Date(), agora2=`${String(ag2.getHours()).padStart(2,"0")}:${String(ag2.getMinutes()).padStart(2,"0")}`;
-      const jaComecou = soHoras && row.data===todayISO() && [(n.hora_ini||SLOT_INI[r.horario]||""), (nota.hora_ini||SLOT_INI[r.horario]||"")].some(x=>x && x.slice(0,5)<=agora2); /* atraso registrado durante o passeio: o cliente já viveu, sem mensagem (2026-11-21) */
+      const jaComecou = (soHoras || mesmoPasseio) && row.data===todayISO() && [(n.hora_ini||SLOT_INI[r.horario]||""), (nota.hora_ini||SLOT_INI[r.horario]||"")].some(x=>x && x.slice(0,5)<=agora2); /* atraso registrado durante o passeio: o cliente já viveu, sem mensagem (2026-11-21) */
       if(S.admin && !S.papel && !tripNew && !pending && !isPending(n) && !jaComecou && (nota.cliente || nota.telefone)){
         const hh=x=>(x||"").slice(0,5), antes={lancha:r.lancha, data:r.data, horario:r.horario, pessoas:n.pessoas??null, valor:n.valor??null, hora_ini:n.hora_ini||null, hora_fim:n.hora_fim||null, embarque:n.embarque||null};
         if(row.lancha!==r.lancha || row.data!==r.data || row.horario!==r.horario || (n.pessoas && +(nota.pessoas||0)!==+n.pessoas) || (hh(n.hora_ini) && hh(nota.hora_ini)!==hh(n.hora_ini)) || (hh(n.hora_fim) && hh(nota.hora_fim)!==hh(n.hora_fim)) || (nota.embarque && n.embarque && nota.embarque!==n.embarque)){
