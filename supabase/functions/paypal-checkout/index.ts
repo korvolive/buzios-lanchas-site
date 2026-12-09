@@ -203,7 +203,7 @@ async function moedaDoCliente(c: any, p: any, g: any[] = []) {
   console.log("central em moeda do cliente", p.id, moeda);
 }
 
-const COLS_P = "id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, status, sinal_valor, jetski_valor, jetski_min, jetski_ini, jetski_cortesia, fotografo, fotografo_valor, sinal_liberado_em, comprovante_em, vendedor, bloqueio_id, preco_base, preco_cliente, cupom_valor, politica_aceita_em, politica_versao, prazo_vencido_em, pp_excecao";
+const COLS_P = "id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, status, sinal_valor, jetski_valor, jetski_min, jetski_ini, jetski_cortesia, fotografo, fotografo_valor, foto_uso,sinal_liberado_em, comprovante_em, vendedor, bloqueio_id, preco_base, preco_cliente, cupom_valor, politica_aceita_em, politica_versao, prazo_vencido_em, pp_excecao";
 const semSenha = async (uid: string | null) => !!uid && (await db.auth.admin.getUserById(uid)).data?.user?.user_metadata?.sem_senha === true;
 async function carregar(pid: number, k: string) {
   if (!pid || !/^[0-9a-f-]{36}$/i.test(String(k || ""))) return null;
@@ -278,13 +278,14 @@ async function fotoInfo(p: any, c: any, g: any[], vg: string) {
     foto_lotado = !p.fotografo && +cap > 0 && (+p.pessoas || 0) + 1 > +cap;
     foto_cap = +cap > 0 ? +cap : null; // a página diz "até N pessoas + o fotógrafo" (Rodrigo 2026-12-09: vale para toda lancha)
   }
-  return { fotografo, fotografos, foto_lotado, foto_cap };
+  return { fotografo, fotografos, foto_lotado, foto_cap, foto_uso: p.fotografo ? p.foto_uso ?? null : null };
 }
 // põe ou tira o fotógrafo antes de pagar: o banco confere tudo; a central e a cobrança aberta acompanham o valor novo
-async function fotoDefinir(c: any, p: any, g: any[], f: string | null): Promise<Response> {
+// uso: true = "pode usar nas redes" (comissão normal), false = "só para mim" (exclusivo, comissão +15); obrigatório ao pôr (Rodrigo 2026-12-09)
+async function fotoDefinir(c: any, p: any, g: any[], f: string | null, uso: boolean | null = null): Promise<Response> {
   if (g.length) return json({ erro: "grupo" }, 409);
   if (f !== null && !/^[0-9a-f-]{36}$/i.test(f)) return json({ erro: "fotografo" }, 400);
-  const { data: r, error } = await db.rpc("fotografo_pedido", { pid: p.id, p_fotografo: f });
+  const { data: r, error } = await db.rpc("fotografo_pedido", { pid: p.id, p_fotografo: f, p_uso: typeof uso === "boolean" ? uso : null });
   if (error) { console.error("fotografo_pedido", p.id, error.message); return json({ erro: "falhou" }, 500); }
   if (!r?.ok) return json({ erro: r?.erro || "falhou" }, 409);
   const { data: pn } = await db.from("pedidos").select("sinal_valor, jetski_valor, fotografo_valor").eq("id", p.id).maybeSingle();
@@ -639,7 +640,7 @@ Deno.serve(async req => {
       let valor = Math.round(Number(b.valor) * 100) / 100;
       if (!(valor > 0) || !SYM[moeda]) return json({ erro: "valor" }, 400);
       if (!admL && moeda !== "BRL") return json({ erro: "moeda" }, 400); // robô/operador: só em reais, com o valor do banco
-      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, status, sinal_liberado_em, vendedor, sinal_valor, jetski_valor").eq("id", pid).maybeSingle();
+      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, status, sinal_liberado_em, vendedor, sinal_valor, jetski_valor, fotografo_valor").eq("id", pid).maybeSingle();
       if (!p || p.status !== "pendente" || !p.sinal_liberado_em) return json({ erro: "pedido" }, 400);
       if (!admL && !(+p.sinal_valor > 0)) return json({ erro: "sinal" }, 400);
       // grupo (2026-11-19): só a principal tem link, com o total do grupo; as outras lanchas usam o mesmo link
@@ -651,7 +652,7 @@ Deno.serve(async req => {
         if (!(valor > 0)) return json({ erro: "sinal" }, 400);
       }
       // em reais o valor vem do banco, não da tela: sinal da lancha + jetski inteiro (revisão de segurança 2026-11-15)
-      if (moeda === "BRL" && +p.sinal_valor > 0 && gL.length < 2) valor = Math.round((+p.sinal_valor + (+p.jetski_valor || 0)) * 100) / 100;
+      if (moeda === "BRL" && +p.sinal_valor > 0 && gL.length < 2) valor = Math.round((+p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0)) * 100) / 100; // + fotógrafo (2026-12-09)
       if (p.vendedor && moeda !== "BRL") return json({ erro: "vendedor" }, 400); // com vendedor: só Pix, sem cobrança automática (Rodrigo, 2026-10-22)
       const { data: old } = await db.from("pagamentos_pp").select("token, pago_em, captura").eq("pedido", pid).maybeSingle();
       if (old?.pago_em || old?.captura) return json({ erro: "pago" }, 409); // pago ou em análise no PayPal: o valor não muda mais
@@ -806,7 +807,7 @@ Deno.serve(async req => {
       if (!xf) return json({ erro: "link" }, 404);
       if (xf.c.pago_em || xf.c.captura || xf.c.order_id) return json({ erro: "pago" }, 409);
       if (xf.p.status !== "pendente" || xf.p.comprovante_em) return json({ erro: "status" }, 409);
-      return await fotoDefinir(xf.c, xf.p, xf.g, b.f ? String(b.f) : null);
+      return await fotoDefinir(xf.c, xf.p, xf.g, b.f ? String(b.f) : null, typeof b.uso === "boolean" ? b.uso : null);
     }
 
     // o cliente concordou com o valor novo na página (prazo vencido e o dono mudou o preço)
