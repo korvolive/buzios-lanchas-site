@@ -218,9 +218,9 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     es: p => ({ title: `El paseo cambió: ${p.lancha}`, body: [`Ahora: ${dataBR(p.data)} · ${p.hor.es}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...usoP(p, "es")].join(" · ") }),
   },
   foto_vespera: {
-    pt: p => ({ title: `Amanhã: ${p.lancha}`, body: [p.hor.pt, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...usoP(p, "pt")].join(" · ") }),
-    en: p => ({ title: `Tomorrow: ${p.lancha}`, body: [p.hor.en, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...usoP(p, "en")].join(" · ") }),
-    es: p => ({ title: `Mañana: ${p.lancha}`, body: [p.hor.es, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...usoP(p, "es")].join(" · ") }),
+    pt: p => ({ title: `Amanhã: ${p.lancha}`, body: [p.hor.pt, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...usoP(p, "pt"), ...(p.falta ? ["Falta escolher no app quem da equipe vai"] : [])].join(" · ") }),
+    en: p => ({ title: `Tomorrow: ${p.lancha}`, body: [p.hor.en, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...usoP(p, "en"), ...(p.falta ? ["Choose in the app who from your team goes"] : [])].join(" · ") }),
+    es: p => ({ title: `Mañana: ${p.lancha}`, body: [p.hor.es, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...usoP(p, "es"), ...(p.falta ? ["Falta elegir en la app quién del equipo va"] : [])].join(" · ") }),
   },
   foto_inicio: {
     pt: p => ({ title: `Hoje: ${p.lancha}`, body: [p.hor.pt, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
@@ -483,9 +483,9 @@ const MAIL: Record<string, Record<string, (p: any) => any>> = {
     es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `El paseo de ${p.lancha} en el que vas como fotógrafo cambió. Así quedó:`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp del cliente: ${p.tel}`] : []), ...usoF(p, "es")], nota: "Si no puedes ir, avisa a Búzios Lanchas enseguida.", botao: "Ver mis paseos" }),
   },
   foto_vespera: {
-    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Lembrete: amanhã você fotografa o passeio da ${p.lancha}.`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : []), ...usoF(p, "pt")], nota: "Chegue uns minutos antes do horário.", botao: "Ver meus passeios" }),
-    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Reminder: tomorrow you photograph the ${p.lancha} tour.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.mapa ? [`Map: ${p.mapa}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.tel ? [`Client's WhatsApp: ${p.tel}`] : []), ...usoF(p, "en")], nota: "Arrive a few minutes early.", botao: "See my tours" }),
-    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Recordatorio: mañana fotografías el paseo de ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp del cliente: ${p.tel}`] : []), ...usoF(p, "es")], nota: "Llega unos minutos antes.", botao: "Ver mis paseos" }),
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Lembrete: amanhã você fotografa o passeio da ${p.lancha}.`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : []), ...usoF(p, "pt"), ...(p.falta ? ["Falta escolher no app quem da equipe vai"] : [])], nota: "Chegue uns minutos antes do horário.", botao: "Ver meus passeios" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Reminder: tomorrow you photograph the ${p.lancha} tour.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.mapa ? [`Map: ${p.mapa}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.tel ? [`Client's WhatsApp: ${p.tel}`] : []), ...usoF(p, "en"), ...(p.falta ? ["Choose in the app who from your team goes"] : [])], nota: "Arrive a few minutes early.", botao: "See my tours" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Recordatorio: mañana fotografías el paseo de ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp del cliente: ${p.tel}`] : []), ...usoF(p, "es"), ...(p.falta ? ["Falta elegir en la app quién del equipo va"] : [])], nota: "Llega unos minutos antes.", botao: "Ver mis paseos" }),
   },
   foto_cli: {
     pt: p => p.emp ? ({ oi: `Olá, ${p.primeiro}!`, texto: `Você contratou a empresa de fotografia ${p.foto} para o seu passeio na ${p.lancha}. A empresa manda um dos fotógrafos dela, que embarca e desembarca junto com vocês, no mesmo local:`, linhas: [`Empresa: ${p.foto}`, ...(p.wa ? [`WhatsApp da empresa: ${p.wa}`] : []), ...(p.ig ? [`Instagram: @${p.ig}`] : []), `Data: ${p.data}`, `Horário: ${p.horario}`], nota: "O fotógrafo ocupa um lugar na lancha.", botao: "Ver minha reserva" }) : ({ oi: `Olá, ${p.primeiro}!`, texto: `Você contratou um fotógrafo para o seu passeio na ${p.lancha}. Segue o contato dele:`, linhas: [`Fotógrafo: ${p.foto}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), ...(p.ig ? [`Instagram: @${p.ig}`] : []), `Data: ${p.data}`, `Horário: ${p.horario}`], nota: "Ele embarca junto com vocês e desembarca no mesmo local. O fotógrafo ocupa um lugar na lancha.", botao: "Ver minha reserva" }),
@@ -856,6 +856,9 @@ async function fotoAvisos() {
       }
     }
     if (p.data === amanha && hora >= 18 && hora < 22 && !feito.has(k("f", "vespera")) && await marca("f", "vespera", null)) {
+      // empresa que ainda não escolheu quem da equipe vai: lembrete no mesmo aviso (Rodrigo 2026-12-09)
+      const falta = !!f.empresa && !(await db.from("foto_quem").select("pedido_id").eq("pedido_id", p.id).maybeSingle()).data;
+      Object.assign(push, { falta }); Object.assign(dados, { falta });
       n += await enviar([f.user_id], "foto_vespera", push, "/login/").catch(e => (console.error("foto push", e), 0));
       await mandarEmail(f.user_id, "foto_vespera", dados).catch(e => console.error("foto email", e));
     }
