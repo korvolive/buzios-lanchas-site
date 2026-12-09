@@ -809,6 +809,14 @@ h1,h2,h3{line-height:1.15}
 :root{--alt:#e1edf1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--alt:#123544}}
 :root[data-theme="dark"]{--alt:#123544}
+/* Angra dos Reis (2026-12-08): mesma estrutura, só outra cor — verde-esmeralda da baía e da mata (vale também por cima das cores do Bordazul) */
+html:root[data-cid="angra"]{--sea:#0d6b5a;--sea-deep:#063a30;--chip:#e0f1eb;--alt:#e1efe9}
+@media (prefers-color-scheme:dark){html:root[data-cid="angra"]:not([data-theme="light"]){--sea:#4cc3a4;--sea-deep:#062a24;--chip:#11332c;--alt:#123a33}}
+html:root[data-cid="angra"][data-theme="dark"]{--sea:#4cc3a4;--sea-deep:#062a24;--chip:#11332c;--alt:#123a33}
+html[data-cid="angra"] .cid-out .hero,html[data-cid="angra"].cid-out .hero{background:radial-gradient(1100px 480px at 85% -10%,rgba(201,154,46,.22),transparent 60%),linear-gradient(170deg,#063a30 0%,#0d6b5a 70%,#14806b 100%)}
+html[data-cid="angra"] #roteiro{background:#063a30;--muted:#b3d3c9;--surface:#0b4a3e;--line:#2a6457;--sea:#8fe0c8;--sea-deep:#052a23;--chip:#0f4d40}
+html[data-cid="angra"] #duvidas{background:#0d6b5a;--muted:#cde6de;--surface:#117a66;--line:#3a8f7c;--sea:#bff0e1;--sea-deep:#063a30;--chip:#13806b}
+html[data-cid="angra"] .car-track i,html[data-cid="angra"] .car-btn{background:#063a30}
 #roteiro{background:#06394a;color:var(--ink);--ink:#eaf4f6;--muted:#b4cdd5;--surface:#0c4557;--line:#2a5f71;--sea:#8fd6e8;--sea-deep:#0a2a36;--chip:#124a5c}
 #duvidas{background:#0b5c73;color:var(--ink);--ink:#eef7f9;--muted:#cfe3e9;--surface:#0f6a83;--line:#3a8199;--sea:#bfe9f3;--sea-deep:#06394a;--chip:#13708a} /* seções invertidas: fundo azul escuro, texto claro */
 #roteiro,#como,#duvidas{padding-top:56px!important}
@@ -1652,7 +1660,7 @@ const CID_DOMINIO = !!CID && /cabofrio|arraial/.test(location.hostname);
 if(CID_DOMINIO) document.documentElement.style.visibility = "hidden"; /* esconde até saber se a cidade tem lancha */
 const BRAND = CID ? CID.marca : "Búzios Lanchas";
 if(CID){
-  document.documentElement.classList.add("cid-out");
+  document.documentElement.classList.add("cid-out"); document.documentElement.setAttribute("data-cid", CIDADE);
   const N=CID.nome, B=CID.marca, i={pt:0,en:1,es:2};
   /* roteiro da cidade: só a lista de paradas (sem mapa e sem fotos por enquanto) */
   ROUTE.splice(0, ROUTE.length, ...CID.rota.map(r=>[r[0],0,0])); ROUTE_PHOTOS.splice(0);
