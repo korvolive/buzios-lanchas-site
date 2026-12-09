@@ -4298,6 +4298,9 @@ async function fotoVidUp(f, file){ if(file.size > FOTO_VMB*1048576){ toast(t("fo
   const r=await fetch(`${SB}/storage/v1/object/fotografo-videos/${name}`,{method:"POST", headers:{apikey:KEY, authorization:"Bearer "+await fresh(), "content-type":file.type||"video/mp4", "cache-control":"max-age=31536000"}, body:file}).catch(()=>null);
   if(!r?.ok){ toast(t("fotoVidErr"), 6000); return null; }
   return `${SB}/storage/v1/object/public/fotografo-videos/${name}`; }
+Object.assign(T.pt, {fotoE_T:"📷 Perfil da sua empresa de fotografia", fotoE_Sub:"É isso que o cliente vê na página da lancha antes de contratar. O cliente contrata a empresa e você manda o fotógrafo que estiver livre no dia.", fotoE_FotoReq:"Logo obrigatório: sem ele o perfil da empresa não aparece no site.", fotoE_FotoTroca:"Trocar logo", fotoE_Foto:"Logo da empresa", fotoE_Nome:"Nome da empresa (aparece para o cliente)", fotoE_Bio:"Apresentação da empresa (até 500 letras)", fotoE_Wa:"WhatsApp da empresa (o cliente recebe depois de pagar)", fotoE_vagas:"Quantas lanchas a empresa atende por dia", fotoE_vagasH:"O site vende até esse número de passeios no mesmo dia e para quando lota. Para fechar um dia inteiro, toque nele na agenda.", fotoE_vagasErr:"Coloque de 1 a 20 lanchas por dia.", fotoE_dia:"{n} de {v} vagas", fotoE_calHelp:"Cada dia mostra quantos passeios estão marcados (ex.: 2/4). Toque num dia para fechar a agenda da empresa nesse dia; toque de novo para abrir. Os passeios já marcados continuam.", fotoE_pasH:"Em cada passeio, mande um fotógrafo da sua equipe. Ele embarca e desembarca junto com o grupo, no mesmo local.", fotoE_pes:"{n} pessoas + o fotógrafo", fadEmp:"É empresa de fotografia (vários fotógrafos)", fadEmpV:"{n} lanchas por dia"});
+Object.assign(T.en, {fotoE_T:"📷 Your photography company profile", fotoE_Sub:"This is what clients see on the boat page before hiring. The client hires the company and you send whichever photographer is free that day.", fotoE_FotoReq:"A logo is required: without it the company profile does not show on the site.", fotoE_FotoTroca:"Change logo", fotoE_Foto:"Company logo", fotoE_Nome:"Company name (shown to clients)", fotoE_Bio:"About the company (up to 500 characters)", fotoE_Wa:"Company WhatsApp (the client gets it after paying)", fotoE_vagas:"How many boats the company covers per day", fotoE_vagasH:"The site sells up to this many tours on the same day and stops when full. To close a whole day, tap it on the calendar.", fotoE_vagasErr:"Enter 1 to 20 boats per day.", fotoE_dia:"{n} of {v} spots", fotoE_calHelp:"Each day shows how many tours are booked (e.g. 2/4). Tap a day to close the company calendar that day; tap again to open it. Booked tours stay.", fotoE_pasH:"For each tour, send a photographer from your team. They board and get off with the group, at the same place.", fotoE_pes:"{n} people + the photographer", fadEmp:"Photography company (several photographers)", fadEmpV:"{n} boats per day"});
+Object.assign(T.es, {fotoE_T:"📷 Perfil de tu empresa de fotografía", fotoE_Sub:"Es lo que el cliente ve en la página de la lancha antes de contratar. El cliente contrata la empresa y tú mandas el fotógrafo que esté libre ese día.", fotoE_FotoReq:"El logo es obligatorio: sin él el perfil de la empresa no aparece en el sitio.", fotoE_FotoTroca:"Cambiar logo", fotoE_Foto:"Logo de la empresa", fotoE_Nome:"Nombre de la empresa (lo ve el cliente)", fotoE_Bio:"Presentación de la empresa (hasta 500 letras)", fotoE_Wa:"WhatsApp de la empresa (el cliente lo recibe después de pagar)", fotoE_vagas:"Cuántas lanchas atiende la empresa por día", fotoE_vagasH:"El sitio vende hasta esa cantidad de paseos el mismo día y para cuando se llena. Para cerrar un día entero, tócalo en la agenda.", fotoE_vagasErr:"Pon de 1 a 20 lanchas por día.", fotoE_dia:"{n} de {v} cupos", fotoE_calHelp:"Cada día muestra cuántos paseos hay (ej.: 2/4). Toca un día para cerrar la agenda de la empresa ese día; toca de nuevo para abrirla. Los paseos ya marcados siguen.", fotoE_pasH:"En cada paseo, manda un fotógrafo de tu equipo. Embarca y desembarca con el grupo, en el mismo lugar.", fotoE_pes:"{n} personas + el fotógrafo", fadEmp:"Es empresa de fotografía (varios fotógrafos)", fadEmpV:"{n} lanchas por día"});
 const fotoCli = (d,p) => !(+d>0) ? 0 : +d + Math.round(+d*(p===30?30:15)/100/10)*10; /* comissão fixa da Búzios: 15% com uso das fotos, 30% exclusivo (banco: fotografo_valor / fotografo_valor_x) */
 const fotoNoSiteTxt = d => t("fotoNoSite",{v:brl(fotoCli(d,15)), x:brl(fotoCli(d,30)), d:brl(+d)});
 async function loadFoto(){
@@ -4308,14 +4311,18 @@ async function loadFoto(){
 }
 function fotoCalHTML(ag, mesK){
   const m=S[mesK] || (S[mesK]=new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-  const dias=new Map((ag||[]).map(d=>[d.data,d]));
+  const dias=new Map((ag||[]).map(d=>[d.data,d])), emp=!!S.foto?.empresa, vg=+S.foto?.vagas||1;
+  /* empresa (Rodrigo 2026-12-09): vários passeios no mesmo dia; dia fechado = bloqueio */
+  const nP=d=>(ag||[]).filter(r=>r.data===d && r.tipo==="passeio").length, bq=d=>(ag||[]).some(r=>r.data===d && r.tipo==="bloqueio");
   const first=(m.getDay()+6)%7, n=new Date(m.getFullYear(), m.getMonth()+1, 0).getDate(), hoje=todayISO();
   const cells=[...Array(first).fill(`<span></span>`), ...Array.from({length:n},(_,i)=>{ const d=iso(new Date(m.getFullYear(), m.getMonth(), i+1)), x=dias.get(d);
+    if(emp){ const k=nP(d), b=bq(d), cls = b ? "full" : k ? "has" : "";
+      return `<button type="button" data-fotoday="${d}" class="${cls}"${d<hoje?" disabled":""} title="${b?t("fotoCalBloq"):k?t("fotoE_dia",{n:k,v:vg}):""}">${i+1}${k?`<small style="display:block;font-size:10px;line-height:1">${k}/${vg}</small>`:""}</button>`; }
     const cls = x?.tipo==="passeio" ? "has" : x ? "full" : "";
     return `<button type="button" data-fotoday="${d}" class="${cls}"${d<hoje?" disabled":""} title="${x?.tipo==="passeio"?t("fotoCalPas"):x?t("fotoCalBloq"):""}">${i+1}</button>`; })];
   return `<div class="jetcal"><div class="jetmh"><button type="button" data-fotomes="-1" aria-label="‹">‹</button><span>${m.toLocaleDateString(t("locale"),{month:"long",year:"numeric"})}</span><button type="button" data-fotomes="1" aria-label="›">›</button></div>
     <div class="jetgrid">${["S","T","Q","Q","S","S","D"].map(x=>`<i>${x}</i>`).join("")}${cells.join("")}</div>
-    <p class="muted" style="font-size:13px"><span class="fleg has"></span> ${t("fotoCalPas")} · <span class="fleg full"></span> ${t("fotoCalBloq")}</p><p class="muted" style="font-size:13px;margin-top:0">${t("fotoCalHelp")}</p></div>`;
+    <p class="muted" style="font-size:13px"><span class="fleg has"></span> ${t("fotoCalPas")} · <span class="fleg full"></span> ${t("fotoCalBloq")}</p><p class="muted" style="font-size:13px;margin-top:0">${t(emp?"fotoE_calHelp":"fotoCalHelp")}</p></div>`;
 }
 function fotoPasHTML(ag){
   const hoje=todayISO(), L=(ag||[]).filter(d=>d.tipo==="passeio" && d.data>=hoje);
@@ -4325,19 +4332,20 @@ function fotoPasHTML(ag){
       <span class="tbody"><strong>${esc(r.lancha||"")}</strong>
         <span>${r.horario?t("slot_"+r.horario):""}${r.hora_ini&&r.hora_fim?" · "+esc(String(r.hora_ini).slice(0,5))+"–"+esc(String(r.hora_fim).slice(0,5)):r.horario&&r.horario!=="noite"?" · "+t("hours_"+r.horario):""}</span>
         ${r.embarque?`<span>${t("fotoEmb")}: ${esc(r.embarque)}</span>`:""}
-        <span class="tmeta">${r.pessoas?`<i>${t("fotoPes",{n:r.pessoas})}</i>`:""}<i class="stb st-${r.pago?"aprovado":"pendente"}">${t(r.pago?"fotoPasPago":"fotoPasPend")}</i></span>
+        <span class="tmeta">${r.pessoas?`<i>${t(S.foto?.empresa?"fotoE_pes":"fotoPes",{n:r.pessoas})}</i>`:""}<i class="stb st-${r.pago?"aprovado":"pendente"}">${t(r.pago?"fotoPasPago":"fotoPasPend")}</i></span>
         ${typeof r.foto_uso==="boolean" ? `<span class="tmeta"><i>${r.foto_uso?"✅ "+t("fotoUsoSim"):"🔒 "+t("fotoUsoNao")}</i></span>` : ""}
         ${r.pago && r.cliente ? `<span class="tmeta"><i>${t("fotoPasCli")}: ${esc(r.cliente)}</i>${w?`<a class="btn sec" style="padding:4px 10px;min-height:0" href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp</a>`:""}</span>` : ""}
         ${+r.valor>0 ? `<span class="tmeta"><i>💵 ${String(r.repasse||"").startsWith("asaas:") && r.repasse!=="asaas:enviando" ? t("fotoPasRecOk",{v:brl(+r.valor)}) : t("fotoPasRec",{v:brl(+r.valor)})}</i></span>` : ""}</span></div>`; }).join("")}</div>` : `<p class="muted" style="margin:0">${t("fotoPasNone")}</p>`}`;
 }
 function fotoHTML(){
   const f=S.foto; if(!f) return "";
-  return `<div class="card foto-card"><h2>${t("fotoT")}</h2><p class="muted" style="margin-top:0">${t("fotoSub")}</p>
+  const E=k=>f.empresa && T[lang]?.["fotoE_"+k] ? t("fotoE_"+k) : t("foto"+k); /* empresa de fotografia (Rodrigo 2026-12-09): mesmos campos, textos de empresa */
+  return `<div class="card foto-card"><h2>${E("T")}</h2><p class="muted" style="margin-top:0">${E("Sub")}</p>
     <p class="msg ${f.oculto?"":"ok"}" style="margin:0 0 12px">${t(f.oculto?"fotoOculto":"fotoVisivel")}</p>
-    ${f.foto?"":`<p class="msg err" style="margin:0 0 10px">${t("fotoFotoReq")}</p>`}
-    <div class="foto-me"><span class="foto-av">${f.foto?`<img src="${esc(f.foto)}" alt="">`:"📷"}</span><label class="btn sec">${t(f.foto?"fotoFotoTroca":"fotoFoto")}<input type="file" id="foto-av" accept="image/*" hidden></label></div>
-    <label class="f"><span>${t("fotoNome")}</span><input class="in" id="foto-nome" maxlength="60" value="${esc(f.nome||"")}"></label>
-    <label class="f"><span>${t("fotoBio")}</span><textarea class="in" id="foto-bio" maxlength="500" rows="3" placeholder="${esc(t("fotoBioPh"))}">${esc(f.bio||"")}</textarea></label>
+    ${f.foto?"":`<p class="msg err" style="margin:0 0 10px">${E("FotoReq")}</p>`}
+    <div class="foto-me"><span class="foto-av">${f.foto?`<img src="${esc(f.foto)}" alt="">`:"📷"}</span><label class="btn sec">${E(f.foto?"FotoTroca":"Foto")}<input type="file" id="foto-av" accept="image/*" hidden></label></div>
+    <label class="f"><span>${E("Nome")}</span><input class="in" id="foto-nome" maxlength="60" value="${esc(f.nome||"")}"></label>
+    <label class="f"><span>${E("Bio")}</span><textarea class="in" id="foto-bio" maxlength="500" rows="3" placeholder="${esc(t("fotoBioPh"))}">${esc(f.bio||"")}</textarea></label>
     <p class="fsub">${t("fotoPac")}</p><div class="foto-pac">
       <label class="f"><span>${t("fotoQf")}</span><input class="in" id="foto-qf" type="number" inputmode="numeric" min="0" max="1000" step="1" value="${f.qtd_fotos??""}" placeholder="20"></label>
       <label class="f"><span>${t("fotoQv")}</span><input class="in" id="foto-qv" type="number" inputmode="numeric" min="0" max="50" step="1" value="${f.qtd_videos??""}" placeholder="0"></label>
@@ -4347,7 +4355,8 @@ function fotoHTML(){
     <label class="f"><span>${t("fotoObs")}</span><textarea class="in" id="foto-obs" maxlength="300" rows="2" placeholder="${esc(t("fotoObsPh"))}">${esc(f.obs||"")}</textarea></label>
     <label class="f"><span>${t("fotoDiaria")}</span><input class="in" id="foto-diaria" type="number" inputmode="numeric" min="200" max="800" step="10" value="${f.diaria??""}"></label>
     <p class="muted" id="foto-nosite" style="margin-top:-4px">${+f.diaria>0?fotoNoSiteTxt(f.diaria):""}</p>
-    <label class="f"><span>${t("fotoWa")}</span><input class="in" id="foto-wa" type="tel" maxlength="30" value="${esc(f.whatsapp||"")}"></label>
+    ${f.empresa?`<label class="f"><span>${t("fotoE_vagas")}</span><input class="in" id="foto-vagas" type="number" inputmode="numeric" min="1" max="20" step="1" value="${+f.vagas||1}"></label><p class="muted" style="margin-top:-4px;font-size:13px">${t("fotoE_vagasH")}</p>`:""}
+    <label class="f"><span>${E("Wa")}</span><input class="in" id="foto-wa" type="tel" maxlength="30" value="${esc(f.whatsapp||"")}"></label>
     <label class="f"><span>${t("fotoIg")}</span><input class="in" id="foto-ig" maxlength="60" placeholder="@" value="${esc(f.instagram||"")}"></label>
     <p class="fsub">${t("fotoPort")}</p><div class="foto-port">${(f.fotos||[]).map((u,i)=>`<span><img src="${esc(u)}" alt="" loading="lazy"><button type="button" data-fotorm="${i}" aria-label="✕">✕</button></span>`).join("")}${(f.fotos||[]).length<8?`<label class="foto-add">${t("fotoPortAdd")}<input type="file" id="foto-port" accept="image/*" multiple hidden></label>`:""}</div>
     <p class="fsub">${t("fotoVid")}</p><p class="muted" style="margin:-4px 0 6px;font-size:13px">${t("fotoVidSub")}</p>
@@ -4355,7 +4364,7 @@ function fotoHTML(){
     <p class="muted" style="font-size:13px;margin:4px 0 0">${t("fotoExMin")}</p>
     <button type="button" class="btn" id="foto-save" style="margin-top:12px">${t("fotoSalvar")}</button>
     <h3 style="margin:18px 0 8px">${t("fotoCalT")}</h3>${fotoCalHTML(S.fotoAg,"fotoMes")}
-    ${fotoPasHTML(S.fotoAg)}
+    ${fotoPasHTML(S.fotoAg)}${f.empresa?`<p class="muted" style="font-size:13px;margin:8px 0 0">${t("fotoE_pasH")}</p>`:""}
     <p class="muted" style="font-size:13px;margin-top:12px">${t("fotoAsaas")}</p></div>`;
 }
 async function fotoSalvar(body, ok){
@@ -4385,10 +4394,13 @@ document.addEventListener("click", async e=>{ const x=e.target.closest("#foto-sa
       diaria:dv, whatsapp:document.getElementById("foto-wa").value.trim(), instagram:document.getElementById("foto-ig").value.trim(),
       qtd_fotos:(v=>v===""?null:Math.max(0,Math.round(+v)))(document.getElementById("foto-qf").value.trim()), qtd_videos:(v=>v===""?null:Math.max(0,Math.round(+v)))(document.getElementById("foto-qv").value.trim()),
       drone:document.getElementById("foto-dr").checked, prazo:document.getElementById("foto-pz").value||null};
-    x.disabled=true; if(await fotoSalvar(body)){ S.foto=(await db(`fotografos?select=*&user_id=eq.${ses.user.id}`).catch(()=>[]))?.[0] || S.foto; fotoRedraw(); } x.disabled=false; return; }
+    const vgEl=document.getElementById("foto-vagas"), vgN=vgEl?Math.round(+vgEl.value):null;
+    if(vgEl && !(vgN>=1 && vgN<=20)) return toast(t("fotoE_vagasErr"));
+    x.disabled=true; if(vgEl && vgN!==+S.foto.vagas){ try{ await RPC("fotografo_empresa",{p_id:S.foto.id, p_vagas:vgN}); }catch(err){ x.disabled=false; return toast(t("fotoE_vagasErr")); } }
+    if(await fotoSalvar(body)){ S.foto=(await db(`fotografos?select=*&user_id=eq.${ses.user.id}`).catch(()=>[]))?.[0] || S.foto; fotoRedraw(); } x.disabled=false; return; }
   if(x.dataset.fotorm){ if(!confirm(t("fotoPortRmQ"))) return; const F=(S.foto.fotos||[]).filter((_,i)=>i!==+x.dataset.fotorm); if(await fotoSalvar({fotos:F})) fotoRedraw(); return; }
   if(x.dataset.fotomes){ const m=S.fotoMes; S.fotoMes=new Date(m.getFullYear(), m.getMonth()+(+x.dataset.fotomes), 1); return fotoRedraw(); }
-  if(x.dataset.fotoday){ const d=x.dataset.fotoday, cur=(S.fotoAg||[]).find(r=>r.data===d);
+  if(x.dataset.fotoday){ const d=x.dataset.fotoday, emp=!!S.foto.empresa, cur = emp ? (S.fotoAg||[]).find(r=>r.data===d && r.tipo==="bloqueio") : (S.fotoAg||[]).find(r=>r.data===d);
     if(cur?.tipo==="passeio") return toast(t("fotoTemPasseio"), 5000);
     x.disabled=true;
     try{ await RPC("fotografo_bloquear",{p_data:d, p_bloquear:!cur}); S.fotoAg=await RPC("fotografo_agenda",{}).catch(()=>S.fotoAg); }catch(err){ toast(/TEM_PASSEIO/.test(err.message)?t("fotoTemPasseio"):t("saveErr")); }
@@ -4401,6 +4413,7 @@ const fotoDe = uid => (S.fotoAdm||[]).find(f=>f.user_id===uid && f.ativo);
 const fotoUserHTML = f => `<div class="msg ufoto" style="margin:0 0 10px"><p style="margin:0"><strong>📷 ${esc(f.nome)}</strong></p>
   <p class="muted" style="margin:4px 0 0;font-size:14px">${+f.diaria>0?t("fadDiaria",{d:brl(+f.diaria),v:brl(fotoCli(f.diaria,15)),x:brl(fotoCli(f.diaria,30))}):t("fadSemDiaria")} · ${t(f.conta_ok?"fadConta":"fadSemConta")}${+f.proximos?" · "+t("fadProx",{n:f.proximos}):""}</p>
   <label class="fchk" style="margin-top:8px"><input type="checkbox" id="ufotovis"${f.oculto?"":" checked"}> ${t("fadVis")}</label>
+  <label class="fchk" style="margin-top:6px"><input type="checkbox" id="ufotoemp"${f.empresa?" checked":""}> ${t("fadEmp")}${f.empresa?` <small class="muted">· ${t("fadEmpV",{n:+f.vagas||1})}</small>`:""}</label>
   <p class="muted" style="margin:6px 0 0;font-size:13px">${t("fadTaxa")}</p></div>`;
 /* fotógrafo no pedido (cliente e administrador): nome e valor; contato só depois de confirmado */
 const pedFoto = L => !L?.length ? Promise.resolve() : RPC("meus_fotografos",{p_ids:L.map(p=>p.id)}).then(r=>{ const m=new Map((r||[]).map(x=>[+x.pedido,x])); L.forEach(p=>{ const x=m.get(+p.id); if(x){ p.fotografo=x.fotografo; p.fotografo_valor=+x.valor||0; p.foto_nome=x.nome; p.foto_wa=x.whatsapp; p.fotografo_repasse=x.repasse; } }); }, ()=>{});
@@ -6917,6 +6930,8 @@ const asPendTxt = d => { if(d.geral==="APPROVED") return `✓ ${t("asAdmAtiva")}
     try{ await RPC("definir_desconto_qr",{uid, sim}); toast(t(sim?"dqrOn":"dqrOff")); await loadVendIds(); await afterUser(uid); }catch(e){ udq.checked=!sim; busy(false); toast(e.status===404?t("parcSql"):errMsg(e)); } };
   const ufo=document.getElementById("ufotoon"); if(ufo) ufo.onclick = async () => { busy(true);
     try{ await RPC("fotografo_tornar",{p_uid:uid}); await loadFotoAdm(); toast(t("fadOk")); callFn({tipo:"fotografo_novo", id:uid}).catch(()=>{}); /* push + e-mail: o que falta no perfil */ await afterUser(uid); }catch(e){ busy(false); toast(errMsg(e)); } };
+  const ufe=document.getElementById("ufotoemp"); if(ufe) ufe.onchange = async () => { const f=fotoDe(uid); if(!f) return; busy(true);
+    try{ await RPC("fotografo_empresa",{p_id:f.id, p_empresa:ufe.checked}); await loadFotoAdm(); toast(t("fadSalvo")); await afterUser(uid); }catch(e){ ufe.checked=!ufe.checked; busy(false); toast(t("saveErr")); } };
   const ufv=document.getElementById("ufotovis"); if(ufv) ufv.onchange = async () => { const f=fotoDe(uid); if(!f) return;
     if(ufv.checked){ const full=(await db(`fotografos?select=foto,diaria,qtd_fotos,qtd_videos,prazo,fotos,videos&id=eq.${f.id}`).catch(()=>[]))?.[0];
       if(!full?.foto || !(+full.diaria>0) || !(+full.qtd_fotos + +full.qtd_videos > 0) || !full.prazo || (full.fotos||[]).length+(full.videos||[]).length<2){ ufv.checked=false; return toast(t("fadVisNeed"), 5000); } }
