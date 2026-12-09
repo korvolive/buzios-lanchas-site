@@ -1,4 +1,4 @@
--- publicar: auto
+-- SUBSTITUÍDO por 2026-12-08_prazo-6-horas.sql (que recria _prazo_pre_fim com a regra das 6 horas). Não reaplicar este.
 -- Rodrigo 2026-12-08 (caso pedido 168, Spartana 01/01, aprovado 12:53 e prazo até 09:00 do dia seguinte = 20 h, "muito tempo").
 -- Regra nova, só para passeio a 7+ dias: se as 12 h caírem entre 23h e 9h (Brasília), o prazo vence às 22h do MESMO dia
 -- da pré-reserva, desde que sobrem pelo menos 4 h. Se não sobrarem 4 h (pré-reserva depois das 18h), continua indo para as 9h.
