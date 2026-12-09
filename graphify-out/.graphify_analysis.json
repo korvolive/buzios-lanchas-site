@@ -3073,6 +3073,9 @@
       "supabase_sql_2026_11_22_zzzzz_horario_real_sem_sobreposicao_public_janela_pedida",
       "supabase_sql_2026_11_22_zzzzz_horario_real_sem_sobreposicao_public_tg_anotacao_horario_real"
     ],
+    "234": [
+      "supabase_sql_2026_12_09_fotografo_pacote_padrao"
+    ],
     "235": [
       "supabase_sql_2026_12_08_prazo_6_horas",
       "supabase_sql_2026_12_08_prazo_6_horas_public_prazo_pre",
@@ -3324,6 +3327,7 @@
     "231": 0.3611111111111111,
     "232": 0.6666666666666666,
     "233": 0.3333333333333333,
+    "234": 1.0,
     "235": 0.6666666666666666,
     "240": 1.0,
     "242": 1.0
@@ -3441,7 +3445,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.donos`, `public.bloqueios`, `public.consultas`, `vendedores`?",
-      "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3461,7 +3465,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.creditos` connect `public.creditos` to `public.bloqueios`, `public._pre_reserva_volta`, `public.bloqueios`, `public.clientes`?",
-      "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.012) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
