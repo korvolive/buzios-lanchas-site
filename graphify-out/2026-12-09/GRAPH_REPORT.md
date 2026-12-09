@@ -1,7 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-09)
 
 ## Corpus Check
-- 381 files · ~627,080 words
+- 382 files · ~628,572 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3a003d7c`
+- Built from commit: `5dc26e9b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -197,10 +197,10 @@
   supabase/sql/2026-11-29_consultas-arquivo-e-funil-vendas.sql → supabase/sql/2026-11-19_rastreio-server-side.sql
 - `public.juntar_contas_vazias()` --writes_to--> `public.saude_checagens`  [EXTRACTED]
   supabase/sql/2026-12-05_contas-repetidas-revisao.sql → supabase/sql/2026-11-16_revisao-geral-dados.sql
-- `fotografo_dias_vaga` --indexes--> `public.fotografo_dias`  [EXTRACTED]
-  supabase/sql/2026-12-09_fotografo-empresa.sql → supabase/sql/2026-12-09_fotografo.sql
-- `public.fotografos_site()` --reads_from--> `public.fotografos`  [EXTRACTED]
-  supabase/sql/2026-12-09_fotografo-empresa.sql → supabase/sql/2026-12-09_fotografo.sql
+- `public.salvar_pix()` --writes_to--> `public.avisos_seguranca`  [EXTRACTED]
+  supabase/sql/2026-11-22_revisao-diaria.sql → supabase/sql/2026-11-21_seguranca-saque.sql
+- `public._trocar_telefone_conta()` --writes_to--> `public.avisos_seguranca`  [EXTRACTED]
+  supabase/sql/2026-11-22_zzz-trocar-telefone-conta.sql → supabase/sql/2026-11-21_seguranca-saque.sql
 
 ## Import Cycles
 - None detected.
@@ -745,16 +745,16 @@ Nodes (4): a1_mar_fixo_ve_valores, a1_vis_fixo_ve_valores, public.mar_fixo_ve_va
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.consultas` to `public.bloqueios`, `public.consultas`, `public.clientes`, `vendedores`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **Why does `public.jetski_usos` connect `public.jetski_usos` to `2026-11-19_jetski-repasse-metades.sql`, `2026-11-17_jetski-repasse-cancelado.sql`, `public.lanchas`, `public`, `public.bloqueios`, `2026-11-15_jetski-lucas.sql`, `public.pagamentos_pp`, `2026-11-15_jetski-pedido.sql`, `public.jetskis`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.jetski_usos` connect `public.jetski_usos` to `2026-11-19_jetski-repasse-metades.sql`, `2026-11-17_jetski-repasse-cancelado.sql`, `public.lanchas`, `public`, `public.bloqueios`, `2026-11-15_jetski-lucas.sql`, `public.pagamentos_pp`, `2026-11-15_jetski-pedido.sql`, `public.jetskis`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **Why does `public.vendas_manuais` connect `public.consultas` to `public.bloqueios`, `public.consultas`, `public.clientes`, `vendedores`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public.creditos` connect `public.creditos` to `public.consultas`, `public.clientes`, `public.usar_credito`, `public.consultas`, `public.clientes`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06890756302521009 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
