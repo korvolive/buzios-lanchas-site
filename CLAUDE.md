@@ -22,3 +22,7 @@ O workflow `.github/workflows/supabase-publicar.yml` publica sozinho no push par
 - funções alteradas em `supabase/functions/<nome>/` (verify_jwt vem de `supabase/config.toml`; função nova precisa entrar lá);
 - arquivos SQL novos em `supabase/sql/` que tenham a linha `-- publicar: auto` (escreva SQL idempotente).
 Assim edge e SQL saem pelo PR, sem depender do conector Supabase nem de frase do Rodrigo. Precisa do segredo `SUPABASE_ACCESS_TOKEN` no GitHub.
+
+# Permissão das funções do banco
+
+Ao recriar uma função (`drop function` + `create function` + `revoke ... from public, anon, authenticated`), devolva a permissão do servidor: `grant execute on function public.<nome>(<args>) to service_role;`. Sem isso a edge function quebra (caso 10/12/2026: `pedido_grupo` recriada no SQL de kits de pesca derrubou todas as páginas /pagar). O workflow `.github/workflows/permissoes-supabase.yml` confere de hora em hora e depois de cada SQL publicado, e devolve sozinho a permissão das funções que as edge chamam.
