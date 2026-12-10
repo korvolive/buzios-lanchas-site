@@ -1872,7 +1872,7 @@ async function loadMyReq(){
   if(vs?.n && vs.cod && !(vs.t && Date.now()-vs.t>864e5)) /* só até 24 h depois de abrir o link: depois disso o cliente desistiu e o vendedor não ganha (2026-10-25) */ await db("rpc/vincular_vendedor",{method:"POST",body:{cod:vs.cod, novo:true}}).then(k=>{ try{ localStorage.setItem("vend",JSON.stringify(typeof k==="string"&&k ? {cod:k, t:vs.t} : {})); }catch(e){} }).catch(()=>0); /* veio pelo convite do vendedor */ /* passeios que a Búzios Lanchas colocou para este e-mail */
   const sel="id,lancha,data,horario,pessoas,embarque,status,criado_em,bloqueio_id,vendedor,motivo";
   S.myReq = await db(`pedidos?select=${sel},sinal_valor,sinal_liberado_em,comprovante,comprovante_em${S.ppCol===false?"":",paypal_link,paypal_valor,preco_base,preco_cliente,cupom_valor"}&order=data.desc&limit=100`).then(r=>(S.cpOk=true,r)).catch(()=>db(`pedidos?select=${sel},sinal_valor,sinal_liberado_em,comprovante,comprovante_em&order=data.desc&limit=100`).then(r=>(S.cpOk=true,S.ppCol=false,r))).catch(()=>(S.cpOk=false, db(`pedidos?select=${sel}&order=data.desc&limit=100`))).catch(()=>[]);
-  S.myReq.forEach(p=>{ if(p.status==="aprovado" && !p.bloqueio_id) p.status="cancelado"; }); await Promise.all([pedHrs(S.myReq), pedJet(S.myReq), pedFoto(S.myReq)]);
+  S.myReq.forEach(p=>{ if(p.status==="aprovado" && !p.bloqueio_id) p.status="cancelado"; }); await Promise.all([pedHrs(S.myReq), pedJet(S.myReq), pedFoto(S.myReq), pedPesca(S.myReq)]);
   if(S.myReq.some(p=>p.status==="pendente" && p.bloqueio_id)) await db("pedidos?select=id,pagar_ate&status=eq.pendente&bloqueio_id=not.is.null").then(a=>a.forEach(x=>{ const p=S.myReq.find(q=>q.id===x.id); if(p) p.pagar_ate=x.pagar_ate; })).catch(()=>{}); /* prazo do sinal da pré-reserva (banco ainda sem a coluna: sem prazo na tela) */
   S.myReq.filter(p=>p.status==="pendente" && p.bloqueio_id && p.sinal_liberado_em && Date.now()-Date.parse(p.criado_em) < 6e5).forEach(p=>callFn({tipo:"pedido", id:p.id}).catch(()=>{})); /* pré-reserva ligada à conta agora: o o dono recebe o aviso de pedido novo (o servidor manda uma vez só) */
   /* central de pagamento sem depender do administrador abrir o app (2026-11-05, Marcin): a pré-reserva que acabou de virar pedido na conta cria a central aqui */
@@ -2524,7 +2524,7 @@ async function ppLink(p, fx, cur){
 }
 async function ppAuto(p){ /* ao liberar: cria a central (Pix em reais; estrangeiro sem vendedor: PayPal no câmbio do dia + 10%) e manda o e-mail */
   try{ let j;
-    const v=+p.sinal_valor+(+p.jetski_valor||0)+(+p.fotografo_valor||0); /* sinal da lancha + jetski inteiro (revisão 2026-11-15) + fotógrafo (2026-12-09) */
+    const v=+p.sinal_valor+(+p.jetski_valor||0)+(+p.fotografo_valor||0)+(+p.pesca_valor||0); /* + kits de pesca (2026-12-10) */ /* sinal da lancha + jetski inteiro (revisão 2026-11-15) + fotógrafo (2026-12-09) */
     if(ppPix(p)) j=await ppLink(p, v, "BRL");
     else { const c=cobCur(ppCC(p)), R=await fxRates(); j=await ppLink(p, niceUp(v*R[c.toLowerCase()]*FX_MARKUP), c); }
     toast(t(j.wa?"ctSentWa":j.email?"ctSentMail":ppPix(p)?"ctMadeT":"ppMadeT")); }catch(e){ toast(t("cobPpGenErr")); }
@@ -2684,7 +2684,7 @@ function reqCard(p, adm){
       ${adm?`<span class="tmeta">${c.whatsapp?`<i>📞 ${esc(c.whatsapp)}</i>`:""}${c.cpf?`<i>CPF ${esc(fmtCPF(c.cpf))}</i>`:""}<i>${t("reqAt",{d:new Date(p.criado_em).toLocaleDateString(t("locale"),{day:"2-digit",month:"2-digit"})})}</i></span>`:""}
       ${adm && p.vendedor ? vendLine(p) : ""}
       ${(()=>{ const cu=adm ? (+p.cupom_valor ? {valor:p.cupom_valor} : null) : (S.cups||[]).find(c=>c.pedido===p.id); return cu ? `<span class="tmeta"><i>🎟️ ${t("cupUsed",{v:brl(+p.cupom_valor || +cu.valor)})}</i></span>` : ""; })()}
-      ${jetLinha(p)}${fotoLinha(p)}
+      ${jetLinha(p)}${fotoLinha(p)}${pescaLinha(p, adm)}
       ${adm && p.status==="pendente" && S.cpOk ? admPay(p) : ""}
       ${adm && p.status==="pendente" ? `${(()=>{ /* fases (2026-11-06): sem liberar = só Liberar pagamento; liberado = aguardando o cliente; comprovante/pago = confirmar reserva; aprovar sem sinal fica num link pequeno */
           const lib=!!p.sinal_liberado_em && +p.sinal_valor>0, recebido=!!p.comprovante_em || !!ppPaid(p);
@@ -3718,13 +3718,14 @@ function cupDonoHTML(){ /* fica dentro de "O que a lancha oferece" (2026-10-25) 
     <div class="items" id="cdvals"><button type="button" data-cd="0" aria-pressed="${!v}">${t("cdOff")}</button>${CD_VALS.map(x=>`<button type="button" data-cd="${x}" aria-pressed="${v===x}">${brl(x)}</button>`).join("")}</div>
     <p class="muted" style="margin:8px 0 0">${v?t("cdOn",{v:brl(v)}):t("cdOff")}</p>`;
 }
+const PESCA_ITS=["Pesca permitida","Kit de pesca"]; /* pesca saiu dos itens (2026-12-10): agora é o cartão "Lancha de pesca", que só o administrador liga */
 function itemsHTML(){
   if(S.items===false) return `<div class="card"><p class="msg err" style="margin:0">${S.admin?t("needSqlItens"):t("loadErr")}</p></div>`;
   const on = S.items||[];
   if(isEscB(S.cur)) return `<div class="card itc"><h2>✨ ${t("itemsT")}</h2><p class="muted" style="margin-top:0">${t("escItemsSub")}</p><div class="items" id="items">${ESC_ITEMS.map(itBtn).join("")}</div></div>`;
   return `<div class="card itc"><h2>✨ ${t("itemsT")}</h2><p class="muted" style="margin-top:0">${t("itemsSub")}</p>
     <h3 style="font-size:15px;margin:14px 0 0">${t("itemsBasic")}</h3><div class="items">${BASIC_ITEMS.map(it=>`<span>${itemName(it)}</span>`).join("")}</div>
-    <h3 style="font-size:15px;margin:16px 0 0">⭐ ${t("itemsGold")}</h3><div class="items gold" id="items">${ITEMS.filter(it=>GOLD_ITEMS.includes(it[0])).sort((a,b)=>GOLD_ITEMS.indexOf(a[0])-GOLD_ITEMS.indexOf(b[0])).map(itBtn).join("")}</div>
+    <h3 style="font-size:15px;margin:16px 0 0">⭐ ${t("itemsGold")}</h3><div class="items gold" id="items">${ITEMS.filter(it=>GOLD_ITEMS.includes(it[0]) && !PESCA_ITS.includes(it[0])).sort((a,b)=>GOLD_ITEMS.indexOf(a[0])-GOLD_ITEMS.indexOf(b[0])).map(itBtn).join("")}</div>
     <h3 style="font-size:15px;margin:16px 0 0">${t("itemsOpt")}</h3><div class="items" id="items2">${ITEMS.filter(it=>!GOLD_ITEMS.includes(it[0])).map(itBtn).join("")}</div>${cupDonoHTML()}${cartaoEmbHTML()}</div>`;
 }
 /* ============ lancha nova (só administrador): cadastrada aqui, entra no site sozinha ============
@@ -3822,6 +3823,37 @@ function autoResHTML(){
 document.addEventListener("change", async e=>{ const x=e.target; if(x.id!=="ra-on") return; const ligado=x.checked, l=S.cur; x.disabled=true;
   try{ await db("rpc/definir_reserva_auto",{method:"POST",body:{s:l,ligado}}); const b=boatRow(l); if(b) b.reserva_auto=ligado; toast(t(ligado?"raOnOk":"raOffOk")); mainView(); }
   catch(err){ x.checked=!ligado; x.disabled=false; toast(t("saveErr")); } });
+Object.assign(T.pt, {"pkT": "Lancha de pesca", "pkOn": "Lancha de pesca (só o administrador liga)", "pkOnH": "Ligada: o site mostra o selo de pesca e o cliente pode escolher kits na reserva, se o dono preencher abaixo.", "pkOffH": "Desligada: o site não mostra pesca nesta lancha.", "pkDonoH": "Diga quantos kits de pesca você leva e quanto você recebe por kit. O cliente escolhe de 0 até o número de pessoas e paga junto com o sinal.", "pkKits": "Kits disponíveis (1 a {c})", "pkNeto": "Você recebe por kit (R$ 100 a 200)", "pkSave": "Salvar kits", "pkCli": "O cliente paga {v} por kit (com a comissão da Búzios).", "pkOk": "Kits salvos. O site já mostra.", "pkOnOk": "Lancha de pesca ligada.", "pkOffOk": "Lancha de pesca desligada.", "pkKitsBad": "Kits: de 1 a {c} (a lotação da lancha).", "pkNetoBad": "Valor por kit: de R$ 100 a R$ 200, sem centavos.", "pkSql": "Falta publicar no Supabase o arquivo 2026-12-10_pesca-kits.sql."});
+Object.assign(T.en, {"pkT": "Fishing boat", "pkOn": "Fishing boat (admin only)", "pkOnH": "On: the site shows the fishing badge and customers can pick kits when booking, if the owner fills in below.", "pkOffH": "Off: the site shows no fishing on this boat.", "pkDonoH": "Say how many fishing kits you bring and how much you get per kit. The customer picks from 0 up to the number of people and pays with the deposit.", "pkKits": "Kits available (1 to {c})", "pkNeto": "You get per kit (R$ 100 to 200)", "pkSave": "Save kits", "pkCli": "The customer pays {v} per kit (with the Búzios fee).", "pkOk": "Kits saved. The site already shows them.", "pkOnOk": "Fishing boat on.", "pkOffOk": "Fishing boat off.", "pkKitsBad": "Kits: 1 to {c} (the boat's capacity).", "pkNetoBad": "Price per kit: R$ 100 to R$ 200, no cents.", "pkSql": "The file 2026-12-10_pesca-kits.sql still needs to be published on Supabase."});
+Object.assign(T.es, {"pkT": "Lancha de pesca", "pkOn": "Lancha de pesca (solo el administrador)", "pkOnH": "Encendida: el sitio muestra el sello de pesca y el cliente puede elegir kits al reservar, si el dueño completa abajo.", "pkOffH": "Apagada: el sitio no muestra pesca en esta lancha.", "pkDonoH": "Indica cuántos kits de pesca llevas y cuánto recibes por kit. El cliente elige de 0 hasta el número de personas y paga junto con la seña.", "pkKits": "Kits disponibles (1 a {c})", "pkNeto": "Recibes por kit (R$ 100 a 200)", "pkSave": "Guardar kits", "pkCli": "El cliente paga {v} por kit (con la comisión de Búzios).", "pkOk": "Kits guardados. El sitio ya los muestra.", "pkOnOk": "Lancha de pesca encendida.", "pkOffOk": "Lancha de pesca apagada.", "pkKitsBad": "Kits: de 1 a {c} (la capacidad de la lancha).", "pkNetoBad": "Valor por kit: de R$ 100 a R$ 200, sin centavos.", "pkSql": "Falta publicar en Supabase el archivo 2026-12-10_pesca-kits.sql."});
+/* ===== Lancha de pesca (Rodrigo 2026-12-10) =====
+   Só o administrador liga "Lancha de pesca". Ligada, o dono diz quantos kits tem (1 até a lotação) e quanto recebe por kit (R$ 100 a 200).
+   O cliente paga o neto + a comissão da Búzios, junto com o sinal. Tudo conferido no banco (definir_pesca_lancha / definir_pesca_kits). */
+function pescaHTML(){
+  const b=boatRow(S.cur); if(!b || S.cur==="miss-bardot" || b.dados?.tipo==="escuna" || isRO()) return "";
+  const P=b.dados?.pesca||{}, on=!!P.ligada, cap=capOf(b)||1;
+  if(!S.admin && !on) return "";
+  const cli=S.pescaCfg?.[S.cur];
+  if(S.admin && on && P.neto && !(S.cur in (S.pescaCfg||{}))){ S.pescaCfg={...(S.pescaCfg||{}), [S.cur]:null}; const l=S.cur; pescaCliLoad(l).then(()=>{ if(S.cur===l && S.pescaCfg[l]) mainView(); }); }
+  return `<div class="card"><h2>🎣 ${t("pkT")}</h2>
+    ${S.admin?`<label class="nbon" style="margin:0 0 8px"><input type="checkbox" id="pk-on"${on?" checked":""}> ${t("pkOn")}</label><p class="muted" style="margin:0 0 ${on?10:0}px">${t(on?"pkOnH":"pkOffH")}</p>`:`<p class="muted" style="margin:0 0 10px">${t("pkDonoH")}</p>`}
+    ${on?`<div class="pk-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label class="f" style="margin:0"><span>${t("pkKits",{c:cap})}</span><input class="in" type="number" id="pk-kits" min="1" max="${cap}" step="1" inputmode="numeric" value="${P.kits||""}"></label>
+      <label class="f" style="margin:0"><span>${t("pkNeto")}</span><input class="in" type="number" id="pk-neto" min="100" max="200" step="1" inputmode="numeric" value="${P.neto||""}"></label></div>
+      <button type="button" class="btn" id="pk-save" style="margin-top:10px">${t("pkSave")}</button>
+      ${S.admin && cli?`<p class="muted" style="margin:8px 0 0">${t("pkCli",{v:brl(cli)})}</p>`:""}`:""}</div>`;
+}
+const pescaCliLoad = l => S.admin ? RPC("pesca_site",{}).then(r=>{ const x=(r||[]).find(y=>y.lancha===l); S.pescaCfg={...(S.pescaCfg||{}), [l]:x?.valor?+x.valor:null}; }).catch(()=>{}) : Promise.resolve();
+document.addEventListener("change", async e=>{ const x=e.target; if(x.id!=="pk-on") return; const ligada=x.checked, l=S.cur; x.disabled=true;
+  try{ await RPC("definir_pesca_lancha",{s:l, ligada}); const b=boatRow(l); if(b){ b.dados={...(b.dados||{}), pesca:{...(b.dados?.pesca||{}), ligada}}; } toast(t(ligada?"pkOnOk":"pkOffOk")); mainView(); }
+  catch(err){ x.checked=!ligada; x.disabled=false; toast(/sql|404|function/i.test(err?.message||"")||err?.status===404 ? t("pkSql") : errMsg(err)); } });
+document.addEventListener("click", async e=>{ const x=e.target.closest?.("#pk-save"); if(!x) return; const l=S.cur, b=boatRow(l), cap=capOf(b||{})||1;
+  const kits=+document.getElementById("pk-kits").value, neto=+document.getElementById("pk-neto").value;
+  if(!Number.isInteger(kits) || kits<1 || kits>cap) return toast(t("pkKitsBad",{c:cap}));
+  if(!Number.isInteger(neto) || neto<100 || neto>200) return toast(t("pkNetoBad"));
+  x.disabled=true;
+  try{ await RPC("definir_pesca_kits",{s:l, p_kits:kits, p_neto:neto}); if(b) b.dados={...(b.dados||{}), pesca:{...(b.dados?.pesca||{}), kits, neto}}; await pescaCliLoad(l); toast(t("pkOk")); mainView(); }
+  catch(err){ x.disabled=false; toast(/PESCA_KITS/.test(err?.message||"") ? t("pkKitsBad",{c:cap}) : /PESCA_VALOR/.test(err?.message||"") ? t("pkNetoBad") : errMsg(err)); } });
 /* ===== Jetski (Rodrigo 2026-11-15): adicional do passeio de lancha, com dono próprio ======
    Cartão "Jetski" na aba Embarcação: o dono do jetski (ou o administrador) marca nome, fotos, tempo mínimo, valor por hora (líquido dele),
    a cortesia numa lancha dele e um calendário pequeno para bloquear horários. O cliente vê o líquido + 15% da Búzios (calculado no banco, jetski_valor; não mudou com os 20% das lanchas novas em 23/11). */
@@ -4534,6 +4566,19 @@ const fotoUserHTML = f => `<div class="msg ufoto" style="margin:0 0 10px"><p sty
   <label class="fchk" style="margin-top:8px"><input type="checkbox" id="ufotovis"${f.oculto?"":" checked"}> ${t("fadVis")}</label>
   <label class="fchk" style="margin-top:6px"><input type="checkbox" id="ufotoemp"${f.empresa?" checked":""}> ${t("fadEmp")}${f.empresa?` <small class="muted">· ${t("fadEmpV",{n:+f.vagas||1})}</small>`:""}</label>
   <p class="muted" style="margin:6px 0 0;font-size:13px">${t("fadTaxa")}</p></div>`;
+Object.assign(T.pt, {"pkPed1": "1 kit de pesca · {v}", "pkPed": "{n} kits de pesca · {v}", "pkPed0": "Kits de pesca: nenhum", "pkPedDono": "dono recebe {v}", "pkPedOk": "Kits de pesca do pedido atualizados.", "pkPedPago": "Já tem pagamento neste pedido: os kits não mudam mais.", "pkPedMax": "Mais kits do que a lancha tem ou do que o grupo."});
+Object.assign(T.en, {"pkPed1": "1 fishing kit · {v}", "pkPed": "{n} fishing kits · {v}", "pkPed0": "Fishing kits: none", "pkPedDono": "owner gets {v}", "pkPedOk": "Fishing kits updated.", "pkPedPago": "This booking already has a payment: kits can't change.", "pkPedMax": "More kits than the boat has or than the group."});
+Object.assign(T.es, {"pkPed1": "1 kit de pesca · {v}", "pkPed": "{n} kits de pesca · {v}", "pkPed0": "Kits de pesca: ninguno", "pkPedDono": "el dueño recibe {v}", "pkPedOk": "Kits de pesca actualizados.", "pkPedPago": "Este pedido ya tiene pago: los kits no cambian.", "pkPedMax": "Más kits de los que tiene la lancha o que el grupo."});
+/* kits de pesca no pedido (Rodrigo 2026-12-10): o cliente vê quantos e o valor; o administrador vê também o líquido do dono e pode mudar enquanto não pagou.
+   Sem a coluna ainda (SQL não publicado): segue sem os kits. */
+const pedPesca = L => !L?.length ? Promise.resolve() : db(`pedidos?select=id,pesca_kits,pesca_valor,pesca_neto&id=in.(${L.map(p=>p.id).join(",")})&pesca_kits=gt.0`).then(r=>{ const m=new Map((r||[]).map(x=>[+x.id,x])); L.forEach(p=>{ const x=m.get(+p.id); if(x){ p.pesca_kits=+x.pesca_kits; p.pesca_valor=+x.pesca_valor||0; p.pesca_neto=+x.pesca_neto||0; } }); }, ()=>{});
+const pescaMaxPed = p => { const P=boatRow(p.lancha)?.dados?.pesca; return P?.ligada && +P.kits>0 && +P.neto>0 ? Math.min(+P.kits, +p.pessoas||+P.kits) : 0; };
+const pescaLinha = (p, adm) => { const n=+p.pesca_kits||0, mx=adm && S.admin && p.status==="pendente" && !p.comprovante_em ? pescaMaxPed(p) : 0; if(!n && !mx) return "";
+  return `<span class="tmeta"><i>🎣 ${n ? t(n===1?"pkPed1":"pkPed",{n, v:brl(+p.pesca_valor||0)})+(adm && S.admin && p.pesca_neto ? " · "+t("pkPedDono",{v:brl(p.pesca_neto)}) : "") : t("pkPed0")}</i>${mx?`<select class="in" data-pkped="${p.id}" aria-label="${t("pkT")}" style="width:auto;padding:4px 8px;margin-left:6px">${Array.from({length:Math.max(mx,n)+1},(_,i)=>`<option value="${i}"${i===n?" selected":""}>${i}</option>`).join("")}</select>`:""}</span>`; };
+document.addEventListener("change", async e=>{ const x=e.target.closest?.("[data-pkped]"); if(!x) return; const pid=+x.dataset.pkped, p=(S.reqs||[]).find(q=>q.id===pid), k=+x.value; x.disabled=true;
+  try{ await RPC("pedido_pesca_kits",{pid, p_kits:k}); asFn({acao:"cancelar", pid}).catch(()=>{}); /* cobrança aberta com o valor antigo não vale mais */
+    if(p){ await pedPesca([p]); if(!k){ p.pesca_kits=0; p.pesca_valor=0; p.pesca_neto=0; } } toast(t("pkPedOk")); mainView(); }
+  catch(err){ x.disabled=false; x.value=String(p?.pesca_kits||0); toast(/PESCA_PAGO/.test(err?.message||"") ? t("pkPedPago") : /PESCA_KITS/.test(err?.message||"") ? t("pkPedMax") : errMsg(err)); } });
 /* fotógrafo no pedido (cliente e administrador): nome e valor; contato só depois de confirmado */
 const pedFoto = L => !L?.length ? Promise.resolve() : RPC("meus_fotografos",{p_ids:L.map(p=>p.id)}).then(r=>{ const m=new Map((r||[]).map(x=>[+x.pedido,x])); L.forEach(p=>{ const x=m.get(+p.id); if(x){ p.fotografo=x.fotografo; p.fotografo_valor=+x.valor||0; p.foto_nome=x.nome; p.foto_wa=x.whatsapp; p.fotografo_repasse=x.repasse; } }); }, ()=>{})
   .then(()=>{ const F=L.filter(p=>p.fotografo); if(!S.admin || !F.length) return; return RPC("foto_quem_ver",{p_ids:F.map(p=>p.id)}).then(r=>{ (r||[]).forEach(x=>{ const p=F.find(y=>+y.id===+x.pedido); if(p) p.foto_quem=x.nome; }); }, ()=>{}); }); /* empresa: quem vai (só administrador) */
@@ -5707,7 +5752,7 @@ async function loadReqs(){
     if(S.admin) await db("pagamentos_asaas?select=pedido,repasse,wallet_id&pago_em=not.is.null").then(r=>{ S.asPg=Object.fromEntries(r.map(a=>[a.pedido,a])); }, ()=>{ S.asPg=null; });
     /* parte do dono já enviada pelo saldo ou por fora (revisão 2026-11-16): sem isso o card mandava "repasse por fora" o que já tinha sido pago */
     if(S.admin) await RPC("repasses_feitos",{}).then(r=>{ S.repOk=Object.fromEntries((r||[]).map(x=>[x.pedido,x])); }, ()=>{ S.repOk=null; });
-    await Promise.all([pedHrs(S.reqs), pedAlt(S.reqs), pedPz(S.reqs), pedJet(S.reqs), pedFoto(S.reqs), S.admin ? pedNd(S.reqs) : null]);
+    await Promise.all([pedHrs(S.reqs), pedAlt(S.reqs), pedPz(S.reqs), pedJet(S.reqs), pedFoto(S.reqs), pedPesca(S.reqs), S.admin ? pedNd(S.reqs) : null]);
     if(S.admin) await db("vendedores?select=user_id,pix_tipo,pix_chave,indicado_por,indicacao_pct").catch(e=>e.status===400 ? db("vendedores?select=user_id,pix_tipo,pix_chave") : Promise.reject(e)).then(r=>{ S.vpix=Object.fromEntries(r.map(v=>[v.user_id,v])); }, ()=>{ S.vpix=null; }); /* chave Pix de cada vendedor */
     S.ppPay = Object.fromEntries((await db("pagamentos_pp?select=pedido,moeda,valor,pago_em,pago_valor").catch(()=>[])).map(x=>[x.pedido,x])); /* cobranças do PayPal */
     if(!S.avPr) [S.avPr, S.avNet] = await Promise.all([db("precos?select=*").catch(()=>[]), db("precos_neto?select=lancha,chave,neto").catch(()=>[])]); /* sinal de 50% e neto do dia no pedido */
@@ -7298,7 +7343,7 @@ function mainView(){
     + (S.tab==="lista" && S.myTrips?.length && !isRO() ? sailorHTML() : "") + (S.tab==="lista" && S.isAjud ? ajudHTML() : "") /* o fixo já vê a agenda toda da lancha */
     + (S.tab==="lista" && isRO() ? `<p class="msg ro">${t("roNote")}</p>` : "")
     + (S.err ? `<p class="msg err">${t("loadErr")} <button class="link" id="retry">${t("retry")}</button></p>` : "")
-    + (S.tab==="vendas" ? (v=>asAvisoHTML(true) + recebHTML(true) + v)(vendHTML()) + asContaHTML(true) : S.tab==="planilha" ? `<div id="pvbox">${planilhaHTML()}</div>` : S.tab==="usuarios" ? usuariosHTML() : S.tab==="conversas" ? convsTabHTML() : S.tab==="pedidos" ? pedidosHTML() : S.jetSel && (S.tab==="lista" || S.tab==="lancha") ? jetHTML() : S.tab==="lista" ? listHTML() : S.tab==="lancha" ? foldCard("nosite",siteVisHTML()) + foldCard("rauto",autoResHTML()) + foldCard("info",boatInfoHTML()) + pricesHTML() /* desconto de grupo pequeno também fica dentro de "Valores da lancha", no fim (2026-10-31) */ /* períodos especiais ficam dentro de "Valores da lancha" (2026-10-23) */ /* "Mudanças feitas pelo dono" saiu (2026-10-26: os valores já têm limites) */ + foldCard("own",ownPricesHTML()) + foldCard("ph",photosHTML()) + foldCard("it",itemsHTML()) + foldCard("jcort",jetCortHTML()) /* cortesia de jet ski do mesmo dono (Rodrigo 2026-11-19) */ + foldCard("dono",ownersHTML()) + (S.asConta && S.asDocs?.status==="ok" ? "" : foldCard("as",asContaHTML())) + foldCard("pixd",donoPixHTML()) + foldCard("mar",marHTML()) /* ranking dos marinheiros saiu daqui: virou o 🏆 no topo (Rodrigo 2026-11-19) */ /* jet ski saiu daqui: é escolhido na lista de embarcações, como uma lancha (Rodrigo 2026-11-17) */ + foldCard("mnt",mntHTML()) /* manutenção no fim: uso raro (2026-10-23) */ + (S.asConta && S.asDocs?.status==="ok" ? foldCard("as",asContaHTML()) : "") /* conta aprovada: o selo vai no fim, como rodapé (Rodrigo 2026-11-14) */ : (isRO() ? "" : `<p class="how muted">${t("how")}</p>`) + calendarHTML())
+    + (S.tab==="vendas" ? (v=>asAvisoHTML(true) + recebHTML(true) + v)(vendHTML()) + asContaHTML(true) : S.tab==="planilha" ? `<div id="pvbox">${planilhaHTML()}</div>` : S.tab==="usuarios" ? usuariosHTML() : S.tab==="conversas" ? convsTabHTML() : S.tab==="pedidos" ? pedidosHTML() : S.jetSel && (S.tab==="lista" || S.tab==="lancha") ? jetHTML() : S.tab==="lista" ? listHTML() : S.tab==="lancha" ? foldCard("nosite",siteVisHTML()) + foldCard("rauto",autoResHTML()) + foldCard("info",boatInfoHTML()) + pricesHTML() /* desconto de grupo pequeno também fica dentro de "Valores da lancha", no fim (2026-10-31) */ /* períodos especiais ficam dentro de "Valores da lancha" (2026-10-23) */ /* "Mudanças feitas pelo dono" saiu (2026-10-26: os valores já têm limites) */ + foldCard("own",ownPricesHTML()) + foldCard("ph",photosHTML()) + foldCard("pk",pescaHTML()) + foldCard("it",itemsHTML()) + foldCard("jcort",jetCortHTML()) /* cortesia de jet ski do mesmo dono (Rodrigo 2026-11-19) */ + foldCard("dono",ownersHTML()) + (S.asConta && S.asDocs?.status==="ok" ? "" : foldCard("as",asContaHTML())) + foldCard("pixd",donoPixHTML()) + foldCard("mar",marHTML()) /* ranking dos marinheiros saiu daqui: virou o 🏆 no topo (Rodrigo 2026-11-19) */ /* jet ski saiu daqui: é escolhido na lista de embarcações, como uma lancha (Rodrigo 2026-11-17) */ + foldCard("mnt",mntHTML()) /* manutenção no fim: uso raro (2026-10-23) */ + (S.asConta && S.asDocs?.status==="ok" ? foldCard("as",asContaHTML()) : "") /* conta aprovada: o selo vai no fim, como rodapé (Rodrigo 2026-11-14) */ : (isRO() ? "" : `<p class="how muted">${t("how")}</p>`) + calendarHTML())
     + (S.admin && !S.notes ? `<p class="msg err">${t("needSql")}</p>` : "") + PW_LINK();
   if(S.tab==="lancha") foldCards(app);
   fitTabs();
@@ -8262,7 +8307,7 @@ async function mudaSinal(id, v){
   await db(`pedidos?id=eq.${id}`,{method:"PATCH",body:{sinal_valor:v,atualizado_em:new Date().toISOString()}}); const p=S.reqs.find(p=>p.id===id); if(p){ p.sinal_valor=v; saveRep(p); }
   asFn({acao:"cancelar", pid:id}).catch(()=>{}); /* cobrança com o sinal antigo não vale mais */
   if(p && v>0 && (S.ppPay||{})[p.id] && !(S.ppPay[p.id].pago_em)){
-    const vt=v+(+p.jetski_valor||0)+(+p.fotografo_valor||0); /* sinal da lancha + jetski inteiro (revisão 2026-11-15) + fotógrafo (2026-12-09) */
+    const vt=v+(+p.jetski_valor||0)+(+p.fotografo_valor||0)+(+p.pesca_valor||0); /* sinal da lancha + jetski inteiro (revisão 2026-11-15) + fotógrafo (2026-12-09) */
     try{ if(ppPix(p)) await ppLink(p, vt, "BRL"); else { const c=cobCur(ppCC(p)), R=await fxRates(); await ppLink(p, niceUp(vt*R[c.toLowerCase()]*FX_MARKUP), c); } }catch(e){ toast(t(e.message==="pago" ? "ppLocked" : "cobPpGenErr")); return false; }
   }
   return true;

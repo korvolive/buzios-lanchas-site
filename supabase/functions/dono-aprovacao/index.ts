@@ -225,7 +225,7 @@ async function avisarDonos(cfg: any) {
   // Pedido que o cliente fez sozinho no site, em lancha sem reserva automática (Rodrigo 2026-11-24, Heber/Gratidão): também vai
   // ao dono, 2 minutos depois (o cliente termina o pedido). Antes ficava parado esperando o administrador liberar o sinal.
   const NAUTO = (todas || []).filter(l => !l.reserva_auto).map(l => l.slug);
-  const { data: ped } = NAUTO.length ? await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, criado_em")
+  const { data: ped } = NAUTO.length ? await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, criado_em, pesca_kits, pesca_neto")
     .eq("status", "pendente").is("sinal_liberado_em", null).is("bloqueio_id", null).in("lancha", NAUTO)
     // pedido novo (até 24 h) ou que o cliente mudou de data/horário na página de pagamento nas últimas 24 h
     .gte("data", hoje).or(`criado_em.gte.${new Date(agora - 864e5).toISOString()},atualizado_em.gte.${new Date(agora - 864e5).toISOString()}`)
@@ -298,12 +298,15 @@ async function avisarDonos(cfg: any) {
     if (re || !reg) { if (!String(re?.message || "").includes("duplicate")) console.error("registro", re?.message); continue; }
     let neto = c.neto_garantido;
     if (neto == null) neto = (await db.rpc("preco_neto_tabela", { l: c.lancha, d: c.data, h: c.horario })).data;
+    // kits de pesca (Rodrigo 2026-12-10): o líquido dos kits vai junto no que o dono recebe
+    if (+neto > 0 && +(c as any).pesca_neto > 0) neto = +neto + +(c as any).pesca_neto;
+    const kitTxt = +(c as any).pesca_kits > 0 ? ` (com ${+(c as any).pesca_kits} kit${+(c as any).pesca_kits > 1 ? "s" : ""} de pesca)` : "";
     const nomeL = L.get(c.lancha)!.nome, quando = `${dataLonga(c.data, "pt")}, ${hora(c, "pt")}`;
     // Rodrigo 2026-11-22: o dono sabe até quando a lancha fica segura para o cliente pagar (prazo conta da aprovação)
     const ate = (await db.rpc("_prazo_pre_fim", { criado: new Date().toISOString(), d: c.data }).then(r => r.data, () => null)) as string | null;
     const ateTxt = ate && !isNaN(Date.parse(ate)) ? new Date(ate).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às") : "";
     const p = temApp.has(dono) ? await push([dono], () => ({ title: `Nova pré-reserva: ${nomeL}`,
-      body: `${quando}, ${c.pessoas || "-"} pessoas${+neto > 0 ? `. Você recebe ${brl(neto)}` : ""}.${ateTxt ? ` Aprovando agora, fica segura para o cliente pagar até ${ateTxt}.` : ""} Toque para aprovar.` }),
+      body: `${quando}, ${c.pessoas || "-"} pessoas${+neto > 0 ? `. Você recebe ${brl(neto)}${kitTxt}` : ""}.${ateTxt ? ` Aprovando agora, fica segura para o cliente pagar até ${ateTxt}.` : ""} Toque para aprovar.` }),
       `/aprovar/?t=${reg.token}`, `dono_aprov-${refDe({ consulta_id: c.id, pedido_id: c.pedido_id })}`).catch(e => (console.error("push dono", e), 0)) : 0;
     if (p) np++;
     const ok = wa && await enviar(key, { messaging_product: "whatsapp", recipient_type: "individual", to, type: "template",
@@ -399,7 +402,7 @@ async function linkReservaAuto() {
   const { data: auto } = await db.from("lanchas").select("slug").eq("reserva_auto", true);
   const slugs = (auto || []).map(l => l.slug);
   if (!slugs.length) return 0;
-  const { data: ps, error } = await db.from("pedidos").select("id, sinal_valor, jetski_valor, fotografo_valor")
+  const { data: ps, error } = await db.from("pedidos").select("id, sinal_valor, jetski_valor, fotografo_valor, pesca_valor")
     .eq("status", "pendente").in("lancha", slugs).is("wa_central_em", null).is("comprovante_em", null).gt("sinal_valor", 0)
     // só o pedido que o cliente fez no site: o lançado pelo Lucas/vendedor já tem pré-reserva (bloqueio) e o link sai pelo caminho dele.
     // Pedido do site com vendedor (link/QR do vendedor) também entra desde 09/12: o banco libera sozinho quando o valor confere
@@ -414,7 +417,7 @@ async function linkReservaAuto() {
   for (const p of ps || []) {
     const { data: c } = await db.from("pagamentos_pp").select("pedido").eq("pedido", p.id).maybeSingle();
     const r = c ? await call({ acao: "avisar_wa", pid: p.id })
-      : await call({ acao: "link", pid: p.id, valor: +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0), moeda: "BRL" });
+      : await call({ acao: "link", pid: p.id, valor: +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0), moeda: "BRL" });
     console.log("link reserva automática", p.id, r?.wa ? "wa" : "sem_wa", JSON.stringify(r?.erro || ""));
     if (r?.wa) { n++; continue; }
     // não saiu (sem WhatsApp no cadastro, modelo recusado...): marca para não tentar de novo a cada minuto e avisa a equipe

@@ -1,7 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-10)
 
 ## Corpus Check
-- 395 files · ~647,636 words
+- 396 files · ~652,844 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f9caaefc`
+- Built from commit: `3d587d1c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -716,11 +716,11 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public.creditos` connect `public.creditos` to `public.donos`, `public._convite_pagar`, `public.bloqueios`, `public.anotacoes`, `public.bloqueios`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public._convite_pagar()` connect `public._convite_pagar` to `public.mb_libera_sinal_sozinho`, `public.cupons`, `public.creditos`, `public.donos`, `public.minhas_conversas_v4`, `public.bloqueios`, `public`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `public.origem_reserva()` connect `public.donos` to `public._convite_pagar`, `public.bloqueios`, `public.vendedores`, `public.bloqueios`, `public`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06890756302521009 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**

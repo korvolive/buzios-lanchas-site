@@ -223,6 +223,9 @@ const fuBlk = f => { const W=FL[lg], u=fuCur(); return `<div class="f-uso"><h4>$
   <button type="button" class="f-uo" aria-pressed="${u===true}" data-fuso="1"><span>${W.fuSim}</span>${f?`<b>${brl(f.valor)}</b>`:""}</button>
   <button type="button" class="f-uo" aria-pressed="${u===false}" data-fuso="0"><span>${W.fuNao}</span>${f&&+f.valor_x>0?`<b>${brl(f.valor_x)}</b>`:""}</button></div>`; };
 function fotoRow(){ const F=D.fotografo; return F && +F.valor>0 ? `<li><span>${tf(FL[lg].row,{n:esc(F.nome)})}${typeof D.foto_uso==="boolean"?` · ${FL[lg][D.foto_uso?"fuSimC":"fuNaoC"]}`:""}</span><b>${brl(F.valor)}</b></li>` : ""; }
+/* kits de pesca (Rodrigo 2026-12-10): pagos inteiros junto com o sinal */
+const PKL={pt:["kit de pesca","kits de pesca"], en:["fishing kit","fishing kits"], es:["kit de pesca","kits de pesca"]};
+function pescaRow(){ const K=D.pesca; return K && +K.valor>0 && +K.kits>0 ? `<li><span>🎣 ${+K.kits} ${(PKL[lg]||PKL.pt)[+K.kits===1?0:1]}</span><b>${brl(+K.valor)}</b></li>` : ""; }
 let fMsg="";
 /* contratar/tirar: só com o pedido aberto, nada pago, fora de grupo (o servidor manda a lista só nesse caso) */
 /* antecedência (Rodrigo 2026-12-09): fotógrafo novo só até 5 horas antes do início do passeio */
@@ -417,7 +420,7 @@ function render(){ const su=document.getElementById("asaas-sup"); if(su) su.text
   const chats=!D.chat?`<div class="card"><h2>${L.chats}</h2>${waBtn()}${my}</div>`:my?`<div class="card">${my}</div>`:"";
   box.innerHTML=`<div class="card"><p class="muted" style="margin:0">${esc(L.hi(D.nome))}</p><h1>${L.title}</h1>
     <ul class="rows"><li><span>${D.itens?(GL[lg]||GL.pt).boats:L.boat}</span><b>${esc(D.lancha)}</b></li><li><span>${L.date}</span><b>${esc(d)}</b></li>
-    <li><span>${L.time}</span><b>${esc(hrsTxt(L))}</b></li><li><span>${L.people}</span><b>${esc(D.pessoas)}</b></li>${D.itens?grpRows():jetRows(L)+fotoRow()}</ul>
+    <li><span>${L.time}</span><b>${esc(hrsTxt(L))}</b></li><li><span>${L.people}</span><b>${esc(D.pessoas)}</b></li>${D.itens?grpRows():jetRows(L)+fotoRow()+pescaRow()}</ul>
     ${D.muda && open && !paid && !conf && !gone && state!=="paid" ? mudHTML() : ""}
     <div class="muted">${D.itens?((GL[lg]||GL.pt)[D.itens.some(i=>i.jetski&&+i.jetski.valor>0)?"depJ":"dep"]):D.fotografo?.valor>0?FL[lg][D.jetski?.valor>0?"depJ":"dep"]:D.jetski?.valor>0?JL[lg].dep:L.dep}</div><div class="amt">${esc(D.texto)}</div>${foreign&&brlV?`<div class="muted">${brl(brlV)}</div>`:""}${gone?"":`<p class="muted" style="margin:6px 0 0">${(D.resto_brl>0 ? L.restV.replace("{v}", brl(D.resto_brl)) : D.resto_brl===0 ? L.rest0 : L.rest /* com o valor do restante, em reais (2026-10-25) */).replace("{f}", (FORMA_RESTO[lg]||FORMA_RESTO.pt)[D.cartao_emb?1:0])}</p>`}</div>${fotoCard(open && !paid && !conf && !gone && state!=="paid" && !D.pagando && !D.espera_dono)}${fotoMeu(conf)}${urgCard()}${gone?"":steps}${payArea?`<div class="card">${payArea}</div>`:""}${csHTML(paid||conf||state==="paid")}${chats}`;
   csBind();
