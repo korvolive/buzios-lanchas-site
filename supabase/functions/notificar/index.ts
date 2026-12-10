@@ -1208,9 +1208,11 @@ Deno.serve(async req => {
 
     if (tipo === "ajudante") {
       // ajudante escalado pelo administrador: só o passeio, nada do cliente (Rodrigo 2026-12-06)
-      if (!admin) return json({ erro: "só o administrador" }, 403);
       const { data: b } = await db.from("bloqueios").select("id, lancha, data, horario").eq("id", id).maybeSingle();
       if (!b) return json({ erro: "passeio não encontrado" }, 404);
+      // o marinheiro fixo da lancha também troca o ajudante (Rodrigo 2026-12-10)
+      const fixoAj = !!(await db.from("marinheiros").select("user_id").eq("user_id", uid).eq("lancha", b.lancha).eq("fixo", true).maybeSingle()).data;
+      if (!admin && !fixoAj) return json({ erro: "só o administrador ou o marinheiro fixo" }, 403);
       const { data: an } = await db.from("anotacoes").select("ajudante_id, marinheiro, pessoas, embarque, hora_ini, hora_fim").eq("bloqueio_id", b.id).maybeSingle();
       const aj = an?.ajudante_id;
       if (!aj || aj === uid) return json({ enviados: 0 });
