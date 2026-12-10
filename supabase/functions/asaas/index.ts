@@ -1386,7 +1386,7 @@ Deno.serve(async req => {
       const { data: ja } = await db.from("asaas_clientes").select("user_id").eq("user_id", x.p.cliente).not("cpf", "is", null).maybeSingle();
       const { data: cob } = await db.from("pagamentos_asaas").select("metodo, valor, sinal, pix_payload, pix_img, invoice_url, pago_em, criado_em").eq("pedido", x.p.id);
       return json({ ativo: !!KEY(), sinal: s, ...(s > 0 ? await totais(s) : {}), cpf: !!(ja || cpfOk(dig(cl?.cpf)) || cnpjOk(dig(cl?.cpf))),
-        cob_pix: (cob || []).find((c: any) => c.metodo === "pix" && +c.sinal === s && vale(c, x.p.pagar_ate)) || null, cartao_ok: (x.g.length > 1 ? x.g : [x.p]).every((m: any) => cartaoOk(x.p.data, m.lancha, foraG)), cartao_dias: ((ds: number[]) => ds.includes(-1) ? -1 : Math.max(...ds))((x.g.length > 1 ? x.g : [x.p]).map((m: any) => cartaoDias(m.lancha, foraG))), segura_h: SEGURA_MS / 36e5, pago: !!(x.c.pago_em || (cob || []).some((c: any) => c.pago_em)) });
+        cob_pix: (cob || []).find((c: any) => c.metodo === "pix" && +c.sinal === s && vale(c, x.p.pagar_ate)) || null, cartao_ok: x.g.length <= 1 && cartaoOk(x.p.data, x.p.lancha, foraG), cartao_dias: x.g.length > 1 ? -1 : cartaoDias(x.p.lancha, foraG), grupo_pix: x.g.length > 1, segura_h: SEGURA_MS / 36e5, pago: !!(x.c.pago_em || (cob || []).some((c: any) => c.pago_em)) });
     }
     const b = await req.json().catch(() => ({}));
 
@@ -1705,6 +1705,8 @@ Deno.serve(async req => {
       // grupo: uma cobrança só, com a parte de cada dono separada (cada lancha com o seu sinal, jetski e repasse)
       const membros = x.g.length > 1 ? x.g.filter((m: any) => m.status === "pendente") : [p];
       if (x.g.length > 1 && (membros.length !== x.g.length || membros[0]?.id !== p.id)) return json({ erro: "status" }, 409);
+      // grupo de 2+ lanchas: só Pix (Rodrigo 2026-12-10: um estorno de cartão de várias lanchas, já repassadas aos donos, vira prejuízo do site)
+      if (metodo === "cartao" && x.g.length > 1) return json({ erro: "cartao_prazo", dias: -1, grupo: true }, 409);
       if (metodo === "cartao" && membros.some((m: any) => !cartaoOk(p.data, m.lancha, fora))) return json({ erro: "cartao_prazo", dias: ((ds: number[]) => ds.includes(-1) ? -1 : Math.max(...ds))(membros.map((m: any) => cartaoDias(m.lancha, fora))) }, 409);
       const partes: any[] = [];
       for (const m of membros) {
