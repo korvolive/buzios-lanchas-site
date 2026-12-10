@@ -3157,6 +3157,9 @@
       "supabase_sql_2026_12_10_fotografo_diaria_alta",
       "supabase_sql_2026_12_10_fotografo_diaria_alta_public_fotografo_diaria",
       "supabase_sql_2026_12_10_fotografo_diaria_alta_public_fotografos_site"
+    ],
+    "252": [
+      "supabase_sql_2026_12_10_prazo_curto_2h_antecipado"
     ]
   },
   "cohesion": {
@@ -3411,7 +3414,8 @@
     "248": 0.4,
     "249": 1.0,
     "250": 1.0,
-    "251": 0.6666666666666666
+    "251": 0.6666666666666666,
+    "252": 1.0
   },
   "gods": [
     {
@@ -3526,7 +3530,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.creditos`, `public.dono_aprovacao_ver`, `public.donos`, `public`, `public.bloqueios`, `vendedores`?",
-      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3536,7 +3540,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.jetskis` connect `public.jetskis` to `2026-11-19_jetski-repasse-metades.sql`, `public.lanchas`, `public.jetski_usos`, `2026-11-17_jetski-repasse-cancelado.sql`, `2026-11-17_jetski-preco-por-tempo.sql`, `public.donos`, `public.pagamentos_pp`, `2026-11-15_jetski-lucas.sql`, `public.bloqueios`, `public.clientes`, `2026-11-15_jetski-pedido.sql`?",
-      "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3546,7 +3550,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.creditos` connect `public.creditos` to `public.anotacoes`, `public.bloqueios`, `public.bloqueios`, `public.clientes`?",
-      "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.016) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
