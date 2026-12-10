@@ -1859,7 +1859,7 @@ function faqOf(l){ const F=UI[l].faq||UI.pt.faq, a=pisoSite("4"), c=pisoSite("7"
 const brl = v => v==null ? "—" : v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
 /* moeda do visitante: estrangeiro vê o valor convertido na moeda dele, com 10% a mais
    (. Cotação: edge function "cambio". */
-const FX_MARKUP = 1.12;
+const FX_MARKUP = 1.13; /* câmbio do dia + 13%, igual ao app e às funções paypal-checkout/central-auto (2026-12-10) */
 const CUR_BY_REGION = {US:"USD",CA:"CAD",GB:"GBP",AR:"ARS",CL:"CLP",UY:"UYU",PY:"PYG",CO:"COP",MX:"MXN",PE:"PEN",BO:"BOB",EC:"USD",PA:"USD",SV:"USD",CR:"CRC",DO:"DOP",GT:"GTQ",AU:"AUD",NZ:"NZD",CH:"CHF",JP:"JPY",CN:"CNY",HK:"HKD",IL:"ILS",ZA:"ZAR",SE:"SEK",NO:"NOK",DK:"DKK",PL:"PLN",CZ:"CZK",HU:"HUF",RO:"RON",TR:"TRY",IN:"INR",KR:"KRW",SG:"SGD",AE:"AED",AO:"AOA",MZ:"MZN",CV:"CVE",RU:"RUB",UA:"UAH"};
 const EURO = new Set("AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK".split(" "));
 const TZ_REGION = [[/Sao_Paulo|Bahia|Fortaleza|Recife|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Santarem|Noronha|Eirunepe/,"BR"],[/Argentina|Buenos_Aires/,"AR"],[/Montevideo/,"UY"],[/Santiago/,"CL"],[/Asuncion/,"PY"],[/Bogota/,"CO"],[/Lima/,"PE"],[/La_Paz/,"BO"],[/Mexico|Cancun|Monterrey|Tijuana/,"MX"],[/London/,"GB"],[/Zurich/,"CH"],[/^Europe\/(Paris|Berlin|Madrid|Rome|Lisbon|Amsterdam|Brussels|Vienna|Dublin|Athens|Helsinki)/,"FR"],[/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit)|^Pacific\/Honolulu/,"US"],[/Toronto|Vancouver|Montreal/,"CA"]];

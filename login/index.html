@@ -9145,7 +9145,7 @@ const COB_ES = new Set(["54","56","598","595","57","51","52","591","593","58","3
 /* horário da mensagem: o combinado (entrada e saída) passa por cima do período (2026-10-27) */
 const slotTxt = (lg, h, hi, hf) => hi && hf && /^\d\d:\d\d/.test(hi) && /^\d\d:\d\d/.test(hf) ? `${hmL(lg,hi.slice(0,5))} ${{pt:"às",en:"to",es:"a"}[lg]||"às"} ${hmL(lg,hf.slice(0,5))}` : SLOT_TXT[lg][h]||"";
 const SLOT_TXT = {pt:{manha:"10h às 14h",tarde:"14h às 18h",dia:"10h às 17h",noite:"noite"}, en:{manha:"10 am to 2 pm",tarde:"2 pm to 6 pm",dia:"10 am to 5 pm",noite:"night"}, es:{manha:"10 a 14 h",tarde:"14 a 18 h",dia:"10 a 17 h",noite:"noche"}};
-const FX_MARKUP = 1.12; /* igual ao site: câmbio do dia + 12% (Rodrigo 2026-11-11) */
+const FX_MARKUP = 1.13; /* igual ao site e às funções paypal-checkout/central-auto: câmbio do dia + 13% (2026-12-10) */
 const COB_EUR = new Set(["49","33","39","351","31","32","43","353","30","358","352","356","357","386","421","372","371","370","385"]); /* DDIs da zona do euro (34, Espanha, está no COB_ES) */
 const cobCur = cc => cc==="34" || COB_EUR.has(cc) ? "EUR" : cc==="44" ? "GBP" : "USD"; /* moedas que o PayPal aceita; o resto paga em dólar */
 const COB_SYM = {USD:"US$", EUR:"€", GBP:"£"};

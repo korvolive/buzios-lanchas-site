@@ -179,6 +179,8 @@ async function pixTopo(uid: string) {
   const cc = PAIS_DDI[String(cl?.pais || "")] || (w.match(/^\+(\d{1,3})\s/) || [])[1] || "";
   return DDI_LATAM.has(cc) || [...DDI_LATAM].some(d => cc === "" && dig(w).startsWith(d) && w.startsWith("+"));
 }
+// câmbio do dia + 13%: cobre taxa e conversão do PayPal, quem paga é o cliente (2026-12-10; antes 1.10 aqui e 1.12 no site)
+const FX_MARKUP = 1.13;
 const niceUp = (x: number) => { const step = x < 100 ? 5 : x < 1000 ? 10 : x < 10000 ? 50 : 10 ** (Math.floor(Math.log10(x)) - 1); return Math.ceil(x / step) * step; };
 // deno-lint-ignore no-explicit-any
 async function moedaDoCliente(c: any, p: any, g: any[] = []) {
@@ -194,7 +196,7 @@ async function moedaDoCliente(c: any, p: any, g: any[] = []) {
   const r = +fx?.rates?.[moeda.toLowerCase()];
   const brl = g.length ? totalGrupo(g) : +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0);
   if (!(r > 0) || !(brl > 0)) return;
-  const valor = niceUp(brl * r * 1.10);
+  const valor = niceUp(brl * r * FX_MARKUP);
   const { data: up } = await db.from("pagamentos_pp").update({ moeda, valor, atualizado_em: new Date().toISOString() })
     .eq("pedido", p.id).eq("moeda", "BRL").is("pago_em", null).is("order_id", null).select("pedido").maybeSingle();
   if (!up) return;
@@ -247,7 +249,7 @@ async function ajustarGrupo(c: any, p: any, g: any[]) {
     const fx = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/cambio").then(r => r.json()).catch(() => null);
     const r = +fx?.rates?.[moeda.toLowerCase()];
     if (!(r > 0)) return;
-    valor = niceUp(brl * r * 1.10);
+    valor = niceUp(brl * r * FX_MARKUP);
   }
   if (Math.abs(+c.valor - valor) < 0.005) return;
   const { data: up } = await db.from("pagamentos_pp").update({ valor, atualizado_em: new Date().toISOString() })
@@ -305,7 +307,7 @@ async function fotoDefinir(c: any, p: any, g: any[], f: string | null, uso: bool
     if (moeda !== "BRL") {
       const fx = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/cambio").then(r => r.json()).catch(() => null);
       const rt = +fx?.rates?.[moeda.toLowerCase()];
-      if (rt > 0) valor = niceUp(brl * rt * 1.10);
+      if (rt > 0) valor = niceUp(brl * rt * FX_MARKUP);
       else {
         // revisão 10/12: sem câmbio a cobrança em USD/EUR ficaria com o valor antigo; desfaz a troca e pede para tentar de novo
         const { error: ev } = await db.rpc("fotografo_pedido", { pid: p.id, p_fotografo: antes.f, p_uso: antes.uso });
