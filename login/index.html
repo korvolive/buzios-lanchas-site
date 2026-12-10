@@ -1335,16 +1335,16 @@ const pad = n => String(n).padStart(2,"0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const todayISO = () => iso(new Date());
 /* prazo da pré-reserva sem sinal (2026-10-30): 7 dias ou mais antes do passeio 12 h, 2 a 6 dias 6 h, véspera 2 h, mesmo dia 1 h. Igual ao notificar (vencerPre) e ao vencer_pre_pedidos */
-/* Rodrigo 2026-12-08: a partir de PRAZO6, 2 dias ou mais = 6 h e nunca entre 23h e 9h (lançada 17h-19h vence às 22h; depois das 19h, às 9h) */
+/* Rodrigo 2026-12-08: a partir de PRAZO6, 2 dias ou mais = 6 h e nunca entre 23h e 10h (lançada 17h-19h vence às 22h; depois das 19h, às 10h; Rodrigo 2026-12-10: era 9h, "muito cedo") */
 const PRAZO6=Date.parse("2026-12-08T21:00:00Z");
 const holdHrs = d => { const n=Math.round((Date.parse(d+"T12:00:00Z")-Date.parse(todayISO()+"T12:00:00Z"))/864e5); return n>=7 && Date.now()<PRAZO6 ? 12 : n>=2 ? 6 : n===1 ? (["baixa","media"].includes(seasonKey(d)) ? 3 : 2) : 1; }; /* véspera: 3h na baixa e média, 2h no verão e feriados (Rodrigo 2026-11-11) */
-/* fim do prazo (Rodrigo 2026-11-18, casos Paulo/Joaquin): dias contados da criação; passeio a 2+ dias nunca vence entre 23h e 9h (vai para as 9h), véspera entre 23h e 8h (vai para as 8h; Rodrigo 18/11: mensagens das 7h às 23h). Igual ao _prazo_pre_fim do banco */
+/* fim do prazo (Rodrigo 2026-11-18, casos Paulo/Joaquin): dias contados da criação; passeio a 2+ dias nunca vence entre 23h e 10h (vai para as 10h; era 9h até 10/12), véspera entre 23h e 8h (vai para as 8h; Rodrigo 18/11: mensagens das 7h às 23h). Igual ao _prazo_pre_fim do banco */
 const spH = ms => +new Date(ms).toLocaleString("en-US",{timeZone:"America/Sao_Paulo",hour:"2-digit",hourCycle:"h23"});
 const holdEnd = (criado, d) => { const ini=Date.parse(criado), dl=new Date(ini-3*36e5).toISOString().slice(0,10), n=Math.round((Date.parse(d+"T12:00:00Z")-Date.parse(dl+"T12:00:00Z"))/864e5);
   const novo=ini>=PRAZO6, h=n>=7 && !novo ? 12 : n>=2 ? 6 : n===1 ? (["baixa","media"].includes(seasonKey(d)) ? 3 : 2) : 1, fim=ini+h*36e5; if(n<1) return fim;
   const f22=Date.parse(dl+"T00:00:00Z")+25*36e5; if(n>=2 && novo && fim>=f22+36e5 && f22>=ini+3*36e5) return f22;
-  /* véspera liberada à noite (pedido 77, 2026-11-19): vai para as 8h do dia do passeio; 2+ dias: 9h */
-  const ab=n===1?8:9, hr=spH(fim); if(hr>=ab && hr<23) return fim;
+  /* véspera liberada à noite (pedido 77, 2026-11-19): vai para as 8h do dia do passeio; 2+ dias: 10h (Rodrigo 2026-12-10) */
+  const ab=n===1?8:10, hr=spH(fim); if(hr>=ab && hr<23) return fim;
   /* 7+ dias (Rodrigo 2026-12-08, igual ao _prazo_pre_fim): madrugada vira 22h do mesmo dia da pré-reserva, se sobrarem 4 h */
   if(n>=7 && !novo && ini>=Date.parse("2026-12-08T17:00:00Z") && f22>=ini+4*36e5) return f22;
   const dia=new Date(fim-3*36e5).toISOString().slice(0,10); return Date.parse(dia+"T00:00:00Z")+(ab+3)*36e5+(hr>=23?864e5:0); };
