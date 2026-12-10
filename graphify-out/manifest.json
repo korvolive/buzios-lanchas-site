@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/asaas/index.ts": {
-    "mtime": 1796915950.5689723,
-    "seen": 1796915963.5507503,
-    "ast_hash": "8250e622897eac957da8af7eda4802cf",
+    "mtime": 1796916649.0853193,
+    "seen": 1796916721.0111809,
+    "ast_hash": "a483d95546f0c851bb939319c29d202f",
     "semantic_hash": ""
   },
   "supabase/functions/avaliacao/index.ts": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796915072.62092,
-    "seen": 1796915963.5512948,
-    "ast_hash": "6814be97123c762e4bab20ecf6dd6a6e",
+    "mtime": 1796916467.7860954,
+    "seen": 1796916721.011765,
+    "ast_hash": "6221c294a4ee37b8b8d3bcd22d286c67",
     "semantic_hash": ""
   },
   "login/index.html": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1796913589.2985606,
-    "seen": 1796914175.4714425,
-    "ast_hash": "9c959f883d9a1eebf2095ac407a3c6d9",
+    "mtime": 1796916688.8147306,
+    "seen": 1796916721.0117679,
+    "ast_hash": "467fff8524d21e19dc06da1e13b979a4",
     "semantic_hash": ""
   },
   "privacidade/index.html": {
