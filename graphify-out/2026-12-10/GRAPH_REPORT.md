@@ -1,17 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-10)
 
 ## Corpus Check
-- 394 files · ~647,370 words
+- 395 files · ~647,636 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
 ## Summary
-- 2640 nodes · 4797 edges · 247 communities (125 shown, 122 thin omitted)
+- 2641 nodes · 4797 edges · 248 communities (125 shown, 123 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7f12d54a`
+- Built from commit: `f9caaefc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -203,7 +203,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (247 total, 122 thin omitted)
+## Communities (248 total, 123 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -706,13 +706,13 @@ Cohesion: 0.40
 Nodes (10): foto_equipe_fotografo, public.foto_equipe, public.foto_equipe_meus(), public.foto_equipe_salvar(), public._foto_minha(), public.foto_quem, public.foto_quem_definir(), public.foto_quem_meus() (+2 more)
 
 ## Knowledge Gaps
-- **122 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **123 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.creditos`, `public`, `public.donos`, `vendedores`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public.creditos` connect `public.creditos` to `public.donos`, `public._convite_pagar`, `public.bloqueios`, `public.anotacoes`, `public.bloqueios`?**
