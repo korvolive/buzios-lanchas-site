@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 2618 nodes · 4741 edges · 246 communities (129 shown, 117 thin omitted)
+- 2619 nodes · 4741 edges · 247 communities (129 shown, 118 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `09e26118`
+- Built from commit: `a8cb454d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -167,10 +167,10 @@
 - public.lista_espera_registrar
 - 2026-11-22_zzzzz-horario-real-sem-sobreposicao.sql
 - 2026-11-20_pausar-avaliacao-operador.sql
-- public._teto_cheio
 - a1_preco_base_servidor
-- aviso-preco/index.ts
+- public._teto_cheio
 - trava_cond_aviso
+- aviso-preco/index.ts
 - public.alterar_pedido
 - public._vendedor_por_codigo
 - 2026-11-30_comissao-zero-sem-asaas.sql
@@ -202,7 +202,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (246 total, 117 thin omitted)
+## Communities (247 total, 118 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -716,18 +716,18 @@ Nodes (5): public.cidades, public.cidades_ativas(), public.lista_espera, public.
 Cohesion: 0.29
 Nodes (3): a00_horario_real, public.janela_livre(), public.tg_anotacao_horario_real()
 
-### Community 241 - "aviso-preco/index.ts"
+### Community 243 - "aviso-preco/index.ts"
 Cohesion: 0.40
 Nodes (3): CORS, db, T
 
 ## Knowledge Gaps
-- **117 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **118 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.creditos`, `public.clientes`, `public.donos`, `public.consultas`, `vendedores`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public.jetski_usos` connect `public.jetski_usos` to `2026-11-19_jetski-repasse-metades.sql`, `public.lanchas`, `2026-11-17_jetski-repasse-cancelado.sql`, `public.pagamentos_pp`, `2026-11-15_jetski-lucas.sql`, `public.bloqueios`, `public`, `2026-11-15_jetski-pedido.sql`, `public.jetskis`?**
@@ -735,7 +735,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public.origem_reserva()` connect `public.clientes` to `public.ofertas`, `public.bloqueios`, `public`, `public.bloqueios`, `public.donos`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06890756302521009 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
