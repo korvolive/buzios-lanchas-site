@@ -194,7 +194,7 @@ async function moedaDoCliente(c: any, p: any, g: any[] = []) {
   const moeda = cc === "34" || COB_EUR.has(cc) ? "EUR" : cc === "44" ? "GBP" : "USD";
   const fx = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/cambio").then(r => r.json()).catch(() => null);
   const r = +fx?.rates?.[moeda.toLowerCase()];
-  const brl = g.length ? totalGrupo(g) : +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0);
+  const brl = g.length ? totalGrupo(g) : +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0);
   if (!(r > 0) || !(brl > 0)) return;
   const valor = niceUp(brl * r * FX_MARKUP);
   const { data: up } = await db.from("pagamentos_pp").update({ moeda, valor, atualizado_em: new Date().toISOString() })
@@ -205,7 +205,7 @@ async function moedaDoCliente(c: any, p: any, g: any[] = []) {
   console.log("central em moeda do cliente", p.id, moeda);
 }
 
-const COLS_P = "id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, status, sinal_valor, jetski_valor, jetski_min, jetski_ini, jetski_cortesia, fotografo, fotografo_valor, foto_uso,sinal_liberado_em, comprovante_em, vendedor, bloqueio_id, preco_base, preco_cliente, cupom_valor, politica_aceita_em, politica_versao, prazo_vencido_em, pp_excecao";
+const COLS_P = "id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, status, sinal_valor, jetski_valor, jetski_min, jetski_ini, jetski_cortesia, fotografo, fotografo_valor, foto_uso, pesca_kits, pesca_valor, sinal_liberado_em, comprovante_em, vendedor, bloqueio_id, preco_base, preco_cliente, cupom_valor, politica_aceita_em, politica_versao, prazo_vencido_em, pp_excecao";
 const semSenha = async (uid: string | null) => !!uid && (await db.auth.admin.getUserById(uid)).data?.user?.user_metadata?.sem_senha === true;
 async function carregar(pid: number, k: string) {
   if (!pid || !/^[0-9a-f-]{36}$/i.test(String(k || ""))) return null;
@@ -236,7 +236,7 @@ async function grupo(pid: number): Promise<any[]> {
   if (error) { console.error("pedido_grupo", pid, error.message); throw new Error("grupo"); }
   return data || [];
 }
-const sinalDe = (m: any) => +m.sinal_valor > 0 ? Math.round((+m.sinal_valor + (+m.jetski_valor || 0) + (+m.fotografo_valor || 0)) * 100) / 100 : 0;
+const sinalDe = (m: any) => +m.sinal_valor > 0 ? Math.round((+m.sinal_valor + (+m.jetski_valor || 0) + (+m.fotografo_valor || 0) + (+m.pesca_valor || 0)) * 100) / 100 : 0;
 // grupo: o que o cliente paga agora = soma das lanchas (e jetskis) ainda pendentes
 const totalGrupo = (g: any[]) => Math.round(g.filter((m: any) => m.status === "pendente").reduce((a: number, m: any) => a + sinalDe(m), 0) * 100) / 100;
 // grupo: a central guarda o total do grupo (em reais ou convertido); lancha nova no grupo muda o total
@@ -299,7 +299,7 @@ async function fotoDefinir(c: any, p: any, g: any[], f: string | null, uso: bool
   const { data: r, error } = await db.rpc("fotografo_pedido", { pid: p.id, p_fotografo: f, p_uso: typeof uso === "boolean" ? uso : null });
   if (error) { console.error("fotografo_pedido", p.id, error.message); return json({ erro: "falhou" }, 500); }
   if (!r?.ok) return json({ erro: r?.erro || "falhou" }, 409);
-  const { data: pn } = await db.from("pedidos").select("sinal_valor, jetski_valor, fotografo_valor").eq("id", p.id).maybeSingle();
+  const { data: pn } = await db.from("pedidos").select("sinal_valor, jetski_valor, fotografo_valor, pesca_valor").eq("id", p.id).maybeSingle();
   const brl = sinalDe(pn || {});
   if (brl > 0) {
     let valor = brl;
@@ -598,7 +598,7 @@ Deno.serve(async req => {
         const a = p.bloqueio_id ? (await db.from("anotacoes").select("sinal").eq("bloqueio_id", p.bloqueio_id).maybeSingle()).data : null;
         const forma = pa ? (pa.metodo === "cartao" ? "cartao" : "pix") : c.pago_em && c.moeda !== "BRL" ? "paypal" : "pix";
         recibo = { nome: String((await db.from("clientes").select("nome").eq("user_id", p.cliente).maybeSingle()).data?.nome || "").trim().slice(0, 80), forma,
-          em: pa?.pago_em || c.pago_em || p.comprovante_em || null, valor_brl: pa ? +pa.valor : ((+a?.sinal || +p.sinal_valor) ? (+a?.sinal || +p.sinal_valor) + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) : (c.moeda === "BRL" ? +c.valor : 0)) || null,
+          em: pa?.pago_em || c.pago_em || p.comprovante_em || null, valor_brl: pa ? +pa.valor : ((+a?.sinal || +p.sinal_valor) ? (+a?.sinal || +p.sinal_valor) + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0) : (c.moeda === "BRL" ? +c.valor : 0)) || null,
           valor_txt: forma === "paypal" ? c.pago_valor || fmt(c.moeda, +c.valor) : null };
         // recibo e termo de aceite (Rodrigo 2026-11-22): o registro do aceite vai junto no mesmo recibo
         const { data: ta } = await db.from("aceites_termo").select("versao, aceito_em, ip, nome, cpf").eq("pedido", p.id).order("aceito_em", { ascending: false }).limit(1).maybeSingle();
@@ -629,10 +629,12 @@ Deno.serve(async req => {
       const foto = await fotoInfo(p, c, g, vg).catch(e => (console.error("fotoInfo", e), { fotografo: null, fotografos: null, foto_lotado: false }));
       return json({ ...foto, foto_fora: vg === "fotografo", sem_senha, cartao_emb, muda, espera_dono, pix_topo, preco_novo, recibo, cliente_id: pp ? Deno.env.get("PAYPAL_CLIENT_ID") || "" : "", pp_prazo: !ppPrazo(p) || !!g.length, ambiente: API.includes("sandbox") ? "sandbox" : "live",
         pedido: p.id, lancha, data: p.data, horario: p.horario, hora_ini: p.hora_ini, hora_fim: p.hora_fim, pessoas: g.length ? g.reduce((a: number, m: any) => a + (+m.pessoas || 0), 0) || p.pessoas : p.pessoas, nome, moeda: c.moeda, valor: +c.valor, texto: fmt(c.moeda, +c.valor),
-        sinal_brl: g.length ? (g.reduce((a: number, m: any) => a + sinalDe(m), 0) || null) : +p.sinal_valor > 0 ? +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) : null, resto_brl: resto, itens,
+        sinal_brl: g.length ? (g.reduce((a: number, m: any) => a + sinalDe(m), 0) || null) : +p.sinal_valor > 0 ? +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0) : null, resto_brl: resto, itens,
         // jetski (Rodrigo 2026-11-15): a central mostra a lancha e o jetski em linhas separadas; o sinal da lancha é só da lancha; cort = minutos de cortesia (opcional)
         lancha_sinal: g.length ? null : +p.sinal_valor || null, lancha_total: !g.length && resto !== null && +p.sinal_valor > 0 ? resto + +p.sinal_valor : null,
-        jetski: !g.length && (+p.jetski_valor > 0 || +p.jetski_cortesia > 0) && p.jetski_ini ? { min: +p.jetski_min || 0, cort: +p.jetski_cortesia || 0, ini: String(p.jetski_ini || "").slice(0, 5), valor: +p.jetski_valor || 0 } : null, pago_em: c.pago_em, pago_valor: c.pago_valor, comprovante_em: p.comprovante_em, status: p.status,
+        jetski: !g.length && (+p.jetski_valor > 0 || +p.jetski_cortesia > 0) && p.jetski_ini ? { min: +p.jetski_min || 0, cort: +p.jetski_cortesia || 0, ini: String(p.jetski_ini || "").slice(0, 5), valor: +p.jetski_valor || 0 } : null,
+        // kits de pesca (Rodrigo 2026-12-10): pagos inteiros junto com o sinal; o líquido do dono vai no repasse dele
+        pesca: !g.length && +p.pesca_valor > 0 ? { kits: +p.pesca_kits || 0, valor: +p.pesca_valor } : null, pago_em: c.pago_em, pago_valor: c.pago_valor, comprovante_em: p.comprovante_em, status: p.status,
         confirmada: p.status === "aprovado" && !!p.bloqueio_id, indisponivel: vg === "ocupada" || (p.status === "recusado" && !c.pago_em), pagando: vg === "pagando", jetski_fora: vg === "jetski" /* prazo vencido e o jetski foi para outro (2026-11-15) */, chat: sup, chat_vendedor: vc, vendedor: p.vendedor ? vn || "—" : null, aceite: p.politica_versao === TERMO_VERSAO ? p.politica_aceita_em || null : null });
     }
     const b = await req.json().catch(() => ({}));
@@ -655,7 +657,7 @@ Deno.serve(async req => {
       let valor = Math.round(Number(b.valor) * 100) / 100;
       if (!(valor > 0) || !SYM[moeda]) return json({ erro: "valor" }, 400);
       if (!admL && moeda !== "BRL") return json({ erro: "moeda" }, 400); // robô/operador: só em reais, com o valor do banco
-      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, status, sinal_liberado_em, vendedor, sinal_valor, jetski_valor, fotografo_valor").eq("id", pid).maybeSingle();
+      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, status, sinal_liberado_em, vendedor, sinal_valor, jetski_valor, fotografo_valor, pesca_valor").eq("id", pid).maybeSingle();
       if (!p || p.status !== "pendente" || !p.sinal_liberado_em) return json({ erro: "pedido" }, 400);
       if (!admL && !(+p.sinal_valor > 0)) return json({ erro: "sinal" }, 400);
       // grupo (2026-11-19): só a principal tem link, com o total do grupo; as outras lanchas usam o mesmo link
@@ -667,7 +669,7 @@ Deno.serve(async req => {
         if (!(valor > 0)) return json({ erro: "sinal" }, 400);
       }
       // em reais o valor vem do banco, não da tela: sinal da lancha + jetski inteiro (revisão de segurança 2026-11-15)
-      if (moeda === "BRL" && +p.sinal_valor > 0 && gL.length < 2) valor = Math.round((+p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0)) * 100) / 100; // + fotógrafo (2026-12-09)
+      if (moeda === "BRL" && +p.sinal_valor > 0 && gL.length < 2) valor = Math.round((+p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0)) * 100) / 100; // + fotógrafo (2026-12-09)
       if (p.vendedor && moeda !== "BRL") return json({ erro: "vendedor" }, 400); // com vendedor: só Pix, sem cobrança automática (Rodrigo, 2026-10-22)
       const { data: old } = await db.from("pagamentos_pp").select("token, pago_em, captura").eq("pedido", pid).maybeSingle();
       if (old?.pago_em || old?.captura) return json({ erro: "pago" }, 409); // pago ou em análise no PayPal: o valor não muda mais
