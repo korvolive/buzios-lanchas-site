@@ -4161,7 +4161,8 @@ async function openBoatForm(l){
     const opc=nbPicked("nb-it");
     await Promise.all([!nets.length ? null : db("precos_neto",{method:"POST", body:nets, prefer:"resolution=merge-duplicates,return=minimal"}).then(()=>db("precos",{method:"POST", body:precoCheio(prices), prefer:"resolution=merge-duplicates,return=minimal"})).catch(()=>{}),
       l ? null /* editar não mexe nos itens: eles ficam no card da aba Lancha */ : db("itens",{method:"POST", body:{lancha:slug, opcionais:tipo==="escuna" ? [] : ITEMS.map(i=>i[0]).filter(i=>opc.includes(i)), atualizado_em:new Date().toISOString()}, prefer:"resolution=merge-duplicates,return=minimal"}).catch(()=>{})]);
-    const row={slug, nome, dados, ativa};
+    /* pesca e confirma_dono não estão no formulário: o banco mantém (salvar_lancha), a linha local também (2026-12-10, Seafari perdeu a pesca) */
+    const row={slug, nome, dados: l ? {...dados, ...(b?.dados?.pesca?{pesca:b.dados.pesca}:{}), ...(b?.dados && "confirma_dono" in b.dados && !("confirma_dono" in dados)?{confirma_dono:b.dados.confirma_dono}:{})} : dados, ativa};
     if(l){ Object.assign(boatRow(l), row); Object.assign(S.boats.find(x=>x.slug===l)||{}, row); }
     else{ /* lancha nova nasce oculta e sem reserva automática no banco: a linha local leva os dois, senão os cards "No site" e "Reserva automática" só apareciam depois de recarregar o app (Menino da Ilha, 2026-12-06) */
       Object.assign(row, {oculta:true, reserva_auto:false, cartao_embarque:false});
