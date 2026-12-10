@@ -165,6 +165,19 @@ async function cancelarAbertas(pid: number, menos?: number) {
   }
   return n;
 }
+// revisão 10/12: igual, mas diz se alguma cobrança do pedido já foi paga ou não deu para cancelar (antes de pôr/tirar o fotógrafo,
+// o valor só muda com tudo fechado; senão um Pix pago em cima da hora aprovaria o pedido com o valor antigo)
+async function fecharAbertas(pid: number) {
+  const { data: rs } = await db.from("pagamentos_asaas").select("id, asaas_id").eq("pedido", pid).is("pago_em", null);
+  let pagas = 0, restam = 0, canceladas = 0;
+  for (const r of rs || []) {
+    if (await conferir(r.asaas_id).catch(() => false)) { pagas++; continue; }
+    if (await cancelar(r.asaas_id)) { await db.from("pagamentos_asaas").delete().eq("id", r.id).is("pago_em", null); canceladas++; }
+    else restam++;
+  }
+  if ((await db.from("pagamentos_asaas").select("id").eq("pedido", pid).not("pago_em", "is", null).limit(1)).data?.length) pagas++;
+  return { canceladas, pagas, restam };
+}
 // cancela a cobrança no Asaas; só apaga o registro se o Asaas confirmou (ou ela já não existe), senão um Pix pago em cima da hora se perderia.
 // Cartão parcelado: apaga o parcelamento inteiro (todas as parcelas), não só a primeira.
 const cancelar = async (id: string) => {
@@ -712,7 +725,19 @@ async function conferir(asaasId: string, status = false) {
       await pushAdmins({ title: "Pagamento de grupo: conferir ⚠️", body: `O pedido ${row.pedido} (várias lanchas) foi pago, mas não deu para separar as lanchas. Confira no painel.` }, `grupo-${row.pedido}`).catch(e => console.error(e));
     } else outros = (ms || []).map(Number);
   }
+  // revisão 10/12: o cliente pôs o fotógrafo depois de gerar esta cobrança (Pix pago antes do aviso chegar). O dinheiro cobre a lancha,
+  // não o fotógrafo: a lancha confirma normal, o fotógrafo sai do pedido e o administrador combina com o cliente (nunca sai da parte da Búzios)
+  let fotoFora = "";
+  if (p && !(Array.isArray(row.partes) && row.partes.length > 1)) {
+    const { data: pf } = await db.from("pedidos").select("fotografo, sinal_valor, jetski_valor, fotografo_valor, status").eq("id", p.id).maybeSingle();
+    if (pf?.fotografo && pf.status === "pendente" && +row.sinal + 0.005 < online(pf)) {
+      const { error: ef } = await db.from("pedidos").update({ fotografo: null, atualizado_em: new Date().toISOString() }).eq("id", p.id).eq("status", "pendente");
+      if (ef) console.error("tirar fotografo nao pago", p.id, ef.message);
+      fotoFora = (await db.from("fotografos").select("nome").eq("id", pf.fotografo).maybeSingle()).data?.nome || "o fotógrafo";
+    }
+  }
   const ok = p ? await confirmarSozinho(p.id) : false;
+  if (fotoFora) await pushAdmins({ title: "Fotógrafo saiu do pedido ⚠️", body: `Pedido ${p.id}: o cliente pagou ${brl(+row.valor)}, valor da lancha sem o fotógrafo (pôs ${fotoFora} depois de gerar a cobrança). A lancha foi confirmada e o fotógrafo saiu do pedido. Combine com o cliente se ele ainda quer o fotógrafo.` }, `foto-fora-${p.id}`).catch(e => console.error(e));
   for (const m of outros) await confirmarSozinho(m).catch(e => console.error("confirmar grupo", m, e));
   if (outros.length) { // lancha do grupo cancelada enquanto a cobrança estava aberta: o dinheiro entrou, alguém confere
     const { data: st } = await db.from("pedidos").select("id, status").in("id", outros);
@@ -737,10 +762,14 @@ async function conferir(asaasId: string, status = false) {
 async function conferirFoto(asaasId: string) {
   const { data: u } = await db.from("foto_urgentes").select("id, pedido, valor, status, pago_em, asaas_id").eq("asaas_id", asaasId).maybeSingle();
   if (!u) return false;
-  if (u.status === "pago") return true;
+  if (u.status === "pago" || u.pago_em) return true; // pago_em sem "pago": pagou depois de vencer, já avisado para devolver
   const pg = await asaas(`/payments/${encodeURIComponent(asaasId)}`);
   if (!["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"].includes(pg?.status) || Math.abs(+pg.value - +u.valor) > 0.005 || pg.externalReference !== `FOTO${u.id}`) return false;
   const { data: r, error } = await db.rpc("foto_urgente_pago", { p_id: u.id });
+  if (r?.aviso === "devolver") { // revisão 10/12: pagou depois de vencer (vaga já solta): não entra na reserva; devolver
+    await pushAdmins({ title: "Fotógrafo de última hora: devolver Pix ⚠️", body: `O cliente do pedido ${u.pedido} pagou o fotógrafo (${brl(+u.valor)}) depois do prazo, quando a vaga já tinha sido solta. Ele NÃO entrou na reserva. Devolva o Pix ou combine com o cliente e o fotógrafo.` }, `foto-urg-dev-${u.id}`).catch(e => console.error(e));
+    return true;
+  }
   if (error || r?.aviso === "conferir" || r?.aviso === "ja_tinha") {
     console.error("foto_urgente_pago", u.id, error?.message || JSON.stringify(r));
     await pushAdmins({ title: "Fotógrafo de última hora: conferir ⚠️", body: `O cliente do pedido ${u.pedido} pagou o fotógrafo (${brl(+u.valor)}), mas ele não entrou sozinho na reserva. Confira no painel.` }, `foto-urg-${u.id}`).catch(e => console.error(e));
@@ -1201,7 +1230,7 @@ async function enviarSaldos() {
   }
   // 2b. fotógrafo (Rodrigo 2026-12-09): a diária vai para o fotógrafo depois que o passeio termina, como a comissão do vendedor.
   // Só se o passeio aconteceu e com o dinheiro deste pedido já caído cobrindo a parte do dono + o fotógrafo (nunca adianta com outra venda).
-  const { data: fs } = await db.from("pedidos").select("id, lancha, data, horario, bloqueio_id, motivo, fotografo, fotografo_neto, fotografo_valor, repasse_dono")
+  const { data: fs } = await db.from("pedidos").select("id, lancha, data, horario, bloqueio_id, motivo, fotografo, fotografo_neto, fotografo_valor, repasse_dono, sinal_valor, jetski_valor")
     .eq("status", "aprovado").not("fotografo", "is", null).gt("fotografo_neto", 0).is("fotografo_repasse", null).order("data").limit(50);
   for (const p of fs || []) {
     if (p.motivo === "credito" || !p.bloqueio_id) continue; // virou crédito ou o passeio saiu da agenda: o administrador acerta
@@ -1213,6 +1242,9 @@ async function enviarSaldos() {
     if (v > saldo) continue;
     const rows = doPedido(p.id);
     if (!rows.length) continue; // pago por fora do Asaas (PayPal/Pix manual): o administrador acerta
+    // revisão 10/12: o que o cliente pagou tem de incluir o fotógrafo (sinal com ele, ou o Pix do fotógrafo de última hora); senão sairia da parte da Búzios
+    const cobreFoto = rows.some((r: any) => r.foto ? +r.valor + 0.005 >= +p.fotografo_valor : +r.sinal + 0.005 >= online(p));
+    if (!cobreFoto) { console.error("saldo fotografo: pagamento do pedido não inclui o fotógrafo", p.id); continue; }
     await refrescar(rows);
     const cx = caixaPedido(rows);
     const split = rows.filter((r: any) => r.wallet_id && +r.repasse > 0).reduce((a: number, r: any) => a + +r.repasse, 0);
@@ -1789,6 +1821,7 @@ Deno.serve(async req => {
       const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
       const eu = !!srk && tok === srk ? null : await quem(req);
       if (!(!!srk && tok === srk) && !(eu && (await db.from("admins").select("user_id").eq("user_id", eu.id).maybeSingle()).data)) return json({ erro: "admin" }, 403);
+      if (b.fechar === true && Number(b.pid) > 0) return json(await fecharAbertas(Number(b.pid)));
       let n = 0;
       for (const pid of (Array.isArray(b.pids) ? b.pids : [b.pid]).map(Number).filter(Boolean).slice(0, 50)) n += await cancelarAbertas(pid);
       return json({ canceladas: n });
