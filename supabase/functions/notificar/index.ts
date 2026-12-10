@@ -161,9 +161,9 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     es: () => ({ title: "Ahora eres fotógrafo de Búzios Lanchas", body: "Completa tu perfil en la app: foto de tu rostro, tarifa, paquete y 2 ejemplos de tu trabajo. Sin eso tu perfil no aparece en el sitio." }),
   },
   ajudante: {
-    pt: p => ({ title: "Você vai ajudar no passeio", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.pt[p.horario] || p.horario}. Toque para ver o passeio.` }),
-    en: p => ({ title: "You will crew a trip", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.en[p.horario] || p.horario}. Tap to see the trip.` }),
-    es: p => ({ title: "Vas a ayudar en el paseo", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.es[p.horario] || p.horario}. Toca para ver el paseo.` }),
+    pt: p => ({ title: "Você foi escalado como ajudante", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.pt[p.horario] || p.horario}. Toque para ver o passeio.` }),
+    en: p => ({ title: "You were assigned as deckhand", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.en[p.horario] || p.horario}. Tap to see the trip.` }),
+    es: p => ({ title: "Te asignaron como ayudante", body: `${p.lancha} · ${dataBR(p.data)} · ${SLOT.es[p.horario] || p.horario}. Toca para ver el paseo.` }),
   },
   fotos: {
     pt: p => ({ title: "Fotos novas para aprovar", body: `${p.lancha}: ${p.n} foto${p.n > 1 ? "s" : ""} esperando a sua aprovação. Toque para ver.` }),
@@ -612,7 +612,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   op_comprovante: { pt: p => `Comprovante do Lucas para conferir: ${p.lancha}${dd(p)}`, en: p => `Receipt from Lucas to check: ${p.lancha}${dd(p)}`, es: p => `Comprobante de Lucas para revisar: ${p.lancha}${dd(p)}` },
   op_alteracao: { pt: p => `Alteração do Lucas para aprovar: ${p.lancha}${dd(p)}`, en: p => `Change from Lucas to approve: ${p.lancha}${dd(p)}`, es: p => `Cambio de Lucas para aprobar: ${p.lancha}${dd(p)}` },
   mar: { pt: p => `Você vai pilotar: ${p.lancha}${dd(p)}`, en: p => `You will skipper: ${p.lancha}${dd(p)}`, es: p => `Vas a pilotar: ${p.lancha}${dd(p)}` },
-  ajud: { pt: p => `Você vai ajudar: ${p.lancha}${dd(p)}`, en: p => `You will crew: ${p.lancha}${dd(p)}`, es: p => `Vas a ayudar: ${p.lancha}${dd(p)}` },
+  ajud: { pt: p => `Escalado como ajudante: ${p.lancha}${dd(p)}`, en: p => `Assigned as deckhand: ${p.lancha}${dd(p)}`, es: p => `Asignado como ayudante: ${p.lancha}${dd(p)}` },
   mar_lista: { pt: p => `Sua agenda de passeios (${p.itens.length})`, en: p => `Your tour schedule (${p.itens.length})`, es: p => `Tu agenda de paseos (${p.itens.length})` },
   foto_conf: { pt: p => `Passeio confirmado como fotógrafo: ${p.lancha}${dd(p)}`, en: p => `Tour confirmed as photographer: ${p.lancha}${dd(p)}`, es: p => `Paseo confirmado como fotógrafo: ${p.lancha}${dd(p)}` },
   foto_alt: { pt: p => `Passeio mudou: ${p.lancha}${dd(p)}`, en: p => `Tour changed: ${p.lancha}${dd(p)}`, es: p => `El paseo cambió: ${p.lancha}${dd(p)}` },
