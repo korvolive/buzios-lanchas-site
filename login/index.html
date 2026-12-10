@@ -4661,7 +4661,9 @@ async function fitJpeg(file, maxW, maxH, q){
   c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext("2d").drawImage(src,0,0,c.width,c.height);
   return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",q));
 }
-async function phUpload(files){
+/* envio de fotos em andamento: a versão nova do app não recarrega no meio (Rodrigo 2026-12-10: 4 fotos da Seafari subiram, mas o app recarregou antes de salvar a lista) */
+async function phUpload(files){ window.appTrab=(window.appTrab||0)+1; try{ return await phUpload1(files); } finally{ window.appTrab--; } }
+async function phUpload1(files){
   const l=S.cur, room=PH_MAX-(S.photos||[]).length-(S.pend||[]).length;
   if(room<=0) return toast(t("phMax",{max:PH_MAX}));
   if(files.length>room){ alert(t("phMaxSome",{n:room, max:PH_MAX})); files=files.slice(0,room); }
@@ -5306,7 +5308,7 @@ let appTam=0; fetch("/login/?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()
 /* versão nova só recarrega sozinha com a pessoa parada (Rodrigo 2026-11-14: não perder nada do que alguém está fazendo).
    Qualquer campo mexido em qualquer lugar, campo em foco, passeio, chat, planilha, janela ou cadastro aberto: só mostra "Atualizar" no topo. */
 const appVisivel = el => !el.hidden && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
-const appOcupado = () => busyTyping() || !!document.querySelector("#sheet.on,#plan,#pxx,#rcprint,#asjan")
+const appOcupado = () => (window.appTrab||0) > 0 || busyTyping() || !!document.querySelector("#sheet.on,#plan,#pxx,#rcprint,#asjan")
   || [...document.querySelectorAll("[role=dialog]:not(#sheet)")].some(appVisivel)
   || (typeof chatCid!=="undefined" && !!chatCid) || (typeof sheetDay!=="undefined" && !!sheetDay) || (typeof tripRow!=="undefined" && !!tripRow)
   || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")
