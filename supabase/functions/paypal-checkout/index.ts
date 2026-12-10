@@ -368,6 +368,8 @@ async function d360Key() {
   return String(data?.valor || "");
 }
 const D360_MODELO_V2 = Deno.env.get("D360_MODELO_PAGAMENTO_V2") ?? "pagamento_sinal_v2";
+// 2026-12-10: reservas com as mesmas 7 variáveis (Utilidade), usadas só se a Meta reprovar ou pausar a v2
+const D360_MODELO_V2_RESERVAS = ["pagamento_sinal_v3", "pagamento_sinal_v4"];
 const URG: Record<string, Record<number, string> & { pouco: string }> = {
   pt: { 40: "por 40 minutos", 60: "por 1 hora", 120: "por 2 horas", pouco: "por pouco tempo" },
   en: { 40: "for 40 minutes", 60: "for 1 hour", 120: "for 2 hours", pouco: "for a short time only" },
@@ -423,19 +425,23 @@ async function waPagamento(p:{ id: number; cliente: string; data: string; horari
   let r360: Response | null | undefined = null;
   // 2026-11-26 (Rodrigo): modelo novo "reservada para você por pouco tempo" com a forma de pagamento certa; no relançamento com
   // prazo curto diz o tempo (40 minutos / 1 hora / 2 horas). Enquanto a Meta não aprovar, a 360dialog recusa e segue o caminho antigo.
-  if (KEY360 && D360_MODELO_V2) {
+  const MODELOS_V2 = D360_MODELO_V2 ? [D360_MODELO_V2, ...D360_MODELO_V2_RESERVAS.filter(n => n !== D360_MODELO_V2)] : [];
+  if (KEY360 && MODELOS_V2.length) {
     const v2 = await paramsV2(p, l, cc, lancha, valor, link).catch(e => (console.error("v2", e), null));
-    if (v2) {
+    if (v2) for (const nome of MODELOS_V2) {
       r360 = await fetch("https://waba-v2.360dialog.io/messages", {
         method: "POST", headers: { "D360-API-KEY": KEY360, "content-type": "application/json" },
         body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "template",
-          template: { name: D360_MODELO_V2, language: { code: WA_LANG[l] }, components: [
+          template: { name: nome, language: { code: WA_LANG[l] }, components: [
             { type: "body", parameters: v2.map(text => ({ type: "text", text })) },
           ] } }),
-      }).catch(e => { console.error("wa pagamento: v2 sem resposta", e); return undefined; });
+      }).catch(e => { console.error("wa pagamento:", nome, "sem resposta", e); return undefined; });
       // sem resposta (rede): a mensagem pode ter saído, então não manda outro modelo (evita mensagem dupla); fica no cartão "WhatsApp pendente"
       if (r360 === undefined) return false;
-      if (r360 && !r360.ok) { console.log("wa pagamento: modelo", D360_MODELO_V2, "recusado", r360.status, (await r360.text()).slice(0, 200)); r360 = null; }
+      if (r360.ok) break;
+      // 5xx: a 360dialog pode ter entregue; não tenta outro modelo para não mandar duas vezes
+      if (r360.status >= 500) { console.error("wa pagamento: modelo", nome, "erro", r360.status, (await r360.text()).slice(0, 200)); return false; }
+      console.log("wa pagamento: modelo", nome, "recusado", r360.status, (await r360.text()).slice(0, 200)); r360 = null;
     }
   }
   if (!r360 && KEY360 && D360_MODELO_CONTA && D360_MODELO_CONTA !== D360_MODELO) {
