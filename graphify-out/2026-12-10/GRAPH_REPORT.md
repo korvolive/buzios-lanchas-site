@@ -1,9 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-10)
 
 ## Corpus Check
-- 389 files · ~641,928 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
+- cluster-only mode — file stats not available
 
 ## Summary
 - 2618 nodes · 4740 edges · 241 communities (126 shown, 115 thin omitted)
@@ -710,16 +708,16 @@ Nodes (5): public.cidades, public.cidades_ativas(), public.lista_espera, public.
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.creditos` connect `public.creditos` to `public.bloqueios`, `public._pre_reserva_volta`, `public.bloqueios`, `public.clientes`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.donos`, `public.bloqueios`, `public.consultas`, `vendedores`?**
   _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.donos`, `public.bloqueios`, `public.consultas`, `vendedores`?**
+- **Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `public`, `public.minhas_conversas_v4`, `public.donos`, `public.mb_libera_sinal_sozinho`, `public.pagamentos_pp`, `public`, `public.bloqueios`?**
   _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `public`, `public.minhas_conversas_v4`, `public.donos`, `public.mb_libera_sinal_sozinho`, `public.pagamentos_pp`, `public`, `public.bloqueios`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `public.creditos` connect `public.creditos` to `public.bloqueios`, `public._pre_reserva_volta`, `public.bloqueios`, `public.clientes`?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06890756302521009 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
