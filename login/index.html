@@ -263,6 +263,7 @@ input:focus,select.in:focus{outline:none;border-color:var(--sea)}
 .opt em{font-style:normal;font-size:13px;font-weight:700;color:var(--muted)}
 .opt[aria-checked=true]{border-color:var(--sea-deep);background:var(--full);color:var(--full-ink)}
 .opt[aria-checked=true] span,.opt[aria-checked=true] em{color:inherit;opacity:.85}
+.opt[aria-checked=true] em.pre{color:var(--cpre-ink);opacity:1} /* selo "Aguardando sinal" legível no horário marcado (fundo escuro), Rodrigo 2026-12-10 */
 .opt[aria-checked=true] .box{border-color:currentColor;background:currentColor}
 .opt[aria-checked=true] .box::after{content:"✓";color:var(--full)}
 .opt:disabled{opacity:.55}
