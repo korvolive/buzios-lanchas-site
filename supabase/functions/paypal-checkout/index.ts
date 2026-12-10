@@ -285,6 +285,15 @@ async function fotoInfo(p: any, c: any, g: any[], vg: string) {
 async function fotoDefinir(c: any, p: any, g: any[], f: string | null, uso: boolean | null = null): Promise<Response> {
   if (g.length) return json({ erro: "grupo" }, 409);
   if (f !== null && !/^[0-9a-f-]{36}$/i.test(f)) return json({ erro: "fotografo" }, 400);
+  const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const asaasCancelar = (fechar: boolean) => fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/asaas", { method: "POST", headers: { authorization: "Bearer " + srk, apikey: srk, "content-type": "application/json" }, body: JSON.stringify({ acao: "cancelar", pid: p.id, fechar }) });
+  // revisão 10/12: antes de mudar o valor, fecha AGORA as cobranças abertas do Asaas. Se uma já foi paga (Pix pago e o aviso ainda não chegou)
+  // ou não deu para cancelar, recusa: senão o pagamento antigo aprovaria o pedido com o fotógrafo sem ter sido pago.
+  const fx0 = await asaasCancelar(true).then(async q => q.ok ? await q.json() : (console.error("asaas fechar", q.status, (await q.text()).slice(0, 300)), null)).catch(e => (console.error("asaas fechar", e), null));
+  if (!fx0) return json({ erro: "falhou" }, 409);
+  if (+fx0.pagas > 0) return json({ erro: "pago" }, 409);
+  if (+fx0.restam > 0) return json({ erro: "falhou" }, 409);
+  const antes = { f: p.fotografo || null, uso: typeof p.foto_uso === "boolean" ? p.foto_uso : null };
   const { data: r, error } = await db.rpc("fotografo_pedido", { pid: p.id, p_fotografo: f, p_uso: typeof uso === "boolean" ? uso : null });
   if (error) { console.error("fotografo_pedido", p.id, error.message); return json({ erro: "falhou" }, 500); }
   if (!r?.ok) return json({ erro: r?.erro || "falhou" }, 409);
@@ -297,7 +306,12 @@ async function fotoDefinir(c: any, p: any, g: any[], f: string | null, uso: bool
       const fx = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/cambio").then(r => r.json()).catch(() => null);
       const rt = +fx?.rates?.[moeda.toLowerCase()];
       if (rt > 0) valor = niceUp(brl * rt * 1.10);
-      else valor = 0;
+      else {
+        // revisão 10/12: sem câmbio a cobrança em USD/EUR ficaria com o valor antigo; desfaz a troca e pede para tentar de novo
+        const { error: ev } = await db.rpc("fotografo_pedido", { pid: p.id, p_fotografo: antes.f, p_uso: antes.uso });
+        if (ev) console.error("fotografo_pedido desfazer", p.id, ev.message);
+        return json({ erro: "cambio" }, 503);
+      }
     }
     if (valor > 0 && Math.abs(+c.valor - valor) >= 0.005) {
       const { data: up } = await db.from("pagamentos_pp").update({ valor, atualizado_em: new Date().toISOString() })
@@ -305,9 +319,8 @@ async function fotoDefinir(c: any, p: any, g: any[], f: string | null, uso: bool
       if (up) await db.from("pedidos").update({ paypal_valor: fmt(moeda, valor) }).eq("id", p.id);
     }
   }
-  // cobrança do Asaas já gerada com o valor antigo: cancela (a próxima sai com o valor novo)
-  const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/asaas", { method: "POST", headers: { authorization: "Bearer " + srk, apikey: srk, "content-type": "application/json" }, body: JSON.stringify({ acao: "cancelar", pid: p.id }) })
+  // cobrança do Asaas gerada nesse meio tempo com o valor antigo: cancela (a próxima sai com o valor novo)
+  await asaasCancelar(false)
     .then(async q => { if (!q.ok) console.error("asaas cancelar", q.status, (await q.text()).slice(0, 300)); }).catch(e => console.error("asaas cancelar", e));
   return json({ ok: true, valor: r.valor ?? null });
 }

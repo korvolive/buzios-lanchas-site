@@ -2237,8 +2237,8 @@ const fotoTags = f => { const o=[], q=+f.qtd_fotos||0, v=+f.qtd_videos||0, H={"2
 /* uso das fotos (Rodrigo 2026-12-09): pode usar nas redes = preço normal; só para mim = exclusivo (valor_x). Nada vem marcado */
 const fotoPreco = f => pick.fotoUso===false && +f.valor_x>0 ? +f.valor_x : +f.valor;
 const fuHTML = f => `<div class="foto-uso" role="radiogroup" aria-label="${t("fuT")}"><p class="jet-q">${t("fuT")}</p>
-  <button type="button" class="foto-uo" role="radio" aria-checked="${pick.fotoUso===true}" data-fuso="1"><span>${t("fuSim")}</span>${f?`<b>${brl(+f.valor)}</b>`:""}</button>
-  <button type="button" class="foto-uo" role="radio" aria-checked="${pick.fotoUso===false}" data-fuso="0"><span>${t("fuNao")}</span>${f&&+f.valor_x>0?`<b>${brl(+f.valor_x)}</b>`:""}</button>
+  <button type="button" class="foto-uo" role="radio" aria-checked="${pick.fotoUso===true}" data-fuso="1"><span>${t("fuSim")}</span>${f?`<b>${money(+f.valor)}</b>`:""}</button>
+  <button type="button" class="foto-uo" role="radio" aria-checked="${pick.fotoUso===false}" data-fuso="0"><span>${t("fuNao")}</span>${f&&+f.valor_x>0?`<b>${money(+f.valor_x)}</b>`:""}</button>
   <p class="foto-ue" hidden>${t("fuReq")}</p></div>`;
 const fuBind = (dl, redraw) => dl.querySelectorAll("[data-fuso]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); pick.fotoUso=x.dataset.fuso==="1"; redraw(); });
 const fuFalta = dl => { if(typeof pick.fotoUso==="boolean") return false; const e=dl.querySelector(".foto-ue"); if(e){ e.hidden=false; e.scrollIntoView({block:"center",behavior:"smooth"}); } return true; };
@@ -2255,7 +2255,7 @@ async function fotoRender(b){
   const card=f=>{ const on=pick.foto===f.id, inc=fotoInc(f);
     return `<div class="foto-c${on?" on":""}${lot?" off":""}" role="radio" aria-checked="${on}" tabindex="${lot?-1:0}" data-fsel="${esc(f.id)}">
       ${f.foto?`<img class="foto-av" src="${esc(f.foto)}" alt="${esc(f.nome)}" loading="lazy">`:`<span class="foto-av foto-av0" aria-hidden="true">📷</span>`}
-      <span class="foto-cb"><span class="foto-l1"><strong>${esc(f.nome)}</strong><span class="foto-pr">${brl(+f.valor)}</span></span>
+      <span class="foto-cb"><span class="foto-l1"><strong>${esc(f.nome)}</strong><span class="foto-pr">${money(+f.valor)}</span></span>
         ${(tg=>tg.length?`<span class="foto-tg">${tg.map(x=>`<span>${x}</span>`).join("")}</span>`:"")(fotoTags(f))}
         <span class="foto-l3">${(f.fotos||[]).length?`<span class="foto-mini">${f.fotos.slice(0,3).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join("")}${(f.videos||[]).length?`<i>▶ ${(f.videos||[]).length}</i>`:""}</span>`:""}<button type="button" class="jet-info" data-finfo="${esc(f.id)}">${t("fotoVer")}</button></span></span></div>`; };
   const s=fotoSel(), min=Math.min(...livres.map(x=>+x.valor||0));
@@ -2263,7 +2263,7 @@ async function fotoRender(b){
   /* Rodrigo 2026-12-09: ocupa pouco espaço; uma linha desmarcada, e a janela abre ao tocar */
   box.innerHTML=`<button type="button" class="foto-row${s?" on":""}${lot?" off":""}" role="checkbox" aria-checked="${!!s}"${lot?" disabled":""} data-flista>
       <span class="foto-ck" aria-hidden="true">${s?"✓":""}</span><span class="foto-rt">${s?`${t("fotoEsc",{n:esc(s.nome)})}<small>${pick.fotoUrg?t("fotoUrgC")+" · ":""}${t(pick.fotoUso===false?"fuNaoC":"fuSimC")}</small>`:pick.fotoUrg?`${t("fotoUrgAdd")}<small>${t("fotoUrgC")}</small>`:`${t("fotoAdd")}<small>${t("fotoIsca")}</small>`}</span>
-      <span class="foto-rv">${s?brl(fotoPreco(s))+(pick.fotoUrg?`<small style="display:block;font-weight:500;font-size:11px">${t("fotoUrgDepois")}</small>`:""):`<span class="foto-vo">${t("fotoVerOp")} ›</span>`}</span></button>
+      <span class="foto-rv">${s?money(fotoPreco(s))+(pick.fotoUrg?`<small style="display:block;font-weight:500;font-size:11px">${t("fotoUrgDepois")}</small>`:""):`<span class="foto-vo">${t("fotoVerOp")} ›</span>`}</span></button>
     ${s?`<button type="button" class="foto-x" data-ftira>${t("fotoTirarX")}</button>`:""}${lot?`<p class="foto-nt">${t("fotoLot",{n:cap-1})}</p>`:""}`;
   box.hidden=false;
   box.querySelector("[data-flista]").onclick=()=>{ if(!lot) fotoLista(b, livres, cap); };
@@ -2286,7 +2286,7 @@ function fotoLista(b, livres, cap){
   const card=f=>{ const on=pick.foto===f.id;
     return `<div class="foto-c${on?" on":""}" role="radio" aria-checked="${on}" tabindex="0" data-fsel="${esc(f.id)}">
       ${f.foto?`<img class="foto-av" src="${esc(f.foto)}" alt="${esc(f.nome)}" loading="lazy">`:`<span class="foto-av foto-av0" aria-hidden="true">📷</span>`}
-      <span class="foto-cb"><span class="foto-l1"><strong>${esc(f.nome)}</strong><span class="foto-pr">${brl(fotoPreco(f))}</span></span>
+      <span class="foto-cb"><span class="foto-l1"><strong>${esc(f.nome)}</strong><span class="foto-pr">${money(fotoPreco(f))}</span></span>
         ${(tg=>tg.length?`<span class="foto-tg">${tg.map(x=>`<span>${x}</span>`).join("")}</span>`:"")(fotoTags(f))}
         <span class="foto-l3">${(f.fotos||[]).length?`<span class="foto-mini">${f.fotos.slice(0,3).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join("")}${(f.videos||[]).length?`<i>▶ ${(f.videos||[]).length}</i>`:""}</span>`:""}<button type="button" class="jet-info" data-finfo="${esc(f.id)}">${t("fotoVer")}</button></span></span></div>`; };
   const dl=document.createElement("dialog"); dl.id="jet-dlg"; dl.className="stop-dlg jet-dlg jet-inf foto-dlg foto-lst";
