@@ -1962,7 +1962,7 @@ const vDsc = v => !!v?.parceiro && parcOn(v); /* "dá desconto pelo QR Code" lig
 const parc1 = v => !!v?.parceiro && v===VEND && !PARC_JA && parcOn(v);
 const parcDe = (base, b=null) => parc1(VEND) && base && !ownBoat(VEND,b) ? Math.round(base*(1+vPct(VEND)/100)/10)*10 : 0;
 const parcBox = (base, c, b) => { const de=parcDe(base,b); return de>c ? `<p class="parc">🎁 ${t("parcDesc",{n:esc(VEND.empresa||VEND.nome), v:money(de-c)})}</p>` : ""; };
-const parcRisco = (base, c, b) => { const de=parcDe(base,b); return de>c ? `<s class="parc-de">${money(de)}</s> ` : ""; };
+const parcRisco = (base, c, b, k=0) => { const de=parcDe(base,b); return de>c ? `<s class="parc-de">${money(de+k)}</s> ` : ""; }; /* k = kits de pesca, somados ao riscado como no total (revisão 11/12) */
 const minCli = b => { const all=Object.entries(b.prices||{}).filter(([,v])=>v!=null).map(([k,v0])=>{ const r=bzMapa(b,k), v=r>0?Math.max(v0-r,0):v0; return ME&&!VEND?v:cliPrice(v,k,VEND,b); }); return all.length?Math.min(...all):null; };
 /* comissão da Búzios reduzida por vendedor (Rodrigo, 2026-11-10): o banco diz quanto sai da tabela nas vendas deste vendedor. RPC ausente ou com erro = nada muda (100%).
    Sem data: mapa por temporada (bz_vendedor). Com data e horário: valor exato (bz_reducao, guardado por lancha+data+horário). Não vale para parceiro, Miss Bardot nem lancha do próprio vendedor */
@@ -2348,11 +2348,12 @@ Object.assign(UI.es, {"pescaTL1": "+ 1 kit de pesca", "pescaTL": "+ {n} kits de 
 const pescaMax = b => { const c=pescaCfg(b); if(!c || !temMatPesca(b)) return 0; return Math.max(0, Math.min(c.kits, +pick.people||+b.capacity||0)); };
 function pescaKitsRender(b){
   const box=document.getElementById("pesca-kbox"); if(!box) return;
+  if(!PESCA_CFG){ box.hidden=true; return; } /* revisão 11/12: kits ainda carregando (volta do cadastro) não zeram a escolha; pescaSync redesenha quando chegam */
   const mx=pescaMax(b); if(!mx || !pick.date){ box.hidden=true; box.innerHTML=""; if(pick.pesca){ pick.pesca=0; jetTouch(b); } return; }
   if((pick.pesca||0)>mx){ pick.pesca=mx; jetTouch(b); }
   const n=pick.pesca||0, v=pescaCfg(b).valor;
   box.hidden=false;
-  box.innerHTML=`<div class="pk-kit"><span class="pk-kt"><strong>🎣 ${t("pescaKT")}</strong><small>${t("pescaKS",{v:brl(v)})}</small></span>
+  box.innerHTML=`<div class="pk-kit"><span class="pk-kt"><strong>🎣 ${t("pescaKT")}</strong><small>${t("pescaKS",{v:money(v)})}</small></span>
     <span class="pk-st" role="group" aria-label="${t("pescaKT")}"><button type="button" data-pk="-1" aria-label="${t("pescaKMenos")}"${n<=0?" disabled":""}>−</button><b aria-live="polite">${n}</b><button type="button" data-pk="1" aria-label="${t("pescaKMais")}"${n>=mx?" disabled":""}>+</button></span></div>
 `;
   box.querySelectorAll("[data-pk]").forEach(x=>x.onclick=()=>{ pick.pesca=Math.max(0, Math.min(mx, (pick.pesca||0)+(+x.dataset.pk))); pescaKitsRender(b); jetTouch(b); showPrices(b); });
@@ -2566,7 +2567,7 @@ function pescaSync(b){
   if(!itens) return;
   app.querySelectorAll("[data-pesca]").forEach(s=>{ const x=BOATS.find(y=>y.slug===s.dataset.pesca), on=x&&temPesca(x); s.hidden=!on; if(on) s.textContent=t(temMatPesca(x)?"pescaTagM":"pescaTag"); });
   const f=document.getElementById("w-pesca"); if(f) f.hidden=!pescaAny() && !when.pesca;
-  const box=document.getElementById("pesca-box"); if(box && b){ const on=temPesca(b); box.hidden=!on; if(on) box.innerHTML=`<h2>🎣 ${t("pescaT")}</h2><p>${temMatPesca(b) && PESCA_CFG ? t("pescaPMv",{v:brl(pescaCfg(b).valor)}) : t(temMatPesca(b)?"pescaPM":"pescaP")}</p>`; }
+  const box=document.getElementById("pesca-box"); if(box && b){ const on=temPesca(b); box.hidden=!on; if(on) box.innerHTML=`<h2>🎣 ${t("pescaT")}</h2><p>${temMatPesca(b) && PESCA_CFG ? t("pescaPMv",{v:money(pescaCfg(b).valor)}) : t(temMatPesca(b)?"pescaPM":"pescaP")}</p>`; }
   if(b){ pescaKitsRender(b); if(pick.pesca && document.getElementById("pr-val")) showPrices(b); }
 }
 const incItems = b => boatItems(b).map(i=>(b.highlight||[]).includes(i)?`<li class="hl">★ ${tx(i)}</li>`:`<li>${tx(i)}</li>`).join("");
@@ -2774,12 +2775,12 @@ function showPrices(b){
   const np=+pick.people;
   const v7 = sl.night ? priceNight(b,pick.date) : sl.hours===7 ? price7(b,pick.date) : null;
   const key=pctKey(seasonOf(pick.date,b).key,pick.date);
-  if(v7){ const c=cliPrice(bzBase(b,pick.date,pick.slot,v7),key,VEND,b); box.innerHTML=`<p class="from"><span>${t("priceTitle")}</span>${t(sl.night?"fromNightDate":"from7hDate",{d:fmtDate(pick.date)})} ${parcRisco(v7,c,b)}${pescaLinhaPr(b)}<strong>${money(c+pescaKV(b))}</strong>${np>1?`<em>${t("perPerson",{p:money(Math.ceil((c+pescaKV(b))/np)),n:np})}</em>`:""}</p>${cupLine(b,c)}${parcBox(v7,c,b)}${prExtra(b)}<p class="cur-sw">${curSwitch()}</p>`; return; }
+  if(v7){ const c=cliPrice(bzBase(b,pick.date,pick.slot,v7),key,VEND,b); box.innerHTML=`<p class="from"><span>${t("priceTitle")}</span>${t(sl.night?"fromNightDate":"from7hDate",{d:fmtDate(pick.date)})} ${parcRisco(v7,c,b,pescaKV(b))}${pescaLinhaPr(b)}<strong>${money(c+pescaKV(b))}</strong>${np>1?`<em>${t("perPerson",{p:money(Math.ceil((c+pescaKV(b))/np)),n:np})}</em>`:""}</p>${cupLine(b,c+pescaKV(b))}${parcBox(v7,c,b)}${prExtra(b)}<p class="cur-sw">${curSwitch()}</p>`; return; }
   if(sl.hours===7){ box.innerHTML=`<div class="long"><span class="long-tag">${t("fullDay")}</span>
     <div class="long-head"><strong>${sl.night?slotLabel(pick.slot):t("tour7h")}</strong><span>${t("priceOnRequest")}</span></div>
     <p>${fmtDate(pick.date)}. ${t("longText")}</p></div>`; return; }
   const b4=price4(b,pick.date), v=cliPrice(bzBase(b,pick.date,pick.slot,b4),key,VEND,b);
-  box.innerHTML=`<p class="from"><span>${t("priceTitle")}</span>${t("from4hDate",{d:fmtDate(pick.date)})} ${v?parcRisco(b4,v,b)+pescaLinhaPr(b):""}<strong>${v?money(v+pescaKV(b)):t("onRequest")}</strong>${v&&np>1?`<em>${t("perPerson",{p:money(Math.ceil((v+pescaKV(b))/np)),n:np})}</em>`:""}</p>${cupLine(b,v)}${v?parcBox(b4,v,b)+prExtra(b)+`<p class="cur-sw">${curSwitch()}</p>`:""}`;
+  box.innerHTML=`<p class="from"><span>${t("priceTitle")}</span>${t("from4hDate",{d:fmtDate(pick.date)})} ${v?parcRisco(b4,v,b,pescaKV(b))+pescaLinhaPr(b):""}<strong>${v?money(v+pescaKV(b)):t("onRequest")}</strong>${v&&np>1?`<em>${t("perPerson",{p:money(Math.ceil((v+pescaKV(b))/np)),n:np})}</em>`:""}</p>${cupLine(b,v?v+pescaKV(b):v)}${v?parcBox(b4,v,b)+prExtra(b)+`<p class="cur-sw">${curSwitch()}</p>`:""}`;
 }
 /* embaixo do valor: o que está incluso, aviso de valor de referência e a frase do o dono com o WhatsApp (sem vendedor no meio).
    o dono 2026-10-23: ele vende explicando o valor, então o site mostra o valor do jeito que ele explica e deixa a conversa aberta */
