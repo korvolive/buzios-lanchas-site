@@ -1,3872 +1,3878 @@
 {
   ".claude/settings.json": {
-    "mtime": 1796949227.7560573,
-    "seen": 1796949245.6591635,
+    "mtime": 1796952090.5061748,
+    "seen": 1796952105.565595,
     "ast_hash": "5a6e96e8182d8f5d00ae632e20bbfa60",
     "semantic_hash": ""
   },
   ".github/workflows/android.yml": {
-    "mtime": 1796949227.7569823,
-    "seen": 1796949245.6591728,
+    "mtime": 1796952090.5077856,
+    "seen": 1796952105.5656018,
     "ast_hash": "f11bbcdbc57e2c40e6e81b73143c95db",
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6591806,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5656064,
     "ast_hash": "c5ac7956a434346f34b004670a005728",
     "semantic_hash": ""
   },
   ".github/workflows/ios.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6591825,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5656083,
     "ast_hash": "215e2f37ff304612d7e469c7e51ec411",
     "semantic_hash": ""
   },
   ".github/workflows/verificar.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.659202,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5656211,
     "ast_hash": "01854428c510d8f6f5cf481facf1412e",
     "semantic_hash": ""
   },
   ".well-known/assetlinks.json": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6592035,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5656226,
     "ast_hash": "331edcda2186ce30d1689c7d7f6c8054",
     "semantic_hash": ""
   },
   "dono/sw.js": {
-    "mtime": 1796949227.7630384,
-    "seen": 1796949245.6592052,
+    "mtime": 1796952090.5138166,
+    "seen": 1796952105.5656235,
     "ast_hash": "54fd58f21b3f4422e7d0b78982702028",
     "semantic_hash": ""
   },
   "login/sortable.min.js": {
-    "mtime": 1796949228.0200598,
-    "seen": 1796949245.6592102,
+    "mtime": 1796952090.7581766,
+    "seen": 1796952105.5656266,
     "ast_hash": "2205f234f6d77f03da6f8b5f808800e7",
     "semantic_hash": ""
   },
   "login/sw.js": {
-    "mtime": 1796949228.0200598,
-    "seen": 1796949245.6592116,
+    "mtime": 1796952090.7581766,
+    "seen": 1796952105.5656278,
     "ast_hash": "d19baed6f813368fb1c4397a436072f5",
     "semantic_hash": ""
   },
   "pagar/qrcode.js": {
-    "mtime": 1796949228.04406,
-    "seen": 1796949245.6592152,
+    "mtime": 1796952090.7837658,
+    "seen": 1796952105.5656307,
     "ast_hash": "6e6189e2b177b3d014321edad68fd73c",
     "semantic_hash": ""
   },
   "scripts/android/gerar.mjs": {
-    "mtime": 1796949228.0466018,
-    "seen": 1796949245.6592188,
+    "mtime": 1796952090.7853124,
+    "seen": 1796952105.5656333,
     "ast_hash": "d9f0ad24d37c7cc48dae006515d7683b",
     "semantic_hash": ""
   },
   "scripts/db-mudou.mjs": {
-    "mtime": 1796949228.0466018,
-    "seen": 1796949245.6592238,
+    "mtime": 1796952090.7853124,
+    "seen": 1796952105.5656369,
     "ast_hash": "a4edec902c9b69858218de105124fd99",
     "semantic_hash": ""
   },
   "scripts/ios/gerar.mjs": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.6592355,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5656455,
     "ast_hash": "f69d5654687e0fe8f56115f043105496",
     "semantic_hash": ""
   },
   "scripts/lanchas-db.mjs": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.659239,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5656483,
     "ast_hash": "91f87dd249937017957ff02b3ea1bbce",
     "semantic_hash": ""
   },
   "scripts/prerender.mjs": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.6592417,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5656507,
     "ast_hash": "3f0ce1916c23251b9f4032a2f1985ad5",
     "semantic_hash": ""
   },
   "supabase/functions/alerta-equipe/index.ts": {
-    "mtime": 1796949228.0480366,
-    "seen": 1796949245.6592603,
+    "mtime": 1796952090.786727,
+    "seen": 1796952105.5656657,
     "ast_hash": "8d105091d05d08ac88e437fa7755d090",
     "semantic_hash": ""
   },
   "supabase/functions/asaas/index.ts": {
-    "mtime": 1796949228.04806,
-    "seen": 1796949245.6592712,
+    "mtime": 1796952090.7871768,
+    "seen": 1796952105.5656738,
     "ast_hash": "5918164ed06eaec95c5bfb2ff266de4d",
     "semantic_hash": ""
   },
   "supabase/functions/avaliacao/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.6592724,
+    "mtime": 1796952090.7871768,
+    "seen": 1796952105.565675,
     "ast_hash": "2dadc8e5649fe9229d6b5c7c7ab6ab68",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-chat/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.6592784,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.5656796,
     "ast_hash": "a8ab63d788e117d63bf2acc8736db02e",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-comprovante/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.65928,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.565681,
     "ast_hash": "60f277bc76eac178829c3a51018b8abd",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-equipe/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.6592815,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.565682,
     "ast_hash": "d68036414104cf7738274081007304c7",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-preco/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.659284,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.565684,
     "ast_hash": "e20e44e642e944a872c018917ccc6bd5",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-vendedor/index.ts": {
-    "mtime": 1796949228.05006,
-    "seen": 1796949245.6592896,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.5656881,
     "ast_hash": "b6e8388d16b0a900860bd018d535ab8c",
     "semantic_hash": ""
   },
   "supabase/functions/cadastro-whatsapp/index.ts": {
-    "mtime": 1796949228.0509312,
-    "seen": 1796949245.659294,
+    "mtime": 1796952090.7896404,
+    "seen": 1796952105.5656924,
     "ast_hash": "00cace504dca91e7267824a4295669d2",
     "semantic_hash": ""
   },
   "supabase/functions/cambio/index.ts": {
-    "mtime": 1796949228.0509312,
-    "seen": 1796949245.6592953,
+    "mtime": 1796952090.7896404,
+    "seen": 1796952105.5656936,
     "ast_hash": "11badf82cb746dcb85e764aee5c3129d",
     "semantic_hash": ""
   },
   "supabase/functions/chat-inativo/index.ts": {
-    "mtime": 1796949228.0509312,
-    "seen": 1796949245.6592975,
+    "mtime": 1796952090.7896404,
+    "seen": 1796952105.5656962,
     "ast_hash": "0f6c059fbabdb21e727ebd89e7f0225b",
     "semantic_hash": ""
   },
   "supabase/functions/clima-alertas/index.ts": {
-    "mtime": 1796949228.0509312,
-    "seen": 1796949245.6592987,
+    "mtime": 1796952090.7896404,
+    "seen": 1796952105.5656972,
     "ast_hash": "6be4853120548b17dd1ff3ce8def713e",
     "semantic_hash": ""
   },
   "supabase/functions/consulta-aviso/index.ts": {
-    "mtime": 1796949228.0509312,
-    "seen": 1796949245.659301,
+    "mtime": 1796952090.7896404,
+    "seen": 1796952105.5656993,
     "ast_hash": "4db94919ef908065cb5351632e66f71e",
     "semantic_hash": ""
   },
   "supabase/functions/consulta-resgate/index.ts": {
-    "mtime": 1796949228.0509312,
-    "seen": 1796949245.6593025,
+    "mtime": 1796952090.7896404,
+    "seen": 1796952105.5657003,
     "ast_hash": "6ab1c2ec127a04de85dc014dd8624ba2",
     "semantic_hash": ""
   },
   "supabase/functions/convite-email/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593046,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657027,
     "ast_hash": "8c45152d8d523f1e296181ea0daf2b50",
     "semantic_hash": ""
   },
   "supabase/functions/entrar-celular/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593082,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657055,
     "ast_hash": "be08b43bb4d05cc76533222010a35f16",
     "semantic_hash": ""
   },
   "supabase/functions/notificar/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593094,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657146,
     "ast_hash": "341271b4a555026647aa53108c6fb236",
     "semantic_hash": ""
   },
   "supabase/functions/paypal-checkout/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593108,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657158,
     "ast_hash": "86b7679c3b9941538d57b39921d5c483",
     "semantic_hash": ""
   },
   "supabase/functions/paypal-fatura/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593118,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657172,
     "ast_hash": "0491d8614cbb285311d880ab405c866d",
     "semantic_hash": ""
   },
   "supabase/functions/pedido-indisponivel/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593137,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657184,
     "ast_hash": "efc272c08a2d339b689120fd86c3023a",
     "semantic_hash": ""
   },
   "supabase/functions/pedido-vendedor/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.659315,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657196,
     "ast_hash": "7a293ca14614441a9286809624194893",
     "semantic_hash": ""
   },
   "supabase/functions/traduzir-chat/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593184,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657225,
     "ast_hash": "f9e607997fe11045fd1efc85fa2cc7ac",
     "semantic_hash": ""
   },
   "supabase/functions/traduzir/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593196,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657234,
     "ast_hash": "3f9128d840e6e18bbfd3d241104adaf3",
     "semantic_hash": ""
   },
   "supabase/functions/whatsapp-codigo/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593206,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657241,
     "ast_hash": "9d1179b9dc0792d3bc341ce57abf8117",
     "semantic_hash": ""
   },
   "supabase/functions/whatsapp-webhook/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593215,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.565725,
     "ast_hash": "a106b15992caa5f02ca2e1853c17ca8b",
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1796949228.0610602,
-    "seen": 1796949245.6597145,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660825,
     "ast_hash": "8202dd6c9f05db453616b307897b1a2b",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6597168,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5660849,
     "ast_hash": "f11059e4af4058ab542ff6825386bf21",
     "semantic_hash": ""
   },
   "dono/index.html": {
-    "mtime": 1796949227.7630384,
-    "seen": 1796949245.6597326,
+    "mtime": 1796952090.5138166,
+    "seen": 1796952105.5660992,
     "ast_hash": "657e1120debe4a1dacfbdd188e6a5fb5",
     "semantic_hash": ""
   },
   "falar/index.html": {
-    "mtime": 1796949227.7630384,
-    "seen": 1796949245.6597333,
+    "mtime": 1796952090.5138166,
+    "seen": 1796952105.5661001,
     "ast_hash": "67c3fc08a336790594b5a80c2da279e4",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796949227.9710593,
-    "seen": 1796949245.6597342,
-    "ast_hash": "06931cbf9af76dab5a3015572ced12ec",
+    "mtime": 1796952090.7101762,
+    "seen": 1796952105.5661013,
+    "ast_hash": "bd714d07deb705a17fde210d2dd692d9",
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1796949227.9790592,
-    "seen": 1796949245.6597352,
-    "ast_hash": "3737bbf4bd186a298b1a949ec6625ae1",
+    "mtime": 1796952090.7181764,
+    "seen": 1796952105.5661023,
+    "ast_hash": "933e3a3f2e2faa9dbae019efabacd9f6",
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1796949228.04406,
-    "seen": 1796949245.6597364,
+    "mtime": 1796952090.7821767,
+    "seen": 1796952105.566103,
     "ast_hash": "b470702f297565f9ad3e53127acdeaf2",
     "semantic_hash": ""
   },
   "privacidade/index.html": {
-    "mtime": 1796949228.04406,
-    "seen": 1796949245.6597383,
+    "mtime": 1796952090.7837658,
+    "seen": 1796952105.566105,
     "ast_hash": "15fb208038dcee23f2b5539fb1a75ce3",
     "semantic_hash": ""
   },
   "regiao/index.html": {
-    "mtime": 1796949228.0456731,
-    "seen": 1796949245.6597424,
+    "mtime": 1796952090.7843976,
+    "seen": 1796952105.5661087,
     "ast_hash": "9ecc5fa56c6a88c7f5adec3b531b50be",
     "semantic_hash": ""
   },
   "robots.txt": {
-    "mtime": 1796949228.0460677,
-    "seen": 1796949245.659765,
+    "mtime": 1796952090.7847657,
+    "seen": 1796952105.566116,
     "ast_hash": "583d1507f36790c5a07bc57304ca3974",
     "semantic_hash": ""
   },
   "material/buzios-flat-adesivo-quartos.pdf": {
-    "mtime": 1796949228.0230598,
-    "seen": 1796949245.659768,
+    "mtime": 1796952090.7621768,
+    "seen": 1796952105.5661192,
     "ast_hash": "ae203fb1b7dbaed948b8602f2c5fd497",
     "semantic_hash": ""
   },
   "material/buzios-flat-display-balcao.pdf": {
-    "mtime": 1796949228.0280597,
-    "seen": 1796949245.6597693,
+    "mtime": 1796952090.7661767,
+    "seen": 1796952105.5661201,
     "ast_hash": "f9bc65fff5cf6984efc48d00dad2a0e3",
     "semantic_hash": ""
   },
   "apple-touch-icon-precomposed.png": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.659774,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5661242,
     "ast_hash": "6d81610a1dfe81d5a2cc526ab531d824",
     "semantic_hash": ""
   },
   "apple-touch-icon.png": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.659775,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5661254,
     "ast_hash": "6d81610a1dfe81d5a2cc526ab531d824",
     "semantic_hash": ""
   },
   "dono/apple-touch-icon.png": {
-    "mtime": 1796949227.7620573,
-    "seen": 1796949245.6597853,
+    "mtime": 1796952090.5121748,
+    "seen": 1796952105.5661328,
     "ast_hash": "6d81610a1dfe81d5a2cc526ab531d824",
     "semantic_hash": ""
   },
   "dono/icon-192.png": {
-    "mtime": 1796949227.7630384,
-    "seen": 1796949245.6597865,
+    "mtime": 1796952090.5138166,
+    "seen": 1796952105.5661337,
     "ast_hash": "ca07fe3bc9a91bc703af1696b3fa61dd",
     "semantic_hash": ""
   },
   "dono/icon-512.png": {
-    "mtime": 1796949227.7630384,
-    "seen": 1796949245.659788,
+    "mtime": 1796952090.5138166,
+    "seen": 1796952105.5661347,
     "ast_hash": "db77e65091d6931b42f81088956a886c",
     "semantic_hash": ""
   },
   "dono/icon-maskable.png": {
-    "mtime": 1796949227.7630384,
-    "seen": 1796949245.659789,
+    "mtime": 1796952090.5138166,
+    "seen": 1796952105.5661356,
     "ast_hash": "143cc9c3d5bd2ebb873d402ddc25658d",
     "semantic_hash": ""
   },
   "img/bb-01-t.jpg": {
-    "mtime": 1796949227.9130588,
-    "seen": 1796949245.6597903,
+    "mtime": 1796952090.652176,
+    "seen": 1796952105.5661368,
     "ast_hash": "13ed2d278ab6128efb92b115dd6905bb",
     "semantic_hash": ""
   },
   "img/bb-01.jpg": {
-    "mtime": 1796949227.914288,
-    "seen": 1796949245.6597915,
+    "mtime": 1796952090.6538863,
+    "seen": 1796952105.5661376,
     "ast_hash": "db34387c1d582636ad6f24d1316183a4",
     "semantic_hash": ""
   },
   "img/bb-02-t.jpg": {
-    "mtime": 1796949227.914288,
-    "seen": 1796949245.6597922,
+    "mtime": 1796952090.6538863,
+    "seen": 1796952105.5661385,
     "ast_hash": "bcf17709fffa2d77beac0e2efa5cd58d",
     "semantic_hash": ""
   },
   "img/bb-02.jpg": {
-    "mtime": 1796949227.914288,
-    "seen": 1796949245.6597934,
+    "mtime": 1796952090.6541758,
+    "seen": 1796952105.5661397,
     "ast_hash": "3135e0edfbd81caa2203d399e5d8a1c0",
     "semantic_hash": ""
   },
   "img/bb-03-t.jpg": {
-    "mtime": 1796949227.914288,
-    "seen": 1796949245.6597943,
+    "mtime": 1796952090.6541758,
+    "seen": 1796952105.566141,
     "ast_hash": "baab8201c02ea03be911acee93295b62",
     "semantic_hash": ""
   },
   "img/bb-03.jpg": {
-    "mtime": 1796949227.9150586,
-    "seen": 1796949245.6597955,
+    "mtime": 1796952090.6541758,
+    "seen": 1796952105.5661418,
     "ast_hash": "6b48dadf1bbb88b7cd2679f88f3c0455",
     "semantic_hash": ""
   },
   "img/bb-04-t.jpg": {
-    "mtime": 1796949227.9150586,
-    "seen": 1796949245.659797,
+    "mtime": 1796952090.6541758,
+    "seen": 1796952105.566143,
     "ast_hash": "cd48313a707ce6ba3d76fc5440eab32e",
     "semantic_hash": ""
   },
   "img/bb-04.jpg": {
-    "mtime": 1796949227.9150586,
-    "seen": 1796949245.659798,
+    "mtime": 1796952090.655176,
+    "seen": 1796952105.5661438,
     "ast_hash": "66156bc07ae553f94786f3a66cfa8792",
     "semantic_hash": ""
   },
   "img/bb-05-t.jpg": {
-    "mtime": 1796949227.9160588,
-    "seen": 1796949245.6597993,
+    "mtime": 1796952090.655176,
+    "seen": 1796952105.566145,
     "ast_hash": "bb0235bb62a5de020c6b4ae5e5b8267f",
     "semantic_hash": ""
   },
   "img/bb-05.jpg": {
-    "mtime": 1796949227.9160588,
-    "seen": 1796949245.6598003,
+    "mtime": 1796952090.655176,
+    "seen": 1796952105.5661461,
     "ast_hash": "8d7281e2998e74bdc422085cdf1fc7da",
     "semantic_hash": ""
   },
   "img/bb-06-t.jpg": {
-    "mtime": 1796949227.9160588,
-    "seen": 1796949245.6598012,
+    "mtime": 1796952090.6561759,
+    "seen": 1796952105.566147,
     "ast_hash": "ecd91026bc79c5af2e722e0859054a09",
     "semantic_hash": ""
   },
   "img/bb-06.jpg": {
-    "mtime": 1796949227.9170587,
-    "seen": 1796949245.6598024,
+    "mtime": 1796952090.6561759,
+    "seen": 1796952105.566148,
     "ast_hash": "7b7a3cba5fc400624c5589ca86d43d0b",
     "semantic_hash": ""
   },
   "img/bb-07-t.jpg": {
-    "mtime": 1796949227.9170587,
-    "seen": 1796949245.6598034,
+    "mtime": 1796952090.6561759,
+    "seen": 1796952105.5661492,
     "ast_hash": "bbe07d0373beeda07ec27cf4caa5c238",
     "semantic_hash": ""
   },
   "img/bb-07.jpg": {
-    "mtime": 1796949227.9170587,
-    "seen": 1796949245.6598043,
+    "mtime": 1796952090.6571758,
+    "seen": 1796952105.5661502,
     "ast_hash": "05a0f3c239000472134a4ff9d4ec0af6",
     "semantic_hash": ""
   },
   "img/bb-08-t.jpg": {
-    "mtime": 1796949227.9170587,
-    "seen": 1796949245.6598055,
+    "mtime": 1796952090.6571758,
+    "seen": 1796952105.5661511,
     "ast_hash": "f8531cacc725e473916209478699cc90",
     "semantic_hash": ""
   },
   "img/bb-08.jpg": {
-    "mtime": 1796949227.9180586,
-    "seen": 1796949245.6598065,
+    "mtime": 1796952090.6571758,
+    "seen": 1796952105.566152,
     "ast_hash": "d9204486f1b3fd51bee6a8c5627033b5",
     "semantic_hash": ""
   },
   "img/bubbles-video.jpg": {
-    "mtime": 1796949227.9180586,
-    "seen": 1796949245.6598089,
+    "mtime": 1796952090.6571758,
+    "seen": 1796952105.5661542,
     "ast_hash": "30d5c4a86948953e1de681660b43a630",
     "semantic_hash": ""
   },
   "img/cp-01-t.jpg": {
-    "mtime": 1796949227.9260588,
-    "seen": 1796949245.6598263,
+    "mtime": 1796952090.665176,
+    "seen": 1796952105.5661693,
     "ast_hash": "bc2c6ccfc16afe2f46a4e725e2817001",
     "semantic_hash": ""
   },
   "img/cp-01.jpg": {
-    "mtime": 1796949227.9260588,
-    "seen": 1796949245.6598272,
+    "mtime": 1796952090.6661758,
+    "seen": 1796952105.5661705,
     "ast_hash": "aa5e2deaf4e5d744a74f34482248d3e6",
     "semantic_hash": ""
   },
   "img/cp-02-t.jpg": {
-    "mtime": 1796949227.9260588,
-    "seen": 1796949245.659828,
+    "mtime": 1796952090.6661758,
+    "seen": 1796952105.5661712,
     "ast_hash": "9a1941dc1c3a8aa9843ad8abe550c16b",
     "semantic_hash": ""
   },
   "img/cp-02.jpg": {
-    "mtime": 1796949227.927059,
-    "seen": 1796949245.659829,
+    "mtime": 1796952090.6661758,
+    "seen": 1796952105.566172,
     "ast_hash": "ae643e491f74f4b702c65751c2de2f82",
     "semantic_hash": ""
   },
   "img/cp-03-t.jpg": {
-    "mtime": 1796949227.927059,
-    "seen": 1796949245.6598299,
+    "mtime": 1796952090.6661758,
+    "seen": 1796952105.5661728,
     "ast_hash": "3241c99501b8da25b6f826c60ae251d0",
     "semantic_hash": ""
   },
   "img/cp-03.jpg": {
-    "mtime": 1796949227.927059,
-    "seen": 1796949245.6598308,
+    "mtime": 1796952090.667176,
+    "seen": 1796952105.566174,
     "ast_hash": "3bd2df8377ebc5a9f8576a03093614e9",
     "semantic_hash": ""
   },
   "img/cp-04-t.jpg": {
-    "mtime": 1796949227.927059,
-    "seen": 1796949245.6598318,
+    "mtime": 1796952090.667176,
+    "seen": 1796952105.5661747,
     "ast_hash": "cbb01dfd82d7adff602be8fa4273faa4",
     "semantic_hash": ""
   },
   "img/cp-04.jpg": {
-    "mtime": 1796949227.9280589,
-    "seen": 1796949245.6598327,
+    "mtime": 1796952090.667176,
+    "seen": 1796952105.5661755,
     "ast_hash": "bde327092c7b32697603b79520d9e00d",
     "semantic_hash": ""
   },
   "img/cp-05-t.jpg": {
-    "mtime": 1796949227.9280589,
-    "seen": 1796949245.659834,
+    "mtime": 1796952090.667176,
+    "seen": 1796952105.5661764,
     "ast_hash": "38b32508ac545788d6fecce0c8469f34",
     "semantic_hash": ""
   },
   "img/cp-05.jpg": {
-    "mtime": 1796949227.9280589,
-    "seen": 1796949245.6598349,
+    "mtime": 1796952090.667176,
+    "seen": 1796952105.5661774,
     "ast_hash": "43c6a86c24ad3caa6b012b2fd2a052ca",
     "semantic_hash": ""
   },
   "img/cp-06-t.jpg": {
-    "mtime": 1796949227.9280589,
-    "seen": 1796949245.6598356,
+    "mtime": 1796952090.667176,
+    "seen": 1796952105.5661783,
     "ast_hash": "f927be7d54379d3ebe106a60684c93c8",
     "semantic_hash": ""
   },
   "img/cp-06.jpg": {
-    "mtime": 1796949227.9280589,
-    "seen": 1796949245.6598368,
+    "mtime": 1796952090.668176,
+    "seen": 1796952105.5661793,
     "ast_hash": "e74744b54835edffa050f7926efa3a87",
     "semantic_hash": ""
   },
   "img/cp-07-t.jpg": {
-    "mtime": 1796949227.9290588,
-    "seen": 1796949245.6598377,
+    "mtime": 1796952090.668176,
+    "seen": 1796952105.5661805,
     "ast_hash": "68804692602fab039472e0d32e779f38",
     "semantic_hash": ""
   },
   "img/cp-07.jpg": {
-    "mtime": 1796949227.9290588,
-    "seen": 1796949245.6598384,
+    "mtime": 1796952090.668176,
+    "seen": 1796952105.5661814,
     "ast_hash": "baa3baed97bda5a90edeea54b02c76d9",
     "semantic_hash": ""
   },
   "img/cp-08-t.jpg": {
-    "mtime": 1796949227.9290588,
-    "seen": 1796949245.6598394,
+    "mtime": 1796952090.668176,
+    "seen": 1796952105.5661824,
     "ast_hash": "1ea25088da4085d15b544749b05e956d",
     "semantic_hash": ""
   },
   "img/cp-08.jpg": {
-    "mtime": 1796949227.9290588,
-    "seen": 1796949245.6598403,
+    "mtime": 1796952090.6691759,
+    "seen": 1796952105.566183,
     "ast_hash": "cb39de2a8cde66bc086fe1c07a0c9cd3",
     "semantic_hash": ""
   },
   "img/lz-01-t.jpg": {
-    "mtime": 1796949227.9320588,
-    "seen": 1796949245.6598494,
+    "mtime": 1796952090.671176,
+    "seen": 1796952105.5661926,
     "ast_hash": "ae819aa1838fcc551d7b717755c726e1",
     "semantic_hash": ""
   },
   "img/lz-01.jpg": {
-    "mtime": 1796949227.933059,
-    "seen": 1796949245.6598506,
+    "mtime": 1796952090.672176,
+    "seen": 1796952105.5661936,
     "ast_hash": "99f3280d397a2fcd436da0be39e49a6e",
     "semantic_hash": ""
   },
   "img/lz-02-t.jpg": {
-    "mtime": 1796949227.933059,
-    "seen": 1796949245.6598516,
+    "mtime": 1796952090.672176,
+    "seen": 1796952105.5661948,
     "ast_hash": "47596dc721ddecdec91f377104613038",
     "semantic_hash": ""
   },
   "img/lz-02.jpg": {
-    "mtime": 1796949227.933059,
-    "seen": 1796949245.6598525,
+    "mtime": 1796952090.673176,
+    "seen": 1796952105.5661955,
     "ast_hash": "d71217a059497a8d44e46da690f03030",
     "semantic_hash": ""
   },
   "img/lz-03-t.jpg": {
-    "mtime": 1796949227.933059,
-    "seen": 1796949245.6598535,
+    "mtime": 1796952090.673176,
+    "seen": 1796952105.5661964,
     "ast_hash": "3876934f5ecb4891c0ba1d243a31357d",
     "semantic_hash": ""
   },
   "img/lz-03.jpg": {
-    "mtime": 1796949227.934059,
-    "seen": 1796949245.6598547,
+    "mtime": 1796952090.673176,
+    "seen": 1796952105.5661974,
     "ast_hash": "2abeae0693a6cbc4393b6dd30b6dcbc1",
     "semantic_hash": ""
   },
   "img/lz-04-t.jpg": {
-    "mtime": 1796949227.934059,
-    "seen": 1796949245.6598554,
+    "mtime": 1796952090.673176,
+    "seen": 1796952105.5661986,
     "ast_hash": "86446f7c8ec63d8036b8bfb583d62651",
     "semantic_hash": ""
   },
   "img/lz-04.jpg": {
-    "mtime": 1796949227.934059,
-    "seen": 1796949245.6598563,
+    "mtime": 1796952090.673176,
+    "seen": 1796952105.5661993,
     "ast_hash": "f8dfafa4f2f4b7a9ed30bec681c11e39",
     "semantic_hash": ""
   },
   "img/mapa-buzios.jpg": {
-    "mtime": 1796949227.9410589,
-    "seen": 1796949245.659867,
+    "mtime": 1796952090.680176,
+    "seen": 1796952105.5662103,
     "ast_hash": "332dd276ba4202aa903d15d2b38d901b",
     "semantic_hash": ""
   },
   "img/mb-01-t.jpg": {
-    "mtime": 1796949227.9410589,
-    "seen": 1796949245.6598685,
+    "mtime": 1796952090.680176,
+    "seen": 1796952105.566211,
     "ast_hash": "f02138da2d043d24d49f4bb441e6870c",
     "semantic_hash": ""
   },
   "img/mb-01.jpg": {
-    "mtime": 1796949227.942059,
-    "seen": 1796949245.6598694,
+    "mtime": 1796952090.681176,
+    "seen": 1796952105.5662122,
     "ast_hash": "8b8d5cc7f0c18b8bb2f210cb9530b8dc",
     "semantic_hash": ""
   },
   "img/mb-02-t.jpg": {
-    "mtime": 1796949227.942059,
-    "seen": 1796949245.6598701,
+    "mtime": 1796952090.681176,
+    "seen": 1796952105.566213,
     "ast_hash": "be6832932b54e5b58226ef4c57c4b515",
     "semantic_hash": ""
   },
   "img/mb-02.jpg": {
-    "mtime": 1796949227.942059,
-    "seen": 1796949245.6598713,
+    "mtime": 1796952090.681176,
+    "seen": 1796952105.5662138,
     "ast_hash": "3c178e10c55103572ee634b4f9e049f4",
     "semantic_hash": ""
   },
   "img/mb-03-t.jpg": {
-    "mtime": 1796949227.942059,
-    "seen": 1796949245.659872,
+    "mtime": 1796952090.681176,
+    "seen": 1796952105.5662146,
     "ast_hash": "12e52878490b74a8afad377ddedb3b7e",
     "semantic_hash": ""
   },
   "img/mb-03.jpg": {
-    "mtime": 1796949227.943059,
-    "seen": 1796949245.659873,
+    "mtime": 1796952090.682176,
+    "seen": 1796952105.5662158,
     "ast_hash": "12c3d635226a769a4ec921e5389b6273",
     "semantic_hash": ""
   },
   "img/mb-04-t.jpg": {
-    "mtime": 1796949227.943059,
-    "seen": 1796949245.659874,
+    "mtime": 1796952090.682176,
+    "seen": 1796952105.5662165,
     "ast_hash": "e29727deb1cec9f6ac52ea63caf3ef03",
     "semantic_hash": ""
   },
   "img/mb-04.jpg": {
-    "mtime": 1796949227.943059,
-    "seen": 1796949245.6598752,
+    "mtime": 1796952090.682176,
+    "seen": 1796952105.5662174,
     "ast_hash": "46ddf4066b89a9d6883d4b8cd679e6b1",
     "semantic_hash": ""
   },
   "img/mb-05-t.jpg": {
-    "mtime": 1796949227.943059,
-    "seen": 1796949245.6598759,
+    "mtime": 1796952090.683176,
+    "seen": 1796952105.5662181,
     "ast_hash": "347b3b4deb59d72efd4b3d64371d194b",
     "semantic_hash": ""
   },
   "img/mb-05.jpg": {
-    "mtime": 1796949227.944059,
-    "seen": 1796949245.6598768,
+    "mtime": 1796952090.683176,
+    "seen": 1796952105.5662193,
     "ast_hash": "068bf74033b7ae18cdbf596648439aa6",
     "semantic_hash": ""
   },
   "img/mb-06-t.jpg": {
-    "mtime": 1796949227.944059,
-    "seen": 1796949245.6598775,
+    "mtime": 1796952090.683176,
+    "seen": 1796952105.56622,
     "ast_hash": "cb3be8b3308ee4696b1d0db659525d58",
     "semantic_hash": ""
   },
   "img/mb-06.jpg": {
-    "mtime": 1796949227.944059,
-    "seen": 1796949245.6598787,
+    "mtime": 1796952090.683176,
+    "seen": 1796952105.5662208,
     "ast_hash": "fa75ab13762a639c0dfa96242f3ae4b6",
     "semantic_hash": ""
   },
   "img/mb-07-t.jpg": {
-    "mtime": 1796949227.944059,
-    "seen": 1796949245.6598794,
+    "mtime": 1796952090.683176,
+    "seen": 1796952105.5662217,
     "ast_hash": "9b83150a025d92417fd0c5276cf5e8db",
     "semantic_hash": ""
   },
   "img/mb-07.jpg": {
-    "mtime": 1796949227.945059,
-    "seen": 1796949245.6598804,
+    "mtime": 1796952090.684176,
+    "seen": 1796952105.566223,
     "ast_hash": "d235a4cdeb4a4dd5bd5d685f83e3a6bd",
     "semantic_hash": ""
   },
   "img/mb-08-t.jpg": {
-    "mtime": 1796949227.945059,
-    "seen": 1796949245.6598814,
+    "mtime": 1796952090.684176,
+    "seen": 1796952105.5662236,
     "ast_hash": "a3b5ff0ec56503d2e80904b4d089d492",
     "semantic_hash": ""
   },
   "img/mb-08.jpg": {
-    "mtime": 1796949227.945059,
-    "seen": 1796949245.6598825,
+    "mtime": 1796952090.684176,
+    "seen": 1796952105.5662243,
     "ast_hash": "68194bee12ec0056b8418c0962a85d9c",
     "semantic_hash": ""
   },
   "img/mb-09-t.jpg": {
-    "mtime": 1796949227.945059,
-    "seen": 1796949245.6598835,
+    "mtime": 1796952090.684176,
+    "seen": 1796952105.5662253,
     "ast_hash": "c675ef6d91e47d3bfa987b92424eda34",
     "semantic_hash": ""
   },
   "img/mb-09.jpg": {
-    "mtime": 1796949227.946059,
-    "seen": 1796949245.6598842,
+    "mtime": 1796952090.6851761,
+    "seen": 1796952105.5662265,
     "ast_hash": "97e8f40f2adeb68aa2591f035f7d62bf",
     "semantic_hash": ""
   },
   "img/mb-10-t.jpg": {
-    "mtime": 1796949227.946059,
-    "seen": 1796949245.6598854,
+    "mtime": 1796952090.6851761,
+    "seen": 1796952105.5662272,
     "ast_hash": "8be0e8346c0b88bd28cc807bb81e7b7a",
     "semantic_hash": ""
   },
   "img/mb-10.jpg": {
-    "mtime": 1796949227.946059,
-    "seen": 1796949245.6598861,
+    "mtime": 1796952090.6851761,
+    "seen": 1796952105.5662282,
     "ast_hash": "bf80876cd904ba28745853f8f6ac4087",
     "semantic_hash": ""
   },
   "img/mb-11-t.jpg": {
-    "mtime": 1796949227.946059,
-    "seen": 1796949245.659887,
+    "mtime": 1796952090.6851761,
+    "seen": 1796952105.5662293,
     "ast_hash": "2bcaed3696701ec78cc8c35f84ea9fdf",
     "semantic_hash": ""
   },
   "img/mb-11.jpg": {
-    "mtime": 1796949227.947059,
-    "seen": 1796949245.6598878,
+    "mtime": 1796952090.686176,
+    "seen": 1796952105.56623,
     "ast_hash": "ca6e660b175b8d6f74b350a98bbc28f9",
     "semantic_hash": ""
   },
   "img/mb-12-t.jpg": {
-    "mtime": 1796949227.947059,
-    "seen": 1796949245.659889,
+    "mtime": 1796952090.686176,
+    "seen": 1796952105.566231,
     "ast_hash": "ec3a93f75d60ced5ac608c8f98f7b579",
     "semantic_hash": ""
   },
   "img/mb-12.jpg": {
-    "mtime": 1796949227.947059,
-    "seen": 1796949245.65989,
+    "mtime": 1796952090.686176,
+    "seen": 1796952105.566232,
     "ast_hash": "f57f332a191a1e56f647d750383a88c4",
     "semantic_hash": ""
   },
   "img/mb-13-t.jpg": {
-    "mtime": 1796949227.947059,
-    "seen": 1796949245.659891,
+    "mtime": 1796952090.686176,
+    "seen": 1796952105.5662332,
     "ast_hash": "4c5fec82ef7521d105422b1d58ced0dc",
     "semantic_hash": ""
   },
   "img/mb-13.jpg": {
-    "mtime": 1796949227.947059,
-    "seen": 1796949245.659892,
+    "mtime": 1796952090.687176,
+    "seen": 1796952105.5662339,
     "ast_hash": "56d358f02463c2790ea7eb101f36a342",
     "semantic_hash": ""
   },
   "img/mb-14-t.jpg": {
-    "mtime": 1796949227.948059,
-    "seen": 1796949245.6598928,
+    "mtime": 1796952090.687176,
+    "seen": 1796952105.5662348,
     "ast_hash": "7fbce0bd07b9eb0368dbb7f1f58a5d08",
     "semantic_hash": ""
   },
   "img/mb-14.jpg": {
-    "mtime": 1796949227.948059,
-    "seen": 1796949245.6598935,
+    "mtime": 1796952090.687176,
+    "seen": 1796952105.5662355,
     "ast_hash": "1b3ca1d1f0d08458c52c5c84e2368497",
     "semantic_hash": ""
   },
   "img/md-01-t.jpg": {
-    "mtime": 1796949227.955059,
-    "seen": 1796949245.6599076,
+    "mtime": 1796952090.6941762,
+    "seen": 1796952105.5662487,
     "ast_hash": "e377a97492cdcb5c82a5521838b4de5b",
     "semantic_hash": ""
   },
   "img/md-01.jpg": {
-    "mtime": 1796949227.955059,
-    "seen": 1796949245.6599083,
+    "mtime": 1796952090.6941762,
+    "seen": 1796952105.5662494,
     "ast_hash": "6b981d901eb6d8bf2888c84c9605f061",
     "semantic_hash": ""
   },
   "img/md-02-t.jpg": {
-    "mtime": 1796949227.955059,
-    "seen": 1796949245.659909,
+    "mtime": 1796952090.6951761,
+    "seen": 1796952105.5662503,
     "ast_hash": "29d64a01fd1f12b5d4a7744d4e2ce75c",
     "semantic_hash": ""
   },
   "img/md-02.jpg": {
-    "mtime": 1796949227.9560592,
-    "seen": 1796949245.6599102,
+    "mtime": 1796952090.6951761,
+    "seen": 1796952105.5662513,
     "ast_hash": "07652e9a6935c7a67e85e9f4aa788432",
     "semantic_hash": ""
   },
   "img/md-03-t.jpg": {
-    "mtime": 1796949227.9560592,
-    "seen": 1796949245.659911,
+    "mtime": 1796952090.6951761,
+    "seen": 1796952105.566252,
     "ast_hash": "26883a7db10f6219c2ebad8924d6ae56",
     "semantic_hash": ""
   },
   "img/md-03.jpg": {
-    "mtime": 1796949227.9560592,
-    "seen": 1796949245.6599119,
+    "mtime": 1796952090.6951761,
+    "seen": 1796952105.566253,
     "ast_hash": "b84bdedac9706173a945570cf6cadf3c",
     "semantic_hash": ""
   },
   "img/md-04-t.jpg": {
-    "mtime": 1796949227.9560592,
-    "seen": 1796949245.659913,
+    "mtime": 1796952090.6951761,
+    "seen": 1796952105.566254,
     "ast_hash": "793f8795b84b55fcace52feec2602715",
     "semantic_hash": ""
   },
   "img/md-04.jpg": {
-    "mtime": 1796949227.9570591,
-    "seen": 1796949245.659914,
+    "mtime": 1796952090.6961763,
+    "seen": 1796952105.5662549,
     "ast_hash": "f09176df1f7fb2e892dfb97be13b4cb3",
     "semantic_hash": ""
   },
   "img/md-05-t.jpg": {
-    "mtime": 1796949227.9570591,
-    "seen": 1796949245.6599147,
+    "mtime": 1796952090.6961763,
+    "seen": 1796952105.5662558,
     "ast_hash": "5258e2878cf58d9dd22368e3e7133e7f",
     "semantic_hash": ""
   },
   "img/md-05.jpg": {
-    "mtime": 1796949227.9570591,
-    "seen": 1796949245.6599157,
+    "mtime": 1796952090.6961763,
+    "seen": 1796952105.566257,
     "ast_hash": "5b55c9bf6d10bf6235a373bed97a5740",
     "semantic_hash": ""
   },
   "img/miss-bardot-video.jpg": {
-    "mtime": 1796949227.9570591,
-    "seen": 1796949245.6599178,
+    "mtime": 1796952090.6971762,
+    "seen": 1796952105.5662587,
     "ast_hash": "7439f617c5732dfa99b50d9b79625ad4",
     "semantic_hash": ""
   },
   "img/parceiros/aline8.png": {
-    "mtime": 1796949227.958059,
-    "seen": 1796949245.6599185,
+    "mtime": 1796952090.6971762,
+    "seen": 1796952105.5662594,
     "ast_hash": "d293b0dc819750be8a76dad6b858ad7f",
     "semantic_hash": ""
   },
   "img/parceiros/bah.png": {
-    "mtime": 1796949227.9588203,
-    "seen": 1796949245.6599193,
+    "mtime": 1796952090.6981819,
+    "seen": 1796952105.5662606,
     "ast_hash": "ebb148374bcfe499c325d0ea974fd827",
     "semantic_hash": ""
   },
   "img/parceiros/thiago69.png": {
-    "mtime": 1796949227.9588203,
-    "seen": 1796949245.6599212,
+    "mtime": 1796952090.6981819,
+    "seen": 1796952105.5662622,
     "ast_hash": "cc4fa2e457691cee1ec478751d05b079",
     "semantic_hash": ""
   },
   "img/rt-01.jpg": {
-    "mtime": 1796949227.964059,
-    "seen": 1796949245.6599417,
+    "mtime": 1796952090.7031763,
+    "seen": 1796952105.5662818,
     "ast_hash": "bf87069b4a3930f437b97d3d25edd49a",
     "semantic_hash": ""
   },
   "img/rt-02.jpg": {
-    "mtime": 1796949227.964059,
-    "seen": 1796949245.6599426,
+    "mtime": 1796952090.7031763,
+    "seen": 1796952105.5662827,
     "ast_hash": "e47367532631496bcc12602f09046ab5",
     "semantic_hash": ""
   },
   "img/rt-03.jpg": {
-    "mtime": 1796949227.9650593,
-    "seen": 1796949245.6599433,
+    "mtime": 1796952090.7041762,
+    "seen": 1796952105.5662837,
     "ast_hash": "1090f963eeeedfbfbc5e67db7f996e67",
     "semantic_hash": ""
   },
   "img/rt-04.jpg": {
-    "mtime": 1796949227.9650593,
-    "seen": 1796949245.6599445,
+    "mtime": 1796952090.7041762,
+    "seen": 1796952105.5662847,
     "ast_hash": "a5c4a74857d69802a5d26cb32f18b2ab",
     "semantic_hash": ""
   },
   "img/rt-05.jpg": {
-    "mtime": 1796949227.9660592,
-    "seen": 1796949245.6599455,
+    "mtime": 1796952090.7051764,
+    "seen": 1796952105.5662854,
     "ast_hash": "d56f170d28ae2ec3e5c0cbe62678162a",
     "semantic_hash": ""
   },
   "img/rt-06.jpg": {
-    "mtime": 1796949227.9660592,
-    "seen": 1796949245.6599464,
+    "mtime": 1796952090.7051764,
+    "seen": 1796952105.5662863,
     "ast_hash": "966707495113112b4f22849a5e04067e",
     "semantic_hash": ""
   },
   "img/rt-07.jpg": {
-    "mtime": 1796949227.9660592,
-    "seen": 1796949245.6599472,
+    "mtime": 1796952090.7051764,
+    "seen": 1796952105.5662873,
     "ast_hash": "5335300d3d073425142a95c56b9586e0",
     "semantic_hash": ""
   },
   "img/rt-08.jpg": {
-    "mtime": 1796949227.9660592,
-    "seen": 1796949245.6599483,
+    "mtime": 1796952090.7061763,
+    "seen": 1796952105.5662882,
     "ast_hash": "1e2d7a108f55f7fd4aebf8eeec59ad85",
     "semantic_hash": ""
   },
   "img/rt-09.jpg": {
-    "mtime": 1796949227.9670591,
-    "seen": 1796949245.6599493,
+    "mtime": 1796952090.7061763,
+    "seen": 1796952105.566289,
     "ast_hash": "99546497c8bac07022ca7eeec9c55a83",
     "semantic_hash": ""
   },
   "img/rt-10.jpg": {
-    "mtime": 1796949227.9670591,
-    "seen": 1796949245.65995,
+    "mtime": 1796952090.7061763,
+    "seen": 1796952105.56629,
     "ast_hash": "ab34b3ba200966266a58445dc86aec5c",
     "semantic_hash": ""
   },
   "img/rt-11.jpg": {
-    "mtime": 1796949227.9670591,
-    "seen": 1796949245.6599507,
+    "mtime": 1796952090.7061763,
+    "seen": 1796952105.5662906,
     "ast_hash": "ba0f32f1e3348aa2c199440e9cdcc2c5",
     "semantic_hash": ""
   },
   "img/rt-12.jpg": {
-    "mtime": 1796949227.9670591,
-    "seen": 1796949245.659952,
+    "mtime": 1796952090.7061763,
+    "seen": 1796952105.5662918,
     "ast_hash": "0137790afa52d9162dce808459ad53f4",
     "semantic_hash": ""
   },
   "login/apple-touch-icon.png": {
-    "mtime": 1796949227.9710593,
-    "seen": 1796949245.6599581,
+    "mtime": 1796952090.7101762,
+    "seen": 1796952105.5662973,
     "ast_hash": "6d81610a1dfe81d5a2cc526ab531d824",
     "semantic_hash": ""
   },
   "login/icon-192.png": {
-    "mtime": 1796949227.972526,
-    "seen": 1796949245.6599588,
+    "mtime": 1796952090.7119474,
+    "seen": 1796952105.5662985,
     "ast_hash": "ca07fe3bc9a91bc703af1696b3fa61dd",
     "semantic_hash": ""
   },
   "login/icon-512.png": {
-    "mtime": 1796949227.972526,
-    "seen": 1796949245.6599598,
+    "mtime": 1796952090.7119474,
+    "seen": 1796952105.5662992,
     "ast_hash": "db77e65091d6931b42f81088956a886c",
     "semantic_hash": ""
   },
   "login/icon-maskable.png": {
-    "mtime": 1796949227.972526,
-    "seen": 1796949245.6599607,
+    "mtime": 1796952090.7119474,
+    "seen": 1796952105.5663002,
     "ast_hash": "143cc9c3d5bd2ebb873d402ddc25658d",
     "semantic_hash": ""
   },
   "material/buzios-flat-adesivo-quartos.jpg": {
-    "mtime": 1796949228.0220597,
-    "seen": 1796949245.6599622,
+    "mtime": 1796952090.7601767,
+    "seen": 1796952105.566301,
     "ast_hash": "f74d9668479e05bdc46ba6c082794e1f",
     "semantic_hash": ""
   },
   "material/buzios-flat-display-balcao.jpg": {
-    "mtime": 1796949228.0270598,
-    "seen": 1796949245.6599634,
+    "mtime": 1796952090.7651768,
+    "seen": 1796952105.566302,
     "ast_hash": "874f0ea824450fd65caa499416a30dcc",
     "semantic_hash": ""
   },
   "scripts/ios/icone-1024.png": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.6599693,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5663078,
     "ast_hash": "6618d8b4fee595f9b929962e5924a2cc",
     "semantic_hash": ""
   },
   "video/bubbles.mp4": {
-    "mtime": 1796949228.0680602,
-    "seen": 1796949245.6599703,
+    "mtime": 1796952090.804177,
+    "seen": 1796952105.566309,
     "ast_hash": "435fe69a155b52f88ab1190098622a2d",
     "semantic_hash": ""
   },
   "video/miss-bardot.mp4": {
-    "mtime": 1796949228.1300607,
-    "seen": 1796949245.6599772,
+    "mtime": 1796952090.8631775,
+    "seen": 1796952105.566316,
     "ast_hash": "b6eb754f1d0a670dee467960676746ab",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_ajustes-alteracao.sql": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593232,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657268,
     "ast_hash": "8ced436522101b4eba33aefcb8b0508a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_comprovante-no-passeio.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593263,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657291,
     "ast_hash": "c7981831b131e0f598f9bdcbcf87f6b5",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_consultas-recusadas.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593275,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657303,
     "ast_hash": "99c5face513d221fa60f1aa537066be3",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_mover-passeio-atual.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593285,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657313,
     "ast_hash": "8447459c0843bc1516ec8b81a1bbed22",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_operador-lanca-pedido.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.65933,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657327,
     "ast_hash": "fbb80144fcab049c923ac73ce2a205b7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_operador-um-toque.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.659331,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657337,
     "ast_hash": "3eb47b13b54e93203c8ed4f0b5601e34",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_papeis-operador-auditor.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593323,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657344,
     "ast_hash": "e64daf856c4c909735abd1d9f5b76c20",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_pedido-do-operador-pela-central.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593337,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657353,
     "ast_hash": "ab1b47e60eaf67e52092dd1fb6936be3",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_prazo-pre-reserva.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593347,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657368,
     "ast_hash": "bb3891972a0d5c2698566c42ae7f68a1",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_pre-reserva-volta-e-comprovante-chat.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.659336,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657377,
     "ast_hash": "13889038dcabcb927183b85c61622b46",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_revisao-politicas-gravacao.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593375,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657387,
     "ast_hash": "270bf139183e09653fc7cdc3e22efcea",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_servidor-pode-conferir-admin.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593385,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.56574,
     "ast_hash": "dc3c9d963e9ac83fb28aed0590abd837",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_whatsapp-condicional-vendedor.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593394,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.565741,
     "ast_hash": "c96be469713d90a8bbeb94cd7f842f68",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_whatsapp-sem-duplicar.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.659341,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657418,
     "ast_hash": "e883cecdbb5239f604390db0b9b3590d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-31_comprovante-sem-chat.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.659342,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657427,
     "ast_hash": "3d2ecc5f0d2eb97a806e92072ec53142",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-31_desconto-grupo-pequeno.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593432,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.565744,
     "ast_hash": "24419d83b2ba71a2251d2902cea9b08a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-31_lembrete-do-sinal.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593444,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657449,
     "ast_hash": "0159455deb5f24fc3318ab32a124887c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-31_miss-bardot-pre-reserva-automatica.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593456,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.565746,
     "ast_hash": "72ebdaf1562568c219394a3ca57757f0",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-31_operador-pede-avaliacao.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593473,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657475,
     "ast_hash": "c2a153e080abf806bd4073f2d4977825",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-31_periodos-pelo-horario.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593487,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657487,
     "ast_hash": "a6d155a41b66cb1d2673e2976b1c7c2b",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-31_seguranca-travas.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.65935,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657496,
     "ast_hash": "dd7a0aafa4b0807ae35043084c2de254",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-31_vendedor-comissao-por-cima.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593516,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657508,
     "ast_hash": "64b7370db52a23108c2658d5f273574d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-31_vendedor-lanca-pedido.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593633,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657518,
     "ast_hash": "291e5ce309e377c6348eb96a354a44d6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-01_alteracao-guarda-embarque.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593647,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657527,
     "ast_hash": "4a2d5d40f2493154ee0b245e40de7942",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-01_comprovante-reserva-confirmada.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593657,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657537,
     "ast_hash": "b36759ea968af2d28ea7d4f1dd7868cb",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-01_dono-epocas-opcionais.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593668,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657547,
     "ast_hash": "84d308a97a698b42e1a58a06a957f71e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-01_lancha-meio-pe.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.659368,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657556,
     "ast_hash": "cfda41f338d408d44ab81224a19fc00d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-01_recibo-admin.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593692,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657563,
     "ast_hash": "98434029bb56055673e02bf1008c1b65",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-01_reveillon-27-e-teto-25.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593704,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657575,
     "ast_hash": "d5e9cf94f718e033f7c4ce99d07aee9f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-01_vendedor-valor-da-tabela.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.659372,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657582,
     "ast_hash": "07e9c685354c4aca209cd0c7325ea96a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-02_comissao-manual-ate-1000.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.6593733,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.565759,
     "ast_hash": "c45bc40ccc3a3ef95d8d14348a7b6a32",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-02_credito-do-cliente.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.659375,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.56576,
     "ast_hash": "33dfc44468209c64ece7d1faedd33487",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-02_parceiro-desconto-so-no-primeiro.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6593761,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.565761,
     "ast_hash": "85ddf5da72f1d2786e6cee2ce726e9bf",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-02_revisao-diaria.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.659377,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657618,
     "ast_hash": "526c82bad18967f7f9258c86599dd672",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-02_vendedor-3-igual-parceiro.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6593785,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657628,
     "ast_hash": "a453c133f7eafff636c2f475f9061648",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-03_cidades-lanchas-e-vendedores.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6593797,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657635,
     "ast_hash": "3114d598f7102cc8d1dc462463482986",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-03_condicional-aviso-ao-cliente.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6593807,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657647,
     "ast_hash": "1f8428ecad1814723cc80ab5356a486b",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-03_marinheiro-ve-telefone-do-cliente.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6593819,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657654,
     "ast_hash": "68ed8a817dc0b0c67a256d9b80f4cb63",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-03_revisao-diaria.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.659383,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.565766,
     "ast_hash": "1caa8a43ca0a0a8f38a3e4d4382152a7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-03_vendedor-clientes-recorrentes.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.65939,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.565767,
     "ast_hash": "fcd4817a6c1cb5a6e96e775176ae6416",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-03_vendedor-pct-e-vinculo-2-anos.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.659393,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657682,
     "ast_hash": "02a04abb8d38c9bf00f9d85f3329f930",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-03_vendedor-teto-3-e-link-do-cliente.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6593943,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657692,
     "ast_hash": "91734acd1d73327a957f9c8ff5010538",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_avaliacoes-google-analista.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6593957,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657701,
     "ast_hash": "5775f6885cbc70746177901c0384f503",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_avaliacoes-google-por-lancha.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6593971,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657713,
     "ast_hash": "d1552bca62fc495b0fb057b599d1f540",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_avaliacoes-google-salvar-ao-vivo.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6593986,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657723,
     "ast_hash": "02a1283fc9b24fc90658b7253985a934",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_credito-guarda-o-passeio.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594002,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657732,
     "ast_hash": "0ceddf98b8730cff80c8499977171e2c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_lanchas-do-codigo-no-banco.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594021,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.565774,
     "ast_hash": "b1d4a7b39740ca64337709fc92cc5213",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_pedido-de-grupo.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594036,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657752,
     "ast_hash": "35ef0098d3e9866b767c72c44af7df2e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_piso-do-operador-visivel.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594055,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657759,
     "ast_hash": "88639dfc61a9ac32ed1069d35feb5a27",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_precos-sempre-cheios.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594071,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657768,
     "ast_hash": "5804f9e0b77bbceff3c4ab489f9dece7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_reveillon-noturno-preco.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594083,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657783,
     "ast_hash": "37a922aa7b3cf92fe69d3ce1697fcc93",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_revisao-diaria.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.65941,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.5657792,
     "ast_hash": "2e4ac64a2e6ac0c129755266e305e37c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_socio-nas-vendas-do-app.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.659411,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657802,
     "ast_hash": "a4bff946d3db0e61480e596dd2b8ca2c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_venda-vendedor-aviso-oficial-sempre.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594124,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657814,
     "ast_hash": "34491eecf181c9eca456bd8e1dbc549f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_vendedor-email-opcional.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594138,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657823,
     "ast_hash": "33d7d1e4bbb850eff311c0d2bfdc550c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_vendedor-lancar-e-limpa-avaliacoes.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.659415,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657833,
     "ast_hash": "02e980e58174bb2d50edd26cbdda5d00",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-04_vendedor-nome-da-empresa.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594167,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657847,
     "ast_hash": "3ec86f9ec05f01bc579ff519ccd43a3f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-05_grupo-sinal-e-neto-por-temporada.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594236,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657902,
     "ast_hash": "c7f1741aca76b8a0f3b33fce6fb1baf9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-05_revisao-diaria.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594257,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.565792,
     "ast_hash": "a2b2b0e63c1592a1ceccf08c0d0345cc",
     "semantic_hash": ""
   },
   "scripts/fotos-db.py": {
-    "mtime": 1796949228.0466018,
-    "seen": 1796949245.6592302,
+    "mtime": 1796952090.7853124,
+    "seen": 1796952105.5656414,
     "ast_hash": "f3a58fbe11d539ede63dba7675fd27c4",
     "semantic_hash": ""
   },
   "scripts/htaccess.sh": {
-    "mtime": 1796949228.0466018,
-    "seen": 1796949245.6592321,
+    "mtime": 1796952090.7853124,
+    "seen": 1796952105.5656426,
     "ast_hash": "92ee46364bc6a45fc90859727019b868",
     "semantic_hash": ""
   },
   "scripts/ios/appdelegate.py": {
-    "mtime": 1796949228.0466018,
-    "seen": 1796949245.6592343,
+    "mtime": 1796952090.7853124,
+    "seen": 1796952105.565644,
     "ast_hash": "bebe9703a570f2bea5aab8fe17e7e5da",
     "semantic_hash": ""
   },
   "scripts/paginas.mjs": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.6592405,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5656497,
     "ast_hash": "0baa837b1c5018545e003fcc38e524b8",
     "semantic_hash": ""
   },
   "scripts/webp.py": {
-    "mtime": 1796949228.0478952,
-    "seen": 1796949245.6592517,
+    "mtime": 1796952090.7865813,
+    "seen": 1796952105.565659,
     "ast_hash": "221496d8b7af981475ba6252fe48b94e",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-lucas/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.6592827,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.5656831,
     "ast_hash": "39c73eed5cb873ee9bcc4a656478ef4e",
     "semantic_hash": ""
   },
   "supabase/functions/central-auto/index.ts": {
-    "mtime": 1796949228.0509312,
-    "seen": 1796949245.6592965,
+    "mtime": 1796952090.7896404,
+    "seen": 1796952105.565695,
     "ast_hash": "d7f6203803246587ff88da5376c1cfe7",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.659716,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.566084,
     "ast_hash": "076efbf5072eac2150cbdb88f8cdf15a",
     "semantic_hash": ""
   },
   "app/index.html": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.659719,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5660868,
     "ast_hash": "db0bbf14764ca7f0a2ce0e3ecc763651",
     "semantic_hash": ""
   },
   "material/flyer-leticia-teixeira.pdf": {
-    "mtime": 1796949228.0370598,
-    "seen": 1796949245.6597717,
+    "mtime": 1796952090.7751768,
+    "seen": 1796952105.5661223,
     "ast_hash": "6f2abd771c373e58d060fc1334589d75",
     "semantic_hash": ""
   },
   "img/cp-09-t.jpg": {
-    "mtime": 1796949227.9290588,
-    "seen": 1796949245.6598415,
+    "mtime": 1796952090.6691759,
+    "seen": 1796952105.5661843,
     "ast_hash": "701bf23882218a9f906bc2de8a2f474c",
     "semantic_hash": ""
   },
   "img/cp-09.jpg": {
-    "mtime": 1796949227.930059,
-    "seen": 1796949245.6598425,
+    "mtime": 1796952090.6691759,
+    "seen": 1796952105.5661852,
     "ast_hash": "be37492673d93215c763fd7029318341",
     "semantic_hash": ""
   },
   "img/jc-01-t.jpg": {
-    "mtime": 1796949227.930059,
-    "seen": 1796949245.6598446,
+    "mtime": 1796952090.670176,
+    "seen": 1796952105.5661876,
     "ast_hash": "37a7d7d21746d99aa10d97fa96efab8f",
     "semantic_hash": ""
   },
   "img/jc-01.jpg": {
-    "mtime": 1796949227.931059,
-    "seen": 1796949245.6598456,
+    "mtime": 1796952090.670176,
+    "seen": 1796952105.5661886,
     "ast_hash": "86930000e955aae036a4d1134ed2ec8c",
     "semantic_hash": ""
   },
   "img/jc-02-t.jpg": {
-    "mtime": 1796949227.931059,
-    "seen": 1796949245.6598465,
+    "mtime": 1796952090.670176,
+    "seen": 1796952105.5661895,
     "ast_hash": "dbbd1f73d49cc76b037971adf2eb6f5e",
     "semantic_hash": ""
   },
   "img/jc-02.jpg": {
-    "mtime": 1796949227.9320588,
-    "seen": 1796949245.6598477,
+    "mtime": 1796952090.671176,
+    "seen": 1796952105.566191,
     "ast_hash": "074d43008cdcfcb03220b0624282ebe6",
     "semantic_hash": ""
   },
   "material/flyer-leticia-teixeira.png": {
-    "mtime": 1796949228.0390599,
-    "seen": 1796949245.6599653,
+    "mtime": 1796952090.7781768,
+    "seen": 1796952105.566304,
     "ast_hash": "80d810885373735ad7fd2b59dff4a80a",
     "semantic_hash": ""
   },
   "scripts/rj-gerar.py": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.6592472,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5656555,
     "ast_hash": "0d54dd64941110a9c7d23e5d5e9066e3",
     "semantic_hash": ""
   },
   "rj/en/index.html": {
-    "mtime": 1796949228.0460677,
-    "seen": 1796949245.6597588,
+    "mtime": 1796952090.7847657,
+    "seen": 1796952105.566111,
     "ast_hash": "a3af3b1bd960608714353425c9fffd19",
     "semantic_hash": ""
   },
   "rj/es/index.html": {
-    "mtime": 1796949228.0460677,
-    "seen": 1796949245.6597605,
+    "mtime": 1796952090.7847657,
+    "seen": 1796952105.566112,
     "ast_hash": "5f695cb4420e9f846b0b2e5f6a1ed1e2",
     "semantic_hash": ""
   },
   "rj/index.html": {
-    "mtime": 1796949228.0460677,
-    "seen": 1796949245.6597626,
+    "mtime": 1796952090.7847657,
+    "seen": 1796952105.566114,
     "ast_hash": "a36a36e373b16dab2c18da287c631515",
     "semantic_hash": ""
   },
   "rj/robots.txt": {
-    "mtime": 1796949228.0460677,
-    "seen": 1796949245.6597638,
+    "mtime": 1796952090.7847657,
+    "seen": 1796952105.566115,
     "ast_hash": "2219840a6805d09d2d33ca433ca9f829",
     "semantic_hash": ""
   },
   "img/vv-01-t.jpg": {
-    "mtime": 1796949227.9680593,
-    "seen": 1796949245.659956,
+    "mtime": 1796952090.7071762,
+    "seen": 1796952105.5662956,
     "ast_hash": "d550fc144d047ecf247c6932e45193ad",
     "semantic_hash": ""
   },
   "img/vv-01.jpg": {
-    "mtime": 1796949227.9690592,
-    "seen": 1796949245.659957,
+    "mtime": 1796952090.7081764,
+    "seen": 1796952105.5662963,
     "ast_hash": "7e176a70b47a3ab7e758df59435e9751",
     "semantic_hash": ""
   },
   "rj/img/buzios.jpg": {
-    "mtime": 1796949228.0460677,
-    "seen": 1796949245.6599681,
+    "mtime": 1796952090.7847657,
+    "seen": 1796952105.566307,
     "ast_hash": "1e2d7a108f55f7fd4aebf8eeec59ad85",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-05_avisar-dono-e-cliente.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594186,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657861,
     "ast_hash": "454adbe2800716cd860bdd6183b0444b",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-05_avisar-o-dono-pelo-lucas.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594203,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.565787,
     "ast_hash": "f136d81c829c22309d7458bf46314195",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-05_dono-publica-fotos.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594214,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657883,
     "ast_hash": "4b1e49f03241ce9dd586ca0509281137",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-05_email-opcional-na-reserva-do-lucas.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594226,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.565789,
     "ast_hash": "9d6d863c056141e93257dc8abb1739c4",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-05_remove-item-solario-na-popa.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594248,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.565791,
     "ast_hash": "c8a503a5bdab90d77dc2d7b105d531ff",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-05_socios-nome-completo-e-convites-pendentes.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594272,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.565793,
     "ast_hash": "e7d19dd454d1adb84c40930a0231c2b6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-06_neto-do-dono-por-passeio.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594284,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657938,
     "ast_hash": "6289fbfc76cba8240dcf91a0403c9221",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-06_parceiro-5.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594296,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657945,
     "ast_hash": "e252089355b3434d1a28db6fb4f2c24e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-06_parceiro-pct-editavel.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.659431,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657957,
     "ast_hash": "e6aa763d9840aae6728b43673efc6242",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-08_app-versao-minima.sql": {
-    "mtime": 1796949228.05306,
-    "seen": 1796949245.6594322,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657964,
     "ast_hash": "f683c33749f2cf67379d5a61713bb34e",
     "semantic_hash": ""
   },
   "petrussia/index.html": {
-    "mtime": 1796949228.04406,
-    "seen": 1796949245.6597373,
+    "mtime": 1796952090.7837658,
+    "seen": 1796952105.5661042,
     "ast_hash": "3149c988579f940e8f9cfd0c9980b188",
     "semantic_hash": ""
   },
   "img/petrussia.jpg": {
-    "mtime": 1796949227.9588203,
-    "seen": 1796949245.6599221,
+    "mtime": 1796952090.6981819,
+    "seen": 1796952105.5662632,
     "ast_hash": "7248fcc1b2511a6c69f93e1676028109",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-sinal/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.6592884,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.5656867,
     "ast_hash": "f72725e724235d6b4381a9c383d372d2",
     "semantic_hash": ""
   },
   "SEGURANCA.md": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6597178,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5660858,
     "ast_hash": "d135498fec46fd7f8534c036355ba1b6",
     "semantic_hash": ""
   },
   "scripts/enquadrar.py": {
-    "mtime": 1796949228.0466018,
-    "seen": 1796949245.659226,
+    "mtime": 1796952090.7853124,
+    "seen": 1796952105.565638,
     "ast_hash": "028a2b8cabdf7866229b9678d137c057",
     "semantic_hash": ""
   },
   "img/mb-15-t.jpg": {
-    "mtime": 1796949227.948059,
-    "seen": 1796949245.6598947,
+    "mtime": 1796952090.687176,
+    "seen": 1796952105.5662365,
     "ast_hash": "e60fc3bf6e856ef80d3a123e2a1851e0",
     "semantic_hash": ""
   },
   "img/mb-15.jpg": {
-    "mtime": 1796949227.949059,
-    "seen": 1796949245.6598957,
+    "mtime": 1796952090.689176,
+    "seen": 1796952105.5662374,
     "ast_hash": "ef2911b9b37468437ef823be5c1041ae",
     "semantic_hash": ""
   },
   "img/mb-16-t.jpg": {
-    "mtime": 1796949227.949059,
-    "seen": 1796949245.6598966,
+    "mtime": 1796952090.689176,
+    "seen": 1796952105.5662382,
     "ast_hash": "264555b32dac5fc0b2480dfbbffc9ab9",
     "semantic_hash": ""
   },
   "img/mb-16.jpg": {
-    "mtime": 1796949227.950059,
-    "seen": 1796949245.6598976,
+    "mtime": 1796952090.689176,
+    "seen": 1796952105.566239,
     "ast_hash": "c8c16314e170d3fd52500d3081bf61a7",
     "semantic_hash": ""
   },
   "img/mb-17-t.jpg": {
-    "mtime": 1796949227.950059,
-    "seen": 1796949245.6598985,
+    "mtime": 1796952090.690176,
+    "seen": 1796952105.56624,
     "ast_hash": "77dbad7af9f8fa0aae1bb5db668b68c1",
     "semantic_hash": ""
   },
   "img/mb-17.jpg": {
-    "mtime": 1796949227.951059,
-    "seen": 1796949245.6598997,
+    "mtime": 1796952090.6911762,
+    "seen": 1796952105.566241,
     "ast_hash": "ed307d6492ff40bf5f1ceb5de8d73024",
     "semantic_hash": ""
   },
   "scripts/estender-laterais.py": {
-    "mtime": 1796949228.0466018,
-    "seen": 1796949245.6592283,
+    "mtime": 1796952090.7853124,
+    "seen": 1796952105.5656397,
     "ast_hash": "a0bcf13d7459e7541b4168f37d312784",
     "semantic_hash": ""
   },
   "supabase/functions/asaas-chaves-girar/index.ts": {
-    "mtime": 1796949228.0480366,
-    "seen": 1796949245.6592617,
+    "mtime": 1796952090.786727,
+    "seen": 1796952105.565667,
     "ast_hash": "6a467fae7b37209e506bea6ae3fbda1a",
     "semantic_hash": ""
   },
   "supabase/functions/asaas-saques/index.ts": {
-    "mtime": 1796949228.0480366,
-    "seen": 1796949245.659266,
+    "mtime": 1796952090.786727,
+    "seen": 1796952105.5656698,
     "ast_hash": "572902513794cb6789074211bf101e35",
     "semantic_hash": ""
   },
   "supabase/functions/asaas-transferir/index.ts": {
-    "mtime": 1796949228.04806,
-    "seen": 1796949245.6592698,
+    "mtime": 1796952090.7871768,
+    "seen": 1796952105.5656726,
     "ast_hash": "d3ed40db031348c17c339562c426aacf",
     "semantic_hash": ""
   },
   "regiao/google044473d8c1714a05.html": {
-    "mtime": 1796949228.0456731,
-    "seen": 1796949245.6597412,
+    "mtime": 1796952090.7843976,
+    "seen": 1796952105.5661077,
     "ast_hash": "30d4f5f368285ed156b4f9a47b48ed36",
     "semantic_hash": ""
   },
   "rj/google044473d8c1714a05.html": {
-    "mtime": 1796949228.0460677,
-    "seen": 1796949245.6597617,
+    "mtime": 1796952090.7847657,
+    "seen": 1796952105.566113,
     "ast_hash": "30d4f5f368285ed156b4f9a47b48ed36",
     "semantic_hash": ""
   },
   ".github/workflows/mapa-graphify.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6591864,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5656104,
     "ast_hash": "79a6b5df8c96124f7ce19eaceca1832e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-12_alterar-pedido.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594334,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657973,
     "ast_hash": "e306bf2b9360834a1f9dbb1af32b3bf0",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-12_supabase-pedido-prazo-vencido.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594348,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657983,
     "ast_hash": "1d903727aa29738e0c85fd16c178b837",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-12_troca-horario-pedido.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594357,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5657992,
     "ast_hash": "ede66e3e816d6d422aaae83b6be4bb6a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-13_auditoria-e-registro-de-acessos.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594374,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658,
     "ast_hash": "2d59c3ccc4f2063a7d7a6b801ecde3f8",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-13_carnaval-separado.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594386,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658011,
     "ast_hash": "96a01056c3772252b2dc354122eeddc2",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-13_cupom-boas-vindas-vendedor.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594398,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658023,
     "ast_hash": "1c408cf42d9521fcc10175fc3d9c816a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-13_transferir-saldo.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594424,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658042,
     "ast_hash": "158bb7834e6b4ccd152ae6cc0efddb2d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-14_buzios-a-mais-carnaval.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594453,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658062,
     "ast_hash": "076da07cb70f248e3dbd91a9561ce371",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-14_repasse-asaas-pendentes.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594515,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658102,
     "ast_hash": "6aee24344f4db6f4195c4e177310c788",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-14_lanchas-posicao-no-site.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594498,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658092,
     "ast_hash": "11dd6ed495bf3eab0e92817418a474c3",
     "semantic_hash": ""
   },
   "img/sp-01-t.jpg": {
-    "mtime": 1796949227.9670591,
-    "seen": 1796949245.6599529,
+    "mtime": 1796952090.7071762,
+    "seen": 1796952105.5662925,
     "ast_hash": "61234405cc76ace9e08743d938d4a694",
     "semantic_hash": ""
   },
   "img/sp-01.jpg": {
-    "mtime": 1796949227.9680593,
-    "seen": 1796949245.6599538,
+    "mtime": 1796952090.7071762,
+    "seen": 1796952105.5662935,
     "ast_hash": "8f2750bf8e31ae1fa390e16f92cba449",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-14_escunas-categoria.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594486,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658083,
     "ast_hash": "b5fe777edd18bdc706d78841f5a73526",
     "semantic_hash": ""
   },
   "img/pv-01-t.jpg": {
-    "mtime": 1796949227.9588203,
-    "seen": 1796949245.6599233,
+    "mtime": 1796952090.6981819,
+    "seen": 1796952105.5662644,
     "ast_hash": "b1a0be977c4b62d05167163c6b2b10de",
     "semantic_hash": ""
   },
   "img/pv-01.jpg": {
-    "mtime": 1796949227.9590592,
-    "seen": 1796949245.6599243,
+    "mtime": 1796952090.6981819,
+    "seen": 1796952105.5662653,
     "ast_hash": "bde1fd5e5f0a98b87fe0e128b0e7fd24",
     "semantic_hash": ""
   },
   "img/pv-02-t.jpg": {
-    "mtime": 1796949227.9590592,
-    "seen": 1796949245.6599252,
+    "mtime": 1796952090.6981819,
+    "seen": 1796952105.5662663,
     "ast_hash": "445939b88ee59c11203427f0d31b2633",
     "semantic_hash": ""
   },
   "img/pv-02.jpg": {
-    "mtime": 1796949227.9590592,
-    "seen": 1796949245.6599264,
+    "mtime": 1796952090.6981819,
+    "seen": 1796952105.5662675,
     "ast_hash": "045a1b7ed1bfd6e82ba2d57fb8bd0843",
     "semantic_hash": ""
   },
   "img/pv-03-t.jpg": {
-    "mtime": 1796949227.9590592,
-    "seen": 1796949245.6599276,
+    "mtime": 1796952090.6981819,
+    "seen": 1796952105.5662684,
     "ast_hash": "97d39a61b45e05bd637b9d559a45c0f8",
     "semantic_hash": ""
   },
   "img/pv-03.jpg": {
-    "mtime": 1796949227.9600592,
-    "seen": 1796949245.6599286,
+    "mtime": 1796952090.6991763,
+    "seen": 1796952105.5662694,
     "ast_hash": "2c54723665a4007e1f12e4794e007791",
     "semantic_hash": ""
   },
   "img/pv-04-t.jpg": {
-    "mtime": 1796949227.9600592,
-    "seen": 1796949245.6599295,
+    "mtime": 1796952090.6991763,
+    "seen": 1796952105.56627,
     "ast_hash": "0c93e9ce980a46ab3e335c64ef2f9fa1",
     "semantic_hash": ""
   },
   "img/pv-04.jpg": {
-    "mtime": 1796949227.9600592,
-    "seen": 1796949245.6599307,
+    "mtime": 1796952090.7001762,
+    "seen": 1796952105.5662713,
     "ast_hash": "2c61c01333653f34e5baf57864f636fb",
     "semantic_hash": ""
   },
   "img/pv-05-t.jpg": {
-    "mtime": 1796949227.961059,
-    "seen": 1796949245.6599317,
+    "mtime": 1796952090.7001762,
+    "seen": 1796952105.5662723,
     "ast_hash": "17a1918183aed256bbdfe145159b2ac2",
     "semantic_hash": ""
   },
   "img/pv-05.jpg": {
-    "mtime": 1796949227.961059,
-    "seen": 1796949245.6599326,
+    "mtime": 1796952090.7001762,
+    "seen": 1796952105.5662732,
     "ast_hash": "180b39722f3ec44831fe7a86039baec3",
     "semantic_hash": ""
   },
   "img/pv-06-t.jpg": {
-    "mtime": 1796949227.961059,
-    "seen": 1796949245.6599338,
+    "mtime": 1796952090.7001762,
+    "seen": 1796952105.5662744,
     "ast_hash": "f06d1ce5b30099c780751ec86cee6068",
     "semantic_hash": ""
   },
   "img/pv-06.jpg": {
-    "mtime": 1796949227.9620593,
-    "seen": 1796949245.6599345,
+    "mtime": 1796952090.7011762,
+    "seen": 1796952105.5662751,
     "ast_hash": "348278c2934568edcaeb155c91b88f9e",
     "semantic_hash": ""
   },
   "img/pv-07-t.jpg": {
-    "mtime": 1796949227.9620593,
-    "seen": 1796949245.6599357,
+    "mtime": 1796952090.7011762,
+    "seen": 1796952105.566276,
     "ast_hash": "08132442424794469a90fb58d9a2fba2",
     "semantic_hash": ""
   },
   "img/pv-07.jpg": {
-    "mtime": 1796949227.9620593,
-    "seen": 1796949245.6599367,
+    "mtime": 1796952090.7011762,
+    "seen": 1796952105.566277,
     "ast_hash": "016cedac1945cc52c76cd293e6a7d56a",
     "semantic_hash": ""
   },
   "img/pv-08-t.jpg": {
-    "mtime": 1796949227.9620593,
-    "seen": 1796949245.6599379,
+    "mtime": 1796952090.7011762,
+    "seen": 1796952105.566278,
     "ast_hash": "6bc18ed5a10fcfcf9e9af415c56c018f",
     "semantic_hash": ""
   },
   "img/pv-08.jpg": {
-    "mtime": 1796949227.9630592,
-    "seen": 1796949245.6599388,
+    "mtime": 1796952090.7021763,
+    "seen": 1796952105.566279,
     "ast_hash": "c0fae4545b123a27bb40647927ca3d27",
     "semantic_hash": ""
   },
   "img/pv-09-t.jpg": {
-    "mtime": 1796949227.9630592,
-    "seen": 1796949245.6599398,
+    "mtime": 1796952090.7021763,
+    "seen": 1796952105.56628,
     "ast_hash": "b78b769b1c8e6dfebca723fbe1ea352d",
     "semantic_hash": ""
   },
   "img/pv-09.jpg": {
-    "mtime": 1796949227.964059,
-    "seen": 1796949245.6599407,
+    "mtime": 1796952090.7031763,
+    "seen": 1796952105.5662806,
     "ast_hash": "124572c728a358e096c0fdfdd696b50a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-14_escunas-3h-funcoes.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594467,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658073,
     "ast_hash": "70d0de2752f9c4513e8bc0ad013ebbf0",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-14_auto-confirmar-passeios-do-dono.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594439,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658052,
     "ast_hash": "452328dcbe4646f75bdf338124feb886",
     "semantic_hash": ""
   },
   "supabase/functions/clima-site/index.ts": {
-    "mtime": 1796949228.0509312,
-    "seen": 1796949245.6593,
+    "mtime": 1796952090.7896404,
+    "seen": 1796952105.5656984,
     "ast_hash": "2e741f6257ca692bfb9d39e1c042a642",
     "semantic_hash": ""
   },
   "supabase/functions/asaas-docs/index.ts": {
-    "mtime": 1796949228.0480366,
-    "seen": 1796949245.6592646,
+    "mtime": 1796952090.786727,
+    "seen": 1796952105.5656688,
     "ast_hash": "9417f065c526958c40dd5350391f94b4",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_passeio-bloqueado-em-manutencao.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.659464,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658207,
     "ast_hash": "7cc17ee153fc3caf737ced96320ccab8",
     "semantic_hash": ""
   },
   "cancelamento/index.html": {
-    "mtime": 1796949227.7620573,
-    "seen": 1796949245.6597304,
+    "mtime": 1796952090.5121748,
+    "seen": 1796952105.5660975,
     "ast_hash": "67ab745f982eb9818fba3a35f44899cd",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_teto-comissao-buzios-30.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594663,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658224,
     "ast_hash": "9aba69f7b4caeafb20e36c457dae41db",
     "semantic_hash": ""
   },
   "img/spartana-video.jpg": {
-    "mtime": 1796949227.9680593,
-    "seen": 1796949245.659955,
+    "mtime": 1796952090.7071762,
+    "seen": 1796952105.5662944,
     "ast_hash": "1988dcc2f9bdd95726202021bc1fd0bf",
     "semantic_hash": ""
   },
   "video/spartana.mp4": {
-    "mtime": 1796949228.143061,
-    "seen": 1796949245.6599782,
+    "mtime": 1796952090.8741775,
+    "seen": 1796952105.5663168,
     "ast_hash": "62410fe5c424319f9d7ba4abdcc36856",
     "semantic_hash": ""
   },
   "img/completas.json": {
-    "mtime": 1796949227.9260588,
-    "seen": 1796949245.6592083,
+    "mtime": 1796952090.665176,
+    "seen": 1796952105.5656252,
     "ast_hash": "385def54238ae3ea759cbdb36a66d5e0",
     "semantic_hash": ""
   },
   "img/mb-c07-t.jpg": {
-    "mtime": 1796949227.951059,
-    "seen": 1796949245.6599007,
+    "mtime": 1796952090.6911762,
+    "seen": 1796952105.566242,
     "ast_hash": "12b9f7b1758cb63a8f1c5bae75d3cd4f",
     "semantic_hash": ""
   },
   "img/mb-c07.jpg": {
-    "mtime": 1796949227.952059,
-    "seen": 1796949245.6599014,
+    "mtime": 1796952090.6911762,
+    "seen": 1796952105.5662432,
     "ast_hash": "0c5ece26f09770de36e8b9c5f0701276",
     "semantic_hash": ""
   },
   "img/mb-c08-t.jpg": {
-    "mtime": 1796949227.952059,
-    "seen": 1796949245.6599026,
+    "mtime": 1796952090.692176,
+    "seen": 1796952105.5662441,
     "ast_hash": "479d3c057df8799ded04b5470dfe318b",
     "semantic_hash": ""
   },
   "img/mb-c08.jpg": {
-    "mtime": 1796949227.9530592,
-    "seen": 1796949245.6599038,
+    "mtime": 1796952090.692176,
+    "seen": 1796952105.5662448,
     "ast_hash": "51da305b9e01f4444b3d4b03bf95703a",
     "semantic_hash": ""
   },
   "img/mb-c12-t.jpg": {
-    "mtime": 1796949227.9530592,
-    "seen": 1796949245.6599047,
+    "mtime": 1796952090.692176,
+    "seen": 1796952105.5662458,
     "ast_hash": "0f85c6647ce9ad5e55bc382080e316cd",
     "semantic_hash": ""
   },
   "img/mb-c12.jpg": {
-    "mtime": 1796949227.9540591,
-    "seen": 1796949245.659906,
+    "mtime": 1796952090.6931763,
+    "seen": 1796952105.566247,
     "ast_hash": "cd14906fcad35010c526a9d23514efbf",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_mover-passeio-marinheiro-da-tela.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594625,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658197,
     "ast_hash": "c60992eb8eb4842032f7805e01b41321",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_jetski.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.659461,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658183,
     "ast_hash": "62908150be53603d8d3f5ae8ab38860f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_jetski-pedido.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594574,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658152,
     "ast_hash": "805bc232ba3b917109995ddf23f7a938",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_jetski-revisao.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594598,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.565817,
     "ast_hash": "b3c333d4e62178004e6ed66bc60846f6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_jetski-cortesia-opcional.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.659454,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658128,
     "ast_hash": "6a2407ce404771f8e0a3b4fd8a288a86",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_jetski-revisao-geral.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594586,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658164,
     "ast_hash": "8e9274b5bf5e42c05c8d3f1bbfe9e195",
     "semantic_hash": ""
   },
   "scripts/bordazul-gerar.py": {
-    "mtime": 1796949228.0466018,
-    "seen": 1796949245.659221,
+    "mtime": 1796952090.7853124,
+    "seen": 1796952105.5656347,
     "ast_hash": "ab3645174fe13c00288abf6ce5fcc232",
     "semantic_hash": ""
   },
   "bordazul/en/index.html": {
-    "mtime": 1796949227.757681,
-    "seen": 1796949245.659724,
+    "mtime": 1796952090.5085132,
+    "seen": 1796952105.5660913,
     "ast_hash": "24d89a34f7f6d512ac00ec1b747f1d7e",
     "semantic_hash": ""
   },
   "bordazul/es/index.html": {
-    "mtime": 1796949227.757681,
-    "seen": 1796949245.659725,
+    "mtime": 1796952090.5085132,
+    "seen": 1796952105.5660923,
     "ast_hash": "5110c51b1659300dcf18b807335a2f54",
     "semantic_hash": ""
   },
   "bordazul/index.html": {
-    "mtime": 1796949227.7610574,
-    "seen": 1796949245.6597273,
+    "mtime": 1796952090.5121748,
+    "seen": 1796952105.5660944,
     "ast_hash": "2f10f16e9b7a8a824a84b2260f788f63",
     "semantic_hash": ""
   },
   "bordazul/robots.txt": {
-    "mtime": 1796949227.7610574,
-    "seen": 1796949245.6597283,
+    "mtime": 1796952090.5121748,
+    "seen": 1796952105.5660954,
     "ast_hash": "efde3b9dd1c76e3a39a99db9ed1898f6",
     "semantic_hash": ""
   },
   "bordazul/favicon.svg": {
-    "mtime": 1796949227.757681,
-    "seen": 1796949245.659776,
+    "mtime": 1796952090.5085132,
+    "seen": 1796952105.566126,
     "ast_hash": "5ba0fe7c4600120b6238c5e66c7e0c5a",
     "semantic_hash": ""
   },
   "bordazul/img/barco-1.jpg": {
-    "mtime": 1796949227.7580574,
-    "seen": 1796949245.6597772,
+    "mtime": 1796952090.5085132,
+    "seen": 1796952105.566127,
     "ast_hash": "eb9a5ba2ba50c29f08a35dc181b78777",
     "semantic_hash": ""
   },
   "bordazul/img/barco-2.jpg": {
-    "mtime": 1796949227.7580574,
-    "seen": 1796949245.6597788,
+    "mtime": 1796952090.509754,
+    "seen": 1796952105.5661278,
     "ast_hash": "f7af4609447a42fa6ea0eb7647b71e36",
     "semantic_hash": ""
   },
   "bordazul/img/barco-3.jpg": {
-    "mtime": 1796949227.7590573,
-    "seen": 1796949245.65978,
+    "mtime": 1796952090.509754,
+    "seen": 1796952105.5661292,
     "ast_hash": "a06c1471cc55ae0e10452a69b9f802fa",
     "semantic_hash": ""
   },
   "bordazul/img/barco-4.jpg": {
-    "mtime": 1796949227.7600572,
-    "seen": 1796949245.6597815,
+    "mtime": 1796952090.5111747,
+    "seen": 1796952105.56613,
     "ast_hash": "987b15f5d21fef53d40c07f7e33944dd",
     "semantic_hash": ""
   },
   "bordazul/img/mar-buzios.jpg": {
-    "mtime": 1796949227.7610574,
-    "seen": 1796949245.6597826,
+    "mtime": 1796952090.5111747,
+    "seen": 1796952105.5661309,
     "ast_hash": "4bc2cae8a64a14365d5f9291318e8974",
     "semantic_hash": ""
   },
   "bordazul/img/selo.jpg": {
-    "mtime": 1796949227.7610574,
-    "seen": 1796949245.6597836,
+    "mtime": 1796952090.5121748,
+    "seen": 1796952105.5661318,
     "ast_hash": "0c2926d9858ad1b24a31aced4951ec96",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_jetski-lucas.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594563,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.565814,
     "ast_hash": "233696943c495c4999b345cf15f28bcb",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_jetski-lucas-revisao-seguranca.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.659477,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.565832,
     "ast_hash": "b1101d3a18e28900ec6dd479e16bf3c2",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-15_preco-cotado-garantido.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.659465,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658216,
     "ast_hash": "ea2a63ac26598b5d2d9c64eba1ad9594",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_ativar-conta-cliente.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594672,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658236,
     "ast_hash": "485a2590ab012b5062c6f9beb66198fa",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_convite-direto-pagar.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.659476,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.565831,
     "ast_hash": "03a246af29c9a41e51ca6d8450ef92a9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_consultas-site-fecham-sozinhas.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594737,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.565829,
     "ast_hash": "14477ee0696eb1ebb270ef3bed8e3f06",
     "semantic_hash": ""
   },
   "scripts/regiao-gerar.py": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.6592438,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5656521,
     "ast_hash": "bc4c8194c79dea0b3a1d32ab853192de",
     "semantic_hash": ""
   },
   "regiao/en/index.html": {
-    "mtime": 1796949228.0456731,
-    "seen": 1796949245.659739,
+    "mtime": 1796952090.7843976,
+    "seen": 1796952105.5661056,
     "ast_hash": "55768ffdd60c9418e52344a6e7a02c67",
     "semantic_hash": ""
   },
   "regiao/es/index.html": {
-    "mtime": 1796949228.0456731,
-    "seen": 1796949245.6597402,
+    "mtime": 1796952090.7843976,
+    "seen": 1796952105.5661066,
     "ast_hash": "6aea4312b87536ce4582e1b2db20362c",
     "semantic_hash": ""
   },
   "regiao/robots.txt": {
-    "mtime": 1796949228.0456731,
-    "seen": 1796949245.6597574,
+    "mtime": 1796952090.7843976,
+    "seen": 1796952105.5661097,
     "ast_hash": "efed5ae4a9255a8a81bacc4f9e788787",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_seguranca-convite-sem-email.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.659487,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658412,
     "ast_hash": "e833d6da4a2355f2774d8da6c9ea3ab6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_pre-reserva-prazo-nao-encurta.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.659483,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658374,
     "ast_hash": "f1dc1f0a36ab697be256a5698d2fc9f3",
     "semantic_hash": ""
   },
   "marca.js": {
-    "mtime": 1796949228.0200598,
-    "seen": 1796949245.6592138,
+    "mtime": 1796952090.7581766,
+    "seen": 1796952105.5656295,
     "ast_hash": "9a483c6b05681dee843917eb840bebbb",
     "semantic_hash": ""
   },
   "bordazul/google044473d8c1714a05.html": {
-    "mtime": 1796949227.757681,
-    "seen": 1796949245.6597261,
+    "mtime": 1796952090.5085132,
+    "seen": 1796952105.5660932,
     "ast_hash": "30d4f5f368285ed156b4f9a47b48ed36",
     "semantic_hash": ""
   },
   ".github/workflows/supabase-publicar.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6591995,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5656195,
     "ast_hash": "609335a1e11950e4ac1730696ad2d778",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_teste-publicar-supabase.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594906,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658445,
     "ast_hash": "a16c72994312037556009dd3b50991c7",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-aprovacao/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.659274,
+    "mtime": 1796952090.7871768,
+    "seen": 1796952105.5656765,
     "ast_hash": "bfc29d4dd516ee715a9a676b26301380",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_aviso-aprovacao.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.65947,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.565826,
     "ast_hash": "0def0e4b3d3c6ff969ead2b460f87e04",
     "semantic_hash": ""
   },
   "supabase/functions/bordazul-anunciar/index.ts": {
-    "mtime": 1796949228.05006,
-    "seen": 1796949245.659291,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.5656896,
     "ast_hash": "e5e7dc36773ef009e49fbd85e9ed3fa2",
     "semantic_hash": ""
   },
   "supabase/functions/bordazul-anunciar/termo.ts": {
-    "mtime": 1796949228.0509312,
-    "seen": 1796949245.6592927,
+    "mtime": 1796952090.7896404,
+    "seen": 1796952105.5656912,
     "ast_hash": "07b7e49a9a742103db61b70e5b2d6498",
     "semantic_hash": ""
   },
   "bordazul/anunciar/index.html": {
-    "mtime": 1796949227.757681,
-    "seen": 1796949245.6597228,
+    "mtime": 1796952090.5085132,
+    "seen": 1796952105.5660903,
     "ast_hash": "880c77a627122d7224b78fda94d5fe4d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_bordazul-cadastro-dono.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594713,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658271,
     "ast_hash": "9d8f54eeec1ca90c0fc97b56225f5342",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_painel-sinais-hoje.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594796,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.565834,
     "ast_hash": "cbeda144d36ebca4e186ce05993aaaf3",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_repasse-pendente-dono-e-cartao.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594837,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658383,
     "ast_hash": "83b88f63b9875daaa767e5f3358bb407",
     "semantic_hash": ""
   },
   "supabase/functions/asaas-saude/index.ts": {
-    "mtime": 1796949228.04806,
-    "seen": 1796949245.6592686,
+    "mtime": 1796952090.786727,
+    "seen": 1796952105.5656717,
     "ast_hash": "1c00c047dea466d9966468ededf807f7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-10-30_asaas-validacao-saques.sql": {
-    "mtime": 1796949228.0525768,
-    "seen": 1796949245.659325,
+    "mtime": 1796952090.7912745,
+    "seen": 1796952105.565728,
     "ast_hash": "c603e29bfbd6c78946f7df47df20bcc0",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-13_origem-da-reserva.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594415,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658033,
     "ast_hash": "b1f1ceaab156f60f006bd695dad8a2de",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-14_transferir-saldo-teto.sql": {
-    "mtime": 1796949228.05406,
-    "seen": 1796949245.6594527,
+    "mtime": 1796952090.792177,
+    "seen": 1796952105.5658112,
     "ast_hash": "9a087c6219d384eb0c88f3cf95fe644b",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_cancelar-pre-reserva-trava.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594727,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.565828,
     "ast_hash": "9baa52a4355710f5c5e40319b4d6ed5f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_revisao-geral-dados.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594846,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.565839,
     "ast_hash": "8f8ad263791d2cfc1551f5d8aceb9f0f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_revoke-jetski-visitante.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.659486,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658402,
     "ast_hash": "d0b2ee4ba298f2d8ce8a82c53361317a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_troca-solta-pre-reserva-anterior.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594915,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658455,
     "ast_hash": "175403b4d0b273d4df29314cdd513f42",
     "semantic_hash": ""
   },
   "img/buzios.jpg": {
-    "mtime": 1796949227.9180586,
-    "seen": 1796949245.6598098,
+    "mtime": 1796952090.658176,
+    "seen": 1796952105.5661552,
     "ast_hash": "1e2d7a108f55f7fd4aebf8eeec59ad85",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_painel-sinais-desde.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594784,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658329,
     "ast_hash": "dcc622c24fa7cf7ec76721902f1a82a8",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_parceiro-comissao-10-desconto-separado.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594808,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658355,
     "ast_hash": "24b0e3fe6300c40a779c60f36a451b0d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_parceiro-desconto-lancha-propria.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594818,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658362,
     "ast_hash": "05bac407dd5735f322381fe2ab1ecd5d",
     "semantic_hash": ""
   },
   "supabase/functions/acesso-link/index.ts": {
-    "mtime": 1796949228.0480366,
-    "seen": 1796949245.6592588,
+    "mtime": 1796952090.786727,
+    "seen": 1796952105.5656645,
     "ast_hash": "2a11d0921b62edc883956133ccc29a6d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_telefone-padrao.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594894,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658433,
     "ast_hash": "de45701e2f76734951e7748d914c323d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_telefone-padrao-v2.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594882,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658424,
     "ast_hash": "59fdbc92409e5d849fdf572983a8d0b8",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_ativar-conta-so-dono-provado.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.659469,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.5658252,
     "ast_hash": "90d2afdcf15b98cd341b07b21bd996f8",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_convite-consulta-vencida.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594746,
+    "mtime": 1796952090.793177,
+    "seen": 1796952105.56583,
     "ast_hash": "ef601906d1920017c092bbc678ae2d17",
     "semantic_hash": ""
   },
   "img/mb-mar.jpg": {
-    "mtime": 1796949227.955059,
-    "seen": 1796949245.6599066,
+    "mtime": 1796952090.6941762,
+    "seen": 1796952105.5662477,
     "ast_hash": "9888e7fd138213dd08c92201ee1f43eb",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_whatsapp-verificado-nao-some.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.659514,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658655,
     "ast_hash": "4a9fc17b5bd498f778dbcb2c0958e996",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_ativar-conta-confirma-so-whatsapp-verificado.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594925,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658462,
     "ast_hash": "afa750b2e4fe5411738dc4857f1bc470",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_grant-jetski-pasta-authenticated.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595001,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658526,
     "ast_hash": "9b2764141eaae7d74e04ccc5ac210a82",
     "semantic_hash": ""
   },
   "sem-negativo.js": {
-    "mtime": 1796949228.0478952,
-    "seen": 1796949245.659254,
+    "mtime": 1796952090.7865813,
+    "seen": 1796952105.565661,
     "ast_hash": "0a2429c3ead468798786dbd017146e19",
     "semantic_hash": ""
   },
   "img/chefe-01-t.jpg": {
-    "mtime": 1796949227.921059,
-    "seen": 1796949245.6598141,
+    "mtime": 1796952090.6601758,
+    "seen": 1796952105.5661588,
     "ast_hash": "6c9346df73d5f34e399cf287257ae335",
     "semantic_hash": ""
   },
   "img/chefe-01.jpg": {
-    "mtime": 1796949227.9220588,
-    "seen": 1796949245.659815,
+    "mtime": 1796952090.661176,
+    "seen": 1796952105.56616,
     "ast_hash": "6f7af7946f103d576c07e8d342de72c5",
     "semantic_hash": ""
   },
   "img/chefe-02-t.jpg": {
-    "mtime": 1796949227.9220588,
-    "seen": 1796949245.6598165,
+    "mtime": 1796952090.661176,
+    "seen": 1796952105.566161,
     "ast_hash": "d2ed90cf23622964b5269c85523e4ceb",
     "semantic_hash": ""
   },
   "img/chefe-02.jpg": {
-    "mtime": 1796949227.9230587,
-    "seen": 1796949245.6598177,
+    "mtime": 1796952090.662176,
+    "seen": 1796952105.5661619,
     "ast_hash": "87bb6bbf7bfc9c9e86b14a8cd5978043",
     "semantic_hash": ""
   },
   "img/chefe-03-t.jpg": {
-    "mtime": 1796949227.9230587,
-    "seen": 1796949245.6598186,
+    "mtime": 1796952090.662176,
+    "seen": 1796952105.5661626,
     "ast_hash": "0f49aae3ef5c8772aa181be2599565f1",
     "semantic_hash": ""
   },
   "img/chefe-03.jpg": {
-    "mtime": 1796949227.924059,
-    "seen": 1796949245.6598196,
+    "mtime": 1796952090.6631758,
+    "seen": 1796952105.5661638,
     "ast_hash": "307f60dd6f2582c4371ce4530b0b37cb",
     "semantic_hash": ""
   },
   "img/chefe-04-t.jpg": {
-    "mtime": 1796949227.924059,
-    "seen": 1796949245.659821,
+    "mtime": 1796952090.6631758,
+    "seen": 1796952105.5661645,
     "ast_hash": "0f59a9c1537dba6cf41cfe1d244235e8",
     "semantic_hash": ""
   },
   "img/chefe-04.jpg": {
-    "mtime": 1796949227.9250588,
-    "seen": 1796949245.659822,
+    "mtime": 1796952090.664176,
+    "seen": 1796952105.5661654,
     "ast_hash": "ec08e54857135cd5f52bac966a608b75",
     "semantic_hash": ""
   },
   "img/chefe-05-t.jpg": {
-    "mtime": 1796949227.9250588,
-    "seen": 1796949245.6598232,
+    "mtime": 1796952090.664176,
+    "seen": 1796952105.5661666,
     "ast_hash": "90754aea8d9d77cf66500dd9dd71bec7",
     "semantic_hash": ""
   },
   "img/chefe-05.jpg": {
-    "mtime": 1796949227.9260588,
-    "seen": 1796949245.6598241,
+    "mtime": 1796952090.665176,
+    "seen": 1796952105.5661676,
     "ast_hash": "3f3dea4b8d42fc02f172d3e275533c07",
     "semantic_hash": ""
   },
   "img/chefe-video.jpg": {
-    "mtime": 1796949227.9260588,
-    "seen": 1796949245.659825,
+    "mtime": 1796952090.665176,
+    "seen": 1796952105.5661685,
     "ast_hash": "7db36a9bc2a8cd575b0395a9803b4ead",
     "semantic_hash": ""
   },
   "video/chefe.mp4": {
-    "mtime": 1796949228.0730603,
-    "seen": 1796949245.659971,
+    "mtime": 1796952090.809177,
+    "seen": 1796952105.56631,
     "ast_hash": "58549eb0321c193ec7ba42cdff5264c9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_nenhum-valor-negativo.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595058,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658584,
     "ast_hash": "20bbcaff09df929c42fb8e6ce2becb65",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_jetski-dono.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595013,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658536,
     "ast_hash": "9f266901d2f1ecb9d79eedb7d8f0812a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_jetski-leitura-dono.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.659502,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658548,
     "ast_hash": "095234e9bbc35ed95b636d58951f68b2",
     "semantic_hash": ""
   },
   "supabase/functions/dono-aprovacao/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593072,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657043,
     "ast_hash": "1424647921595dbd4bc3766e311b8456",
     "semantic_hash": ""
   },
   "aprovar/index.html": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.65972,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5660877,
     "ast_hash": "422ce34232b90afbf2df8a2cacb64618",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_dono-aprova-pre-reserva.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594987,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658514,
     "ast_hash": "e5a1edc20ac0027ebaf042e41e2ffa76",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_dono-aprova-antecipado.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594975,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658498,
     "ast_hash": "7cf45af01191b4d1ca01e494a1a77c75",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_jetski-repasse-cancelado.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595044,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658572,
     "ast_hash": "dcae95f4c92113975f2142ea818aff05",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_planilha-de-vendas.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595082,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658605,
     "ast_hash": "58f9a109895515f440c8a1ee9c493b03",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_repasse-so-quando-cair.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595094,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658615,
     "ast_hash": "06e162662e4290c247f6b245d8d48611",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_jetski-preco-por-tempo.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595035,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658562,
     "ast_hash": "293b11cb2f59d125eb4ab165eb6afc3d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_reveillon-carnaval-teto-30.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595118,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658634,
     "ast_hash": "7b7256c29129eb4fb688d2b0b0383faa",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_reveillon-carnaval-teto-volta-25.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595128,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658646,
     "ast_hash": "0d3bc11bf632e722577998db84797e45",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_aviso-dinheiro-na-conta.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594944,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658479,
     "ast_hash": "b53726b21a2eb531648aebcb310d6373",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_paypal-cai-no-asaas-repasse-auto.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.659507,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658593,
     "ast_hash": "26868cc12d468898c6b2ec0ada9ea8ce",
     "semantic_hash": ""
   },
   ".github/workflows/registros-exportar.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6591926,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5656147,
     "ast_hash": "798eed89a99381b69eb44e6a1c3be3e7",
     "semantic_hash": ""
   },
   ".github/workflows/segunda-aprovacao.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6591942,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.565616,
     "ast_hash": "9385c4626467e3c1ce00575bb9eaec2a",
     "semantic_hash": ""
   },
   "scripts/registros-exportar.mjs": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.6592453,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5656538,
     "ast_hash": "b9b7adf0a48e8e66c2120dcd8ea9b864",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_retencao-registros-5-anos.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6595106,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658624,
     "ast_hash": "bde01d8f57fa432092304b4c17e59d99",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-17_documento-recusado-aviso.sql": {
-    "mtime": 1796949228.0550601,
-    "seen": 1796949245.6594956,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658488,
     "ast_hash": "b97860765320c5661e2abca60265a662",
     "semantic_hash": ""
   },
   "documento/index.html": {
-    "mtime": 1796949227.7620573,
-    "seen": 1796949245.6597314,
+    "mtime": 1796952090.5121748,
+    "seen": 1796952105.5660985,
     "ast_hash": "a05bb595b30748fda725bd381c5a0fc6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_repasse-pendente-pronto-so-com-dinheiro-caido.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595244,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658836,
     "ast_hash": "be7418ef7825b90d57521a4a6f604e50",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_prazo-pre-reserva-nao-vence-de-madrugada.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595216,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658813,
     "ast_hash": "25cc7d3b6108aa1671e2690badd312bb",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_pre-reserva-vencida-nao-volta-para-consultas.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.659523,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658827,
     "ast_hash": "8a461a3a7fd45a44a7a0bd29931452bf",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_funcao-pre-reservas-vencidas.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595178,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.565878,
     "ast_hash": "ba57d48ed6e1da0f8ae7e91b4610d3c8",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_prazo-pre-reserva-janela-7h-23h.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595206,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.56588,
     "ast_hash": "35d910023c999431f93587f4d80539e2",
     "semantic_hash": ""
   },
   "scripts/itens-iguais.mjs": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.6592379,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5656471,
     "ast_hash": "9d4a8895477a0d6e864a34476e94335c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_dono-aviso-ja-resolvida.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595166,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658755,
     "ast_hash": "f68f12682077efb6211d839c249eecf8",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_repasse-por-fora-comprovante-opcional.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595254,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658846,
     "ast_hash": "df5083f5630d6779127774a14d5eb454",
     "semantic_hash": ""
   },
   "img/capa-festa-bg.jpg": {
-    "mtime": 1796949227.9190588,
-    "seen": 1796949245.6598108,
+    "mtime": 1796952090.658176,
+    "seen": 1796952105.5661561,
     "ast_hash": "05f50389d5c820e11fada2999b641197",
     "semantic_hash": ""
   },
   "img/capa-festa-cel.jpg": {
-    "mtime": 1796949227.9200587,
-    "seen": 1796949245.6598117,
+    "mtime": 1796952090.6591759,
+    "seen": 1796952105.566157,
     "ast_hash": "028cc6e3a463a4fa417e6fc18e5644f0",
     "semantic_hash": ""
   },
   "img/capa-festa.jpg": {
-    "mtime": 1796949227.921059,
-    "seen": 1796949245.659813,
+    "mtime": 1796952090.6601758,
+    "seen": 1796952105.566158,
     "ast_hash": "2dd918b5ae54aced14db699fd3966bb7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_temporadas-novas-datas.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595263,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658858,
     "ast_hash": "29ea21cd6b0606100e8781e4464bb664",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_julho-na-baixa.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595194,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.565879,
     "ast_hash": "37a83380c9878d04363f66f1f4ab7764",
     "semantic_hash": ""
   },
   ".github/workflows/claude-noturno.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6591773,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5656044,
     "ast_hash": "c61aaa911fbcc0f9640596422f52b724",
     "semantic_hash": ""
   },
   "scripts/claude-noturno.mjs": {
-    "mtime": 1796949228.0466018,
-    "seen": 1796949245.6592226,
+    "mtime": 1796952090.7853124,
+    "seen": 1796952105.565636,
     "ast_hash": "9a582406484b3846c94ed6ad0e9313b7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_textos-claude.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595275,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658867,
     "ast_hash": "28061d754aa8ab43a3213054beb7d7f1",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-18_conversas-mais-leve.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595156,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658667,
     "ast_hash": "bf8b08e0d543d957bcd254a77ec2de4e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_vespera-nao-vence-de-madrugada.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595497,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.565907,
     "ast_hash": "dc3f0e9d279b66ad6abe2ab62cc74547",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_cancelar-pre-reserva-com-pix-aberto.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595316,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658908,
     "ast_hash": "4d89c1003e24b0365a06dae77cae268c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_grupo-pagamento-unico.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.659538,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658958,
     "ast_hash": "bdd8a7211c428370b16f9d480388da4b",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_soltar-anterior-sinal-liberado.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595476,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659044,
     "ast_hash": "5f70319a74029369820662a9416abe33",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_grupo-ligar-passeio-correcao.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595368,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658944,
     "ast_hash": "ddadc9cf72081f0912dcc2bd8078dcec",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_jetski-repasse-metades.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595402,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.565898,
     "ast_hash": "8c728bb85b1173316d52fb98d5f9c9e0",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_jetski-cortesia-varias-lanchas.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595392,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.565897,
     "ast_hash": "aa58fd5d103cc94655a47e3bff25037c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_uma-pre-reserva-sem-sinal-por-cliente.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595488,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659058,
     "ast_hash": "0e3f542b1b7f07f5567c7b435d7710a0",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_aviso-cartao-atrasado.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595304,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658896,
     "ast_hash": "938b0e14392822fa64d9189d4c032af7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_paypal-excecao-por-pedido.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595423,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5659003,
     "ast_hash": "3ed9533afffafd2c69544cee12efe9a4",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_pix-estatico-estrangeiro.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595438,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659013,
     "ast_hash": "b486b7378e707be5f904b63de1668b0b",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_pix-estatico-sinal.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595452,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659022,
     "ast_hash": "63b16118e487c01c2501afa42334f085",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_apaga-bloqueio-teste-pix.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595287,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.565888,
     "ast_hash": "35fa925a5c208cf42221731e4b0f964d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_credito-so-na-mesma-lancha.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.659534,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.565893,
     "ast_hash": "f89d473e2848c92ab6bddcf9e806f391",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_les-zuzu-fotos-novas.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595416,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.5658994,
     "ast_hash": "1bbf59dd6c903eebeb1eeb9bc3c041f8",
     "semantic_hash": ""
   },
   "img/les-zuzu-video.jpg": {
-    "mtime": 1796949227.9320588,
-    "seen": 1796949245.6598485,
+    "mtime": 1796952090.671176,
+    "seen": 1796952105.5661917,
     "ast_hash": "1d47cd21681fd29314e9c2c19b9695e7",
     "semantic_hash": ""
   },
   "img/lz-05-t.jpg": {
-    "mtime": 1796949227.934059,
-    "seen": 1796949245.6598575,
+    "mtime": 1796952090.674176,
+    "seen": 1796952105.5662003,
     "ast_hash": "11f3313baec0d858ab73fccbe6d269e5",
     "semantic_hash": ""
   },
   "img/lz-05.jpg": {
-    "mtime": 1796949227.936059,
-    "seen": 1796949245.6598585,
+    "mtime": 1796952090.675176,
+    "seen": 1796952105.5662014,
     "ast_hash": "56ac827f840fd1062e14606560a1e882",
     "semantic_hash": ""
   },
   "img/lz-06-t.jpg": {
-    "mtime": 1796949227.936059,
-    "seen": 1796949245.6598594,
+    "mtime": 1796952090.675176,
+    "seen": 1796952105.5662024,
     "ast_hash": "9d5e902f7a851876014003f37a628ff1",
     "semantic_hash": ""
   },
   "img/lz-06.jpg": {
-    "mtime": 1796949227.937059,
-    "seen": 1796949245.6598604,
+    "mtime": 1796952090.676176,
+    "seen": 1796952105.5662036,
     "ast_hash": "4399d746d5328dbe8bb936b672dab212",
     "semantic_hash": ""
   },
   "img/lz-07-t.jpg": {
-    "mtime": 1796949227.937059,
-    "seen": 1796949245.6598616,
+    "mtime": 1796952090.676176,
+    "seen": 1796952105.5662043,
     "ast_hash": "fe828c9ee315cbff2cf811e1971966eb",
     "semantic_hash": ""
   },
   "img/lz-07.jpg": {
-    "mtime": 1796949227.9380589,
-    "seen": 1796949245.6598625,
+    "mtime": 1796952090.677176,
+    "seen": 1796952105.5662055,
     "ast_hash": "170a8462a912f05b626e5195fbf593c3",
     "semantic_hash": ""
   },
   "img/lz-08-t.jpg": {
-    "mtime": 1796949227.9380589,
-    "seen": 1796949245.6598632,
+    "mtime": 1796952090.678176,
+    "seen": 1796952105.5662065,
     "ast_hash": "6007acfab70c35530b64f231b4eae2e3",
     "semantic_hash": ""
   },
   "img/lz-08.jpg": {
-    "mtime": 1796949227.939059,
-    "seen": 1796949245.6598644,
+    "mtime": 1796952090.679176,
+    "seen": 1796952105.5662072,
     "ast_hash": "dba3a2c5bddc553c6a7df00cd1e5fea5",
     "semantic_hash": ""
   },
   "img/lz-09-t.jpg": {
-    "mtime": 1796949227.940059,
-    "seen": 1796949245.6598654,
+    "mtime": 1796952090.679176,
+    "seen": 1796952105.5662084,
     "ast_hash": "f57e2908a2e262467dbc6f0700e8bc29",
     "semantic_hash": ""
   },
   "img/lz-09.jpg": {
-    "mtime": 1796949227.9410589,
-    "seen": 1796949245.6598663,
+    "mtime": 1796952090.680176,
+    "seen": 1796952105.566209,
     "ast_hash": "670ae5c79795187e4e40059df2e8e31f",
     "semantic_hash": ""
   },
   "video/les-zuzu.mp4": {
-    "mtime": 1796949228.0950603,
-    "seen": 1796949245.659975,
+    "mtime": 1796952090.830177,
+    "seen": 1796952105.5663137,
     "ast_hash": "bbb3ba59a3f6b0d63abec3416865f2e7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_comissao-buzios-padrao-15-teto-35.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595333,
+    "mtime": 1796952090.7941768,
+    "seen": 1796952105.565892,
     "ast_hash": "d71ff8b7d3ab326d83a8f470935961f1",
     "semantic_hash": ""
   },
   "rastreio.js": {
-    "mtime": 1796949228.04406,
-    "seen": 1796949245.6592171,
+    "mtime": 1796952090.7837658,
+    "seen": 1796952105.565632,
     "ast_hash": "3bc8f5cbeb17bb07f14f0dd5f2e8dabc",
     "semantic_hash": ""
   },
   "scripts/testes/conversoes-navegador.js": {
-    "mtime": 1796949228.047167,
-    "seen": 1796949245.6592484,
+    "mtime": 1796952090.785857,
+    "seen": 1796952105.5656567,
     "ast_hash": "7b3cf999872a96289d852c827e84a7b4",
     "semantic_hash": ""
   },
   "scripts/testes/conversoes-servidor.ts": {
-    "mtime": 1796949228.0478952,
-    "seen": 1796949245.6592503,
+    "mtime": 1796952090.7865813,
+    "seen": 1796952105.5656579,
     "ast_hash": "033a317718783d5ec30d50f0c161c360",
     "semantic_hash": ""
   },
   "supabase/functions/conversoes/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.6593037,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657017,
     "ast_hash": "940996633b54c0846d1dd410bcde1e48",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-19_rastreio-server-side.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595466,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659037,
     "ast_hash": "5d1c5cb5299b6073e2290b13857cce46",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-20_limpa-pedido-cliente-colunas-novas.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.659554,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.565911,
     "ast_hash": "05244f76f54d3b6ae74de6d34d91c969",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-20_cupom-boas-vindas-site.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595519,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659091,
     "ast_hash": "52719f343af73da917f0952caa4361ed",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-20_lucas-revisao-noturna.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.659555,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.565912,
     "ast_hash": "341826108f6feac6fdc0b222564d7c48",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-20_saque-buzios.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.659557,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.565914,
     "ast_hash": "3e1526eebc287f1046509436ea211f9f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-20_cupom-por-avaliar-em-toda-lancha.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.659553,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659103,
     "ast_hash": "dec9f24e2f02e62019973e5e9c8b8c43",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-20_avaliacao-pausada-reclamacao.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595507,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659082,
     "ast_hash": "bd033e56ae5b11145b30019c4ceed1ea",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-20_pausar-avaliacao-operador.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.6595562,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659127,
     "ast_hash": "e95e67964cc8845ae52ec1ad22718d38",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_cupom-boas-vindas-trava.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595643,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659208,
     "ast_hash": "b6492ec8ad5481663c9d0a7b7207b126",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_horario-atrasado-libera-proximo.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595693,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659254,
     "ast_hash": "bde7fb93d64543921f701fb591f5223b",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_dono-inicio-avisos.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.659565,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659215,
     "ast_hash": "041c40e238f647afe881ee8a59ee7957",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_celular-sem-nono-digito.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595633,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659196,
     "ast_hash": "e31b61cb7c6da62cd106a181f4de1852",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_bordazul-dono-confirma.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.65956,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.565917,
     "ast_hash": "9669d4ba4e10507b1065f8f540a61ab6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_embarque-por-periodo.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595683,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659246,
     "ast_hash": "3ecb2cf3a01dc7eb8757322f5363b903",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_bordazul-sem-reserva-automatica.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595623,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659187,
     "ast_hash": "ed4aefb2b732351b094df78657a9fa1d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_bordazul-origem-vigia.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.659561,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.565918,
     "ast_hash": "c628d3fb5acaee00bb2bbf49adb5370e",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-seguranca/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.6592863,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.5656857,
     "ast_hash": "5d3185e4a738a088e02fd290a3e0d0df",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_seguranca-saque.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.659574,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659306,
     "ast_hash": "f8f71c6d20babad45ecaad92d06b1960",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_saque-limite-sem-admin.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.659573,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659294,
     "ast_hash": "9abe311d84352bb42fed5dc15ded67e4",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_marinheiro-fixo-no-passeio.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595702,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659266,
     "ast_hash": "2262380db8ce63991d3fcce096cdd3d1",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_embarque-mb-reservas-vazias.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595664,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659225,
     "ast_hash": "0585022af74acd8e6a8fcb3be05bc827",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_nome-do-cliente-nao-usa-apelido-do-google.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595712,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659275,
     "ast_hash": "90f40c3711916debc7a8f2b7f4234774",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_reserva-fica-com-nome-do-whatsapp.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.659572,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659285,
     "ast_hash": "53d14888fd77097e687b1a5c6e4b6cd1",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_embarque-padrao-toda-lancha.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595674,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659237,
     "ast_hash": "d3cdf3730483b13acb097fbce3de2553",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_revisao-diaria.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595783,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659344,
     "ast_hash": "3528c74d1f6fa9328eccb8a6eb019279",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_telefone-trocado-avisa-antigo.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595862,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565942,
     "ast_hash": "2ae8d76677bc52807f8a519aa11d3200",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_zz-saque-espera-24h-apos-troca.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595874,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565943,
     "ast_hash": "ac3b62891ee70d961d75eb955e5a5ce3",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_zzz-trocar-telefone-conta.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595883,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659437,
     "ast_hash": "34d0c3414cd192e047cccd858951e3af",
     "semantic_hash": ""
   },
   "termos/index.html": {
-    "mtime": 1796949228.0610602,
-    "seen": 1796949245.659766,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5661173,
     "ast_hash": "178708efd48c3ae0b50fda6dfdb972ff",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_zzzz-termo-aceite.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595895,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565945,
     "ast_hash": "a230c427fe3d6aea9dd3bab52fca1db4",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_dono-aprovacao-valor-liquido.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595755,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659318,
     "ast_hash": "abe7435d4ac1290d0fa7415587cc06bd",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_zzzzz-horario-real-sem-sobreposicao.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.659591,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659459,
     "ast_hash": "82f8a6c081245585bf20a0f194654dd7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_zzzzzz-cancelar-pedido-96-spartana.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.659592,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565947,
     "ast_hash": "bb1bfb56bdca1516ae730516e8298f37",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_zzzzzzz-saldo-dono-libera-em.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595926,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565948,
     "ast_hash": "8f086023b9ec1eb37aef0dd4b894a8fe",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_manutencao-editar.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595771,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659332,
     "ast_hash": "732654a7d22ebd3d2e8177be425a0aaa",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_zzzzzzzz-funil-link-vendedor.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595938,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565949,
     "ast_hash": "9bbccd1da56f071a2bf71f024039866e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-21_aviso-dono-admin-antes-do-cron.sql": {
-    "mtime": 1796949228.05606,
-    "seen": 1796949245.659559,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659156,
     "ast_hash": "a139afe69614078dcaf2384e2a4b10f3",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_revisao-minuciosa-1-horario-real.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595793,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659354,
     "ast_hash": "0f74f39277259221cf1c8a4310f8ef09",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_revisao-minuciosa-2-cron-com-chave.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595807,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659366,
     "ast_hash": "1884c1ff2ff8003dbefd106f3cde8301",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_revisao-minuciosa-3-pedido-servidor.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595817,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659378,
     "ast_hash": "a9e0036d21edbea9d26b83f6ebfac0cf",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_revisao-minuciosa-4-textos-lanchas.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595826,
+    "mtime": 1796952090.795177,
+    "seen": 1796952105.5659385,
     "ast_hash": "4b15757b8170bf666e0d008326cf864a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_revisao-minuciosa-5-lotacao-texto.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595836,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659392,
     "ast_hash": "c5c5fa841eed33bb0419f5afb17d67e8",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_revisao-minuciosa-6-conta-grok.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595843,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659401,
     "ast_hash": "33878fc311d342957bd1f6c2b1ca0785",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-22_revisao-minuciosa-7-dono-ve-prazo.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595852,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565941,
     "ast_hash": "b5157ecd8ecb81cd796ec0b763ab6264",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_planilha-de-lucro.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6596024,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659566,
     "ast_hash": "33c65af019a2f5a456734507a0862db9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_zz-gasto-google-diario.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596067,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659606,
     "ast_hash": "6b68ab182a21ca221a9f0ee139e49035",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_zzz-lucro-sinal.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596076,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659614,
     "ast_hash": "39f43ce75b14b5903ddfe8c9908a6cd6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_neto-combinado-dono.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6596014,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659559,
     "ast_hash": "168cf851e01c2e73acb29718be04f1f9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_comissao-20-e-referencia-mercado.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595986,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565953,
     "ast_hash": "0a57eb98e15e1ae2508fca0e8362ec2f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_referencia-mercado-diretor.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6596034,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659575,
     "ast_hash": "d9dad83ef0bce8cae82922d3ef83f08c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_credito-mudar-validade.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595995,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565954,
     "ast_hash": "149f7032e9620704f8100f03e1629729",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_whatsapp-alteracao-uma-por-passeio.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596057,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659597,
     "ast_hash": "854244bfe94cce7f0f46098a6347d42a",
     "semantic_hash": ""
   },
   "avaliar-google/index.html": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6597211,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5660887,
     "ast_hash": "ff3bb220656b9197f6a449fc869da3df",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_clique-avaliacao-google.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595976,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565952,
     "ast_hash": "6723a4973074941b184964065a8823ee",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_cancelar-spartana-30-12.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6595962,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659509,
     "ast_hash": "a6c450557827b2fe58ad870f976b0900",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_aviso-estorno-cliente.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.659595,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.56595,
     "ast_hash": "3c55d7b8183b226ba032fca0bc78216c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_funcao-estorno-avisado.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6596005,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565955,
     "ast_hash": "875a842218605c2f63a28b435f5bee92",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_saude-ignora-estornado.sql": {
-    "mtime": 1796949228.05706,
-    "seen": 1796949245.6596048,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.565959,
     "ast_hash": "74a913fd637c401c80ac31f9ce7fab0a",
     "semantic_hash": ""
   },
   "material/duo-market-arte-a4.pdf": {
-    "mtime": 1796949228.0360599,
-    "seen": 1796949245.6597703,
+    "mtime": 1796952090.7751768,
+    "seen": 1796952105.566121,
     "ast_hash": "b0dc6db7b6fda1b41a1eae74f578d2bb",
     "semantic_hash": ""
   },
   "material/duo-market-arte-a4.jpg": {
-    "mtime": 1796949228.0340598,
-    "seen": 1796949245.6599643,
+    "mtime": 1796952090.7721767,
+    "seen": 1796952105.566303,
     "ast_hash": "6da6a6f396e2f03714326e0587cd1823",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_zzzz-tira-claude-dos-custos.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.659609,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659626,
     "ast_hash": "a22c38da81b4fd0deee5a86f84125087",
     "semantic_hash": ""
   },
   "video/como-vender-en.mp4": {
-    "mtime": 1796949228.0780602,
-    "seen": 1796949245.6599722,
+    "mtime": 1796952090.814177,
+    "seen": 1796952105.566311,
     "ast_hash": "f10b90be6b1a9347b9c185c1695bc0fe",
     "semantic_hash": ""
   },
   "video/como-vender-es.mp4": {
-    "mtime": 1796949228.0830603,
-    "seen": 1796949245.6599734,
+    "mtime": 1796952090.8191772,
+    "seen": 1796952105.5663118,
     "ast_hash": "653e1db181c7f38a49601b66ac5d8fe9",
     "semantic_hash": ""
   },
   "video/como-vender-pt.mp4": {
-    "mtime": 1796949228.0890603,
-    "seen": 1796949245.6599743,
+    "mtime": 1796952090.8251772,
+    "seen": 1796952105.566313,
     "ast_hash": "a7f6a9316c13c498ea874d25035927d4",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-23_zzzzz-metricas-marketing.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596098,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659635,
     "ast_hash": "bc86cf783a395fe0c77d369be006c8f5",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-24_clique-google-so-passeio-real.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.659612,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659657,
     "ast_hash": "7ee887a18fe6440a7a2e2dcd2e93666f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-24_dono-aprova-pedido-site.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596138,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659676,
     "ast_hash": "05214371a8898e3d90b6001c93ec054e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-24_dono-aprova-pedido-horario-mudou.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.659613,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659666,
     "ast_hash": "8ed67c0f14136bb80a9435dc0d880230",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-24_cliente-muda-data-horario.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.659611,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659645,
     "ast_hash": "5874010672906839ed4a76b71ce11e00",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-25_consulta-sem-email.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596162,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659695,
     "ast_hash": "6bc8272820a8a737479ff993a77d9861",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-25_sinal-com-cupom-descontado.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596222,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.565975,
     "ast_hash": "27c6df5be979354ed21ac1580584f63d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-25_miss-bardot-cupom-libera-sozinha.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596174,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659704,
     "ast_hash": "cefed97ad24033c258b6316860d11810",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-25_revisao-cliente-muda-data.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596215,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.565974,
     "ast_hash": "2721419a063ed5443a6f0afae5736f13",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-25_aprovacoes-dono-operador.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.659615,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659683,
     "ast_hash": "7a8f24abc525a47725364ae842d3c280",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-25_pre-reserva-vencida-prazo-curto.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596184,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659711,
     "ast_hash": "5948dd25c644df38e052df889ff373da",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-25_pre-reserva-vencida-relanca-direto.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596193,
+    "mtime": 1796952090.796177,
+    "seen": 1796952105.5659723,
     "ast_hash": "6d0d07f8d408d8a77b85bd2ce5977795",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-25_relancamento-nao-avisa-dono.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596203,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659733,
     "ast_hash": "c8ff02b7c24bf73142cd113f29354196",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-25_venda-hoje-fecha-1h-operador.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596231,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659761,
     "ast_hash": "d95e6931c83c59e1a320d60dfa74ae21",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-26_aviso-vencida-com-prazo-curto.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.659624,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659769,
     "ast_hash": "25ffd2b50b2604748ef608da975868b3",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-26_aviso-vencida-sem-2-horas.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596253,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659778,
     "ast_hash": "38dcefdd7fcff0c66276e2c86fb444d5",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-26_prazo-curto-de.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596262,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659788,
     "ast_hash": "d6795c35e0427a501c5c6278858b2e3c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-27_gravar-saude-vps.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596272,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659797,
     "ast_hash": "71056fddfd3717af078af0d4b02051cd",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-27_revisao-dados-vps.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.659628,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659807,
     "ast_hash": "d7cbd16b92efb0fc4e7479c00c50e0e9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-28_alerta-repasse-dono-7-dias.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.659629,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659816,
     "ast_hash": "664ff89cf38a254b8cc9f2c16dd71c0a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-28_comissao-venda-direta-ate-1500.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596303,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659828,
     "ast_hash": "da45151bed7018be3889e36b38a01343",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-28_gasto-meta-diario.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596313,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659835,
     "ast_hash": "1452ce2e7f41b05bad639797bb2dae52",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-29_consultas-arquivo-e-funil-vendas.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596324,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659842,
     "ast_hash": "fe9d44eae554bc723cf53887b3616dfa",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-30_clique-whatsapp-ligacao-segura.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596334,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659852,
     "ast_hash": "7877b88001059e470544c3c13c6a5081",
     "semantic_hash": ""
   },
   "img/bordazul-marca.svg": {
-    "mtime": 1796949227.9180586,
-    "seen": 1796949245.6598077,
+    "mtime": 1796952090.6571758,
+    "seen": 1796952105.5661533,
     "ast_hash": "13b7314cee3aec6a4d59a89a3560f660",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-30_comissao-vendedor-zero.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596358,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.565987,
     "ast_hash": "728d4e03e75460018d3ec1eaa52bec9b",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-30_comissao-zero-sem-asaas.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596365,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.565988,
     "ast_hash": "c197a8f4573d7b0210c3a3c9fca1d37d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-30_codigo-vendedor-oseuclube.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596344,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5659862,
     "ast_hash": "e6639d2f3d2674a3e901ec6bf3219156",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-30_recusa-dono-texto-gravado.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596375,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.565989,
     "ast_hash": "fe604827e31d34017ba154f5a7f46705",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-30_recusas-dono-para-vps.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596382,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.56599,
     "ast_hash": "4ef066797cbb8054eeb64dcef6430dc6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-30_repasse-dono-na-hora.sql": {
-    "mtime": 1796949228.0580602,
-    "seen": 1796949245.6596394,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.566002,
     "ast_hash": "c47f6eda7d3150c854880d63b486d6c3",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_marinheiro-fixo-ve-valores-sempre.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596434,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660083,
     "ast_hash": "38eb797270572aa8fdbc2af560bb0989",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_marinheiro-avisos.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596425,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660074,
     "ast_hash": "bf73b7519d0e9a07f5550ec14b12933f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_ordem-rodrigo-em-cima-da-hora.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596444,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660093,
     "ast_hash": "f03fd337a0859e351e2284057b975520",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_dono-ve-prazo-depois-de-aprovar.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596413,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660062,
     "ast_hash": "6b1498657e60ac2c1857443f658c7dba",
     "semantic_hash": ""
   },
   ".github/workflows/supabase-auth.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6591969,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.565618,
     "ast_hash": "50bfa56058c8c9048897524429a25984",
     "semantic_hash": ""
   },
   "supabase/auth-config.json": {
-    "mtime": 1796949228.0478952,
-    "seen": 1796949245.6592562,
+    "mtime": 1796952090.7865813,
+    "seen": 1796952105.5656624,
     "ast_hash": "ba5134f3c6790b11cd8190ff25a59cd2",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_dono-recusa-bloqueia-lancha.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596403,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.566005,
     "ast_hash": "6c09f7f9cc72a94de98b4e198f27b60e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-01_pre-reserva-sinal-vazio-vira-zero.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596456,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660105,
     "ast_hash": "1c0b57d107ef6986bcf7adee2fec0601",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-02_br-marina-nome-unico.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596463,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660114,
     "ast_hash": "1c6f7b0f78e49d27faa2d048b30da58b",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-02_marinheiro-valor-so-proximos.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596475,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660124,
     "ast_hash": "65e6a9748b53be5eb6fc0199f5efed5f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-03_busca-cliente-lancar-passeio.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596482,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660133,
     "ast_hash": "fb03114710ebe714bb907cd726ecc232",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-03_sinal-dono-na-confirmacao.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596503,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660157,
     "ast_hash": "2ab10bd3839db35f5a52804362590554",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-03_korvo-crew-banco.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596494,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660148,
     "ast_hash": "ffddb129ee1d5752755222212d4a3ea4",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-04_cobrancas-asaas-abertas.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596513,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660167,
     "ast_hash": "6a0bb563e0f1fb26d60f515c7ab60d64",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-04_manha-cedo-antes-da-tarde.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596534,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660188,
     "ast_hash": "837934514ba7629dfca2e9bf72834b95",
     "semantic_hash": ""
   },
   "buziosdicas/index.html": {
-    "mtime": 1796949227.7620573,
-    "seen": 1796949245.6597292,
+    "mtime": 1796952090.5121748,
+    "seen": 1796952105.5660963,
     "ast_hash": "0319761c152e7571836ab26ac9054f85",
     "semantic_hash": ""
   },
   "img/fabrizia-buziosdicas.jpg": {
-    "mtime": 1796949227.930059,
-    "seen": 1796949245.6598437,
+    "mtime": 1796952090.670176,
+    "seen": 1796952105.5661862,
     "ast_hash": "eabcdf94fb3f303bb769f9d09f0ac67c",
     "semantic_hash": ""
   },
   "img/parceiros/buziosdicas-logo.png": {
-    "mtime": 1796949227.9588203,
-    "seen": 1796949245.6599205,
+    "mtime": 1796952090.6981819,
+    "seen": 1796952105.5662613,
     "ast_hash": "07e9340081bb9d2aa6f4a9c617ab27be",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-04_cupom-boas-vindas-buziosdicas.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596522,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660179,
     "ast_hash": "055fbaae62c091a2ce88e235e424e32a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-05_manha-cedo-respeita-pedido-pendente.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596591,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660253,
     "ast_hash": "964bdf192d1b7d68b078c0422ee80dc6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-05_origem-nome-empresa.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596603,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660264,
     "ast_hash": "14e889d24f26e1db4e453390b7406698",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-05_referencia-mercado-conferida.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596613,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660274,
     "ast_hash": "fe249b59ff54fb945efa57dede703ce9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-05_referencia-mercado-temporada.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596625,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660286,
     "ast_hash": "00fc5ee8f6e1dd4cf87232d03cf5a40c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-05_chat-sem-aviso-de-sinal-pago.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596553,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.5660217,
     "ast_hash": "a72dd248eb180c03c76bc009ce4aba4d",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-cadastro-vendedor/index.ts": {
-    "mtime": 1796949228.0490599,
-    "seen": 1796949245.6592767,
+    "mtime": 1796952090.7881768,
+    "seen": 1796952105.5656784,
     "ast_hash": "5d13fed5bd1a15b17dcbf8a326761c1a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-05_aviso-cadastro-parceiro.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596544,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.56602,
     "ast_hash": "83124ca4f06c0f2c20d8b74ebf98d642",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-05_convite-acha-conta-pelo-email.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.659658,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660243,
     "ast_hash": "f87a95f0d6a95e772c1a94b3b96064dc",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-05_contas-repetidas-revisao.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596568,
+    "mtime": 1796952090.7971768,
+    "seen": 1796952105.566023,
     "ast_hash": "cb3cdc4e04e77b73310a0364d8b473d1",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-06_contas-repetidas-so-conta-antiga.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.659664,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660295,
     "ast_hash": "12acd8bd04759dcfe4319590007a92d9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-06_korvo-crew-origem.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596677,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.566033,
     "ast_hash": "45d0f5851496e81b9aa64c1d4fa1724e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-06_korvo-crew-origem-indicacao.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596668,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660322,
     "ast_hash": "8a3c5f4b052c2616c64b9a280bd7c5bc",
     "semantic_hash": ""
   },
   "img/menino-da-ilha-video.jpg": {
-    "mtime": 1796949227.9570591,
-    "seen": 1796949245.6599169,
+    "mtime": 1796952090.6961763,
+    "seen": 1796952105.5662577,
     "ast_hash": "6e8d096ab0ecb1fa5aca72e1f8964331",
     "semantic_hash": ""
   },
   "video/menino-da-ilha.mp4": {
-    "mtime": 1796949228.0990605,
-    "seen": 1796949245.6599762,
+    "mtime": 1796952090.833177,
+    "seen": 1796952105.5663147,
     "ast_hash": "814bc74ea345153586e99fc39169a45f",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-06_unificar-parceiros-vendedores.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.65967,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660355,
     "ast_hash": "29311f7d567e44c7ac0529b2e26ecac3",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-06_funil-apaga-testes.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596656,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660312,
     "ast_hash": "863cba18dbc125572253277dd70a5ec0",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-06_lista-espera-cidades.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.659669,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.566034,
     "ast_hash": "dbe2fb21f8de896a9b7a79f06171f0c1",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-07_cartao-no-embarque.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.659671,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660365,
     "ast_hash": "471c0e6fde2c12da0d62c1609fb82c3c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-07_dono-nao-recusa-passeio.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.659672,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660374,
     "ast_hash": "a8efc1fb6cde3e7b341c6d0083be0f65",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-08_pix-estatico-chave-unica.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596744,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660398,
     "ast_hash": "518e43fcdb83b1d61c9acb1c05faad22",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-08_pix-vencimento-aberto.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596754,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660408,
     "ast_hash": "8e8d590e895b6ff08c0f2ff49f4a060c",
     "semantic_hash": ""
   },
   "supabase/functions/publicar-site/index.ts": {
-    "mtime": 1796949228.0515776,
-    "seen": 1796949245.659317,
+    "mtime": 1796952090.7903001,
+    "seen": 1796952105.5657213,
     "ast_hash": "2e56e5d4e6b0c9e9c4cca1ed9520c69c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-08_publicar-site-ao-salvar.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596785,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660439,
     "ast_hash": "2599b267491736eb0b5b157ae23733e8",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-08_prazo-7dias-vence-22h.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.6596775,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.566043,
     "ast_hash": "ef06825100cea52e13878f94fb30dc58",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-08_prazo-6-horas.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.659676,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.566042,
     "ast_hash": "c238fcc17c2b19a36a2c70c71b810513",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-08_calendario-pre-reserva-aguardando-sinal.sql": {
-    "mtime": 1796949228.05906,
-    "seen": 1796949245.659673,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660386,
     "ast_hash": "9e6dd57365cef130135142952e45190e",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-08_resultado-parceiros-vendedores.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596794,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.566045,
     "ast_hash": "838c2f4fd1ea79c422f0735873996094",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_whatsapp-link-vendedor-cliques.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596947,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660605,
     "ast_hash": "cba0c77458e39d9ddfaf77a3f4c95c97",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_resultado-vendedores-grupo.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596916,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660574,
     "ast_hash": "cd176239768eaa5ae577396d5f166fdc",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596897,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660558,
     "ast_hash": "1a5eeb90a7130a103a2003f0941fd5c9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo-entrega.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596816,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.566047,
     "ast_hash": "b53764a62b9a0a12f29652475bbfa726",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo-prazo.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596854,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660515,
     "ast_hash": "68cd4c54feef3ee62c8457ad1f48ec6a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo-uso.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596885,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660546,
     "ast_hash": "91e6cb4de41efec4ddd4ffc648942781",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_vendedor-cidades.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596925,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660584,
     "ast_hash": "e13039688e5778e186a5a1c2f3569b1a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo-empresa.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596808,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.566046,
     "ast_hash": "f213c50014c59e8004ed6cb81dfa639c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_reserva-auto-venda-vendedor.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596904,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660567,
     "ast_hash": "a784bfcc05c11c2f18f2246481a75770",
     "semantic_hash": ""
   },
   "vivalagos/index.html": {
-    "mtime": 1796949228.1440609,
-    "seen": 1796949245.6597672,
+    "mtime": 1796952090.8741775,
+    "seen": 1796952105.5661182,
     "ast_hash": "31d0f234a0b099eb04f8cbe1a6553b19",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo-urgente.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596875,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660539,
     "ast_hash": "c44e843f49d4d695be6b137e32480ecb",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo-equipe.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596825,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.566048,
     "ast_hash": "b714ec5a78d98846cc82338fa8acbaf6",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo-taxa-10-25.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596863,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.566053,
     "ast_hash": "12af22b4aaf390ebe45f102b8561e650",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo-pacote-padrao.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596847,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660505,
     "ast_hash": "69c2c445f43d0b16d140c86225634333",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_wa-verificado-midversa.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596935,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660596,
     "ast_hash": "5038086cc192ca3855c5a57789eddced",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-09_fotografo-pacote-25-drone.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596832,
+    "mtime": 1796952090.798177,
+    "seen": 1796952105.5660493,
     "ast_hash": "3551bc36f84eb0f175b70bc9214bcefb",
     "semantic_hash": ""
   },
   "material/placa-avaliacao-google.pdf": {
-    "mtime": 1796949228.0430598,
-    "seen": 1796949245.6597726,
+    "mtime": 1796952090.7821767,
+    "seen": 1796952105.5661232,
     "ast_hash": "6a67c60daf27fca7d1ca29658986537c",
     "semantic_hash": ""
   },
   "material/placa-avaliacao-google-preview.png": {
-    "mtime": 1796949228.04106,
-    "seen": 1796949245.659966,
+    "mtime": 1796952090.7791767,
+    "seen": 1796952105.5663047,
     "ast_hash": "9a2a24640d28d87069449aea42fd32cf",
     "semantic_hash": ""
   },
   "material/placa-avaliacao-google.jpg": {
-    "mtime": 1796949228.0430598,
-    "seen": 1796949245.6599672,
+    "mtime": 1796952090.7811768,
+    "seen": 1796952105.5663059,
     "ast_hash": "7e91f4e7e2ce84fbb51bab0fb0815605",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_fotografos-site-service-role.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6597013,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660682,
     "ast_hash": "05bbace660a5223fcd9e53d16ab1529c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_fotografo-revisao-dinheiro.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6597002,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.566067,
     "ast_hash": "0b6516842c983936e8d34d9191e763ef",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_fotografo-diaria-alta.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596992,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660655,
     "ast_hash": "9f65f1bf6fb92d7bf5d97220b2817969",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_epoca-alta-sabado.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596982,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660648,
     "ast_hash": "f757792043a150d3a6fa0f70c0247e4a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_ajudante-fixo-troca.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596959,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660625,
     "ast_hash": "cf92ea767a03b8e60760ece0ca584f52",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_atualizar-cliente-operador.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6596968,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660634,
     "ast_hash": "46eb367c6b1ac18c6be457b538293467",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_prazo-curto-1h.sql": {
-    "mtime": 1796949228.0610602,
-    "seen": 1796949245.6597068,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660748,
     "ast_hash": "40f54c35ec76391180f7661dca011080",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_pesca-kits.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.659705,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660725,
     "ast_hash": "4387a803f549ae6ec15d8762121e8f8d",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_pesca-kits-comissao.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6597037,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660713,
     "ast_hash": "b8370ed719b8ff1771d2aa04a6019f58",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_prazo-curto-2h-antecipado.sql": {
-    "mtime": 1796949228.0610602,
-    "seen": 1796949245.659708,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660758,
     "ast_hash": "7634ad517bafd397f9b48f5691580ee1",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_prazo-curto-grupo.sql": {
-    "mtime": 1796949228.0610602,
-    "seen": 1796949245.659709,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660768,
     "ast_hash": "4f5a6d902909811fd411ab5b33c379be",
     "semantic_hash": ""
   },
   ".github/workflows/permissoes-supabase.yml": {
-    "mtime": 1796949227.7570164,
-    "seen": 1796949245.6591897,
+    "mtime": 1796952090.5078201,
+    "seen": 1796952105.5656128,
     "ast_hash": "8548ede48218015df4b72adb375adea7",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_pesca-salvar-lancha.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.659706,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.566074,
     "ast_hash": "639bcb5f983761cca12ce1e81f48a781",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_lucro-sem-taxas.sql": {
-    "mtime": 1796949228.06006,
-    "seen": 1796949245.6597025,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660698,
     "ast_hash": "e07153de019bc3ab208d4b58c59308bd",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-10_prazo-noturno-10h.sql": {
-    "mtime": 1796949228.0610602,
-    "seen": 1796949245.65971,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660777,
     "ast_hash": "44a0780022d1cddce842a21d6a62627a",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-11_pedido-site-vira-pre-reserva.sql": {
-    "mtime": 1796949228.0610602,
-    "seen": 1796949245.659713,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660815,
     "ast_hash": "569ad86a8a5f4322bd48cd80615da738",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-11_mb-pedido-site-pre-reserva.sql": {
-    "mtime": 1796949228.0610602,
-    "seen": 1796949245.6597118,
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660803,
     "ast_hash": "49bd0c60adfd1587e7d30ba92f19096a",
+    "semantic_hash": ""
+  },
+  "supabase/sql/2026-12-11_desconto-qr-50-fixo.sql": {
+    "mtime": 1796952090.799177,
+    "seen": 1796952105.5660791,
+    "ast_hash": "0abfd70d02365f05552f33c563e3a778",
     "semantic_hash": ""
   }
 }
