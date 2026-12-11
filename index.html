@@ -1956,7 +1956,7 @@ let PARC_JA = false; /* cliente logado que já tem passeio (pendente ou aprovado
 const parcD = v => Math.min(Math.max(+v?.desconto || 0, 0), 10); /* % só da regra antiga (desc_valor vazio) */
 const parcFix = v => Math.min(Math.max(+v?.desconto_valor || 0, 0), 500); /* desconto fixo em R$, R$ 50 desde 2026-12-11 (Rodrigo) */
 const parcOn = v => parcFix(v) > 0 || parcD(v) > 0;
-const parcV = (base, v=VEND) => parcFix(v) > 0 ? Math.min(parcFix(v), Math.round(base)) : Math.round(base*parcD(v)/100); /* mesma conta do banco (_desc_parceiro) */
+const parcV = (base, v=VEND) => parcFix(v) > 0 ? Math.min(parcFix(v), Math.round(base*5/100)) : Math.round(base*parcD(v)/100); /* mesma conta do banco (_desc_parceiro) */
 const parcPreco = (base, v=VEND) => Math.round(base) - parcV(base,v); /* 1º passeio: tabela - desconto; a comissão do vendedor sai da parte da Búzios (Rodrigo 2026-12-11) */
 const vDsc = v => !!v?.parceiro && parcOn(v); /* "dá desconto pelo QR Code" ligado e com % (Rodrigo 2026-12-06): só então os textos falam de desconto */
 const parc1 = v => !!v?.parceiro && v===VEND && !PARC_JA && parcOn(v);
