@@ -1953,10 +1953,13 @@ const ofCom = (base, v, b) => { const o=OF_V; if(!b || !o || o.comissao==null ||
 let PARC_JA = false; /* cliente logado que já tem passeio (pendente ou aprovado) com este parceiro */
 /* parceiro (Rodrigo 2026-11-16): comissão de 1% a 10% paga pelo cliente; desconto do 1º passeio (0% a 10%) sai da comissão da Búzios.
    Mesma conta do banco (pedido_vendedor): tabela - desconto + comissão */
-const parcD = v => Math.min(Math.max(+v?.desconto || 0, 0), 10);
-const parcPreco = (base, v=VEND) => Math.round(base) - Math.round(base*parcD(v)/100) + Math.round(base*vPct(v)/100);
-const vDsc = v => !!v?.parceiro && parcD(v) > 0; /* "dá desconto pelo QR Code" ligado e com % (Rodrigo 2026-12-06): só então os textos falam de desconto */
-const parc1 = v => !!v?.parceiro && v===VEND && !PARC_JA && parcD(v) > 0;
+const parcD = v => Math.min(Math.max(+v?.desconto || 0, 0), 10); /* % só da regra antiga (desc_valor vazio) */
+const parcFix = v => Math.min(Math.max(+v?.desconto_valor || 0, 0), 500); /* desconto fixo em R$, R$ 50 desde 2026-12-11 (Rodrigo) */
+const parcOn = v => parcFix(v) > 0 || parcD(v) > 0;
+const parcV = (base, v=VEND) => parcFix(v) > 0 ? Math.min(parcFix(v), Math.round(base)) : Math.round(base*parcD(v)/100); /* mesma conta do banco (_desc_parceiro) */
+const parcPreco = (base, v=VEND) => Math.round(base) - parcV(base,v) + Math.round(base*vPct(v)/100);
+const vDsc = v => !!v?.parceiro && parcOn(v); /* "dá desconto pelo QR Code" ligado e com % (Rodrigo 2026-12-06): só então os textos falam de desconto */
+const parc1 = v => !!v?.parceiro && v===VEND && !PARC_JA && parcOn(v);
 const parcDe = (base, b=null) => parc1(VEND) && base && !ownBoat(VEND,b) ? Math.round(base*(1+vPct(VEND)/100)/10)*10 : 0;
 const parcBox = (base, c, b) => { const de=parcDe(base,b); return de>c ? `<p class="parc">🎁 ${t("parcDesc",{n:esc(VEND.empresa||VEND.nome), v:money(de-c)})}</p>` : ""; };
 const parcRisco = (base, c, b) => { const de=parcDe(base,b); return de>c ? `<s class="parc-de">${money(de)}</s> ` : ""; };
@@ -2814,8 +2817,8 @@ function sellerBox(b, box, sl){
   const q=new URLSearchParams({v:ME.codigo, data:pick.date, horario:pick.slot, ...(pick.people?{pessoas:pick.people}:{})});
   const link=SITE+pathFor(lang,b.slug)+"?"+q;
   /* parceiro: porcentagem fixa, sem ajuste; vê o que o cliente paga (já com o desconto) e a comissão dele */
-  if(ME.parceiro){ const p1=parcD(ME)>0 ? parcPreco(base,ME) : cli, com=Math.round(base*vPct(ME)/100);
-    box.innerHTML=`<div class="vbox">${parcD(ME)>0?`<p class="vrow tot"><span>${t("parcCli")}</span><b>${brl(p1)}</b></p>`:""}<p class="vrow${parcD(ME)>0?"":" tot"}"><span>${t(parcD(ME)>0?"parcNext":"parcCliAll")}</span><b>${brl(cli)}</b></p>${com>0?`<p class="vrow"><span>${t("parcCom")}</span><b>${brl(com)}</b></p>`:""}
+  if(ME.parceiro){ const p1=parcOn(ME) ? parcPreco(base,ME) : cli, com=Math.round(base*vPct(ME)/100);
+    box.innerHTML=`<div class="vbox">${parcOn(ME)?`<p class="vrow tot"><span>${t("parcCli")}</span><b>${brl(p1)}</b></p>`:""}<p class="vrow${parcOn(ME)?"":" tot"}"><span>${t(parcOn(ME)?"parcNext":"parcCliAll")}</span><b>${brl(cli)}</b></p>${com>0?`<p class="vrow"><span>${t("parcCom")}</span><b>${brl(com)}</b></p>`:""}
     <div class="vbtns"><button type="button" class="btn ghost" id="v-copy">${t("vendCopy")}</button><a class="btn" id="v-wa" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent(link)}">${t("vendSend")}</a></div></div>`;
     document.getElementById("v-copy").onclick=()=>navigator.clipboard?.writeText(link).then(()=>{ document.getElementById("v-copy").textContent=t("copied"); },()=>prompt("",link)); return; }
   const teto$=Math.min(VEND_MAN_MAX, Math.round(base*VEND_MAN_PCT/100)), dflt=cli-base; let com=dflt, made={}, tm=null;
