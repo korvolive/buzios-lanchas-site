@@ -3211,6 +3211,9 @@
       "v_id",
       "v_inclui"
     ],
+    "249": [
+      "supabase_sql_2026_12_11_wa_verificado_kassio"
+    ],
     "250": [
       "supabase_sql_2026_12_10_epoca_alta_sabado",
       "supabase_sql_2026_12_10_epoca_alta_sabado_public_epoca"
@@ -3495,6 +3498,7 @@
     "246": 0.6666666666666666,
     "247": 1.0,
     "248": 0.057297297297297295,
+    "249": 1.0,
     "250": 1.0,
     "251": 0.4,
     "252": 1.0,
@@ -3614,7 +3618,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public.creditos`, `public.clientes`, `vendedores`, `public.consultas`, `public.bloqueios`?",
-      "why": "High betweenness centrality (0.036) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.032) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
