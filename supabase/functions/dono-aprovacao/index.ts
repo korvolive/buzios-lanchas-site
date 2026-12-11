@@ -402,14 +402,18 @@ async function linkReservaAuto() {
   const { data: auto } = await db.from("lanchas").select("slug").eq("reserva_auto", true);
   const slugs = (auto || []).map(l => l.slug);
   if (!slugs.length) return 0;
-  const { data: ps, error } = await db.from("pedidos").select("id, sinal_valor, jetski_valor, fotografo_valor, pesca_valor")
+  const { data: ps0, error } = await db.from("pedidos").select("id, criado_em, bloqueio_id, sinal_valor, jetski_valor, fotografo_valor, pesca_valor, bloqueios(criado_em)")
     .eq("status", "pendente").in("lancha", slugs).is("wa_central_em", null).is("comprovante_em", null).gt("sinal_valor", 0)
     // só o pedido que o cliente fez no site: o lançado pelo Lucas/vendedor já tem pré-reserva (bloqueio) e o link sai pelo caminho dele.
-    // Pedido do site com vendedor (link/QR do vendedor) também entra desde 09/12: o banco libera sozinho quando o valor confere
-    .is("bloqueio_id", null)
+    // Pedido do site com vendedor (link/QR do vendedor) também entra desde 09/12: o banco libera sozinho quando o valor confere.
+    // Desde 11/12 o pedido do site vira pré-reserva ao liberar (Rodrigo): entra também, se a pré-reserva nasceu depois do pedido
+    // (a do Lucas nasce antes do pedido, que só aparece quando o cliente abre o convite)
     .gte("sinal_liberado_em", new Date(agora - 12 * 3600e3).toISOString()).lte("sinal_liberado_em", new Date(agora - 60e3).toISOString())
-    .order("id").limit(5);
+    .order("id").limit(20);
   if (error) throw error;
+  // deno-lint-ignore no-explicit-any
+  const ps = (ps0 || []).filter((p: any) => { const b = Array.isArray(p.bloqueios) ? p.bloqueios[0] : p.bloqueios;
+    return !p.bloqueio_id || (b?.criado_em && Date.parse(b.criado_em) >= Date.parse(p.criado_em)); }).slice(0, 5);
   const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const call = (body: unknown) => fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/paypal-checkout`, { method: "POST",
     headers: { authorization: `Bearer ${srk}`, apikey: srk, "content-type": "application/json" }, body: JSON.stringify(body) }).then(x => x.json()).catch(() => null);
