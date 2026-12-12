@@ -1962,7 +1962,7 @@ const vDsc = v => !!v?.parceiro && parcOn(v); /* "dá desconto pelo QR Code" lig
 const parc1 = v => !!v?.parceiro && v===VEND && !PARC_JA && parcOn(v);
 const parcDe = (base, b=null) => parc1(VEND) && base && !ownBoat(VEND,b) ? Math.round(base*(1+vPct(VEND)/100)/10)*10 : 0;
 const parcBox = (base, c, b) => { const de=parcDe(base,b); return de>c ? `<p class="parc">🎁 ${t("parcDesc",{n:esc(VEND.empresa||VEND.nome), v:money(de-c)})}</p>` : ""; };
-const parcRisco = (base, c, b, k=0) => { const de=parcDe(base,b); return de>c ? `<s class="parc-de">${money(de+k)}</s> ` : ""; }; /* k = kits de pesca, somados ao riscado como no total (revisão 11/12) */
+const parcRisco = (base, c, b) => { const de=parcDe(base,b); return de>c ? `<s class="parc-de">${money(de)}</s> ` : ""; }; /* riscado = só o passeio, na linha do passeio; os kits vêm na linha de baixo (revisão 12/12: com kits somados parecia que o passeio custava mais) */
 const minCli = b => { const all=Object.entries(b.prices||{}).filter(([,v])=>v!=null).map(([k,v0])=>{ const r=bzMapa(b,k), v=r>0?Math.max(v0-r,0):v0; return ME&&!VEND?v:cliPrice(v,k,VEND,b); }); return all.length?Math.min(...all):null; };
 /* comissão da Búzios reduzida por vendedor (Rodrigo, 2026-11-10): o banco diz quanto sai da tabela nas vendas deste vendedor. RPC ausente ou com erro = nada muda (100%).
    Sem data: mapa por temporada (bz_vendedor). Com data e horário: valor exato (bz_reducao, guardado por lancha+data+horário). Não vale para parceiro, Miss Bardot nem lancha do próprio vendedor */
@@ -2775,12 +2775,12 @@ function showPrices(b){
   const np=+pick.people;
   const v7 = sl.night ? priceNight(b,pick.date) : sl.hours===7 ? price7(b,pick.date) : null;
   const key=pctKey(seasonOf(pick.date,b).key,pick.date);
-  if(v7){ const c=cliPrice(bzBase(b,pick.date,pick.slot,v7),key,VEND,b); box.innerHTML=`<p class="from"><span>${t("priceTitle")}</span>${t(sl.night?"fromNightDate":"from7hDate",{d:fmtDate(pick.date)})} ${parcRisco(v7,c,b,pescaKV(b))}${pescaLinhaPr(b)}<strong>${money(c+pescaKV(b))}</strong>${np>1?`<em>${t("perPerson",{p:money(Math.ceil((c+pescaKV(b))/np)),n:np})}</em>`:""}</p>${cupLine(b,c+pescaKV(b))}${parcBox(v7,c,b)}${prExtra(b)}<p class="cur-sw">${curSwitch()}</p>`; return; }
+  if(v7){ const c=cliPrice(bzBase(b,pick.date,pick.slot,v7),key,VEND,b); box.innerHTML=`<p class="from"><span>${t("priceTitle")}</span>${t(sl.night?"fromNightDate":"from7hDate",{d:fmtDate(pick.date)})} ${parcRisco(v7,c,b)}${pescaLinhaPr(b)}<strong>${money(c+pescaKV(b))}</strong>${np>1?`<em>${t("perPerson",{p:money(Math.ceil((c+pescaKV(b))/np)),n:np})}</em>`:""}</p>${cupLine(b,c+pescaKV(b))}${parcBox(v7,c,b)}${prExtra(b)}<p class="cur-sw">${curSwitch()}</p>`; return; }
   if(sl.hours===7){ box.innerHTML=`<div class="long"><span class="long-tag">${t("fullDay")}</span>
     <div class="long-head"><strong>${sl.night?slotLabel(pick.slot):t("tour7h")}</strong><span>${t("priceOnRequest")}</span></div>
     <p>${fmtDate(pick.date)}. ${t("longText")}</p></div>`; return; }
   const b4=price4(b,pick.date), v=cliPrice(bzBase(b,pick.date,pick.slot,b4),key,VEND,b);
-  box.innerHTML=`<p class="from"><span>${t("priceTitle")}</span>${t("from4hDate",{d:fmtDate(pick.date)})} ${v?parcRisco(b4,v,b,pescaKV(b))+pescaLinhaPr(b):""}<strong>${v?money(v+pescaKV(b)):t("onRequest")}</strong>${v&&np>1?`<em>${t("perPerson",{p:money(Math.ceil((v+pescaKV(b))/np)),n:np})}</em>`:""}</p>${cupLine(b,v?v+pescaKV(b):v)}${v?parcBox(b4,v,b)+prExtra(b)+`<p class="cur-sw">${curSwitch()}</p>`:""}`;
+  box.innerHTML=`<p class="from"><span>${t("priceTitle")}</span>${t("from4hDate",{d:fmtDate(pick.date)})} ${v?parcRisco(b4,v,b)+pescaLinhaPr(b):""}<strong>${v?money(v+pescaKV(b)):t("onRequest")}</strong>${v&&np>1?`<em>${t("perPerson",{p:money(Math.ceil((v+pescaKV(b))/np)),n:np})}</em>`:""}</p>${cupLine(b,v?v+pescaKV(b):v)}${v?parcBox(b4,v,b)+prExtra(b)+`<p class="cur-sw">${curSwitch()}</p>`:""}`;
 }
 /* embaixo do valor: o que está incluso, aviso de valor de referência e a frase do o dono com o WhatsApp (sem vendedor no meio).
    o dono 2026-10-23: ele vende explicando o valor, então o site mostra o valor do jeito que ele explica e deixa a conversa aberta */
@@ -2861,7 +2861,7 @@ const vendWaHref = (b, msg) => wa(`${msg || t("waFleet")} (ref. ${VEND.codigo})`
 const vendPickMsg = b => { const base=bzBase(b,pick.date,pick.slot,priceFor(b,pick.date,pick.slot)), v=base?cliPrice(base,pctKey(seasonOf(pick.date,b).key,pick.date),VEND,b):0;
   const sl=slotOf(pick.slot); return pick.date && sl ? t(sl.night?"waNight":"waAvail",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), h:sl.hours, people:peopleLabel(pick.people)}) + (v ? t("waPrice",{p:brl(v)}) : "") : ""; };
 const vendCard = b => { if(!VEND || ME) return ""; /* "Indicação de <empresa ou nome>" + WhatsApp da Búzios; com desconto pelo QR ligado, o 🎁 do 1º passeio */
-  return `<div class="vcont">${parc1(VEND)?"🎁 ":""}${t(parc1(VEND)?"parcBy":"parcBy2",{n:esc(VEND.empresa||VEND.nome)})}<a id="vend-wa" href="${vendWaHref(b)}" target="_blank" rel="noopener">${t("vendWa")}</a></div>`; };
+  return `<div class="vcont"><span>${parc1(VEND)?"🎁 ":""}${t(parc1(VEND)?"parcBy":"parcBy2",{n:esc(VEND.empresa||VEND.nome)})}</span><a id="vend-wa" href="${vendWaHref(b)}" target="_blank" rel="noopener">${t("vendWa")}</a></div>`; };
 /* link do vendedor (?v=CODIGO): fica guardado neste aparelho até chegar o link de outro vendedor (2026-10-22) */
 const vRpc = (f, body, tok) => fetch(SB_URL+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json",...(tok?{authorization:"Bearer "+tok}:{})},body:JSON.stringify(body)}).then(r=>r.ok?r.json():Promise.reject(r.status));
 /* funil do link do vendedor (2026-11-22): cada etapa, uma vez por aparelho, sem dado pessoal (código do vendedor + etapa + número aleatório do aparelho) */
