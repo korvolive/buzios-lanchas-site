@@ -1,17 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-12)
 
 ## Corpus Check
-- 414 files · ~667,939 words
+- 414 files · ~669,026 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
 ## Summary
-- 2738 nodes · 5115 edges · 256 communities (133 shown, 123 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.82)
+- 2738 nodes · 5116 edges · 256 communities (133 shown, 123 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bedea90f`
+- Built from commit: `60f120d9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -747,7 +747,7 @@ Nodes (5): public.convites_socio_pendentes(), public.criar_consulta(), public.ac
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.creditos`, `public.clientes`, `vendedores`, `public.consultas`, `public.bloqueios`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public._prazo_curto_grupo()` connect `public` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pp_vaga_h`, `public.pedidos`, `public.adicionar_lancha_pre_reserva`, `public.bloqueios`?**

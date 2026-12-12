@@ -253,5 +253,6 @@
   "251": "2026-11-21_bordazul-dono-confirma.sql",
   "252": "2026-12-10_prazo-curto-2h-antecipado.sql",
   "253": "cliente_vendedor",
-  "254": "2026-12-01_ordem-rodrigo-em-cima-da-hora.sql"
+  "254": "2026-12-01_ordem-rodrigo-em-cima-da-hora.sql",
+  "255": "2026-12-12_registrar-ref-vendedor-so-admin.sql"
 }
