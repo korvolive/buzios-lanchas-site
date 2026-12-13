@@ -1896,7 +1896,11 @@ try{ if(!IS_BOT){ const a=detectAuto(); if(a) localStorage.setItem("pais-auto", 
    Só Brasil, Argentina e Chile continuam (2026-10-23) vendo "sob consulta" (negociam mais pelo WhatsApp). País desconhecido conta como Brasil */
 const VALOR_ESCONDIDO = new Set("BR AR CL".split(" "));
 const FOREIGN = (()=>{ if(IS_BOT) return false; const r=detectReg(); return !!r && !VALOR_ESCONDIDO.has(r); })();
-let cur = CUR_AUTO, fxRate = null;
+/* fuso do Brasil abre em R$ (2026-12-13): brasileiro com celular em inglês (região EUA) via US$ +13% e não entendia;
+   quem escolheu país no perfil segue a escolha; o botão "Ver em US$" (moeda da região) continua aparecendo */
+const TZ_BR = (()=>{ try{ return TZ_REGION[0][0].test(Intl.DateTimeFormat().resolvedOptions().timeZone||""); }catch(e){ return false; } })();
+const PAIS_PERFIL = (()=>{ try{ return /^[A-Z]{2}$/.test(localStorage.getItem("pais")||""); }catch(e){ return false; } })();
+let cur = TZ_BR && !PAIS_PERFIL ? "BRL" : CUR_AUTO, fxRate = null;
 try{ const c=localStorage.getItem("moeda"); if(c && !IS_BOT) cur=c; }catch(e){}
 function loadFx(){
   if(cur==="BRL" || fxRate) return;
