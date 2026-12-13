@@ -1558,20 +1558,29 @@ Deno.serve(async req => {
       const ch = req.headers.get("x-chave") || "", tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
       const cfg = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
       if (!((cfg?.chave && ch === cfg.chave) || (srk && tok === srk))) return json({ erro: "chave" }, 403);
-      const lim = new Date(Date.now() - SEGURA_MS).toISOString();
-      const { data: velhas } = await db.from("pagamentos_asaas").select("*").is("pago_em", null).lt("criado_em", lim).limit(50);
-      // pré-reserva com prazo combinado (pagar_ate): a cobrança vale até esse prazo, não só 2 horas (Rodrigo 2026-11-16, caso Elka)
-      const pids = [...new Set((velhas || []).map((r: any) => r.pedido))];
-      const { data: comPrazo } = pids.length ? await db.from("pedidos").select("id, pagar_ate").in("id", pids).gt("pagar_ate", new Date().toISOString()) : { data: [] };
-      const noPrazo = new Set((comPrazo || []).map((x: any) => x.id));
+      // quais cobranças vencem (rpc cobrancas_para_expirar, caso Nicolas 2026-12-12): pré-reserva = prazo da pré-reserva + 10 min,
+      // nunca as 2 horas da cobrança; outros pedidos = 2 horas, ou até pagar_ate se for maior (Rodrigo 2026-11-16, caso Elka)
+      let velhas: any[] = [];
+      const { data: rx, error: erx } = await db.rpc("cobrancas_para_expirar");
+      if (!erx) velhas = rx || [];
+      else {
+        console.error("cobrancas_para_expirar", erx.message); // sem a rpc: regra antiga
+        const lim = new Date(Date.now() - SEGURA_MS).toISOString();
+        const { data: vv } = await db.from("pagamentos_asaas").select("*").is("pago_em", null).lt("criado_em", lim).limit(50);
+        const pids = [...new Set((vv || []).map((r: any) => r.pedido))];
+        const { data: comPrazo } = pids.length ? await db.from("pedidos").select("id, pagar_ate").in("id", pids).gt("pagar_ate", new Date().toISOString()) : { data: [] };
+        const noPrazo = new Set((comPrazo || []).map((x: any) => x.id));
+        velhas = (vv || []).filter((r: any) => !noPrazo.has(r.pedido));
+      }
       let n = 0;
-      for (const r of velhas || []) {
-        if (noPrazo.has(r.pedido)) continue;
+      for (const r of velhas) {
         try {
           if (await conferir(r.asaas_id)) continue; // pagou em cima da hora
           if (!await cancelar(r.asaas_id)) continue; // tenta de novo na próxima rodada
           await db.from("pagamentos_asaas").delete().eq("id", r.id).is("pago_em", null); n++;
-          await avisarExpirou(r.pedido).catch(e => console.error("avisar", e));
+          // pré-reserva: quem avisa é o vencimento da pré-reserva (vencer_pre_pedidos, com o texto certo e sem "prazo de 2 horas");
+          // aqui não sai chat nem notificação no celular
+          if (!r.pre) await avisarExpirou(r.pedido).catch(e => console.error("avisar", e));
         } catch (e) { console.error("expirar", r.asaas_id, e); }
       }
       // pedidos que venceram (1 hora antes do início) sem pagamento: cancela e avisa o cliente
