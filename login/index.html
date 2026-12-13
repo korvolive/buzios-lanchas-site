@@ -3308,7 +3308,7 @@ function avHTML(){
       /* esquerda: nome e valores; direita: "Livre" e Link um embaixo do outro, centralizados na altura da lancha (2026-10-25) */
       return `${o}<span class="avlf"><b>${esc(r.b.nome)}${capTag(r.b)}${cityTag(r.b.slug)}</b>${S.admin?avPrice(r.b.slug):""}</span>${c}<span class="avrt">${o.replace(/^<(\w+)/,'<$1 tabindex="-1" aria-hidden="true"').replace('class="avr"','class="avr avb"')}<span class="avs ${r.cls}">${r.lab}</span>${c}`; })()}</span>${"" /* botão "📲 Link" (wa.me pelo celular) removido: tocar na lancha lança a reserva e o número oficial manda o link sozinho (Rodrigo 2026-12-02) */}</li>`).join("")}</ul><small class="muted">${t("avTap")}</small>`; }
   /* com data escolhida, o ✕ fecha a busca e volta ao normal (2026-10-22: abria sem querer e não fechava) */
-  return `<div class="card avq"><div class="avhd"><span class="avt">${t("avqT")}</span>${S.avD?`<button type="button" class="avx" id="avx" aria-label="${t("close")}">✕</button>`:""}</div><div class="avf"><span class="avdt"><input type="date" id="avd" min="${todayISO()}" max="${maxISO()}" value="${S.avD||""}"></span>${S.avD?paxSel("avn",S.avN):""}${S.avD && S.vlist?.length ? avVendSel() : ""}</div>${list}</div>`;
+  return `<div class="card avq"><div class="avhd"><span class="avt">${t("avqT")}</span>${S.avD?`<button type="button" class="avx" id="avx" aria-label="${t("close")}">✕</button>`:""}</div><div class="avf"><span class="avdt"><input type="date" id="avd" aria-label="${t("avqT").replace(/^\S+\s/,"")}" min="${todayISO()}" max="${maxISO()}" value="${S.avD||""}"></span>${S.avD?paxSel("avn",S.avN):""}${S.avD && S.vlist?.length ? avVendSel() : ""}</div>${list}</div>`;
 }
 /* "Cliente de qual vendedor?" (Rodrigo 2026-12-11): o cliente ligou/mandou mensagem e ainda não tem o WhatsApp no sistema; escolhendo quem trouxe,
    os preços da lista já saem com a comissão dele (cliente novo: 1º passeio do parceiro com o desconto do QR) e a venda lançada fica no nome dele */
@@ -8133,11 +8133,13 @@ function imgSalvar(b, nome){
     return ver(); }
   try{ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }catch(e){ ver(); }
 }
+let vqrPng={url:"",p:null,b:null};
 function bindVqr(){ const cv=document.getElementById("vqrc"); if(!cv || !S.vend?.parceiro) return; const url="https://www.lanchaembuzios.com.br"+(vPagina(S.vend.codigo) || "/?v="+S.vend.codigo);
   qrCarrega().then(()=>qrDesenha(cv, url, 220, false)).catch(()=>{ const w=document.getElementById("vqr"); if(w) w.hidden=true; });
-  const png=async()=>{ await qrCarrega(); const big=document.createElement("canvas"); qrDesenha(big, url, 1200, true); return new Promise(r=>big.toBlob(r,"image/png")); };
-  let qb=null; png().then(b=>{ qb=b; },()=>{}); /* pronto antes do toque: o iPhone só abre o compartilhar logo depois do toque */
-  const dl=document.getElementById("vqrdl"); if(dl) dl.onclick=async()=>{ try{ imgSalvar(qb || await png(), "qrcode-buzios-lanchas-"+S.vend.codigo+".png"); }catch(e){ toast(t("saveErr")); } };
+  /* PNG grande guardado por link (2026-12-13): antes era refeito a cada redesenho da tela do vendedor */
+  const png=()=>{ if(vqrPng.url!==url){ const p=(async()=>{ await qrCarrega(); const big=document.createElement("canvas"); qrDesenha(big, url, 1200, true); return new Promise((r,j)=>big.toBlob(x=>x?r(x):j(),"image/png")); })(); vqrPng={url, p, b:null}; p.then(b=>{ if(vqrPng.p===p) vqrPng.b=b; },()=>{ if(vqrPng.p===p) vqrPng={url:"",p:null,b:null}; }); } return vqrPng.p; };
+  png(); /* pronto antes do toque: o iPhone só abre o compartilhar logo depois do toque */
+  const dl=document.getElementById("vqrdl"); if(dl) dl.onclick=async()=>{ try{ imgSalvar(vqrPng.url===url && vqrPng.b || await png(), "qrcode-buzios-lanchas-"+S.vend.codigo+".png"); }catch(e){ toast(t("saveErr")); } };
   const sh=document.getElementById("vqrsh"); if(sh) sh.onclick=async()=>{ try{ const b=await png(); const f=new File([b],"qrcode-buzios-lanchas.png",{type:"image/png"}); if(navigator.canShare?.({files:[f]})) await navigator.share({files:[f], title:"Búzios Lanchas", text:url}); else await navigator.share({title:"Búzios Lanchas", url}); }catch(e){} };
 }
 /* arte de story do Instagram para vendedor e parceiro (Rodrigo 2026-11-30): 1080x1920, capa do site (só zoom) + QR do link de cada um; parceiro ganha a etiqueta "Desconto especial" (link de vendedor não dá desconto) */
@@ -8202,15 +8204,14 @@ async function storyDesenha(cv, o){ /* o={url, parceiro, lang, bg, icon, bz} */
   if(bz) c.drawImage(bz,fx,fy-30,40,40); c.fillStyle="#cfe0e5"; c.fillText(f0,fx+54,fy); c.fillStyle=BRL; c.fillText(f1,fx+54+c.measureText(f0).width,fy);
 }
 const vStoryHTML=()=>S.vend?.codigo ? `<div class="vstory" id="vstory"><canvas id="vstc" width="54" height="96" aria-hidden="true"></canvas><div><strong>📸 ${t("stT")}</strong><small>${t("stH")}</small><div class="vstb"><button type="button" class="btn sec" id="vstdl">${t("stBaixar")}</button><button type="button" class="btn sec" id="vstsh">${t("qrShare")}</button></div></div></div>` : "";
-let vstPng=null, vstKey="";
+let vstPng=null, vstKey="", vstBlob=null, vstB=null;
 function bindVstory(){ const cv=document.getElementById("vstc"); if(!cv) return; const cod=S.vend.codigo, url="https://www.lanchaembuzios.com.br"+(vPagina(cod) || "/?v="+encodeURIComponent(cod)), key=cod+"|"+lang+"|"+(!!S.vend.parceiro && (+S.vend.desconto>0 || +S.vend.desconto_valor>0));
-  if(vstKey!==key){ vstKey=key; vstPng=qrCarrega().then(async()=>{ const big=document.createElement("canvas"); await storyDesenha(big,{url, parceiro:!!S.vend.parceiro && (+S.vend.desconto>0 || +S.vend.desconto_valor>0), lang, bg:"/img/capa-festa-cel.jpg", icon:"/apple-touch-icon.png", bz:"/img/bordazul-marca.svg"}); return big; }); vstPng.catch(()=>{ vstKey=""; }); }
+  if(vstKey!==key){ vstKey=key; vstPng=qrCarrega().then(async()=>{ const big=document.createElement("canvas"); await storyDesenha(big,{url, parceiro:!!S.vend.parceiro && (+S.vend.desconto>0 || +S.vend.desconto_valor>0), lang, bg:"/img/capa-festa-cel.jpg", icon:"/apple-touch-icon.png", bz:"/img/bordazul-marca.svg"}); return big; }); vstPng.catch(()=>{ vstKey=""; }); vstB=null; vstBlob=vstPng.then(big=>new Promise((r,j)=>big.toBlob(x=>x?r(x):j(),"image/png"))); const vb=vstBlob; vb.then(b=>{ if(vstBlob===vb) vstB=b; },()=>{}); /* PNG pronto antes do toque e feito uma vez só (2026-12-13) */ }
   vstPng.then(big=>{ if(!cv.isConnected) return; cv.width=216; cv.height=384; cv.getContext("2d").drawImage(big,0,0,216,384); }).catch(()=>{ const w=document.getElementById("vstory"); if(w) w.hidden=true; });
-  const nome="story-buzios-lanchas-"+cod+".png"; let pb=null;
-  const blob=()=>pb ? Promise.resolve(pb) : vstPng.then(big=>new Promise((r,j)=>big.toBlob(x=>x?r(x):j(),"image/png")));
-  blob().then(b=>{ if(vstKey===key) pb=b; },()=>{}); /* pronto antes do toque: o iPhone só abre o compartilhar logo depois do toque */
-  document.getElementById("vstdl").onclick=async()=>{ try{ imgSalvar(pb || await blob(), nome); }catch(e){ toast(t("saveErr")); } };
-  document.getElementById("vstsh").onclick=async()=>{ try{ const b=pb || await blob(); const f=new File([b],nome,{type:"image/png"}); if(navigator.canShare?.({files:[f]})) await navigator.share({files:[f], title:"Búzios Lanchas", text:url}); else if(navigator.share) await navigator.share({title:"Búzios Lanchas", url}); else document.getElementById("vstdl").click(); }catch(e){} };
+  const nome="story-buzios-lanchas-"+cod+".png";
+  const blob=()=>vstB ? Promise.resolve(vstB) : vstBlob;
+  document.getElementById("vstdl").onclick=async()=>{ try{ imgSalvar(vstB || await blob(), nome); }catch(e){ toast(t("saveErr")); } };
+  document.getElementById("vstsh").onclick=async()=>{ try{ const b=vstB || await blob(); const f=new File([b],nome,{type:"image/png"}); if(navigator.canShare?.({files:[f]})) await navigator.share({files:[f], title:"Búzios Lanchas", text:url}); else if(navigator.share) await navigator.share({title:"Búzios Lanchas", url}); else document.getElementById("vstdl").click(); }catch(e){} };
 }
 /* vendedor agência (2026-11-04): nome da empresa opcional, sem logo; aparece para o cliente na janelinha do link e no botão do vendedor */
 function vEmpHTML(){ if(S.vend?.parceiro || S.myEmp===false) return "";
