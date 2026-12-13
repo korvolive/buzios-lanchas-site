@@ -451,7 +451,7 @@ function asHTML(){
   if(fx){ if(!A.ativo || !A.pix) return gp + asIntHTML(true); const ci=asIntHTML(false); return gp + (pixUlt() ? (ci ? ci + hold : `<div id="asmsg"></div>`) : asPixHTML(L,true) + ci + hold); } /* Pix por último sem cartão: o aviso das 2 horas vai junto do Pix, lá embaixo (revisão 2026-11-18) */
   if(!A.ativo || !A.pix) return ""; /* sem o Pix automático: aparece só o Pix do CNPJ, sem aviso de indisponível (2026-12-08) */
   return `${gp}${asPixHTML(L,false)}
-    ${A.cartao_ok===false?"":`<div class="pay" data-m="as-card"><h3>${L.asCard}</h3>${cardOpts(L)}<button type="button" class="btn" data-as="cartao">💳 ${L.asCardBtn}</button></div>`}
+    ${A.cartao_ok===false?"":`<div class="pay" data-m="as-card"><h3>${L.asCard}</h3>${cardOpts(L)}<button type="button" class="btn" data-as="cartao">💳 ${L.asCardBtn}</button>${cardTip()}</div>`}
     ${hold}`;
 }
 const NOPAY={pt:"Agora não há uma forma de pagamento disponível nesta página. Fale com a gente no WhatsApp que mandamos outro jeito de pagar.",en:"No payment method is available on this page right now. Message us on WhatsApp and we will send you another way to pay.",es:"Ahora no hay una forma de pago disponible en esta página. Escríbenos por WhatsApp y te enviamos otra forma de pagar."};
@@ -493,9 +493,15 @@ function asPixHTML(L, fx){
 function asIntHTML(full=true){ const L=T[lg];
   if(!A.ativo || !A.cartao || A.cartao_ok===false) return "";
   return `<div class="pay" data-m="as-card"><h3>${L.asInt}</h3><div class="amt" style="font-size:24px">${brl(A.cartao)}</div><div class="muted">${tf(L.asFee,{v:brl(Math.round((A.cartao-A.sinal)*100)/100)})}</div>
-    <p class="muted" style="margin:6px 0 0">${L.asIntHow}</p><button type="button" class="btn" data-as="cartao">💳 ${L.asCardBtn}</button>
+    <p class="muted" style="margin:6px 0 0">${L.asIntHow}</p><button type="button" class="btn" data-as="cartao">💳 ${L.asCardBtn}</button>${cardTip()}
     ${full?`<p class="muted" style="margin:10px 0 0">⏱ ${L.asHold}</p><div id="asmsg"></div>`:""}</div>`;
 }
+/* erro "Failed to fetch" na página de cartão do Asaas (caso Juha, finlandês, 2026-12-13): era a VPN do cliente bloqueando o envio do cartão.
+   A página do Asaas é de outro site e não dá para detectar a falha daqui: o aviso fica embaixo do botão, curto, para o cliente resolver sozinho */
+const CARD_TIP={pt:{t:"Se a página do cartão der erro (por exemplo \"Failed to fetch\"), desligue a VPN ou o bloqueador de anúncios e tente de novo, ou abra o link em outro navegador.",p:" Ou pague pelo PayPal, abaixo."},
+ en:{t:"If the card page shows an error (such as \"Failed to fetch\"), turn off your VPN or ad blocker and try again, or open the link in another browser.",p:" Or pay with PayPal below."},
+ es:{t:"Si la página de la tarjeta da error (por ejemplo \"Failed to fetch\"), desactiva la VPN o el bloqueador de anuncios e intenta de nuevo, o abre el enlace en otro navegador.",p:" O paga con PayPal, abajo."}};
+function cardTip(){ const c=CARD_TIP[lg]||CARD_TIP.pt, pp=D.moeda!=="BRL" && !!(D.cliente_id && !D.pp_prazo && !ppFalhou); return `<p class="muted" style="margin:8px 0 0;font-size:13px">${c.t}${pp?c.p:""}</p>`; }
 function cardOpts(L){
   const ps=(A.parcelas&&A.parcelas.length)?A.parcelas:[{n:1,parcela:A.cartao,total:A.cartao}];
   if(!ps.some(o=>o.n===AX.n)) AX.n=1;
