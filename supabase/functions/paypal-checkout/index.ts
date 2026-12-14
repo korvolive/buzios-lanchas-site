@@ -361,7 +361,8 @@ const MES: Record<string, string[]> = {
   en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
 };
-const dataLonga = (d: string, l: string) => { const [, m, dd] = d.split("-").map(Number); return l === "en" ? `${MES.en[m - 1]} ${dd}` : `${dd} de ${MES[l][m - 1]}`; };
+// Sempre com o ano (Rodrigo 14/12): "21 de março de 2027" / "March 21, 2027" / "21 de marzo de 2027".
+const dataLonga = (d: string, l: string) => { const [a, m, dd] = d.split("-").map(Number); const lg = MES[l] ? l : "pt"; return lg === "en" ? `${MES.en[m - 1]} ${dd}, ${a}` : `${dd} de ${MES[lg][m - 1]} de ${a}`; };
 const nomeOk = (v: unknown) => { const n = String(v || "").trim().split(/\s+/)[0] || ""; return /^[\p{L}'-]{2,20}$/u.test(n) ? n : "-"; };
 // Desde 2026-11-12 (Rodrigo: "passar o aviso de pagamento para o número principal"): sai pelo número principal, o mesmo do Lucas
 // (360dialog, segredo D360_API_KEY), com o modelo de Utilidade pre_reserva_v3, que leva o link no texto. O botão antigo do
