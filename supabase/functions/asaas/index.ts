@@ -1727,7 +1727,8 @@ Deno.serve(async req => {
         if (r1 > s1) return json({ erro: "repasse" }, 409);
         // passeio a mais de 7 dias: sem divisão. A parte do dono sai pelo saldo (enviarSaldos) no 8º dia depois do pagamento, quando
         // acaba o direito de arrependimento do cliente (CDC art. 49), para a Búzios não devolver dinheiro que já foi para o dono (Rodrigo 2026-11-22)
-        const ja = donoLiberado(m.data, null);
+        // pedido_grupo não traz a data: as lanchas do grupo são do mesmo dia do principal (caso pedido 288, 14/12: Invalid time value)
+        const ja = donoLiberado(m.data || p.data, null);
         partes.push({ pedido: +m.id, sinal: s1, repasse: ja ? r1 : 0, wallet_id: ja ? (w1 || null) : null });
       }
       const sinal = Math.round(partes.reduce((a, q) => a + q.sinal, 0) * 100) / 100;
