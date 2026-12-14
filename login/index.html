@@ -1949,7 +1949,7 @@ function pastState(p){
 function openRate(p){
   const rv = S.revs.get(p.id), mar = S.done.get(p.id), hasMar = !!mar?.marinheiro; let nm = rv?.nota_marinheiro || 0;
   const head = `<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button>`;
-  const who = `<p class="who" style="margin:0 0 6px">${avatar(p.lancha,"bav")}<strong>${esc(boatName(p.lancha))}</strong></p><p class="muted" style="margin:0 0 14px">${fmtLong(p.data)} ${dateOf(p.data).getFullYear()} · ${t("slot_"+p.horario)}</p>`;
+  const who = `<p class="who" style="margin:0 0 6px">${avatar(p.lancha,"bav")}<strong>${esc(boatName(p.lancha))}</strong></p><p class="muted" style="margin:0 0 14px">${fmtLong(p.data)} · ${t("slot_"+p.horario)}</p>`;
   const done = () => { closeDay(); clientView(); };
   const cupA = rv ? null : cupAval(p), cup = !!cupA;
   const step1 = () => {
@@ -2692,7 +2692,7 @@ function reqCard(p, adm){
   return `<div class="trip rq${adm?" adm":""} st-${p.status}${adm && venceuPz(p)?" pzv":""}${p.horario==="dia"?" full":""}">
     <span class="tdate"><b>${d.getDate()}</b><span>${d.toLocaleDateString(t("locale"),{month:"short"}).replace(".","")}</span></span>
     <span class="tbody">${adm?`<strong class="who" title="${esc(c.nome||"")}">${face(p.cliente,c.nome,"face sm")}${esc(shortName(c.nome)||"—")}</strong>`:`<strong class="who">${avatar(p.lancha,"bav")}${esc(boatName(p.lancha))}</strong>`}
-      <span>${fmtLong(p.data)}${!adm && dateOf(p.data).getFullYear()!==new Date().getFullYear()?" "+dateOf(p.data).getFullYear():""} · ${p.hora_ini ? slotHours(p.horario,p) : adm && p.horario!=="noite" ? t("hours_"+p.horario) : t("slot_"+p.horario)+(p.horario==="noite"?"":" · "+t("hours_"+p.horario))}</span>
+      <span>${fmtLong(p.data)} · ${p.hora_ini ? slotHours(p.horario,p) : adm && p.horario!=="noite" ? t("hours_"+p.horario) : t("slot_"+p.horario)+(p.horario==="noite"?"":" · "+t("hours_"+p.horario))}</span>
       <span class="tmeta">${!adm && p.status==="aprovado" && reqEnded(p) && S.revOk ? "" : `${adm && venceuPz(p) ? `<i class="stb st-vencido">⌛ ${t("pzVenc")}</i>` : `<i class="stb st-${p.status}">${t("st_"+p.status)}</i>`}`}${adm?`<i>${esc(boatName(p.lancha))}</i>`:""}<i>${p.pessoas} ${adm?"pax":t("people").toLowerCase()}</i>${p.embarque&&adm?`<i>⚓ ${esc(p.embarque)}</i>`:""}</span>${p.embarque&&!adm&&!reqEnded(p)?mapLink(p.embarque):""}${!adm?cliResto(p)+cttHTML(p):""}
       ${adm?`<span class="tmeta">${c.whatsapp?`<i>📞 ${esc(c.whatsapp)}</i>`:""}${c.cpf?`<i>CPF ${esc(fmtCPF(c.cpf))}</i>`:""}<i>${t("reqAt",{d:new Date(p.criado_em).toLocaleDateString(t("locale"),{day:"2-digit",month:"2-digit"})})}</i></span>`:""}
       ${adm && p.vendedor ? vendLine(p) : ""}
@@ -6050,7 +6050,7 @@ async function openFicha(uid){
   const row=(k,v)=>`<div class="frow"><span class="muted">${k}</span><span>${v}</span></div>`;
   const trip=p=>{ const fim=p.data<todayISO();
     const st = p.status!=="aprovado" ? t("st_"+p.status) : p.aconteceu===false ? t("notRlzd") : fim ? t("rlzd") : t("st_aprovado");
-    return `<div class="ftrip"><div class="who">${avatar(p.lancha,"bav")}<span><strong>${esc(boatName(p.lancha))}</strong><small class="muted">${fmtLong(p.data)} ${dateOf(p.data).getFullYear()} · ${t("slot_"+p.horario)}${p.horario==="noite"?"":" · "+slotHours(p.horario,p)}</small></span></div>
+    return `<div class="ftrip"><div class="who">${avatar(p.lancha,"bav")}<span><strong>${esc(boatName(p.lancha))}</strong><small class="muted">${fmtLong(p.data)} · ${t("slot_"+p.horario)}${p.horario==="noite"?"":" · "+slotHours(p.horario,p)}</small></span></div>
       <small class="muted">${[st, p.pessoas?t("nPeople",{n:p.pessoas}):"", p.valor!=null?brl(p.valor):"", p.origem?t("o_"+p.origem):"", p.nota?"★ "+p.nota:""].filter(Boolean).join(" · ")}</small></div>`; };
   sheet.innerHTML = `<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button>
     <div class="who" style="margin:0 0 12px">${face(c.user_id,c.nome,"face lg")}<span><h2 style="margin:0">${esc(c.nome||"—")}</h2></span></div>
