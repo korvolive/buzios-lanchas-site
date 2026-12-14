@@ -3036,6 +3036,9 @@
       "supabase_sql_2026_12_08_prazo_7dias_vence_22h",
       "supabase_sql_2026_12_08_prazo_7dias_vence_22h_public_prazo_pre_fim"
     ],
+    "231": [
+      "supabase_sql_2026_12_14_juntar_contas_cliente_286"
+    ],
     "232": [
       "supabase_sql_2026_12_09_fotografo_taxa_10_25",
       "supabase_sql_2026_12_09_fotografo_taxa_10_25_public_fotografo_valor",
@@ -3492,6 +3495,7 @@
     "228": 0.6666666666666666,
     "229": 1.0,
     "230": 1.0,
+    "231": 1.0,
     "232": 0.6666666666666666,
     "233": 0.2857142857142857,
     "234": 1.0,
@@ -3628,7 +3632,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public.creditos`, `public.clientes`, `public.consultas`, `public.consultas`, `vendedores`?",
-      "why": "High betweenness centrality (0.024) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.023) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3647,7 +3651,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.creditos` connect `public.creditos` to `public.pagamentos_pp`, `public.bloqueios`, `public.consultas`, `public.bloqueios`?",
+      "question": "Why does `public.registrar_ref_vendedor()` connect `public.clientes` to `pedidos`, `vendedores`, `public`, `public.bloqueios`, `public.pedidos`, `cliente_vendedor`, `public.consultas`, `public.bloqueios`?",
       "why": "High betweenness centrality (0.012) - this node is a cross-community bridge."
     },
     {
