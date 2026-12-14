@@ -1357,7 +1357,7 @@ const holdDur = d => { const n=holdHrs(d); return n===1 ? t("hold1") : t("holdN"
 const maxISO = () => { const d=new Date(); d.setFullYear(d.getFullYear()+2); return iso(d); }; /* passeio novo, manutenção, preço especial e buscas: no máximo 2 anos à frente (2026-10-26: mudou um, muda todos) */
 const dateOf = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
 const cap = x => x.charAt(0).toUpperCase()+x.slice(1);
-const fmtLong = s => cap(dateOf(s).toLocaleDateString(t("locale"),{weekday:"long",day:"numeric",month:"long"}));
+const fmtLong = s => cap(dateOf(s).toLocaleDateString(t("locale"),{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
 const brl = v => Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
 const fmtShort = s => cap(dateOf(s).toLocaleDateString(t("locale"),{weekday:"short",day:"2-digit",month:"2-digit"}));
 const SLOTS = ["manha","tarde","dia"];
@@ -2480,7 +2480,7 @@ function waPendHTML(){
 function pixWa(p){
   const ph=splitPhone(p.clientes?.whatsapp), cc=String(ph.cc||"55").replace(/\D/g,""), tel=ph.num.replace(/\D/g,""); if(tel.length<8 || !(+p.sinal_valor>0)) return "";
   const lg = ppLang(p), M=COB_MSG[lg], c=pedCalc(p), v=+p.sinal_valor;
-  const txt=M.msg({nome:(p.clientes?.nome||"").split(" ")[0], lancha:boatName(p.lancha), data:dateOf(p.data).toLocaleDateString(M.loc,{weekday:"long",day:"numeric",month:"long"}), horario:slotTxt(lg,p.horario,p.hora_ini,p.hora_fim), v:brl(v), resto:c.tot>v?brl(c.tot-v):"", forma:formaResto(p.lancha, lg), pix:pixPayload(PIX_CNPJ, v, "PED"+p.id)});
+  const txt=M.msg({nome:(p.clientes?.nome||"").split(" ")[0], lancha:boatName(p.lancha), data:dateOf(p.data).toLocaleDateString(M.loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"}), horario:slotTxt(lg,p.horario,p.hora_ini,p.hora_fim), v:brl(v), resto:c.tot>v?brl(c.tot-v):"", forma:formaResto(p.lancha, lg), pix:pixPayload(PIX_CNPJ, v, "PED"+p.id)});
   return `<a class="btn wa"${waAttr("pix",p.id)} href="https://wa.me/${cc}${tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA_ICON} ${t("pixWa")}${waTag("pix",p.id)}</a>`;
 }
 /* cliente estrangeiro (WhatsApp fora do +55): cobrança do PayPal dentro do site (/pagar/), na moeda dele, com o câmbio do dia + 10% (editável).
@@ -2514,7 +2514,7 @@ function ppAdm(p){
 function centralWa(p, peq){ /* peq: rótulo pequeno no card do pedido (2026-11-12) */
   const pix=ppPix(p), ph=splitPhone(p.clientes?.whatsapp), tel=ph.num.replace(/\D/g,""), lg=ppLang(p), M=COB_MSG[lg], k=pedCalc(p), v=+p.sinal_valor;
   if(tel.length<8) return "";
-  const txt=CENTRAL_MSG[lg]({nome:(p.clientes?.nome||"").split(" ")[0], lancha:boatName(p.lancha), data:dateOf(p.data).toLocaleDateString(M.loc,{weekday:"long",day:"numeric",month:"long"}), horario:slotTxt(lg,p.horario,p.hora_ini,p.hora_fim), v:pix?brl(v):`${p.paypal_valor||""} (${brl(v)})`, link:curto(p.paypal_link), resto:k.tot>v?brl(k.tot-v):"", forma:formaResto(p.lancha, lg)});
+  const txt=CENTRAL_MSG[lg]({nome:(p.clientes?.nome||"").split(" ")[0], lancha:boatName(p.lancha), data:dateOf(p.data).toLocaleDateString(M.loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"}), horario:slotTxt(lg,p.horario,p.hora_ini,p.hora_fim), v:pix?brl(v):`${p.paypal_valor||""} (${brl(v)})`, link:curto(p.paypal_link), resto:k.tot>v?brl(k.tot-v):"", forma:formaResto(p.lancha, lg)});
   return `<a class="btn wa"${waAttr("central",p.id)} href="https://wa.me/${String(ph.cc||"55").replace(/\D/g,"")}${tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA_ICON} ${t(peq?"ctWaS":"ctWa")}${waTag("central",p.id)}</a>`;
 }
 /* cria ou muda a cobrança do PayPal (e manda o e-mail ao cliente só na primeira vez) */
@@ -4287,7 +4287,7 @@ const rlHrsOk = f => f.horario!=="outro" || (/^\d\d:\d\d$/.test(f.hi||"") && /^\
 const rlCustom = f => f.horario==="outro" || +f.valor>0;
 const rlLink = (L, slug, data, horario, pessoas, of) => of ? curto(location.origin + (L==="pt"?"/":`/${L}/`) + `lancha/${slug}/?o=${of}`) : location.origin + (L==="pt"?"/":`/${L}/`) + `lancha/${slug}/?` + new URLSearchParams({data, horario, ...(pessoas?{pessoas:String(pessoas)}:{}), reserva:"1", ...(of?{o:of}:{}), ...(L==="pt"?{lang:"pt"}:{})});
 function rlMsg(L, o){ L=["pt","en","es"].includes(L)?L:"pt"; const tt=(k,x={})=>(T[L][k]||T.pt[k]).replace(/\{(\w+)\}/g,(m,y)=>x[y]??m);
-  const date=dateOf(o.data).toLocaleDateString(T[L].locale||"pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  const date=dateOf(o.data).toLocaleDateString(T[L].locale||"pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const hrs=o.horario==="outro" && o.hi && o.hf, h=hrs ? rlBase(o.hi,o.hf) : o.horario;
   const slot=hrs ? `${hmL(L,o.hi)} ${{pt:"às",en:"to",es:"a"}[L]} ${hmL(L,o.hf)}` : o.horario==="noite" ? T[L].hours_noite : (T[L]["hours_"+o.horario]||"");
   const nm=(o.nome||"").trim().split(" ")[0], v=+o.valor>0 ? tt("rlValLine",{v:brl(+o.valor)}) : "";
@@ -5792,7 +5792,7 @@ async function loadReqs(){
 /* resposta da consulta no WhatsApp, no idioma do cliente (passou do prazo: a mensagem gentil) */
 function consWa(c){ const ph=splitPhone(c.telefone), wa=ph.cc+ph.num.replace(/\D/g,""), L=["pt","en","es"].includes(c.lang)?c.lang:"pt";
   const tt=(k,o)=>(T[L][k]||T.pt[k]).replace(/\{(\w+)\}/g,(m,x)=>o[x]??m);
-  const when=dateOf(c.data).toLocaleDateString(T[L].locale||"pt-BR",{day:"numeric",month:"long"}), slot=(T[L]["slot_"+c.horario]||t("slot_"+c.horario)).toLowerCase();
+  const when=dateOf(c.data).toLocaleDateString(T[L].locale||"pt-BR",{day:"numeric",month:"long",year:"numeric"}), slot=(T[L]["slot_"+c.horario]||t("slot_"+c.horario)).toLowerCase();
   return {wa, msg:tt(consVenc(c)?"csWaPast":c.chamou?"csWaCall":"csWaNoCall",{name:c.nome.split(" ")[0], boat:boatName(c.lancha), date:when, slot, people:c.pessoas?tt("csPeople",{n:c.pessoas}):""})}; }
 function consHTML(modo,c1){
   if(modo==="vend" && (S.papel || !S.cons?.length)) return "";
@@ -9526,7 +9526,7 @@ function renderTrip(){
       const cc=ccOf(), tel=(document.getElementById("n-telefone")?.value||"").replace(/\D/g,"");
       if(tel.length<8){ document.getElementById("n-telefone")?.focus(); toast(t("cobNoPhone")); return; }
       const lg = cc==="55"||PT_DDI.includes(cc) ? "pt" : COB_ES.has(cc) ? "es" : "en", M=COB_MSG[lg], nome=(document.getElementById("n-cliente")?.value||"").trim().split(/\s+/)[0];
-      const data = nd ? dateOf(nd).toLocaleDateString(M.loc,{weekday:"long",day:"numeric",month:"long"}) : "", total=num("valor");
+      const data = nd ? dateOf(nd).toLocaleDateString(M.loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"}) : "", total=num("valor");
       const o={nome, lancha:boatName(nboat), data, horario:nslot?slotTxt(lg,nslot,document.getElementById("n-hi")?.value,document.getElementById("n-hf")?.value):"", v:brl(v), resto: total>v+num("sinal") ? brl(total-v-num("sinal")) : "", forma:formaResto(nboat, lg)};
       let txt;
       if(mode==="pp"){ const fx=+String(fxi.value).replace(",","."), c=cobCur(cc); if(!(fx>0)){ fxi.focus(); toast(t("cobNoVal")); return; }
