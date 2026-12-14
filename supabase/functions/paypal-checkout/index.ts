@@ -398,13 +398,16 @@ const FORMA: Record<string, { p: string; pc: string; x: string; xc: string }> = 
 };
 // dias até o passeio contados pelo dia de São Paulo (igual ao cartaoOk da função asaas e ao painel)
 const diasAte = (d: string) => (Date.parse(`${d}T00:00:00Z`) - Date.parse(new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) + "T00:00:00Z")) / 864e5;
+// grupo (Rodrigo 2026-12-14, caso pedido 288): o WhatsApp do link cita todas as lanchas do grupo, não só a principal
+const listaLanchas = (ns: string[], l: string) => ns.length < 2 ? (ns[0] || "") : ns.slice(0, -1).join(", ") + (({ pt: " e ", en: " and ", es: " y " } as Record<string, string>)[l] || " e ") + ns[ns.length - 1];
 // parâmetros do pagamento_sinal_v2: lancha, urgência, data, horário, sinal, forma de pagamento, link
-async function paramsV2(p: { id: number; lancha?: string; data: string; horario?: string; hora_ini?: string | null; hora_fim?: string | null }, l: string, cc: string, lancha: string, valor: string, link: string) {
+async function paramsV2(p: { id: number; lancha?: string; data: string; horario?: string; hora_ini?: string | null; hora_fim?: string | null }, l: string, cc: string, lancha: string, valor: string, link: string, ehGrupo = false) {
   const { data: pd } = await db.from("pedidos").select("lancha, bloqueio_id, pp_excecao, pagar_ate").eq("id", p.id).maybeSingle();
   const slug = String(p.lancha || pd?.lancha || ""), dias = diasAte(p.data), mb = slug === "miss-bardot", fora = cc !== "55";
   // cartão para estrangeiro só na Miss Bardot (igual ao cartaoOk da função asaas); antes o texto prometia cartão que a página não mostra
   const c = mb || (!fora && dias >= 5), pp = mb || !!pd?.pp_excecao || dias >= 3, F = FORMA[l] || FORMA.pt;
-  const forma = fora ? (c ? F.xc : pp ? F.x : F.p) : (c ? F.pc : F.p);
+  // grupo: só Pix (Rodrigo 2026-12-10/14; a página do grupo só aceita Pix)
+  const forma = ehGrupo ? F.p : fora ? (c ? F.xc : pp ? F.x : F.p) : (c ? F.pc : F.p);
   const U = URG[l] || URG.pt;
   let urg = U.pouco;
   if (pd?.bloqueio_id) {
@@ -430,6 +433,17 @@ async function waPagamento(p:{ id: number; cliente: string; data: string; horari
   const { data: pv, error: pe } = await db.from("wa_provas").insert({ tel_dig: to, origem: "pagamento" }).select("token").single();
   if (pe || !pv) { console.error("prova", pe?.message); return false; }
   const link = `${SITE}/pagar/?p=${p.id}&k=${k}&w=${pv.token}&l=${l}`;
+  // grupo: todas as lanchas no {{lancha}} (principal primeiro) e forma "por Pix"; erro ao ler o grupo = segue como antes (só a principal)
+  let ehGrupo = false;
+  try {
+    const g = await grupo(p.id);
+    if (g.length > 1) {
+      const ns: string[] = [];
+      for (const m of g) ns.push((await db.from("lanchas").select("nome").eq("slug", m.lancha).maybeSingle()).data?.nome || m.lancha);
+      lancha = listaLanchas(ns, l) + (({ pt: ` (combo de ${ns.length} lanchas)`, en: ` (${ns.length}-boat combo)`, es: ` (combo de ${ns.length} lanchas)` } as Record<string, string>)[l] || "");
+      ehGrupo = true;
+    }
+  } catch (e) { console.error("wa grupo", e); }
   // quem recebe já tem conta (todo pedido tem cliente): primeiro o pagamento_sinal, que não manda "criar conta";
   // enquanto a Meta não aprovar, a 360dialog recusa e cai no modelo antigo (Rodrigo 2026-11-19, pedido 78)
   const env360 = (nome: string) => fetch("https://waba-v2.360dialog.io/messages", {
@@ -444,7 +458,7 @@ async function waPagamento(p:{ id: number; cliente: string; data: string; horari
   // prazo curto diz o tempo (40 minutos / 1 hora / 2 horas). Enquanto a Meta não aprovar, a 360dialog recusa e segue o caminho antigo.
   const MODELOS_V2 = D360_MODELO_V2 ? [D360_MODELO_V2, ...D360_MODELO_V2_RESERVAS.filter(n => n !== D360_MODELO_V2)] : [];
   if (KEY360 && MODELOS_V2.length) {
-    const v2 = await paramsV2(p, l, cc, lancha, valor, link).catch(e => (console.error("v2", e), null));
+    const v2 = await paramsV2(p, l, cc, lancha, valor, link, ehGrupo).catch(e => (console.error("v2", e), null));
     if (v2) for (const nome of MODELOS_V2) {
       r360 = await fetch("https://waba-v2.360dialog.io/messages", {
         method: "POST", headers: { "D360-API-KEY": KEY360, "content-type": "application/json" },
