@@ -1698,7 +1698,7 @@ function bindProfile(){
 /* lê e confere os dados; marca em vermelho o que falta e devolve a mensagem de erro */
 function readProfile(){
   const v=id=>document.getElementById(id).value.trim(), miss=[], msgs=[];
-  const nome=v("c-nome").replace(/\s+/g," "), cb=document.getElementById("c-cpf"), cpf=cb ? cb.value.replace(/\D/g,"") : "", cc=v("c-ddi"), tel=v("c-tel"), d=tel.replace(/\D/g,"");
+  const nome=v("c-nome").replace(/\s+/g," "), cb=document.getElementById("c-cpf"), cpf=cb ? cb.value.replace(/\D/g,"") : "", {cc, raw:tel}=telLimpo("c-"), d=tel.replace(/\D/g,"");
   if(nome.length<5 || !nome.includes(" ")){ miss.push("c-nome"); msgs.push(t("nameBad")); }
   if((cc==="55"||PT_DEV) && cpf && !cpfOk(cpf)){ miss.push("c-cpf"); msgs.push(t("cpfBad")); } /* CPF opcional; estrangeiro não informa */
   if(!okPhone(cc,d)){ miss.push("c-tel"); msgs.push(t("myPhoneBad")); }
@@ -6069,7 +6069,16 @@ const phoneField = (id, label, v) => { const ph=splitPhone(v); return `<div clas
 const bindPhone = id => { const dd=document.getElementById(id+"ddi"), tl=document.getElementById(id+"tel");
   dd.onchange=()=>{ tl.placeholder = dd.value==="55" ? t("ph_phone") : ""; if(dd.value==="55") tl.value=fmtBR(tl.value); };
   tl.oninput=()=>{ if(dd.value==="55") tl.value=fmtBR(tl.value); }; };
-const readPhone = id => { const cc=document.getElementById(id+"ddi").value, raw=document.getElementById(id+"tel").value.trim(), v=cc==="55" ? fmtBR(raw) : raw; return {ok:okPhone(cc,v.replace(/\D/g,"")), tel:`+${cc} ${v}`, raw:cc==="55" ? `+55 ${v}` : `+${cc} ${raw}`}; };
+/* número digitado do jeito do país da pessoa (caso Gregory 14/12: "0423 287 480" com +61 dava "sem conta"):
+   - colou com +DDI ou 00DDI: usa esse país e tira o DDI do número;
+   - fora do Brasil, tira o 0 da frente (prefixo de discagem local), menos na Itália, onde o 0 faz parte do número */
+const telLimpo = id => { const dd=document.getElementById(id+"ddi"); let cc=dd.value, raw=document.getElementById(id+"tel").value.trim();
+  const pl=raw.replace(/[^\d+]/g,"");
+  if(/^(\+|00)/.test(pl)){ const d=pl.replace(/^(\+|00)/,""); const op=[...dd.options].map(o=>o.value).filter(c=>c && d.startsWith(c)).sort((a,b)=>b.length-a.length)[0];
+    if(op && d.length-op.length>=6){ cc=op; dd.value=op; raw=d.slice(op.length); } }
+  if(cc!=="55" && cc!=="39") raw=raw.replace(/^[\s(]*0+/,"");
+  return {cc, raw}; };
+const readPhone = id => { const {cc, raw}=telLimpo(id), v=cc==="55" ? fmtBR(raw) : raw; return {ok:okPhone(cc,v.replace(/\D/g,"")), tel:`+${cc} ${v}`, raw:cc==="55" ? `+55 ${v}` : `+${cc} ${raw}`}; };
 function openOwner(o){
   if(!o) return;
   sheet.innerHTML = `<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button><h2>${t("ownerProfT",{boat:esc(boatName(o.lancha))})}</h2><p class="muted" style="margin-top:0">${esc(o.email)}</p>
