@@ -412,7 +412,8 @@ async function paramsV2(p: { id: number; lancha?: string; data: string; horario?
     if (pc?.ate) {
       // o tempo só aparece se o que falta bate com a regra do relançamento (tolerância de 10 min); senão, "por pouco tempo"
       const dur = dias <= 0 ? 40 : dias === 1 ? 60 : 120, falta = (Date.parse(pd.pagar_ate || pc.ate) - Date.now()) / 6e4;
-      if (Math.abs(falta - dur) <= 10) urg = U[dur];
+      // Rodrigo 2026-12-14: o cliente nunca sabe quanto tempo tem para pagar; o texto é sempre "por pouco tempo"
+      void dur; void falta;
     }
   }
   return [lancha, urg, dataLonga(p.data, l), horaTxt(p, l), valor, forma, link];
