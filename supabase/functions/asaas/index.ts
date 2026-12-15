@@ -570,11 +570,14 @@ async function seuAgora(h: Record<string, string>): Promise<number | null> {
 // Agora = saldo real do Asaas. De outros, já no saldo: repasse de dono e comissão ainda não pagos cujo dinheiro do pedido já caiu,
 // parte do jet ski ainda não paga. A receber = cartão que ainda não caiu (líquido) + PayPal a caminho (estimado, 90% do sinal,
 // a mesma conta da fila do PayPal). De outros, a receber: divisão automática do dono e repasses esperando o cartão/PayPal cair.
-async function contaBuzios(vendas: any[], CX: Map<number, any>, pids: number[], cts: any[], eu: string) {
+async function filaPaypalCfg() {
+  const { data: cfg } = await db.from("asaas_config").select("paypal_auto, paypal_desde, paypal_pedidos_desde").eq("id", 1).maybeSingle();
+  return cfg?.paypal_pedidos_desde ? await filaPaypal(cfg).catch((e) => (console.error("conta paypal", e?.message), null)) : null;
+}
+async function contaBuzios(vendas: any[], CX: Map<number, any>, pids: number[], cts: any[], eu: string, ff0?: any) {
   const r2 = (v: number) => Math.round(v * 100) / 100;
   const disponivel = r2(+(await asaas("/finance/balance")).balance || 0);
-  const { data: cfg } = await db.from("asaas_config").select("paypal_auto, paypal_desde, paypal_pedidos_desde").eq("id", 1).maybeSingle();
-  const ff: any = cfg?.paypal_pedidos_desde ? await filaPaypal(cfg).catch((e) => (console.error("conta paypal", e?.message), null)) : null;
+  const ff: any = ff0 !== undefined ? ff0 : await filaPaypalCfg();
   const naFila = new Set<number>((ff?.fila || []).map((p: any) => +p.id));
   const ppCaiu = (pid: number) => !naFila.has(+pid) || ff.cob.has(+pid); // fora da fila (antes da regra automática): já caiu
   const agora: any[] = [], futuro: any[] = [];
@@ -611,6 +614,10 @@ async function contaBuzios(vendas: any[], CX: Map<number, any>, pids: number[], 
   }
   const pend = (ff?.fila || []).filter((p: any) => !ff.cob.has(+p.id));
   const paypal = r2(pend.reduce((a: number, p: any) => a + (+p.est || 0), 0));
+  // quando o PayPal a caminho deve cair (Rodrigo 2026-12-15), agrupado pela data prevista
+  const PD = new Map<string, any>();
+  for (const p of pend) { const q = paypalPrevisto(new Date(p.pago).toISOString()), k = `${q.de}|${q.ate}`; const g = PD.get(k) || { de: q.de, ate: q.ate, v: 0 }; g.v += +p.est || 0; PD.set(k, g); }
+  const paypal_datas = [...PD.values()].map((g) => ({ ...g, v: r2(g.v) })).sort((a, z) => a.de.localeCompare(z.de));
   const soma = (a: any[]) => r2(a.reduce((x, y) => x + y.valor, 0));
   const outros = soma(agora), outrosF = soma(futuro);
   cartao = r2(cartao);
@@ -626,7 +633,7 @@ async function contaBuzios(vendas: any[], CX: Map<number, any>, pids: number[], 
   const pessoas = cts.filter((c: any) => c.wallet_id && c.aprovada_em && c.user_id !== eu).map((c: any) => ({ id: c.user_id, nome: String(c.nome || "").trim() || "—" }))
     .sort((a: any, z: any) => a.nome.localeCompare(z.nome, "pt-BR"));
   const { data: ult } = await db.from("saques_buzios").select("chave").eq("status", "enviado").order("criado_em", { ascending: false }).limit(1).maybeSingle();
-  return { saque_chave: ult?.chave || "", disponivel, seu: r2(disponivel - outros), outros, cartao, cartao_datas, paypal, paypal_n: pend.length, receber: r2(cartao + paypal), receber_seu: r2(cartao + paypal - outrosF), receber_outros: outrosF, quem, pessoas };
+  return { saque_chave: ult?.chave || "", disponivel, seu: r2(disponivel - outros), outros, cartao, cartao_datas, paypal, paypal_datas, paypal_n: pend.length, receber: r2(cartao + paypal), receber_seu: r2(cartao + paypal - outrosF), receber_outros: outrosF, quem, pessoas };
 }
 // nome de cada pessoa para a planilha: perfil, cadastro de cliente, conta Asaas ou empresa do vendedor
 async function nomes(ids: string[], contas: Map<string, any>) {
@@ -1016,14 +1023,33 @@ async function avisarEntradas(ver = false) {
 const PP_FATOR = 0.9;
 function paypalCobertos(entradas: { em: number; valor: number }[], pedidos: { id: number; pago: number; est: number }[]) {
   const E = [...entradas].sort((a, b) => a.em - b.em), P = [...pedidos].sort((a, b) => a.pago - b.pago || a.id - b.id);
-  const cob = new Set<number>(); let pool = 0, i = 0;
+  const cob = new Map<number, number>(); let pool = 0, i = 0; // pedido -> quando a entrada que o cobriu foi vista
   for (const e of E) {
     pool += e.valor;
-    while (i < P.length && P[i].pago < e.em && pool + 0.005 >= P[i].est) { pool -= P[i].est; cob.add(P[i].id); i++; }
+    while (i < P.length && P[i].pago < e.em && pool + 0.005 >= P[i].est) { pool -= P[i].est; cob.set(P[i].id, e.em); i++; }
     if (i >= P.length || P[i].pago >= e.em) pool = 0; // cobriu todos os anteriores: sobra de câmbio fica na Búzios
   }
   return cob;
 }
+// quando o PayPal deve cair na Búzios (Rodrigo 2026-12-15: "coloca a data que deve cair, igual o cartão do Asaas").
+// Histórico real 17/11 a 14/12 (4 saques): sempre caiu na manhã (8h-10h) do dia útil seguinte ao pagamento; pago sexta à noite,
+// caiu segunda. Previsão: "de" = 1º dia útil depois do pagamento; "ate" = 2º dia útil (folga, nunca precisou até agora).
+function feriadosBancarios(ano: number) {
+  // Páscoa (algoritmo de Meeus/Jones/Butcher)
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  const p = Date.UTC(ano, mes - 1, dia), D = (n: number) => new Date(p + n * 864e5).toISOString().slice(0, 10);
+  return new Set([`${ano}-01-01`, `${ano}-04-21`, `${ano}-05-01`, `${ano}-09-07`, `${ano}-10-12`, `${ano}-11-02`, `${ano}-11-15`, `${ano}-11-20`, `${ano}-12-25`,
+    D(-48), D(-47), D(-2), D(60)]); // carnaval (seg e ter), sexta-feira santa, Corpus Christi
+}
+function diaUtilDepois(dia: string, n: number) {
+  let t = Date.parse(dia + "T12:00:00Z");
+  while (n > 0) { t += 864e5; const s = new Date(t).toISOString().slice(0, 10), w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6 && !feriadosBancarios(+s.slice(0, 4)).has(s)) n--; }
+  return new Date(t).toISOString().slice(0, 10);
+}
+const diaSP = (iso: string | number) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+const paypalPrevisto = (pagoEm: string) => { const d = diaSP(pagoEm); return { de: diaUtilDepois(d, 1), ate: diaUtilDepois(d, 2) }; };
 const veioDoPaypal = (t: any) => /paypal/i.test(`${t?.description || ""} ${t?.type || ""}`);
 // o saque do PayPal chega como Pix recebido (18/11/2026: "Pix de PAYPAL (BANCO CITIBANK S.A.)"); o Asaas registra Pix recebido
 // como uma cobrança própria (paymentId). Vale como PayPal se não é cobrança nossa de cliente (externalReference PED<id>) e
@@ -2197,8 +2223,9 @@ Deno.serve(async req => {
         } else if (prim && !(base.split > 0) && p.status === "aprovado" && +p.repasse_dono > 0) {
           const ct = donoU ? C.get(donoU) : null;
           const cx = base.metodo !== "paypal" ? CX.get(+p.id) : null, prev = cx ? quandoCobre(cx, +p.repasse_dono) : null;
+          const pv = base.metodo === "paypal" ? (base.previsto_ate || null) : prev && prev !== "?" ? prev : null; // PayPal: até quando deve cair
           const arr = !donoLiberado(p.data, base.pago_em || null); // sem pagamento confirmado ainda (desde 2026-11-30 o dono recebe assim que cai)
-          rep.push({ tipo: "dono", nome: N.get(donoU) || "Dono", valor: r2(+p.repasse_dono), como: "pendente", motivo: !ct ? "sem_conta" : !ct.aprovada_em ? "conta_analise" : arr ? "arrependimento" : base.metodo === "paypal" ? "paypal" : prev ? "aguardando_credito" : "aguardando", previsto: arr ? [donoLiberaEm(p.data, base.pago_em || null), prev && prev !== "?" ? prev : ""].sort().pop() : prev && prev !== "?" ? prev : null, ok: false });
+          rep.push({ tipo: "dono", nome: N.get(donoU) || "Dono", valor: r2(+p.repasse_dono), como: "pendente", motivo: !ct ? "sem_conta" : !ct.aprovada_em ? "conta_analise" : arr ? "arrependimento" : base.metodo === "paypal" ? "paypal" : prev ? "aguardando_credito" : "aguardando", previsto: arr ? [donoLiberaEm(p.data, base.pago_em || null), pv || ""].sort().pop() : pv, ok: false });
         }
         const com = prim && p.vendedor ? r2(Math.max(0, +p.preco_cliente - +p.preco_base)) : 0;
         if (com > 0) {
@@ -2215,14 +2242,20 @@ Deno.serve(async req => {
         const sit = situacaoCredito(r), parc = Array.isArray(r.parcelas) ? r.parcelas : null;
         uma(p, { metodo: r.metodo === "pix" ? "pix" : "cartao", n: parc?.length || 1, valor: r2(+r.valor), sinal: r2(+r.sinal), liquido: r.liquido != null ? r2(+r.liquido) : null, pago_em: r.pago_em, situacao: sit, status: r.status, previsto: sit === "recebido" ? null : (parc?.find((x: any) => x.status !== "RECEIVED")?.previsto || r.credito_previsto), credito_em: r.credito_em, recebidas: parc ? parc.filter((x: any) => x.status === "RECEIVED").length : null, parcelas: parc, split: r.wallet_id && +r.repasse > 0 ? r2(+r.repasse) : 0, split_user: r.wallet_id ? W.get(r.wallet_id) : null, recibo: r.status === "RECEIVED" || r.status === "CONFIRMED" });
       }
+      // PayPal (Rodrigo 2026-12-15): "recebido" só quando o saque do PayPal já caiu no Asaas (fila do PayPal);
+      // antes disso fica "a liberar" com a data prevista. Fora da fila (antes da regra automática, ou pago pelo Asaas): já caiu.
+      const ffp: any = await filaPaypalCfg();
+      const naFilaPp = new Set<number>((ffp?.fila || []).map((p: any) => +p.id));
       for (const x of pps || []) {
         const p: any = P.get(x.pedido); if (!p) continue;
-        uma(p, { metodo: "paypal", n: 1, valor: r2(+x.valor), moeda: x.moeda, sinal: r2(+x.valor), liquido: null, pago_em: x.pago_em, situacao: "recebido", previsto: null, credito_em: dia(x.pago_em), split: 0 });
+        const pid = +x.pedido, caiu = !naFilaPp.has(pid) || ffp.cob.has(pid), q = paypalPrevisto(x.pago_em);
+        uma(p, { metodo: "paypal", n: 1, valor: r2(+x.valor), moeda: x.moeda, sinal: r2(+x.valor), liquido: null, pago_em: x.pago_em, situacao: caiu ? "recebido" : "liberar",
+          previsto: caiu ? null : q.de, previsto_ate: caiu ? null : q.ate, credito_em: caiu ? (ffp?.cob.get(pid) ? diaSP(ffp.cob.get(pid)) : null) : null, split: 0 });
       }
       vendas.sort((a, z) => a.pago_em < z.pago_em ? 1 : -1);
       const transf = (trs || []).map((t: any) => ({ id: t.id, nome: N.get(t.user_id) || "—", valor: r2(+t.valor), motivo: String(t.motivo || "").slice(0, 140), quando: t.criado_em, status: t.status, comprovante: String(t.comprovante || "").startsWith("asaas:") && t.status === "enviado" }));
       // card do administrador no topo (Rodrigo 2026-11-20): saldo do Asaas agora e a receber, quanto é da Búzios e quanto é de outros
-      const conta = await contaBuzios(vendas, CX, pids, cts || [], u.id).catch((e) => (console.error("planilha conta", e?.message), null));
+      const conta = await contaBuzios(vendas, CX, pids, cts || [], u.id, ffp).catch((e) => (console.error("planilha conta", e?.message), null));
       return json({ vendas, transf, conta, em: new Date().toISOString() });
     }
     // busca de quem recebe no Transferir (Rodrigo 2026-11-20: "lista vai ser uma loucura; quero digitar nome ou qualquer informação").
