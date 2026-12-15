@@ -1817,7 +1817,7 @@ function signupView(){
       if(j.erro==="ja_tem"){ loginBy="tel"; store.set("dono-by","tel"); store.set("dono-tel",p.data.whatsapp); loginErr=false; loginMsg=t("wcHasAcc"); view="login"; return show(); }
       out.innerHTML=`<p class="msg err">${wcErr(j.erro)}</p>`; return; }
     /* WhatsApp que já tem conta (ex.: criada sozinha pelo link da pré-reserva): não cria uma 2ª conta que pede código no e-mail.
-       Manda o código no WhatsApp e a pessoa entra na conta que já existe, com a senha que quiser (caso Gregory 2026-12-14) */
+       Manda o código no WhatsApp e a pessoa entra na conta que já existe, com a senha que quiser (caso pedido 286, 2026-12-14) */
     if(waOn){ const tl=p.data.whatsapp.replace(/\D/g,""), k=await cwFn({acao:"enviar", tel:tl, lang, para:"senha"}).catch(()=>({}));
       if(k.ok){ go.disabled=false; go.textContent=t("createAcc"); waFlow={mode:"senha", tel:tl, show:p.data.whatsapp}; pendSet({k:"wa", mode:"senha", tel:tl, show:p.data.whatsapp}); wcBad=false; wcMsg=t("jaTemContaWa"); view="wacode"; return show(); } }
     try{ const s = await authCall("signup", {email, password:pw.value, data:{lang}});
@@ -2704,7 +2704,7 @@ function reqCard(p, adm){
           const lib=!!p.sinal_liberado_em && +p.sinal_valor>0, recebido=!!p.comprovante_em || !!ppPaid(p);
           return `${lib && !recebido ? (venceuPz(p) ? `<small class="muted" style="display:block;margin:6px 0">${t("pzVencHint",{h:fmtDH(new Date(Date.parse(p.prazo_vencido_em)+864e5).toISOString())})}</small>` : `<small class="cpok" style="display:block;margin:6px 0">⏳ ${t("aprAguard")}</small>`) : ""}${recebido ? `<button type="button" class="btn" data-ap="${p.id}">✅ ${t("aprConferi")}</button>` : ""}`; })()}<span class="reqbtns"><button type="button" class="btn sec" data-rq="${p.id}">${t("refuseReq")}</button><button type="button" class="btn sec" data-ed="${p.id}">✏️ ${t("edBtn")}</button></span>${!(p.comprovante_em || ppPaid(p)) ? `<small style="display:block;margin-top:6px"><button type="button" class="link" data-ap="${p.id}" data-nosin="1">${t("aprSemSinal")}</button></small>` : ""}`
         : adm && p.status==="aprovado" && p.bloqueio_id ? `${S.cpOk ? repHTML(p, pedCalc(p), +p.sinal_valor||0) : ""}<span class="reqbtns"><button type="button" class="btn sec" data-ob="${p.bloqueio_id}">${t("openTripB")}</button>${S.admin && !S.papel ? `<button type="button" class="btn sec rcico" data-rca="${p.id}" title="${t("rcSee")}" aria-label="${t("rcSee")}">🧾</button>` : ""}</span>`
-        : !adm && p.status==="pendente" ? `${p.sinal_liberado_em || !S.cpOk ? `<span class="payhint">${t("payHint")}</span>${p.pagar_ate && !p.comprovante_em ? `<span class="payhint">⏳ ${esc(t("payAte",{h:fmtAte(p.pagar_ate)}))}</span>` : ""}${S.cpOk?payBox(p):""}` : `<span class="payhint">${t("payWait")}</span>`}<span class="reqbtns"><a class="btn" href="https://wa.me/${WHATS}?text=${encodeURIComponent(t("waDeposit",{boat:p.grpM ? p.grpM.map(x=>boatName(x.lancha)).join(" + ") : boatName(p.lancha), date:fmtLong(p.data), slot:t("slot_"+p.horario)}))}" target="_blank" rel="noopener">${t("payBtn")}</a><button type="button" class="btn sec" data-gu="${p.id}">${t("giveUp")}</button></span>`
+        : !adm && p.status==="pendente" ? `${p.sinal_liberado_em || !S.cpOk ? `<span class="payhint">${t("payHint")}</span>${p.pagar_ate && !p.comprovante_em ? `<span class="payhint">⏳ ${esc(t("payAte",{h:fmtAte(p.pagar_ate)}))}</span>` : ""}${S.cpOk?payBox(p):""}` : `<span class="payhint">${t("payWait")}</span>`}<span class="reqbtns"><a class="btn" href="https://wa.me/${WHATS}?text=${encodeURIComponent(t("waDeposit",{boat:p.grpM ? p.grpM.map(x=>boatName(x.lancha)).join(" + ") : boatName(p.lancha), date:fmtLong(p.data), slot:t("slot_"+p.horario)}))}" target="_blank" rel="noopener">${t("payBtn")}</a><button type="button" class="btn sec" data-gu="${(p.grpM||[p]).map(x=>x.id).join(",")}">${t("giveUp")}</button></span>`
         /* reserva já confirmada: o cliente ainda pode mandar o comprovante, se quiser (2026-11-01) */
         : !adm && p.status==="aprovado" && p.bloqueio_id && p.data>=todayISO() && S.cpOk ? `<span class="paybox">${p.comprovante ? `<span class="cpok">✓ ${t("cpSent",{d:new Date(p.comprovante_em).toLocaleDateString(t("locale"),{day:"2-digit",month:"2-digit"})})}</span>` : ""}<label class="btn sec cpup">📎 ${t(p.comprovante?"cpResend":"cpSend")}<input type="file" accept="image/*,application/pdf" data-cp="${p.id}" hidden></label></span>` : ""}${adm?admRev(p):pastState(p)+rcLink(p)}</span>${!adm ? chatBtns(p) : ""}
     ${adm && S.reqF==="canc" && !(p.status==="aprovado" && p.bloqueio_id) ? `<span class="reqbtns"><button type="button" class="btn sec danger" data-del="${p.id}">🗑 ${t("delReq")}</button></span>` : "" /* Cancelados: apagar de vez (testes), o dono 2026-10-23 */}
@@ -2804,7 +2804,7 @@ function clientView(){
   app.querySelectorAll("[data-grv]").forEach(x=>x.onclick=()=>{ const p=rows.find(p=>p.id===+x.dataset.grv); if(p) goGoogle(p.lancha, S.revs.get(p.id)?.comentario||"", p.id); });
   app.querySelectorAll("[data-cp]").forEach(x=>x.onchange=()=>cpUpload(+x.dataset.cp, x.files[0]));
   app.querySelectorAll("[data-gu]").forEach(x=>x.onclick=async()=>{ if(!confirm(t("giveUpQ"))) return;
-    try{ await db("rpc/cancelar_pedido",{method:"POST",body:{pid:+x.dataset.gu}}); toast(t("gaveUp")); await loadMyReq(); clientView(); }catch(e){ toast(t("saveErr")); } });
+    try{ for(const pid of x.dataset.gu.split(",").map(Number)) await db("rpc/cancelar_pedido",{method:"POST",body:{pid}}); /* grupo de lanchas: desiste de todas (revisão 2026-12-15) */ toast(t("gaveUp")); await loadMyReq(); clientView(); }catch(e){ toast(t("saveErr")); } });
 }
 /* ao sair, volta para o site; quem quiser entrar de novo usa o botão Entrar do site */
 const logout = () => { const tok=ses?.access_token; pushForget(tok); try{ navigator.clearAppBadge?.().catch(()=>{}); navigator.serviceWorker?.controller?.postMessage({tipo:"badge", n:0}); }catch(e){} badgeN=-1; saveSes(null); store.set("conta-tipo",null); app.innerHTML=""; top_.hidden=true;
@@ -5831,7 +5831,7 @@ function consHTML(modo,c1){
   /* passou do prazo (1 h antes do início): vai para Vencidas, com a mensagem gentil pronta para o o dono mandar do número dele (2026-10-25) */
   const card=(c,rec)=>{ const past=consVenc(c), pz=!rec&&!past&&"recusada_em" in c ? consPrazo(c) : 0, pzBtn=S.papel!=="auditor"; /* auditor só vê */
     const d=dateOf(c.data), L=["pt","en","es"].includes(c.lang)?c.lang:"pt", {wa,msg}=consWa(c);
-    /* grupo = um cartão só (Rodrigo 2026-12-14, caso Tomás: 4 cartões para o mesmo combo): lanchas juntas no título e o total somado */
+    /* grupo = um cartão só (Rodrigo 2026-12-14, caso de 4 cartões para o mesmo combo): lanchas juntas no título e o total somado */
     const GM=c.grupo ? ((rec?S.consRec:S.cons)||[]).filter(x=>x.grupo===c.grupo) : [c], grpNm=GM.length>1 ? [...GM].sort((a,b)=>a.id-b.id).map(x=>boatName(x.lancha)).join(" + ") : boatName(c.lancha);
     /* card mais simples para o o dono (2026-11-05): quem é, quanto é e um botão só; a tela do Lucas (S.papel) fica igual */
     const simp=!S.papel, luc=simp && !!c.criado_por && !c.vendedor, k1=x=>(k=>luc && +x.valor>0 && k.tot ? {...k, tot:+x.valor, com:k.net ? +x.valor-k.net : k.com} : k)(pedCalc(x)), k0=GM.length>1 ? GM.map(k1).reduce((a,k)=>({tot:a.tot+(+k.tot||0), net:a.net!=null&&k.net?a.net+k.net:null, com:a.com!=null&&k.com!=null?a.com+k.com:null}),{tot:0,net:0,com:0}) : k1(c), /* valor combinado pelo Lucas vale sobre a tabela no cartão (Chefe 21/11: mostrava 1.600 da tabela, combinado era 1.500) */ STD={manha:["10:00","14:00"],tarde:["14:00","18:00"],dia:["10:00","17:00"]}[c.horario], horaStd=STD && String(c.hora_ini||"").slice(0,5)===STD[0] && String(c.hora_fim||"").slice(0,5)===STD[1];
@@ -5859,10 +5859,10 @@ function consHTML(modo,c1){
   const umPorGrupo = L => L.filter(c=>!c.grupo || !L.some(x=>x.grupo===c.grupo && x.id<c.id)); /* grupo = 1 cartão (2026-12-14) */
   const porCliente = L => { const m=new Map(), out=[]; L.forEach(c=>{ const k=consTel(c); if(k.length<8){ out.push([c]); return; } if(!m.has(k)){ const g=[c]; m.set(k,g); out.push(g); } else m.get(k).push(c); }); return out; };
   /* vendas fechadas pelo Lucas ou por vendedor: quadro próprio no topo da aba, aberto; aqui embaixo só as consultas do site (Rodrigo 2026-11-11) */
-  const vendas = S.papel ? [] : umPorGrupo(ativas.filter(c=>c.criado_por)).sort((a,b)=>(b.criado_em||"").localeCompare(a.criado_em||"")), sites = umPorGrupo((S.papel ? ativas : ativas.filter(c=>!c.criado_por)).filter(consFresca));
+  const vendas = S.papel ? [] : umPorGrupo(ativas.filter(c=>c.criado_por)).sort((a,b)=>(b.criado_em||"").localeCompare(a.criado_em||"")), sitesT = (S.papel ? ativas : ativas.filter(c=>!c.criado_por)).filter(consFresca), sites = umPorGrupo(sitesT); /* chips e filtro olham todas as lanchas do grupo (revisão 2026-12-15) */
   if(modo==="vend"){ if(!vendas.length) return ""; S.csOpen=S.csOpen||new Set(); S.csAuto=S.csAuto||new Set(); vendas.forEach(c=>{ if(!S.csAuto.has(c.id)){ S.csAuto.add(c.id); S.csOpen.add(c.id); } });
     return `<div class="card csvend" style="margin:0 0 18px;border:2px solid var(--brass)"><h2 style="margin-top:0">${t("csVendT")} (${vendas.length})</h2><div class="trips">${vendas.map(c=>card(c)).join("")}</div></div>`; }
-  return (sites.length?`<details class="card cfm fold" data-fold="cons"${foldOpen("cons",false)?" open":""}>${foldSum(`${t("csT")} (${porCliente(sites).length})`)}<p class="how muted" style="margin-top:0">${t("csSub")}</p>${ordem}${chips(sites)}<div class="trips">${porCliente(only(sites)).map(g=>card(g[0])+(g.length>1?`<details class="csmesmo" style="margin:-4px 0 10px 12px"><summary class="muted" style="cursor:pointer;font-size:14px">👤 ${esc(t("csMesmo",{n:g.length-1, name:shortName(g[0].nome||""), b:g.slice(1).map(x=>boatName(x.lancha)).join(", ")}))}</summary><div class="trips">${g.slice(1).map(c=>card(c)).join("")}</div></details>`:"")).join("")}</div></details>`:"")
+  return (sites.length?`<details class="card cfm fold" data-fold="cons"${foldOpen("cons",false)?" open":""}>${foldSum(`${t("csT")} (${porCliente(sites).length})`)}<p class="how muted" style="margin-top:0">${t("csSub")}</p>${ordem}${chips(sitesT)}<div class="trips">${porCliente(umPorGrupo(only(sitesT))).map(g=>card(g[0])+(g.length>1?`<details class="csmesmo" style="margin:-4px 0 10px 12px"><summary class="muted" style="cursor:pointer;font-size:14px">👤 ${esc(t("csMesmo",{n:g.length-1, name:shortName(g[0].nome||""), b:g.slice(1).map(x=>boatName(x.lancha)).join(", ")}))}</summary><div class="trips">${g.slice(1).map(c=>card(c)).join("")}</div></details>`:"")).join("")}</div></details>`:"")
     + (vencidas.length?`<details class="card cfm fold" data-fold="consv"${foldOpen("consv")?" open":""}>${foldSum(`${t("csVT")} (${umPorGrupo(vencidas).length})`)}<p class="how muted" style="margin-top:0">${t("csVSub")}</p>${ordem}${chips(vencidas)}<div class="trips">${umPorGrupo(only(vencidas)).map(c=>card(c)).join("")}</div></details>`:"");
 }
 /* Recusadas: último quadro da aba, é o menos importante (Rodrigo 2026-11-18) */
@@ -6095,7 +6095,7 @@ const phoneField = (id, label, v) => { const ph=splitPhone(v); return `<div clas
 const bindPhone = id => { const dd=document.getElementById(id+"ddi"), tl=document.getElementById(id+"tel");
   dd.onchange=()=>{ tl.placeholder = dd.value==="55" ? t("ph_phone") : ""; if(dd.value==="55") tl.value=fmtBR(tl.value); };
   tl.oninput=()=>{ if(dd.value==="55") tl.value=fmtBR(tl.value); }; };
-/* número digitado do jeito do país da pessoa (caso Gregory 14/12: "0423 287 480" com +61 dava "sem conta"):
+/* número digitado do jeito do país da pessoa (caso pedido 286, 14/12: celular australiano "0412 345 678" com +61 dava "sem conta"):
    - colou com +DDI ou 00DDI: usa esse país e tira o DDI do número;
    - fora do Brasil, tira o 0 da frente (prefixo de discagem local), menos na Itália, onde o 0 faz parte do número */
 const telLimpo = id => { const dd=document.getElementById(id+"ddi"); let cc=dd.value, raw=document.getElementById(id+"tel").value.trim();
@@ -9912,7 +9912,7 @@ document.documentElement.lang = lang==="pt"?"pt-BR":lang;
   if(!ses && s2u(qs.get("c"))){ convC=s2u(qs.get("c")); view="convpw"; convBusy=true; /* espera o servidor dizer se já tem conta */
     convInfo(0);
   }
-  /* falha de rede (caso Gregory 2026-12-14: iPhone trocou de navegador no meio e a resposta se perdeu) NÃO joga mais no cadastro por
+  /* falha de rede (caso pedido 286, 2026-12-14: iPhone trocou de navegador no meio e a resposta se perdeu) NÃO joga mais no cadastro por
      e-mail, que pede código: tenta de novo sozinho (1, 2, 4 s e quando a página volta para a tela) e, se não der, fica na tela do convite
      com "Sem conexão". Só link vencido/inválido segue para o cadastro de sempre. */
   function convInfo(n){
@@ -9923,7 +9923,7 @@ document.documentElement.lang = lang==="pt"?"pt-BR":lang;
       if(!j || j.erro==="x" || j.erro==="falhou"){
         if(n<3){ setTimeout(()=>convInfo(n+1), 1000*2**n); return; }
         convBusy=false; convMsg=t("netErr"); convPwView();
-        const volta=()=>{ if(document.visibilityState!=="visible") return; document.removeEventListener("visibilitychange", volta); if(!ses && view==="convpw"){ convBusy=true; convMsg=""; convPwView(); convInfo(0); } };
+        const volta=()=>{ if(document.visibilityState!=="visible") return; document.removeEventListener("visibilitychange", volta); if(!ses && view==="convpw" && !document.getElementById("cvp")?.value){ convBusy=true; /* já digitou a senha: não refaz a tela (revisão 2026-12-15) */ convMsg=""; convPwView(); convInfo(0); } };
         document.addEventListener("visibilitychange", volta); return;
       }
       convBusy=false; view="signup"; criarPrefill(); show(); }); /* link vencido: segue o cadastro de sempre, já preenchido (revisão 2026-11-16) */
