@@ -1,7 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-15)
 
 ## Corpus Check
-- 427 files · ~678,910 words
+- 427 files · ~678,114 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `11ee4837`
+- Built from commit: `9eb0a17d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -186,18 +186,18 @@
 6. `asaas()` - 20 edges
 7. `avisarDonos()` - 20 edges
 8. `public.aprovacoes_dono` - 20 edges
-9. `public.adicionar_lancha_pre_reserva()` - 19 edges
-10. `public.origem_reserva()` - 19 edges
+9. `public.origem_reserva()` - 19 edges
+10. `public.adicionar_lancha_pre_reserva()` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `rastreio_visitas_wa_tel8` --indexes--> `public.rastreio_visitas`  [EXTRACTED]
   supabase/sql/2026-11-29_consultas-arquivo-e-funil-vendas.sql → supabase/sql/2026-11-19_rastreio-server-side.sql
+- `public.juntar_contas_vazias()` --writes_to--> `public.saude_checagens`  [EXTRACTED]
+  supabase/sql/2026-12-05_contas-repetidas-revisao.sql → supabase/sql/2026-11-16_revisao-geral-dados.sql
 - `public._foto_minha()` --reads_from--> `public.fotografos`  [EXTRACTED]
   supabase/sql/2026-12-09_fotografo-equipe.sql → supabase/sql/2026-12-09_fotografo.sql
 - `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
   supabase/sql/2026-11-15_jetski-lucas.sql → supabase/sql/2026-11-15_jetski.sql
-- `public.juntar_contas_vazias()` --writes_to--> `public.saude_checagens`  [EXTRACTED]
-  supabase/sql/2026-12-05_contas-repetidas-revisao.sql → supabase/sql/2026-11-16_revisao-geral-dados.sql
 - `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
   supabase/sql/2026-11-15_jetski-cortesia-opcional.sql → supabase/sql/2026-11-15_jetski.sql
 
@@ -737,7 +737,7 @@ Nodes (3): CORS, db, TXT
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.creditos`, `vendedores`, `p`, `public.clientes`, `public.consultas`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public._prazo_curto_grupo()` connect `public.adicionar_lancha_pre_reserva` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `public.pedidos`, `public.bloqueios`?**
