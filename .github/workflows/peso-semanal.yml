@@ -1,0 +1,63 @@
+name: Peso do site (semanal)
+
+# Rodrigo 15/12/2026: testar toda semana as páginas do site, o painel, tudo, para ver se está pesado
+# e se dá para deixar mais leve. Roda segunda 06:00 (Brasília) e quando chamado à mão.
+# Só lê páginas públicas (sem login, sem gravar nada). Compara com a semana anterior.
+# O relatório fica no resumo da execução e no arquivo "peso-site" (guardado 90 dias);
+# a rotina semanal do Claude lê esse arquivo e faz os ajustes que deixam o site mais leve.
+
+on:
+  schedule:
+    - cron: "0 9 * * 1" # segunda 06:00 em Brasília
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/peso-semanal.mjs
+      - .github/workflows/peso-semanal.yml
+
+concurrency:
+  group: peso-semanal
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  medir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar o navegador de teste
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Buscar a medição da semana anterior
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=peso-site&per_page=20" \
+            --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].id // empty' || true)
+          if [ -n "$id" ]; then
+            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > anterior.zip && \
+              unzip -o -q anterior.zip peso-site.json && mv peso-site.json peso-anterior.json && echo "Comparando com o artefato $id" || true
+          else
+            echo "Primeira medição: sem semana anterior para comparar."
+          fi
+      - name: Medir as páginas
+        run: node scripts/peso-semanal.mjs
+      - name: Resumo
+        if: always()
+        run: test -f peso-site.md && cat peso-site.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peso-site
+          path: |
+            peso-site.json
+            peso-site.md
+          retention-days: 90

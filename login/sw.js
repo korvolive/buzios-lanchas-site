@@ -1,7 +1,7 @@
 /* Agenda (donos, marinheiros e equipe): guarda a tela do app para abrir rápido; a agenda vem sempre da internet */
 const CACHE = "agenda-acesso-v5";
 const SHELL = ["/login/", "/login/manifest.webmanifest", "/login/icon-192.png"];
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "force-cache" }))))); /* force-cache: reaproveita o /login/ que a página acabou de baixar (peso semanal 15/12: baixava 800 KB de novo na 1ª visita) */ });
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
