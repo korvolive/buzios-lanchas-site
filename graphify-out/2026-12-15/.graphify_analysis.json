@@ -3135,6 +3135,9 @@
       "supabase_sql_2026_11_19_jetski_repasse_metades_public_meus_jetski_alugueis",
       "supabase_sql_2026_11_19_jetski_repasse_metades_public_tg_pedido_jetski_troca"
     ],
+    "243": [
+      "supabase_sql_2026_12_15_fotografo_modelo_perfil"
+    ],
     "244": [
       "supabase_functions_asaas_saude_index",
       "supabase_functions_asaas_saude_index_api",
@@ -3585,6 +3588,7 @@
     "240": 1.0,
     "241": 0.42857142857142855,
     "242": 0.15810276679841898,
+    "243": 1.0,
     "244": 0.3333333333333333,
     "245": 1.0,
     "248": 0.053737373737373736,
@@ -3715,8 +3719,8 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.bloqueios`?",
-      "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
+      "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public.manutencoes`, `public.creditos`, `public.clientes`, `public.vendedores`, `public.consultas`, `vendedores`?",
+      "why": "High betweenness centrality (0.019) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3725,8 +3729,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public.manutencoes`, `public.creditos`, `public.clientes`, `public.vendedores`, `public.consultas`, `vendedores`?",
-      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
+      "question": "Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.bloqueios`?",
+      "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
