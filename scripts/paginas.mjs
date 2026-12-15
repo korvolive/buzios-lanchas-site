@@ -38,6 +38,16 @@ const C = {
     price: (a, b) => `El paseo privado de 4 horas sale desde R$ ${a}${b ? ` y el de 7 horas desde R$ ${b}` : ""}. El precio es por lancha, para todo el grupo (no por persona), y cambia según la lancha, la fecha y la temporada.` },
 };
 
+/* tabela de faixas de preço do guia "Quanto custa" (15/12/2026) */
+const FX = {
+  pt: { t: "Preços por tamanho do grupo", grp: "Grupo", seas: ["Baixa", "Média", "Alta"], h4: "Passeio de 4 horas (R$, por lancha)", h7: "Passeio de 7 horas (R$, por lancha)",
+    row: (a, b) => a <= 1 ? `Até ${b} pessoas` : `${a} a ${b} pessoas`, nota: "Valores cheios de cada temporada, para o grupo todo. De segunda a quinta, fora de feriado, algumas lanchas têm desconto. Feriados, Réveillon e Carnaval têm valor próprio. O valor exato da sua data sai na hora pelo WhatsApp.", none: "sob consulta" },
+  en: { t: "Prices by group size", grp: "Group", seas: ["Low", "Mid", "High"], h4: "4-hour tour (R$, per boat)", h7: "7-hour tour (R$, per boat)",
+    row: (a, b) => a <= 1 ? `Up to ${b} people` : `${a} to ${b} people`, nota: "Full prices for each season, for the whole group. Monday to Thursday, outside holidays, some boats have a discount. Holidays, New Year's and Carnival have their own price. Ask on WhatsApp for the exact price of your date.", none: "on request" },
+  es: { t: "Precios por tamaño del grupo", grp: "Grupo", seas: ["Baja", "Media", "Alta"], h4: "Paseo de 4 horas (R$, por lancha)", h7: "Paseo de 7 horas (R$, por lancha)",
+    row: (a, b) => a <= 1 ? `Hasta ${b} personas` : `De ${a} a ${b} personas`, nota: "Precios completos de cada temporada, para todo el grupo. De lunes a jueves, fuera de feriados, algunas lanchas tienen descuento. Feriados, Año Nuevo y Carnaval tienen precio propio. Consulta por WhatsApp el precio exacto de tu fecha.", none: "a consultar" },
+};
+
 /* pergunta do preço (mesma do site, com o "a partir de" automático) */
 const faqPreco = { pt: "Quanto custa um passeio de lancha em Búzios?", en: "How much does a boat tour in Búzios cost?", es: "¿Cuánto cuesta un paseo en lancha en Búzios?" };
 
@@ -146,6 +156,7 @@ const T = {
 T.precos = {
   pt: { title: "Quanto custa alugar uma lancha em Búzios? Preços e temporadas | Búzios Lanchas",
     desc: "Preço do aluguel de lancha em Búzios: o valor é por lancha, não por pessoa. Veja o que muda o preço (tamanho, 4 ou 7 horas, temporada), o que está incluso e como reservar.",
+    descP: a => `Aluguel de lancha em Búzios a partir de R$ ${a} por lancha (não por pessoa), com marinheiro e combustível. Veja a tabela de preços por tamanho do grupo e temporada.`,
     h1: "Quanto custa alugar uma lancha em Búzios",
     lead: "O aluguel de lancha em Búzios é cobrado por lancha, para o grupo todo, e não por pessoa. O valor depende de três coisas: o tamanho da lancha, a duração do passeio e a data.",
     whatT: "O que muda o preço",
@@ -167,6 +178,7 @@ T.precos = {
       ["Como faço para saber o preço exato da minha data?", "Mande a data e o número de pessoas pelo WhatsApp (21) 99927-2550. Respondemos na hora com as lanchas livres e o valor."]] },
   en: { title: "How much does it cost to rent a boat in Búzios? Prices and seasons | Búzios Lanchas",
     desc: "Boat rental prices in Búzios, Brazil: the price is per boat, not per person. See what changes the price (size, 4 or 7 hours, season), what's included and how to book.",
+    descP: a => `Private boat rental in Búzios, Brazil from R$ ${a} per boat (not per person), skipper and fuel included. See the price table by group size and season.`,
     h1: "How much does it cost to rent a boat in Búzios",
     lead: "Boat rental in Búzios is charged per boat, for the whole group, not per person. The price depends on three things: the size of the boat, the length of the tour and the date.",
     whatT: "What changes the price",
@@ -188,6 +200,7 @@ T.precos = {
       ["How do I get the exact price for my date?", "Send the date and number of people on WhatsApp +55 21 99927-2550. We reply right away with the available boats and the price."]] },
   es: { title: "¿Cuánto cuesta alquilar una lancha en Búzios? Precios y temporadas | Búzios Lanchas",
     desc: "Precio del alquiler de lancha en Búzios: el valor es por lancha, no por persona. Mira qué cambia el precio (tamaño, 4 o 7 horas, temporada), qué incluye y cómo reservar.",
+    descP: a => `Alquiler de lancha privada en Búzios desde R$ ${a} por lancha (no por persona), con marinero y combustible. Mira la tabla de precios por tamaño del grupo y temporada.`,
     h1: "Cuánto cuesta alquilar una lancha en Búzios",
     lead: "El alquiler de lancha en Búzios se cobra por lancha, para todo el grupo, y no por persona. El precio depende de tres cosas: el tamaño de la lancha, la duración del paseo y la fecha.",
     whatT: "Qué cambia el precio",
@@ -309,6 +322,7 @@ ul.list{padding-left:20px}ul.list li{margin:6px 0}
 .boats{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .boat{text-decoration:none;color:inherit;display:block}.boat .meta{font-weight:700;color:var(--sea);font-size:14px;margin-bottom:4px}
 .price{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:12px;padding:14px 16px}
+.fx{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0 14px;font-size:15px}.fx caption{text-align:left;font-weight:700;margin:4px 0 6px}.fx th,.fx td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.fx th:first-child,.fx td:first-child{text-align:left;white-space:normal}.fx thead th{background:var(--line);font-size:13px}.fx tr:last-child td{border-bottom:0}.fxn{color:var(--muted);font-size:14px}@media (max-width:420px){.fx{font-size:13px}.fx th,.fx td{padding:8px 5px}}
 details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}summary{font-weight:700;cursor:pointer}details p{margin:8px 0 0}
 .cta{background:var(--sea-deep);color:#fff;border-radius:18px;padding:22px;margin:30px 0;text-align:center}.cta p{margin:0 0 14px}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 40px;color:var(--muted);font-size:14px}footer p{margin:6px 0}`;
@@ -328,11 +342,17 @@ export function gerarPaginas(ROOT, SITE, dados) {
     const faq = [...(dados.piso4 ? [[faqPreco[l], c.price(num(dados.piso4, l), dados.piso7 ? num(dados.piso7, l) : "")]] : []), ...t.faq];
     const boatCards = boats.map(b => `<a class="boat" href="${boatPath(l, b.slug)}">${b.img ? `<img src="${esc(b.img)}" alt="${esc(b.name)}" loading="lazy" width="800" height="533">` : ""}<div class="tx"><h3>${esc(b.name)}</h3><div class="meta">${[b.feet ? c.feet(b.feet) : "", b.cap ? c.people(b.cap) : ""].filter(Boolean).join(" · ")}</div><p>${esc(b.tag?.[l] || "")}</p></div></a>`).join("");
     const priceBox = dados.piso4 ? `<section><div class="price">${c.price(num(dados.piso4, l), dados.piso7 ? num(dados.piso7, l) : "")}</div></section>` : "";
+    const desc = t.descP && dados.piso4 ? t.descP(num(dados.piso4, l)) : t.desc;
+    const fx = FX[l], faixas = g === "precos" ? (dados.faixas || []) : [];
+    const fxCell = r => r ? (r[0] === r[1] ? num(r[0], l) : `${num(r[0], l)}–${num(r[1], l)}`) : fx.none;
+    const fxTable = (cap, k) => faixas.some(f => f[k] && Object.values(f[k]).some(Boolean)) ? `<table class="fx"><caption>${cap}</caption><thead><tr><th scope="col">${fx.grp}</th>${fx.seas.map(x => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${faixas.map(f => `<tr><th scope="row">${fx.row(f.de, f.ate)}</th>${["baixa", "media", "alta"].map(s => `<td>${fxCell(f[k]?.[s])}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
+    const fxT4 = fxTable(fx.h4, "p4"), fxT7 = fxTable(fx.h7, "p7");
+    const fxTab = fxT4 || fxT7 ? `<section><h2>${fx.t}</h2>${fxT4}${fxT7}<p class="fxn">${fx.nota}</p></section>` : "";
     const body = (g === "marinheiro" || g === "praias")
       ? `${t.secs.map(([h2, it]) => `<section><h2>${h2}</h2><ul class="list">${it.map(x => `<li>${x}</li>`).join("")}</ul></section>`).join("\n")}
 <section><h2>${t.boatsT}</h2><div class="boats">${boatCards}</div></section>`
       : g === "precos"
-      ? `${priceBox}<section><h2>${t.whatT}</h2><ul class="list">${t.what.map(x => `<li>${x}</li>`).join("")}</ul></section>
+      ? `${priceBox}${fxTab}<section><h2>${t.whatT}</h2><ul class="list">${t.what.map(x => `<li>${x}</li>`).join("")}</ul></section>
 <section><h2>${t.seasT}</h2><ul class="list">${t.seas.map(x => `<li>${x}</li>`).join("")}</ul></section>
 <section><h2>${t.inclT}</h2><ul class="list">${t.incl.map(x => `<li>${x}</li>`).join("")}</ul></section>
 <section><h2>${t.boatsT}</h2><div class="boats">${boatCards}</div></section>`
@@ -344,18 +364,18 @@ export function gerarPaginas(ROOT, SITE, dados) {
 <section><h2>${t.boatsT}</h2><div class="boats">${boatCards}</div></section>
 <section><h2>${t.tipsT}</h2><ul class="list">${t.tips.map(x => `<li>${x}</li>`).join("")}</ul></section>`;
     const ld = { "@context": "https://schema.org", "@graph": [
-      { "@type": "WebPage", "@id": url, "url": url, "name": t.h1, "description": t.desc, "inLanguage": c.html, "isPartOf": { "@type": "WebSite", "url": SITE + "/", "name": "Búzios Lanchas" },
+      { "@type": "WebPage", "@id": url, "url": url, "name": t.h1, "description": desc, "inLanguage": c.html, "isPartOf": { "@type": "WebSite", "url": SITE + "/", "name": "Búzios Lanchas" },
         "about": { "@id": SITE + "/#empresa" }, "primaryImageOfPage": abs(heroImg).replace(/-m\.webp$/, ".jpg").replace(/\.webp$/, ".jpg") },
-      ...(g === "roteiro" ? [{ "@type": "TouristTrip", "name": t.h1, "description": t.desc, "url": url, "provider": { "@id": SITE + "/#empresa" },
+      ...(g === "roteiro" ? [{ "@type": "TouristTrip", "name": t.h1, "description": desc, "url": url, "provider": { "@id": SITE + "/#empresa" },
         "itinerary": { "@type": "ItemList", "itemListElement": dados.route.map((r, i) => ({ "@type": "ListItem", "position": i + 1, "item": { "@type": "TouristAttraction", "name": r.name, "description": r.desc[l] || "" } })) } }] : []),
       { "@type": "FAQPage", "mainEntity": faq.map(([q, a]) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })) },
       { "@type": "BreadcrumbList", "itemListElement": [{ "@type": "ListItem", "position": 1, "name": "Búzios Lanchas", "item": SITE + homePath(l) }, { "@type": "ListItem", "position": 2, "name": t.h1, "item": url }] }] };
     const alt = [["pt-BR", "pt"], ["en", "en"], ["es", "es"], ["x-default", "pt"]].map(([hl, x]) => `<link rel="alternate" hreflang="${hl}" href="${SITE}${guiaPath(g, x)}">`).join("");
     const html = `<!doctype html>
 <html lang="${c.html}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(t.title)}</title><meta name="description" content="${esc(t.desc)}">
+<title>${esc(t.title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">${alt}
-<meta property="og:type" content="article"><meta property="og:site_name" content="Búzios Lanchas"><meta property="og:title" content="${esc(t.h1)}"><meta property="og:description" content="${esc(t.desc)}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Búzios Lanchas"><meta property="og:title" content="${esc(t.h1)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${abs(heroImg).replace(/-m\.webp$/, ".jpg").replace(/\.webp$/, ".jpg")}"><meta property="og:locale" content="${c.og}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06394a"><link rel="icon" href="/login/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="preload" as="image" href="${heroImg}" fetchpriority="high">
 ${TRACK}

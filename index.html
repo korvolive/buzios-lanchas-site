@@ -1863,6 +1863,15 @@ const PITCH = {
    Sai sozinho da tabela de preços: o menor valor que o cliente paga na baixa temporada entre as lanchas do site, com a comissão padrão do vendedor (cliPrice) e o desconto de segunda a quinta, em dezenas (2026-11-09: antes era o valor sem comissão e cortado na centena) */
 const pisoSite = k => { const h=k==="7"?"7":"", oc=b=>{ try{ return HIDE_LIST.includes(b.slug); }catch(e){ return false; } }; const v=BOATS.filter(b=>!b.example && !oc(b) && b.kind!=="escuna" /* escuna fora do "a partir de" das lanchas (2026-11-17) */).map(b=>{ const x=+((h?b.prices7:b.prices)||{}).baixa; if(!(x>0)) return 0; const d=+b.ds?.["baixa"+h]||0, y=d>0 ? Math.round(x*(1-d/100)/10)*10 : x; return cliPrice(y, "baixa", {teto:VEND_PADRAO}, b); }).filter(x=>x>0);
   return v.length ? Math.min(...v) : 0; };
+/* faixas de preço por tamanho do grupo e temporada para o guia "Quanto custa" (Rodrigo 15/12/2026): só faixas, sem nome de lancha;
+   faixa com menos de 2 lanchas ou temporada com menos de 2 preços não aparece. Valor cheio da tabela (sem o desconto de segunda a quinta e sem comissão de link de vendedor). */
+const FAIXAS_GRUPO = [[1,8],[9,11],[12,16]];
+const faixasSite = () => { const oc=b=>{ try{ return HIDE_LIST.includes(b.slug); }catch(e){ return false; } };
+  const bs=BOATS.filter(b=>!b.example && !oc(b) && b.kind!=="escuna" && +b.capacity>0);
+  return FAIXAS_GRUPO.map(([de,ate])=>{ const g=bs.filter(b=>+b.capacity>=de && +b.capacity<=ate);
+    const cel=(h,s)=>{ const v=g.map(b=>{ const x=+((h?b.prices7:b.prices)||{})[s]; return x>0 ? Math.round(x/10)*10 : 0; /* preço público da tabela (o que o cliente comum vê na página da lancha) */ }).filter(x=>x>0); return v.length>=2 ? [Math.min(...v), Math.max(...v)] : null; };
+    const p=h=>Object.fromEntries(["baixa","media","alta"].map(s=>[s, cel(h,s)]));
+    return { de, ate: Math.min(ate, Math.max(0, ...g.map(b=>+b.capacity))), n: g.length, p4: p(""), p7: p("7") }; }).filter(f=>f.n>=2); };
 function faqOf(l){ const F=UI[l].faq||UI.pt.faq, a=pisoSite("4"), c=pisoSite("7"); if(!a || !UI[l].faqPreco) return F;
   const n=v=>v.toLocaleString(l==="en"?"en-US":"pt-BR"), [q,txt]=UI[l].faqPreco;
   /* sem valor de 7 horas ainda: tira a parte "e o de 7 horas a partir de R$ {b}" (não dizer que 7h custa o mesmo que 4h) */
