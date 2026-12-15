@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 2820 nodes · 5246 edges · 260 communities (132 shown, 128 thin omitted)
+- 2821 nodes · 5246 edges · 261 communities (132 shown, 129 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f250e17f`
+- Built from commit: `2008a98b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -206,7 +206,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (260 total, 128 thin omitted)
+## Communities (261 total, 129 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -737,17 +737,17 @@ Cohesion: 0.29
 Nodes (3): CORS, db, TXT
 
 ## Knowledge Gaps
-- **128 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **129 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.bloqueios`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.manutencoes`, `public.creditos`, `public.clientes`, `public.vendedores`, `public.consultas`, `vendedores`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.manutencoes`, `public.creditos`, `public.clientes`, `public.vendedores`, `public.consultas`, `vendedores`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.bloqueios`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public.jetski_usos` connect `public.jetskis` to `public`, `2026-11-15_jetski-lucas.sql`, `2026-11-17_jetski-preco-por-tempo.sql`, `2026-11-15_jetski-cortesia-opcional.sql`, `public.tg_anotacao_jetski_segura`, `public.lanchas`, `2026-11-15_jetski-pedido.sql`, `public.vendedores`, `public.bloqueios`, `public.pagamentos_asaas`?**

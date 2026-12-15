@@ -49,7 +49,7 @@ export const MODELOS: Record<string, Modelo> = {
     ex: { pt_BR: ["Beatriz", "Miss Bardot", "manhã (10h às 14h)"] }, botao: { texto: { pt_BR: "Escolher agora" }, url: `${SITE}/login/` },
   },
   foto_perfil_pendente: {
-    txt: { pt_BR: "Olá, {{1}}! Para o seu perfil de fotógrafo aparecer no site da Búzios Lanchas, ainda falta completar no app: {{2}}." },
+    txt: { pt_BR: "Olá, {{1}}! Para o seu perfil de fotógrafo aparecer no site da Búzios Lanchas, ainda falta completar no app: {{2}}. Depois de preenchido, a Búzios Lanchas confere e libera o seu perfil." },
     ex: { pt_BR: ["Beatriz", "sua diária, o prazo de entrega e 2 exemplos do seu trabalho"] }, botao: { texto: { pt_BR: "Completar meu perfil" }, url: `${SITE}/login/` },
   },
   foto_contato_cliente: {
