@@ -1,0 +1,89 @@
+name: Merge automático (PRs do Claude)
+
+# Rodrigo 15/12/2026: os PRs do Claude entram sozinhos quando TODAS as verificações passam.
+# Regras:
+# - só PR aberto deste repositório, branch "claude/...", fora de rascunho, sem conflito;
+# - todas as verificações da versão atual terminadas com sucesso, incluindo "prerender" e "segunda-aprovacao"
+#   (a segunda aprovação continua valendo: mudança sensível com revisor definido espera a aprovação dele);
+# - só PRs abertos a partir de 15/12/2026 (PRs antigos esquecidos não entram sozinhos);
+# - PR que mexe em .github/workflows/ nunca entra sozinho (fica para o Rodrigo);
+# - merge feito pelo token do GitHub não dispara os workflows de push, então depois do merge
+#   este workflow chama a publicação no Supabase, o envio do site e o mapa (workflow_dispatch).
+
+on:
+  workflow_run:
+    workflows: ["Verificar páginas geradas", "Segunda aprovação (mudanças sensíveis)"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: merge-automatico
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  checks: read
+
+jobs:
+  merge:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Juntar os PRs prontos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          prs="$(gh api "repos/$REPO/pulls?state=open&per_page=100" \
+                 --jq ".[] | select(.draft==false and (.head.ref|startswith(\"claude/\")) and .head.repo.full_name==\"$REPO\" and .base.ref==\"main\" and .created_at >= \"2026-12-15\") | .number")"
+          for pr in $prs; do
+            info="$(gh api "repos/$REPO/pulls/$pr")"
+            sha="$(jq -r .head.sha <<<"$info")"
+            mergeable="$(jq -r .mergeable <<<"$info")"
+            if [ "$mergeable" != "true" ]; then echo "PR $pr: sem merge possível agora ($mergeable)"; continue; fi
+            if gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[].filename' | grep -q '^\.github/workflows/'; then
+              echo "PR $pr mexe em .github/workflows: fica para o Rodrigo"; continue
+            fi
+            runs="$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "merge")]')"
+            total="$(jq length <<<"$runs")"
+            pend="$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")"
+            ruim="$(jq '[.[] | select(.status == "completed" and (.conclusion|IN("success","neutral","skipped")|not))] | length' <<<"$runs")"
+            tem="$(jq '[.[] | select(.name=="prerender" or .name=="segunda-aprovacao")] | length' <<<"$runs")"
+            if [ "$total" -eq 0 ] || [ "$pend" -gt 0 ] || [ "$ruim" -gt 0 ] || [ "$tem" -lt 2 ]; then
+              echo "PR $pr: verificações ainda não estão todas verdes (total $total, rodando $pend, falhas $ruim)"; continue
+            fi
+            echo "PR $pr: tudo verde, juntando"
+            gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=merge -f sha="$sha" --jq .message || echo "::warning::PR $pr não entrou"
+          done
+
+      - name: Publicar o que entrou
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ANTES="$(git rev-parse HEAD)"
+          git fetch -q origin main
+          DEPOIS="$(git rev-parse origin/main)"
+          if [ "$ANTES" = "$DEPOIS" ]; then echo "Nada novo no main."; exit 0; fi
+          git checkout -q "$DEPOIS"
+          funcoes="$(git diff --name-only "$ANTES" "$DEPOIS" -- supabase/functions | awk -F/ 'NF>=4{print $3}' | sort -u | tr '\n' ' ' | xargs || true)"
+          sqls=""
+          for f in $(git diff --name-only --diff-filter=A "$ANTES" "$DEPOIS" -- 'supabase/sql/*.sql'); do
+            if grep -qiE '^--[[:space:]]*publicar:[[:space:]]*auto' "$f"; then sqls="$sqls $f"; fi
+          done
+          sqls="$(echo $sqls | xargs || true)"
+          if [ -n "$funcoes" ] || [ -n "$sqls" ]; then
+            echo "Supabase: funções [$funcoes] SQL [$sqls]"
+            gh api -X POST "repos/$REPO/actions/workflows/supabase-publicar.yml/dispatches" -f ref=main -f "inputs[funcoes]=$funcoes" -f "inputs[sql]=$sqls"
+          fi
+          gh api -X POST "repos/$REPO/actions/workflows/deploy.yml/dispatches" -f ref=main
+          gh api -X POST "repos/$REPO/actions/workflows/mapa-graphify.yml/dispatches" -f ref=main || true
+          gh api -X POST "repos/$REPO/actions/workflows/permissoes-supabase.yml/dispatches" -f ref=main || true
