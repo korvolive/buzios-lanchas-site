@@ -538,7 +538,7 @@ function caixaPedido(rows: any[]) {
     const itens = parc ? parc.map((x: any) => ({ x, d: x.previsto || null })) : [{ x: r, d: r.credito_previsto || null }];
     for (const { x, d } of itens) {
       const v = +(x.liquido ?? x.valor) || 0;
-      if (CAIU(x)) caiu += v; else fut.push({ d, v, a: x.antecipacao === "pedida" || undefined }); // a = antecipação em análise no Asaas, sem data
+      if (CAIU(x)) caiu += v; else fut.push({ d, v, a: x.antecipacao === "pedida" || x.antecipacao?.status === "pedida" || undefined }); // a = antecipação em análise no Asaas, sem data (cartão à vista guarda {status} na linha; parcelado, "pedida" em cada parcela; corrigido 15/12)
     }
   }
   fut.sort((a, z) => String(a.d || "9999").localeCompare(String(z.d || "9999")));
@@ -2256,7 +2256,7 @@ Deno.serve(async req => {
       for (const r of pgs || []) {
         const p: any = P.get(r.pedido); if (!p) continue;
         const sit = situacaoCredito(r), parc = Array.isArray(r.parcelas) ? r.parcelas : null;
-        uma(p, { metodo: r.metodo === "pix" ? "pix" : "cartao", n: parc?.length || 1, valor: r2(+r.valor), sinal: r2(+r.sinal), liquido: r.liquido != null ? r2(+r.liquido) : null, pago_em: r.pago_em, situacao: sit, status: r.status, previsto: sit === "recebido" ? null : (parc?.find((x: any) => x.status !== "RECEIVED")?.previsto || r.credito_previsto), credito_em: r.credito_em, recebidas: parc ? parc.filter((x: any) => x.status === "RECEIVED").length : null, parcelas: parc, split: r.wallet_id && +r.repasse > 0 ? r2(+r.repasse) : 0, split_user: r.wallet_id ? W.get(r.wallet_id) : null, recibo: r.status === "RECEIVED" || r.status === "CONFIRMED" });
+        uma(p, { metodo: r.metodo === "pix" ? "pix" : "cartao", n: parc?.length || 1, valor: r2(+r.valor), sinal: r2(+r.sinal), liquido: r.liquido != null ? r2(+r.liquido) : null, pago_em: r.pago_em, situacao: sit, status: r.status, previsto: sit === "recebido" ? null : (parc?.find((x: any) => x.status !== "RECEIVED")?.previsto || r.credito_previsto), credito_em: r.credito_em, recebidas: parc ? parc.filter((x: any) => x.status === "RECEIVED").length : null, parcelas: parc, split: r.wallet_id && +r.repasse > 0 ? r2(+r.repasse) : 0, split_user: r.wallet_id ? W.get(r.wallet_id) : null, antecipacao: !parc && sit !== "recebido" && r.antecipacao?.status === "pedida" ? "pedida" : undefined, recibo: r.status === "RECEIVED" || r.status === "CONFIRMED" });
       }
       // PayPal (Rodrigo 2026-12-15): "recebido" só quando o saque do PayPal já caiu no Asaas (fila do PayPal);
       // antes disso fica "a liberar" com a data prevista. Fora da fila (antes da regra automática, ou pago pelo Asaas): já caiu.
