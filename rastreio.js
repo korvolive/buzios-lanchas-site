@@ -26,7 +26,8 @@
     try{ if(w.fbq) w.fbq("consent", sim ? "grant" : "revoke"); }catch(e){}
   };
   if(negado()) gtag("consent", "default", {ad_storage: "denied", analytics_storage: "denied", ad_user_data: "denied", ad_personalization: "denied"});
-  if(!ios && !w.google_tag_manager && !d.querySelector('script[src*="googletagmanager.com/gtm.js"]')){
+  /* a página pode pedir para carregar o GTM só depois de aparecer (window.depoisDaPagina, peso 15/12/2026); se ela já agendou, não carrega aqui */
+  if(!ios && !w.google_tag_manager && !d.querySelector('script[src*="googletagmanager.com/gtm.js"]') && !(w.depoisDaPagina && w.dataLayer.some(function(x){ return x && x.event === "gtm.js"; }))){
     w.dataLayer.push({"gtm.start": new Date().getTime(), event: "gtm.js"});
     var s = d.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM;
     (d.head || d.documentElement).appendChild(s);

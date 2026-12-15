@@ -27,17 +27,23 @@
 /* idioma logo no começo (aprovado 2026-10-31): quem chega na versão em português com o aparelho em outra língua vai para /en/ ou /es/ antes de baixar o resto da página; mesma regra do roteador mais abaixo, que continua cuidando dos casos especiais */(function(){try{var L=location,q=L.search,B=window.MARCA_BASE||"",P=B&&L.pathname.indexOf(B)===0?(L.pathname.slice(B.length)||"/"):L.pathname,m=P.match(/^\/(lancha\/([a-z0-9-]+)\/?)?(index\.html)?$/);if(!m||/bot|crawl|spider|slurp|headless|lighthouse/i.test(navigator.userAgent)||/[?&](lang|o)=/.test(q)||/^#lancha-|access_token=/.test(L.hash)||(!B&&L.pathname==="/"&&/[?&](c|w|s)=|[?&]criar=1/.test(q)))return;var s=null;try{s=localStorage.getItem("lang")}catch(e){}var n=(navigator.language||"pt").slice(0,2).toLowerCase(),l=/^(pt|en|es)$/.test(s||"")?s:(n==="pt"||n==="es"?n:"en");if(l!=="pt")L.replace(B+"/"+l+"/"+(m[2]?"lancha/"+m[2]+"/":"")+q+L.hash)}catch(e){}})();</script>
 <!-- Google Tag Manager (mesmo contêiner do site antigo: Google Ads, conversão no clique do WhatsApp e Google Analytics) -->
 <script>/* consentimento negado (página de privacidade ou GPC do navegador): o Google entra em modo negado antes do GTM carregar */try{if(localStorage.getItem("rastreio-consentimento")==="negado"||navigator.globalPrivacyControl===true){window.dataLayer=window.dataLayer||[];(function(){dataLayer.push(arguments)})("consent","default",{ad_storage:"denied",analytics_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});}}catch(e){}
+/* peso (Rodrigo 15/12/2026, ok para atrasar os rastreadores): Google e Facebook somam ~840 KB e disputavam a internet do celular com as fotos.
+   Agora entram logo depois que a página aparece: no primeiro toque/rolagem, ou ~1,5 s depois de carregar (o que vier primeiro).
+   Os eventos feitos antes disso ficam na fila (dataLayer / fbq) e saem quando eles chegam; o servidor (Meta CAPI) não depende disso. */
+(function(w){var fs=[],ok=0,EV=["pointerdown","keydown","touchstart","scroll"];function go(){if(ok)return;ok=1;EV.forEach(function(e){w.removeEventListener(e,go,true)});fs.forEach(function(f){try{f()}catch(e){}})}
+EV.forEach(function(e){w.addEventListener(e,go,{capture:true,passive:true})});w.addEventListener("load",function(){setTimeout(function(){if(w.requestIdleCallback)requestIdleCallback(go,{timeout:1000});else go()},1500)});
+w.depoisDaPagina=function(f){ok?f():fs.push(f)}})(window);
 (function(w,d,s,l,i){if(/BuziosLanchasIOS/.test(navigator.userAgent))return;w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+new Date().getTime(),event:'gtm.js'});w.depoisDaPagina(function(){if(w.google_tag_manager||d.querySelector('script[src*="googletagmanager.com/gtm.js"]'))return;var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);});
 })(window,document,'script','dataLayer','GTM-NVP9L5DF');</script>
-<script src="/rastreio.js?v=2"></script>
+<script src="/rastreio.js?v=3"></script>
 <!-- Meta Pixel (Facebook e Instagram): o antigo 1672637870274530 (portfólio ZTR, campanhas antigas) e o novo 1109274748603588 (portfólio Búzios Lanchas, o mesmo da API de Conversões, 2026-11-20). fbq track vai para os dois, com o mesmo eventID -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq||/BuziosLanchasIOS/.test(navigator.userAgent))return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+t.src=v;(f.depoisDaPagina||function(g){g()})(function(){s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)})}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 if(window.fbq){if(window.rastreioNegado&&rastreioNegado())fbq('consent','revoke');fbq('init','1672637870274530');fbq('init','1109274748603588');fbq('track','PageView');}</script>
 <title>Aluguel de Lancha em Búzios | Búzios Lanchas - Passeios Privativos</title><meta name="description" content="Passeios privativos de lancha em Armação dos Búzios, RJ. Miss Bardot (35 pés, até 16 pessoas) e outras lanchas para o seu grupo. Reservas pelo WhatsApp."><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html{touch-action:manipulation}
