@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "login/sw.js": {
-    "mtime": 1797349490.8937728,
-    "seen": 1797350070.4318795,
-    "ast_hash": "d19baed6f813368fb1c4397a436072f5",
+    "mtime": 1797350190.6717246,
+    "seen": 1797350254.2679012,
+    "ast_hash": "2ce2e6acf1236ce62a6653d45645b336",
     "semantic_hash": ""
   },
   "pagar/qrcode.js": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1797349738.8137817,
-    "seen": 1797350070.4324255,
-    "ast_hash": "dc502bba0364665281fe7bdb89b71b65",
+    "mtime": 1797350245.072,
+    "seen": 1797350254.2683346,
+    "ast_hash": "0ca951ce063b881eb6d26e513cff5760",
     "semantic_hash": ""
   },
   "pagar/index.html": {
