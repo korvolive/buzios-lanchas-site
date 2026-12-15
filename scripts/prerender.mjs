@@ -84,7 +84,7 @@ const { slugs, dbSlugs, hidden, llm } = await page.evaluate(() => { const all = 
       emb: [...new Set(Object.values(b.boarding || {}).flat())] })),
     faq: faqOf("pt").map(([q, a]) => [txt(q), txt(a)]), faqEn: faqOf("en").map(([q, a]) => [txt(q), txt(a)]), route: ROUTE.map(r => r[0]) };
   /* dados das páginas de roteiro e de grupos (scripts/paginas.mjs) */
-  llm.guias = { piso4: pisoSite("4"), piso7: pisoSite("7"),
+  llm.guias = { piso4: pisoSite("4"), piso7: pisoSite("7"), faixas: faixasSite(),
     boats: BOATS.filter(b => !b.example && !HIDE_LIST.includes(b.slug) && b.kind !== "escuna" /* guias são de lancha: escuna fica separada (2026-11-17) */).map(b => ({ slug: b.slug, name: b.name, feet: b.feet || null, cap: b.capacity || null,
       tag: Object.fromEntries(["pt", "en", "es"].map(l => [l, txt(b.i18n?.[l]?.tagline ?? b.tagline)])), img: b.photos?.[0] ? imgSrc(b.photos[0], "m") : "" })),
     route: ROUTE.map((r, i) => ({ name: r[0], desc: Object.fromEntries(["pt", "en", "es"].map(l => [l, UI[l].stops?.[i] || ""])),
