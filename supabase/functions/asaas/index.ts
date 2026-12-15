@@ -2223,7 +2223,7 @@ Deno.serve(async req => {
         } else if (prim && !(base.split > 0) && p.status === "aprovado" && +p.repasse_dono > 0) {
           const ct = donoU ? C.get(donoU) : null;
           const cx = base.metodo !== "paypal" ? CX.get(+p.id) : null, prev = cx ? quandoCobre(cx, +p.repasse_dono) : null;
-          const pv = base.metodo === "paypal" ? (base.previsto_ate || null) : prev && prev !== "?" ? prev : null; // PayPal: até quando deve cair
+          const pv = base.metodo === "paypal" ? (base.previsto || null) : prev && prev !== "?" ? prev : null; // PayPal: mesma data prevista do card (dia útil seguinte)
           const arr = !donoLiberado(p.data, base.pago_em || null); // sem pagamento confirmado ainda (desde 2026-11-30 o dono recebe assim que cai)
           rep.push({ tipo: "dono", nome: N.get(donoU) || "Dono", valor: r2(+p.repasse_dono), como: "pendente", motivo: !ct ? "sem_conta" : !ct.aprovada_em ? "conta_analise" : arr ? "arrependimento" : base.metodo === "paypal" ? "paypal" : prev ? "aguardando_credito" : "aguardando", previsto: arr ? [donoLiberaEm(p.data, base.pago_em || null), pv || ""].sort().pop() : pv, ok: false });
         }
