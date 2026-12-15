@@ -1968,38 +1968,38 @@
     "semantic_hash": ""
   },
   "scripts/bordazul-gerar.py": {
-    "mtime": 1797349490.9285314,
-    "seen": 1797350070.4318912,
-    "ast_hash": "ab3645174fe13c00288abf6ce5fcc232",
+    "mtime": 1797350099.1428895,
+    "seen": 1797350138.1187115,
+    "ast_hash": "a7a5125ded2b20de260d5e5772bd2768",
     "semantic_hash": ""
   },
   "bordazul/en/index.html": {
-    "mtime": 1797349490.638678,
-    "seen": 1797350070.432415,
-    "ast_hash": "24d89a34f7f6d512ac00ec1b747f1d7e",
+    "mtime": 1797350109.1857283,
+    "seen": 1797350138.119257,
+    "ast_hash": "5bb869506de5da32de9f6ea5ce61f5b0",
     "semantic_hash": ""
   },
   "bordazul/es/index.html": {
-    "mtime": 1797349490.638678,
-    "seen": 1797350070.432416,
-    "ast_hash": "5110c51b1659300dcf18b807335a2f54",
+    "mtime": 1797350109.186122,
+    "seen": 1797350138.1192582,
+    "ast_hash": "8b27450c4453221abae03f17ba784892",
     "semantic_hash": ""
   },
   "bordazul/index.html": {
-    "mtime": 1797349490.641773,
-    "seen": 1797350070.4324186,
-    "ast_hash": "2f10f16e9b7a8a824a84b2260f788f63",
+    "mtime": 1797350109.1852376,
+    "seen": 1797350138.1192603,
+    "ast_hash": "f64eb34702cbcef546b6d919eec2e4a5",
     "semantic_hash": ""
   },
   "bordazul/robots.txt": {
-    "mtime": 1797349490.641773,
-    "seen": 1797350070.4324193,
+    "mtime": 1797350099.1784518,
+    "seen": 1797350138.1192615,
     "ast_hash": "efde3b9dd1c76e3a39a99db9ed1898f6",
     "semantic_hash": ""
   },
   "bordazul/favicon.svg": {
-    "mtime": 1797349490.638678,
-    "seen": 1797350070.4324536,
+    "mtime": 1797350099.1783228,
+    "seen": 1797350138.1192973,
     "ast_hash": "5ba0fe7c4600120b6238c5e66c7e0c5a",
     "semantic_hash": ""
   },
@@ -4047,6 +4047,42 @@
     "mtime": 1797349723.3366199,
     "seen": 1797350070.4319167,
     "ast_hash": "21bea936fdf0775bdcd62b625121ffb4",
+    "semantic_hash": ""
+  },
+  "bordazul/img/barco-1-640.webp": {
+    "mtime": 1797350098.5457947,
+    "seen": 1797350138.1192994,
+    "ast_hash": "c5fb6b3b04ebd20c5341fa58e1b89676",
+    "semantic_hash": ""
+  },
+  "bordazul/img/barco-1-960.webp": {
+    "mtime": 1797350098.7417946,
+    "seen": 1797350138.1193006,
+    "ast_hash": "f66c58f5a96f07566afc089d6f5b2a0a",
+    "semantic_hash": ""
+  },
+  "bordazul/img/barco-3-1400.webp": {
+    "mtime": 1797350099.1057947,
+    "seen": 1797350138.1193042,
+    "ast_hash": "dc2df6dbbafd3471059a31d8601e2a99",
+    "semantic_hash": ""
+  },
+  "bordazul/img/barco-3-800.webp": {
+    "mtime": 1797350098.8697946,
+    "seen": 1797350138.1193051,
+    "ast_hash": "f344a86626b0e775dfed6c1cf848a049",
+    "semantic_hash": ""
+  },
+  "bordazul/img/mar-buzios-1600.webp": {
+    "mtime": 1797350098.4177947,
+    "seen": 1797350138.119308,
+    "ast_hash": "3fcc539aae8dcc19061962248d832101",
+    "semantic_hash": ""
+  },
+  "bordazul/img/mar-buzios-800.webp": {
+    "mtime": 1797350098.1297946,
+    "seen": 1797350138.119309,
+    "ast_hash": "b81823da4d73840f98976f5057de009f",
     "semantic_hash": ""
   }
 }

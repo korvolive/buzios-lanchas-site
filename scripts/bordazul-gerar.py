@@ -55,6 +55,16 @@ HERO_FOTOS = [("img/mar-buzios.jpg", 1600, 1080, 0, "center"),
               (_UN.format("1778332541872-d550f93e00f4"), 1920, 1438, 5, "center 50%"),
               (_UN.format("1544989163-df6cdad98651"), 1920, 1440, 6, "center 60%")]
 
+
+# Peso (revisão semanal 15/12/2026): o celular baixava as fotos da capa em 1920 px (até 935 KB cada) para
+# mostrar em ~400 px. Agora cada foto tem versões menores e o navegador escolhe a do tamanho da tela.
+# Fotos locais: .webp em 2 larguras (gerados do .jpg só com redução/recompressão, sem edição; o .jpg fica de reserva).
+def srcset(src, pre, w, menor=800):
+    if src.startswith("http"):
+        return ' srcset="' + ", ".join(f'{e(src.replace("w=1920", f"w={x}"))} {x}w' for x in (800, 1280, 1920)) + '"'
+    base = pre + src[:-4]
+    return f' srcset="{base}-{menor}.webp {menor}w, {base}-{w}.webp {w}w"'
+
 T = {
  "pt": dict(
   title="Bordazul | Aluguel de lancha com marinheiro no Brasil",
@@ -470,13 +480,13 @@ def pagina(lang):
     langs = "".join(f'<a href="{PATH[l] if lang == "pt" else ("../" if l == "pt" else "../" + l + "/")}" hreflang="{HL[l]}" lang="{HL[l]}"{" aria-current=\"page\"" if l == lang else ""}>{l.upper()}</a>' for l in T)
     nav = "".join(f'<a href="{h}">{e(x)}</a>' for h, x in t["nav"])
     bz = BUZ + PATH[lang]
-    fotos = "".join(f'<div class="sl{" on" if i == 0 else ""}" style="--pos:{pos}"><img src="{e(src) if src.startswith("http") else pre + src}" width="{w}" height="{h}" alt="{e(t["foto_alt"][ai])}"{"" if i == 0 else " loading=lazy"}></div>' for i, (src, w, h, ai, pos) in enumerate(HERO_FOTOS))
+    fotos = "".join(f'<div class="sl{" on" if i == 0 else ""}" style="--pos:{pos}"><img src="{e(src) if src.startswith("http") else pre + src}"{srcset(src, pre, w)} sizes="100vw" width="{w}" height="{h}" alt="{e(t["foto_alt"][ai])}"{" fetchpriority=high" if i == 0 else " loading=lazy"}></div>' for i, (src, w, h, ai, pos) in enumerate(HERO_FOTOS))
     cid = {k: (nome, uf, u) for _, cs in DEST for k, nome, uf, u in cs}
     cards = []
     for k in SLIPS:
         nome, uf, u = cid[k]
         if u:
-            cards.append(f'<a class="dest open rv" href="{e(bz)}"><img src="{pre}img/barco-1.jpg" width="960" height="1280" alt="{e(t["foto_alt"][2])}" loading="lazy">'
+            cards.append(f'<a class="dest open rv" href="{e(bz)}"><img src="{pre}img/barco-1.jpg"{srcset("img/barco-1.jpg", pre, 960, 640)} sizes="(max-width:900px) 100vw, 33vw" width="960" height="1280" alt="{e(t["foto_alt"][2])}" loading="lazy">'
                          f'<span class="chip">{e(t["aberto"])}</span><h3>{e(nome)}</h3><div class="uf">{e(uf)}</div>'
                          f'<p>{e(t["slip"][k])}</p><span class="go">{e(t["ver"])} →</span></a>')
         else:
@@ -557,7 +567,7 @@ def pagina(lang):
 <div class="txt"><h2>{e(t["dono_h"])}</h2><p>{re.sub(r"^<strong>.*?</strong>\s*", "", t["carta"][0])}</p>
 <div class="sign">{e(t["carta_ass"])}<span>{e(t["carta_cargo"])}</span></div>
 <div class="btns"><a class="btn coral" href="/anunciar/">{e(t["carta_btn"])}</a></div></div>
-<div class="ph"><img src="{pre}img/barco-3.jpg" width="1400" height="1050" alt="{e(t["foto_alt"][1])}" loading="lazy"></div>
+<div class="ph"><img src="{pre}img/barco-3.jpg"{srcset("img/barco-3.jpg", pre, 1400)} sizes="(max-width:900px) 100vw, 50vw" width="1400" height="1050" alt="{e(t["foto_alt"][1])}" loading="lazy"></div>
 </div>
 </div></section>
 
