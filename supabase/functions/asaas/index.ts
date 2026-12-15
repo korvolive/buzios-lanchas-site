@@ -574,9 +574,11 @@ async function filaPaypalCfg() {
   const { data: cfg } = await db.from("asaas_config").select("paypal_auto, paypal_desde, paypal_pedidos_desde").eq("id", 1).maybeSingle();
   return cfg?.paypal_pedidos_desde ? await filaPaypal(cfg).catch((e) => (console.error("conta paypal", e?.message), null)) : null;
 }
-async function contaBuzios(vendas: any[], CX: Map<number, any>, pids: number[], cts: any[], eu: string, ff0?: any) {
+async function contaBuzios(vendas: any[], CX: Map<number, any>, pids: number[], cts: any[], eu: string, ff0?: any, saldoP?: Promise<any>) {
   const r2 = (v: number) => Math.round(v * 100) / 100;
-  const disponivel = r2(+(await asaas("/finance/balance")).balance || 0);
+  const sb: any = saldoP ? await saldoP : await asaas("/finance/balance");
+  if (!sb || sb.balance == null) throw new Error("saldo Asaas indisponível");
+  const disponivel = r2(+sb.balance || 0);
   const ff: any = ff0 !== undefined ? ff0 : await filaPaypalCfg();
   const naFila = new Set<number>((ff?.fila || []).map((p: any) => +p.id));
   const ppCaiu = (pid: number) => !naFila.has(+pid) || ff.cob.has(+pid); // fora da fila (antes da regra automática): já caiu
@@ -2180,18 +2182,31 @@ Deno.serve(async req => {
     // com o comprovante. Mais as transferências avulsas do saldo (diárias etc.). Não devolve CPF, telefone, chave nem Pix copia e cola.
     if (b.acao === "planilha") {
       if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
-      const { data: pgs } = await db.from("pagamentos_asaas").select(COLS_PG + ", antecipacao").not("pago_em", "is", null).order("pago_em", { ascending: false }).limit(1000);
+      // aba Vendas lenta (Rodrigo 2026-12-15, 5 a 10 s): as consultas eram uma depois da outra. Agora vão juntas, o saldo do
+      // Asaas já sai buscando, e a conferência dos cartões no Asaas espera no máximo 1,5 s (o resto termina por trás e
+      // aparece na próxima vez que abrir).
+      const saldoP = asaas("/finance/balance").catch((e) => (console.error("planilha saldo", e?.message), null));
+      const [{ data: pgs }, { data: pps }, { data: lns }, { data: dns }, { data: cts }, { data: trs }, ffp] = await Promise.all([
+        db.from("pagamentos_asaas").select(COLS_PG + ", antecipacao").not("pago_em", "is", null).order("pago_em", { ascending: false }).limit(1000),
+        db.from("pagamentos_pp").select("pedido, moeda, valor, pago_em, pago_valor").not("pago_em", "is", null).not("captura", "is", null).limit(500),
+        db.from("lanchas").select("slug, nome"),
+        db.from("donos").select("user_id, lancha"),
+        db.from("asaas_contas").select("user_id, wallet_id, nome, aprovada_em"),
+        db.from("transferencias_saldo").select("id, user_id, valor, motivo, comprovante, status, criado_em").order("criado_em", { ascending: false }).limit(500),
+        filaPaypalCfg(),
+      ]);
       // confere no Asaas só o que ainda pode mudar (no máximo 25 por vez, cada um no máximo a cada 5 minutos)
       const muda = (pgs || []).filter((r: any) => !creditoFinal(r) && (!r.conferido_em || Date.now() - new Date(r.conferido_em).getTime() > 5 * 60e3)).slice(0, 25);
-      await Promise.all(muda.map((r: any) => atualizarCredito(r).then((n: any) => n && Object.assign(r, n)).catch(e => console.error("planilha credito", r.pedido, e?.message))));
-      const { data: pps } = await db.from("pagamentos_pp").select("pedido, moeda, valor, pago_em, pago_valor").not("pago_em", "is", null).not("captura", "is", null).limit(500);
+      if (muda.length) {
+        const conf = Promise.all(muda.map((r: any) => atualizarCredito(r).then((n: any) => n && Object.assign(r, n)).catch(e => console.error("planilha credito", r.pedido, e?.message))));
+        const er = (globalThis as any).EdgeRuntime;
+        if (er?.waitUntil) { er.waitUntil(conf); await Promise.race([conf, new Promise((ok) => setTimeout(ok, 1500))]); } else await conf;
+      }
       const pids = [...new Set([...(pgs || []).map((r: any) => r.pedido), ...(pps || []).map((r: any) => r.pedido)])];
-      const { data: peds } = pids.length ? await db.from("pedidos").select("id, cliente, lancha, data, horario, status, vendedor, preco_base, preco_cliente, repasse_dono, comissao_paga, comissao_comprovante").in("id", pids) : { data: [] };
-      const { data: rps } = pids.length ? await db.from("repasses_pp").select("pedido, valor, comprovante, enviado_em").in("pedido", pids) : { data: [] };
-      const { data: lns } = await db.from("lanchas").select("slug, nome");
-      const { data: dns } = await db.from("donos").select("user_id, lancha");
-      const { data: cts } = await db.from("asaas_contas").select("user_id, wallet_id, nome, aprovada_em");
-      const { data: trs } = await db.from("transferencias_saldo").select("id, user_id, valor, motivo, comprovante, status, criado_em").order("criado_em", { ascending: false }).limit(500);
+      const [{ data: peds }, { data: rps }] = pids.length ? await Promise.all([
+        db.from("pedidos").select("id, cliente, lancha, data, horario, status, vendedor, preco_base, preco_cliente, repasse_dono, comissao_paga, comissao_comprovante").in("id", pids),
+        db.from("repasses_pp").select("pedido, valor, comprovante, enviado_em").in("pedido", pids),
+      ]) : [{ data: [] }, { data: [] }] as any[];
       const P = new Map((peds || []).map((p: any) => [p.id, p])), R = new Map((rps || []).map((r: any) => [r.pedido, r]));
       // data prevista do repasse (Rodrigo 2026-11-17): quando o dinheiro já caído do pedido cobre a parte de cada um
       const CX = new Map<number, any>();
@@ -2204,8 +2219,7 @@ Deno.serve(async req => {
       for (const p of peds || []) { if (p.cliente) uids.add(p.cliente); if (p.vendedor) uids.add(p.vendedor); const d = donoDe(p.lancha); if (d) uids.add(d); }
       for (const r of pgs || []) if (r.wallet_id && W.get(r.wallet_id)) uids.add(W.get(r.wallet_id));
       for (const t of trs || []) uids.add(t.user_id);
-      const N = await nomes([...uids], C);
-      const { data: sqs } = await db.from("saques").select("user_id, valor, status, criado_em").in("user_id", [...uids]).neq("status", "falhou").order("criado_em", { ascending: true }).limit(2000);
+      const [N, { data: sqs }] = await Promise.all([nomes([...uids], C), db.from("saques").select("user_id, valor, status, criado_em").in("user_id", [...uids]).neq("status", "falhou").order("criado_em", { ascending: true }).limit(2000)]);
       const saqueDe = (uid: string | null, desde: string | null) => uid && desde ? (sqs || []).find((x: any) => x.user_id === uid && String(x.criado_em).slice(0, 10) >= desde) : null;
       const sq = (x: any) => x ? { valor: Math.round(+x.valor * 100) / 100, quando: String(x.criado_em).slice(0, 10), feito: x.status === "feito" } : null;
       const r2 = (v: number) => Math.round(v * 100) / 100, dia = (s: any) => s ? String(s).slice(0, 10) : null;
@@ -2246,7 +2260,6 @@ Deno.serve(async req => {
       }
       // PayPal (Rodrigo 2026-12-15): "recebido" só quando o saque do PayPal já caiu no Asaas (fila do PayPal);
       // antes disso fica "a liberar" com a data prevista. Fora da fila (antes da regra automática, ou pago pelo Asaas): já caiu.
-      const ffp: any = await filaPaypalCfg();
       const naFilaPp = new Set<number>((ffp?.fila || []).map((p: any) => +p.id));
       for (const x of pps || []) {
         const p: any = P.get(x.pedido); if (!p) continue;
@@ -2257,7 +2270,7 @@ Deno.serve(async req => {
       vendas.sort((a, z) => a.pago_em < z.pago_em ? 1 : -1);
       const transf = (trs || []).map((t: any) => ({ id: t.id, nome: N.get(t.user_id) || "—", valor: r2(+t.valor), motivo: String(t.motivo || "").slice(0, 140), quando: t.criado_em, status: t.status, comprovante: String(t.comprovante || "").startsWith("asaas:") && t.status === "enviado" }));
       // card do administrador no topo (Rodrigo 2026-11-20): saldo do Asaas agora e a receber, quanto é da Búzios e quanto é de outros
-      const conta = await contaBuzios(vendas, CX, pids, cts || [], u.id, ffp).catch((e) => (console.error("planilha conta", e?.message), null));
+      const conta = await contaBuzios(vendas, CX, pids, cts || [], u.id, ffp, saldoP).catch((e) => (console.error("planilha conta", e?.message), null));
       return json({ vendas, transf, conta, em: new Date().toISOString() });
     }
     // busca de quem recebe no Transferir (Rodrigo 2026-11-20: "lista vai ser uma loucura; quero digitar nome ou qualquer informação").
