@@ -1401,6 +1401,7 @@ async function avisarAcertosJetski() {
 let ultimaVarreduraConta = 0;
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  let pedidoReq: any = null; // erro ao gerar o pagamento na /pagar: avisa o administrador na hora (Rodrigo 2026-12-14, caso Tomás)
   try {
     if (req.method === "GET") {
       const u = new URL(req.url);
@@ -1415,6 +1416,7 @@ Deno.serve(async req => {
         cob_pix: (cob || []).find((c: any) => c.metodo === "pix" && +c.sinal === s && vale(c, x.p.pagar_ate)) || null, cartao_ok: x.g.length <= 1 && cartaoOk(x.p.data, x.p.lancha, foraG), cartao_dias: x.g.length > 1 ? -1 : cartaoDias(x.p.lancha, foraG), grupo_pix: x.g.length > 1, segura_h: SEGURA_MS / 36e5, pago: !!(x.c.pago_em || (cob || []).some((c: any) => c.pago_em)) });
     }
     const b = await req.json().catch(() => ({}));
+    if (b?.acao === "pagar" && b?.p) pedidoReq = b;
 
     // aviso do Asaas: não confia no corpo, confere a cobrança direto no Asaas
     if (b?.event && b?.payment?.id) {
@@ -2433,6 +2435,8 @@ Deno.serve(async req => {
   } catch (e) {
     console.error(e);
     const m = String((e as Error)?.message || e);
+    // o cliente está na página de pagamento e não conseguiu gerar o Pix/cartão: o administrador fica sabendo na hora, sem o cliente precisar reclamar
+    if (pedidoReq) await pushAdmins({ title: "Cliente não conseguiu gerar o pagamento ⚠️", body: `Pedido ${Number(pedidoReq.p)} (${pedidoReq.metodo || "pix"}): ${m.slice(0, 120)}. O cliente está na página de pagamento agora.` }, `pagar-erro-${Number(pedidoReq.p)}`).catch(x => console.error("aviso erro pagar", x));
     return json({ erro: m === "sem_chaves" ? "sem_chaves" : "falhou", detalhe: m.slice(0, 200) }, 500);
   }
 });
