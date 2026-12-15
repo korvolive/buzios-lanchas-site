@@ -2946,6 +2946,9 @@
       "supabase_sql_2026_12_10_prazo_noturno_10h",
       "supabase_sql_2026_12_10_prazo_noturno_10h_public_prazo_pre_fim"
     ],
+    "214": [
+      "supabase_sql_2026_12_15_pedido_293_horario_e_libera"
+    ],
     "215": [
       "public_vendedor_codigos",
       "supabase_sql_2026_11_30_codigo_vendedor_oseuclube",
@@ -3083,6 +3086,9 @@
       "supabase_sql_2026_12_06_lista_espera_cidades_public_lista_espera_ler",
       "supabase_sql_2026_12_06_lista_espera_cidades_public_lista_espera_registrar",
       "supabase_sql_2026_12_06_lista_espera_cidades_public_sem_acento"
+    ],
+    "224": [
+      "supabase_sql_2026_12_15_pedido_293_horario_fix"
     ],
     "225": [
       "supabase_functions_paypal_checkout_index_carregar",
@@ -3604,6 +3610,7 @@
     "211": 1.0,
     "212": 0.16666666666666666,
     "213": 1.0,
+    "214": 1.0,
     "215": 0.6666666666666666,
     "216": 0.3333333333333333,
     "217": 0.4,
@@ -3613,6 +3620,7 @@
     "221": 0.18181818181818182,
     "222": 1.0,
     "223": 0.3611111111111111,
+    "224": 1.0,
     "225": 0.6666666666666666,
     "226": 0.14130434782608695,
     "227": 0.6666666666666666,
