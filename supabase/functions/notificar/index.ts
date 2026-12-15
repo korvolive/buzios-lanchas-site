@@ -29,8 +29,10 @@
 // As chaves do envio são criadas aqui mesmo na primeira vez e ficam em push_config (ninguém do app lê).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { criarWa, langCli, waNum } from "./wa_foto.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const primeiroNome = (s: unknown) => String(s || "").trim().split(/\s+/)[0] || "";
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "GET, POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 const b64u = (a: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -821,6 +823,8 @@ async function fotoAvisos() {
   const { data: ja } = await db.from("foto_avisos").select("pedido_id, quem, tipo, assinatura").in("pedido_id", L.map(p => p.id));
   const feito = new Map((ja || []).map(x => [`${x.pedido_id}|${x.quem}|${x.tipo}`, x.assinatura || ""]));
   const acordado = hora >= 7 && hora < 23;
+  const zap = criarWa(db);
+  const waLog = (o: string) => (r: string) => { if (r !== "ok") console.log("wa_foto", o, r); };
   let n = 0;
   for (const p of L) {
     const { data: a } = await db.from("anotacoes").select("cliente, telefone, pessoas, embarque, hora_ini, hora_fim").eq("bloqueio_id", p.bloqueio_id).maybeSingle();
@@ -841,18 +845,24 @@ async function fotoAvisos() {
       const { data: ok } = await db.from("foto_avisos").upsert({ pedido_id: p.id, quem, tipo, assinatura, em: new Date().toISOString() }, { onConflict: "pedido_id,quem,tipo", ignoreDuplicates: true }).select("tipo");
       return !!ok?.length;
     };
+    // WhatsApp do fotógrafo: o número confirmado da conta; se não tiver, o do perfil
+    const fTel = (await db.from("clientes").select("whatsapp").eq("user_id", f.user_id).maybeSingle()).data?.whatsapp || f.whatsapp;
+    const fNome = f.empresa ? String(f.nome || "").trim() : primeiroNome(f.nome);
+    const emb = embarque || "a confirmar";
     const dados = { b, a: an, lancha, data: dataBR(p.data), embarque, mapa: MAPA[embarque] || "", pessoas: a?.pessoas || p.pessoas || "", cliente, tel: telLeg(tel) || tel, uso: p.foto_uso, emp: !!f.empresa, nomes: { [f.user_id]: f.nome } };
     const push = { id: `foto-${p.id}`, lancha, data: p.data, hor, embarque, cliente, uso: p.foto_uso };
     if (acordado && !feito.has(k("f", "conf"))) {
       if (await marca("f", "conf", ass)) {
         n += await enviar([f.user_id], "foto_conf", push, "/login/").catch(e => (console.error("foto push", e), 0));
         await mandarEmail(f.user_id, "foto_conf", dados).catch(e => console.error("foto email", e));
+        await zap.enviar(fTel, "foto_passeio_confirmado", "pt", [fNome, lancha, dataBR(p.data), hor.pt, emb]).then(waLog("conf")).catch(e => console.error("wa_foto", e));
       }
     } else if (acordado && feito.get(k("f", "conf")) !== ass) {
       const { data: up } = await db.from("foto_avisos").update({ assinatura: ass, em: new Date().toISOString() }).eq("pedido_id", p.id).eq("quem", "f").eq("tipo", "conf").eq("assinatura", feito.get(k("f", "conf")) || "").select("tipo");
       if (up?.length) {
         n += await enviar([f.user_id], "foto_alt", push, "/login/").catch(e => (console.error("foto push", e), 0));
         await mandarEmail(f.user_id, "foto_alt", dados).catch(e => console.error("foto email", e));
+        await zap.enviar(fTel, "foto_passeio_alterado", "pt", [fNome, lancha, dataBR(p.data), hor.pt, emb]).then(waLog("alt")).catch(e => console.error("wa_foto", e));
       }
     }
     if (p.data === amanha && hora >= 18 && hora < 22 && !feito.has(k("f", "vespera")) && await marca("f", "vespera", null)) {
@@ -861,6 +871,8 @@ async function fotoAvisos() {
       Object.assign(push, { falta }); Object.assign(dados, { falta });
       n += await enviar([f.user_id], "foto_vespera", push, "/login/").catch(e => (console.error("foto push", e), 0));
       await mandarEmail(f.user_id, "foto_vespera", dados).catch(e => console.error("foto email", e));
+      await zap.enviar(fTel, "foto_passeio_amanha", "pt", [fNome, lancha, hor.pt, emb]).then(waLog("vespera")).catch(e => console.error("wa_foto", e));
+      if (falta) await zap.enviar(fTel, "foto_escolher_equipe", "pt", [fNome, lancha, hor.pt]).then(waLog("equipe")).catch(e => console.error("wa_foto", e));
     }
     if (p.data === hoje && hora >= Math.max(hIni - 2, 7) && hora < hIni && !feito.has(k("f", "inicio")) && await marca("f", "inicio", null))
       n += await enviar([f.user_id], "foto_inicio", push, "/login/").catch(e => (console.error("foto push", e), 0));
@@ -869,7 +881,43 @@ async function fotoAvisos() {
       const wa = telLeg(String(f.whatsapp || "")) || String(f.whatsapp || "");
       n += await enviar([p.cliente], "foto_cli", { id: `fotocli-${p.id}`, lancha, foto: f.nome, wa, emp: !!f.empresa }, "/login/").catch(e => (console.error("foto push cli", e), 0));
       await mandarEmail(p.cliente, "foto_cli", { b, a: an, lancha, data: dataBR(p.data), foto: f.nome, wa, ig: f.instagram || "", emp: !!f.empresa }).catch(e => console.error("foto email cli", e));
+      const to = waNum(tel);
+      if (to) {
+        const lg = langCli((await db.auth.admin.getUserById(p.cliente)).data?.user?.user_metadata?.lang, to);
+        const ola = primeiroNome(cliente) || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[lg];
+        await zap.enviar(to, "foto_contato_cliente", lg, [ola, lancha, dataBR(p.data), f.nome, wa || "-"]).then(waLog("cli")).catch(e => console.error("wa_foto", e));
+      }
     }
+  }
+  return n;
+}
+// perfil de fotógrafo incompleto (Rodrigo 2026-12-15, caso MIDVERSA): uma mensagem no WhatsApp com o que falta, das 9h às 21h,
+// para quem está ativo e ainda escondido do site. Só marca depois de enviar (enquanto a Meta não aprova o modelo, tenta na próxima rodada).
+async function fotoPerfil() {
+  const zap = criarWa(db);
+  await zap.garantir().catch(e => console.error("wa_foto garantir", e)); // cria todos os modelos do fotógrafo na primeira rodada
+  const agora = new Date(Date.now() - 3 * 3600 * 1000), hora = agora.getUTCHours();
+  if (hora < 9 || hora >= 21) return 0;
+  const { data: fs, error } = await db.from("fotografos").select("id, user_id, nome, empresa, foto, diaria, prazo, fotos, videos, whatsapp")
+    .eq("ativo", true).eq("oculto", true).is("perfil_aviso_em", null).lt("criado_em", new Date(Date.now() - 3600e3).toISOString()).limit(20);
+  if (error) { console.error("foto_perfil", error.message); return 0; }
+  let n = 0;
+  for (const f of fs || []) {
+    const falta: string[] = [];
+    if (!f.foto) falta.push("a foto de perfil");
+    if (!(+f.diaria > 0)) falta.push("a sua diária");
+    if (!f.prazo) falta.push("o prazo de entrega");
+    const amostras = (f.fotos || []).length + (f.videos || []).length;
+    if (amostras < 2) falta.push(amostras ? "mais 1 exemplo do seu trabalho" : "2 exemplos do seu trabalho");
+    if (!(await db.from("asaas_contas").select("wallet_id").eq("user_id", f.user_id).not("wallet_id", "is", null).maybeSingle()).data) falta.push("a conta para receber");
+    if (f.empresa && !(await db.from("foto_equipe").select("id").eq("fotografo", f.id).limit(1)).data?.length) falta.push("a sua equipe");
+    if (!falta.length) continue;
+    const lista = falta.length > 1 ? `${falta.slice(0, -1).join(", ")} e ${falta[falta.length - 1]}` : falta[0];
+    const tel = (await db.from("clientes").select("whatsapp").eq("user_id", f.user_id).maybeSingle()).data?.whatsapp || f.whatsapp;
+    const nome = f.empresa ? String(f.nome || "").trim() : primeiroNome(f.nome);
+    const r = await zap.enviar(tel, "foto_perfil_pendente", "pt", [nome, lista]).catch(e => (console.error("wa_foto perfil", e), "erro"));
+    if (r === "ok") { await db.from("fotografos").update({ perfil_aviso_em: new Date().toISOString() }).eq("id", f.id); n++; }
+    else console.log("wa_foto perfil", f.id, r);
   }
   return n;
 }
@@ -1088,7 +1136,7 @@ Deno.serve(async req => {
     if (corpo.tipo === "fim") { const ch = req.headers.get("x-chave") || "";
       const cfg = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
       if (!(cfg?.chave && ch === cfg.chave)) return json({ erro: "chave" }, 403); }
-    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), fotografo: await fotoAvisos().catch(e => (console.error("foto_avisos", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
+    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), fotografo: await fotoAvisos().catch(e => (console.error("foto_avisos", e), 0)), foto_perfil: await fotoPerfil().catch(e => (console.error("foto_perfil", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     // o próprio servidor (pagamento automático confirmou a reserva, função asaas/paypal-checkout) entra como administrador
     const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", sistema = !!srk && token === srk;
@@ -1184,7 +1232,7 @@ Deno.serve(async req => {
       const { data: us } = await db.from("foto_urgentes").select("id, pedido, fotografo, status, valor, avisado, responder_ate, pagar_ate").eq("pedido", Number(id)).order("id", { ascending: false }).limit(1);
       const u = us?.[0];
       if (!u) return json({ enviados: 0 });
-      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario").eq("id", u.pedido).maybeSingle();
+      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, bloqueio_id").eq("id", u.pedido).maybeSingle();
       if (!p || (!admin && p.cliente !== uid && !(await db.from("fotografos").select("id").eq("id", u.fotografo).eq("user_id", uid).maybeSingle()).data)) return json({ erro: "sem acesso" }, 403);
       const { data: f } = await db.from("fotografos").select("user_id, nome").eq("id", u.fotografo).maybeSingle();
       const lancha = await nomeLancha(p.lancha), hh = (t: string) => new Date(new Date(t).getTime() - 3 * 36e5).toISOString().slice(11, 16).replace(":", "h");
@@ -1196,6 +1244,18 @@ Deno.serve(async req => {
       if (u.status === "aceito" && p.cliente && await marca("a")) {
         const tk = (await db.from("pagamentos_pp").select("token").eq("pedido", p.id).maybeSingle()).data?.token;
         n += await enviar([p.cliente], "foto_urg_ok", { id: `fotourg-c-${u.id}`, lancha, foto: f?.nome || "", valor: `R$ ${Number(u.valor).toLocaleString("pt-BR")}`, ate: hh(u.pagar_ate) }, tk ? `/pagar/?p=${p.id}&k=${tk}` : "/login/").catch(e => (console.error("foto_urg_ok", e), 0));
+        // WhatsApp com o link do Pix (30 min para pagar: o push sozinho pode passar despercebido)
+        if (tk) {
+          const an = p.bloqueio_id ? (await db.from("anotacoes").select("cliente, telefone").eq("bloqueio_id", p.bloqueio_id).maybeSingle()).data : null;
+          const cl = (await db.from("clientes").select("nome, whatsapp").eq("user_id", p.cliente).maybeSingle()).data;
+          const to = waNum(an?.telefone || cl?.whatsapp);
+          if (to) {
+            const lg = langCli((await db.auth.admin.getUserById(p.cliente)).data?.user?.user_metadata?.lang, to);
+            const ola = primeiroNome(an?.cliente || cl?.nome) || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[lg];
+            const r = await criarWa(db).enviar(to, "foto_urgente_aceito", lg, [ola, f?.nome || "", lancha, `R$ ${Number(u.valor).toLocaleString("pt-BR")}`, hh(u.pagar_ate)], `p=${p.id}&k=${tk}`).catch(e => (console.error("wa_foto urg", e), "erro"));
+            if (r !== "ok") console.log("wa_foto urg", r);
+          }
+        }
       }
       if ((u.status === "recusado" || u.status === "expirado") && p.cliente && await marca("r"))
         n += await enviar([p.cliente], "foto_urg_nao", { id: `fotourg-c-${u.id}`, lancha }, "/login/").catch(e => (console.error("foto_urg_nao", e), 0));

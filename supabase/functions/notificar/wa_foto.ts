@@ -1,0 +1,128 @@
+// WhatsApp oficial (360dialog) dos avisos do fotógrafo (Rodrigo 2026-12-15, fase 2): sai junto com o push e o e-mail que já existem.
+// Só modelos de Utilidade (a mensagem livre fora das 24 h não chega). Os modelos são criados aqui mesmo, no máximo 1 tentativa a cada 24 h
+// (resgate_config.foto_modelo_em); enquanto a Meta não aprova, o envio pelo WhatsApp fica de fora e o resto sai normal.
+// Textos aprovados pelo Rodrigo em 2026-12-15 (arquivo 05-Site/2026-12-09_fotografo/2026-12-13_fase2-whatsapp-lucas-teste.md).
+// deno-lint-ignore-file no-explicit-any
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
+
+const D360 = "https://waba-v2.360dialog.io";
+const SITE = "https://www.lanchaembuzios.com.br";
+const ES_DDI = ["34", "51", "52", "53", "54", "56", "57", "58", "502", "503", "504", "505", "506", "507", "591", "593", "595", "598"];
+const PT_DDI = ["351", "244", "258", "238", "245", "239", "670"];
+export const LC: Record<string, string> = { pt: "pt_BR", en: "en", es: "es" };
+
+// "+" na frente = já vem com o DDI (estrangeiro não ganha 55); sem "+": número brasileiro (zero da operadora/DDD sai)
+export function waNum(s: unknown) {
+  const r = String(s ?? "").trim();
+  let d = r.replace(/\D/g, "");
+  if (r.startsWith("+")) return d.length >= 10 && d.length <= 15 ? d : "";
+  d = d.replace(/^0+/, "");
+  if (/^5555\d{10,11}$/.test(d)) d = d.slice(2);
+  if ((d.length === 10 || d.length === 11) && !d.startsWith("55")) d = "55" + d;
+  return d.length >= 12 && d.length <= 15 ? d : "";
+}
+// língua do cliente: a da conta, conferida com o DDI (igual ao dono-aprovacao)
+export const langCli = (lang: unknown, to: string) => {
+  const pt = to.startsWith("55") || PT_DDI.some(d => to.startsWith(d));
+  const l = String(lang || "");
+  if (["pt", "en", "es"].includes(l) && !(l === "pt" && !pt)) return l;
+  return pt ? "pt" : ES_DDI.some(d => to.startsWith(d)) ? "es" : "en";
+};
+
+type Modelo = { txt: Record<string, string>; ex: Record<string, string[]>; botao?: { texto: Record<string, string>; url: string; ex?: string } };
+const BT_APP = { texto: { pt_BR: "Ver meus passeios" }, url: `${SITE}/login/` };
+export const MODELOS: Record<string, Modelo> = {
+  foto_passeio_confirmado: {
+    txt: { pt_BR: "Olá, {{1}}! Você tem um passeio confirmado como fotógrafo: {{2}}, {{3}}, {{4}}. Embarque: {{5}}. Os detalhes e o contato do cliente estão no app." },
+    ex: { pt_BR: ["Beatriz", "Miss Bardot", "20/12/2026", "manhã (10h às 14h)", "Porto Veleiro"] }, botao: BT_APP,
+  },
+  foto_passeio_alterado: {
+    txt: { pt_BR: "Olá, {{1}}. O passeio da {{2}} mudou. Agora é {{3}}, {{4}}, embarque {{5}}. Confira no app." },
+    ex: { pt_BR: ["Beatriz", "Miss Bardot", "21/12/2026", "tarde (14h às 18h)", "Píer do Golfinho"] }, botao: BT_APP,
+  },
+  foto_passeio_amanha: {
+    txt: { pt_BR: "Olá, {{1}}! Amanhã você fotografa o passeio da {{2}}, {{3}}. Embarque: {{4}}. Chegue uns minutos antes." },
+    ex: { pt_BR: ["Beatriz", "Miss Bardot", "manhã (10h às 14h)", "Porto Veleiro"] }, botao: BT_APP,
+  },
+  foto_escolher_equipe: {
+    txt: { pt_BR: "Olá, {{1}}. Amanhã tem passeio na {{2}}, {{3}}, e ainda falta escolher no app quem da sua equipe vai." },
+    ex: { pt_BR: ["Beatriz", "Miss Bardot", "manhã (10h às 14h)"] }, botao: { texto: { pt_BR: "Escolher agora" }, url: `${SITE}/login/` },
+  },
+  foto_perfil_pendente: {
+    txt: { pt_BR: "Olá, {{1}}! Para o seu perfil de fotógrafo aparecer no site da Búzios Lanchas, ainda falta completar no app: {{2}}." },
+    ex: { pt_BR: ["Beatriz", "sua diária, o prazo de entrega e 2 exemplos do seu trabalho"] }, botao: { texto: { pt_BR: "Completar meu perfil" }, url: `${SITE}/login/` },
+  },
+  foto_contato_cliente: {
+    txt: {
+      pt_BR: "Olá, {{1}}! A fotografia do seu passeio na {{2}} em {{3}} fica com {{4}}. WhatsApp: {{5}}. O fotógrafo embarca e desembarca com vocês e ocupa um lugar na lancha.",
+      en: "Hi {{1}}! The photos of your tour on {{2}} on {{3}} will be taken by {{4}}. WhatsApp: {{5}}. The photographer boards and gets off with you and takes one seat on the boat.",
+      es: "¡Hola, {{1}}! Las fotos de tu paseo en {{2}} el {{3}} quedan a cargo de {{4}}. WhatsApp: {{5}}. El fotógrafo embarca y desembarca con ustedes y ocupa un lugar en la lancha.",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "(21) 97256-6655"], en: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "+55 21 97256-6655"], es: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "+55 21 97256-6655"] },
+  },
+  foto_urgente_aceito: {
+    txt: {
+      pt_BR: "Olá, {{1}}! {{2}} pode ir no seu passeio na {{3}} hoje. Para garantir, pague {{4}} por Pix até {{5}} pelo link abaixo.",
+      en: "Hi {{1}}! {{2}} can join your tour on {{3}} today. To secure it, pay {{4}} by Pix by {{5}} using the link below.",
+      es: "¡Hola, {{1}}! {{2}} puede ir en tu paseo en {{3}} hoy. Para asegurarlo, paga {{4}} por Pix hasta las {{5}} con el enlace de abajo.",
+    },
+    ex: { pt_BR: ["Ana", "MIDVERSA TEAM", "Miss Bardot", "R$ 330", "15h30"], en: ["Ana", "MIDVERSA TEAM", "Miss Bardot", "R$ 330", "3:30pm"], es: ["Ana", "MIDVERSA TEAM", "Miss Bardot", "R$ 330", "15h30"] },
+    botao: { texto: { pt_BR: "Pagar agora", en: "Pay now", es: "Pagar ahora" }, url: `${SITE}/pagar/?{{1}}`, ex: `${SITE}/pagar/?p=123&k=3f2b6c1e8d4a4b7e` },
+  },
+};
+
+export function criarWa(db: SupabaseClient) {
+  let key: string | null = null, lista: any[] | null = null, criou = false;
+  const chave = async () => {
+    if (key !== null) return key;
+    const env = Deno.env.get("D360_API_KEY") || "";
+    key = env || String((await db.from("segredos_app").select("valor").eq("nome", "D360_API_KEY").maybeSingle()).data?.valor || "");
+    return key;
+  };
+  const modelos = async () => {
+    if (lista) return lista;
+    const k = await chave(); if (!k) return null;
+    const r = await fetch(`${D360}/v1/configs/templates?limit=1000`, { headers: { "D360-API-KEY": k } });
+    if (!r.ok) { console.error("wa_foto modelos", r.status); return null; }
+    const j = await r.json().catch(() => ({}));
+    lista = (j.waba_templates || j.data || []) as any[];
+    return lista;
+  };
+  // cria os que faltam (1 tentativa a cada 24 h)
+  const garantir = async () => {
+    if (criou) return; criou = true;
+    const ts = await modelos(); if (!ts) return;
+    const cfg = (await db.from("resgate_config").select("foto_modelo_em").eq("id", 1).maybeSingle()).data;
+    if (cfg?.foto_modelo_em && Date.parse(cfg.foto_modelo_em) > Date.now() - 864e5) return;
+    await db.from("resgate_config").update({ foto_modelo_em: new Date().toISOString() }).eq("id", 1);
+    const k = await chave();
+    for (const [nome, m] of Object.entries(MODELOS)) for (const lc of Object.keys(m.txt)) {
+      if (ts.some(t => t?.name === nome && String(t.language) === lc)) continue;
+      const comp: any[] = [{ type: "BODY", text: m.txt[lc], example: { body_text: [m.ex[lc]] } }];
+      if (m.botao) comp.push({ type: "BUTTONS", buttons: [{ type: "URL", text: m.botao.texto[lc] || m.botao.texto.pt_BR, url: m.botao.url, ...(m.botao.ex ? { example: [m.botao.ex] } : {}) }] });
+      const c = await fetch(`${D360}/v1/configs/templates`, { method: "POST", headers: { "D360-API-KEY": k, "content-type": "application/json" },
+        body: JSON.stringify({ name: nome, category: "UTILITY", language: lc, components: comp }) });
+      console.log("wa_foto modelo criado", nome, lc, c.status, c.ok ? "" : (await c.text()).slice(0, 300));
+    }
+  };
+  const aprovado = async (nome: string, lc: string) => {
+    await garantir().catch(e => console.error("wa_foto garantir", e));
+    const ts = await modelos();
+    return !!ts?.some(t => t?.name === nome && String(t.language) === lc && String(t.status).toLowerCase() === "approved" && String(t.category).toUpperCase() === "UTILITY");
+  };
+  // manda o modelo; devolve "ok" | motivo (sem_numero, sem_chave, sem_modelo, falhou). Parâmetros sem quebra de linha (a Meta recusa).
+  const enviar = async (para: unknown, nome: string, l: string, pars: string[], urlVar?: string) => {
+    const to = waNum(para); if (!to) return "sem_numero";
+    if (!(await chave())) return "sem_chave";
+    const lc = LC[l] || "pt_BR";
+    const usa = MODELOS[nome].txt[lc] ? lc : "pt_BR";
+    if (!(await aprovado(nome, usa))) return "sem_modelo";
+    const comp: any[] = [{ type: "body", parameters: pars.map(t => ({ type: "text", text: String(t || "-").replace(/\s*\n+\s*/g, " ").slice(0, 300) })) }];
+    if (urlVar) comp.push({ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: urlVar }] });
+    const r = await fetch(`${D360}/messages`, { method: "POST", headers: { "D360-API-KEY": key!, "content-type": "application/json" },
+      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "template", template: { name: nome, language: { code: usa }, components: comp } }) });
+    if (!r.ok) { console.error("wa_foto falhou", nome, r.status, (await r.text()).slice(0, 300)); return "falhou"; }
+    return "ok";
+  };
+  return { enviar, garantir, aprovado };
+}
