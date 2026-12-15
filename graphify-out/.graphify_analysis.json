@@ -3066,13 +3066,7 @@
       "github_workflows_deploy_workflow_dispatch_inputs"
     ],
     "222": [
-      "an",
-      "bl",
-      "cs",
-      "ped",
-      "supabase_sql_2026_12_10_atualizar_cliente_operador",
-      "supabase_sql_2026_12_10_atualizar_cliente_operador_public_atualizar_cliente_operador",
-      "supabase_sql_2026_12_10_atualizar_cliente_operador_public_dados_cliente_nome"
+      "supabase_sql_2026_12_15_mb_libera_reveillon_feriadao"
     ],
     "223": [
       "ativas",
@@ -3086,13 +3080,13 @@
       "supabase_sql_2026_12_06_lista_espera_cidades_public_sem_acento"
     ],
     "224": [
-      "supabase_sql_2026_11_15_jetski_lucas_public_tg_anotacao_jetski_segura",
-      "supabase_sql_2026_11_15_jetski_lucas_sql_b",
-      "supabase_sql_2026_11_15_jetski_lucas_sql_c",
-      "supabase_sql_2026_11_15_jetski_lucas_sql_public_bloqueios",
-      "supabase_sql_2026_11_15_jetski_lucas_sql_public_consultas",
-      "supabase_sql_2026_11_16_jetski_lucas_revisao_seguranca",
-      "supabase_sql_2026_11_16_jetski_lucas_revisao_seguranca_public_tg_anotacao_jetski_segura"
+      "an",
+      "bl",
+      "cs",
+      "ped",
+      "supabase_sql_2026_12_10_atualizar_cliente_operador",
+      "supabase_sql_2026_12_10_atualizar_cliente_operador_public_atualizar_cliente_operador",
+      "supabase_sql_2026_12_10_atualizar_cliente_operador_public_dados_cliente_nome"
     ],
     "225": [
       "supabase_functions_paypal_checkout_index_carregar",
@@ -3185,13 +3179,13 @@
       "supabase_sql_2026_12_10_fotografos_site_service_role"
     ],
     "239": [
-      "supabase_sql_2026_12_05_aviso_cadastro_parceiro",
-      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_avisos_cadastro_vendedor_pend",
-      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_avisos_cadastro_vendedor_um",
-      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_public_aviso_cadastro_vendedor_chamar",
-      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_public_avisos_cadastro_vendedor",
-      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_public_tg_aviso_cadastro_vendedor",
-      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_zz_aviso_cadastro_vendedor"
+      "supabase_sql_2026_11_15_jetski_lucas_public_tg_anotacao_jetski_segura",
+      "supabase_sql_2026_11_15_jetski_lucas_sql_b",
+      "supabase_sql_2026_11_15_jetski_lucas_sql_c",
+      "supabase_sql_2026_11_15_jetski_lucas_sql_public_bloqueios",
+      "supabase_sql_2026_11_15_jetski_lucas_sql_public_consultas",
+      "supabase_sql_2026_11_16_jetski_lucas_revisao_seguranca",
+      "supabase_sql_2026_11_16_jetski_lucas_revisao_seguranca_public_tg_anotacao_jetski_segura"
     ],
     "240": [
       "supabase_sql_2026_11_22_revisao_minuciosa_3_pedido_servidor",
@@ -3199,12 +3193,13 @@
       "supabase_sql_2026_11_22_revisao_minuciosa_3_pedido_servidor_public_preco_base_servidor"
     ],
     "241": [
-      "supabase_functions_paypal_fatura_index",
-      "supabase_functions_paypal_fatura_index_cors",
-      "supabase_functions_paypal_fatura_index_db",
-      "supabase_functions_paypal_fatura_index_item",
-      "supabase_functions_paypal_fatura_index_json",
-      "supabase_functions_paypal_fatura_index_pp"
+      "supabase_sql_2026_12_05_aviso_cadastro_parceiro",
+      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_avisos_cadastro_vendedor_pend",
+      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_avisos_cadastro_vendedor_um",
+      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_public_aviso_cadastro_vendedor_chamar",
+      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_public_avisos_cadastro_vendedor",
+      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_public_tg_aviso_cadastro_vendedor",
+      "supabase_sql_2026_12_05_aviso_cadastro_parceiro_zz_aviso_cadastro_vendedor"
     ],
     "242": [
       "supabase_sql_2026_11_15_jetski_cortesia_opcional",
@@ -3239,17 +3234,19 @@
       "supabase_sql_2026_12_10_prazo_curto_1h"
     ],
     "246": [
+      "supabase_functions_paypal_fatura_index",
+      "supabase_functions_paypal_fatura_index_cors",
+      "supabase_functions_paypal_fatura_index_db",
+      "supabase_functions_paypal_fatura_index_item",
+      "supabase_functions_paypal_fatura_index_json",
+      "supabase_functions_paypal_fatura_index_pp"
+    ],
+    "247": [
       "supabase_sql_2026_12_01_marinheiro_fixo_ve_valores_sempre",
       "supabase_sql_2026_12_01_marinheiro_fixo_ve_valores_sempre_a1_mar_fixo_ve_valores",
       "supabase_sql_2026_12_01_marinheiro_fixo_ve_valores_sempre_a1_vis_fixo_ve_valores",
       "supabase_sql_2026_12_01_marinheiro_fixo_ve_valores_sempre_public_mar_fixo_ve_valores",
       "supabase_sql_2026_12_01_marinheiro_fixo_ve_valores_sempre_public_vis_fixo_ve_valores"
-    ],
-    "247": [
-      "supabase_sql_2026_11_17_jetski_dono",
-      "supabase_sql_2026_11_17_jetski_dono_jetski_sempre_aprendiz",
-      "supabase_sql_2026_11_17_jetski_dono_public_meus_jetski_alugueis",
-      "supabase_sql_2026_11_17_jetski_dono_public_tg_jetski_aprendiz"
     ],
     "248": [
       "anon",
@@ -3343,10 +3340,10 @@
       "supabase_sql_2026_12_06_unificar_parceiros_vendedores_public_aceitar_convite_socio"
     ],
     "254": [
-      "supabase_sql_2026_12_02_br_marina_nome_unico",
-      "supabase_sql_2026_12_02_br_marina_nome_unico_a00_embarque_nome",
-      "supabase_sql_2026_12_02_br_marina_nome_unico_public_embarque_nome",
-      "supabase_sql_2026_12_02_br_marina_nome_unico_public_tg_embarque_nome"
+      "supabase_sql_2026_11_17_jetski_dono",
+      "supabase_sql_2026_11_17_jetski_dono_jetski_sempre_aprendiz",
+      "supabase_sql_2026_11_17_jetski_dono_public_meus_jetski_alugueis",
+      "supabase_sql_2026_11_17_jetski_dono_public_tg_jetski_aprendiz"
     ],
     "255": [
       "supabase_sql_2026_12_12_registrar_ref_vendedor_so_admin"
@@ -3365,6 +3362,12 @@
       "supabase_functions_asaas_index_restopedido"
     ],
     "257": [
+      "supabase_sql_2026_12_02_br_marina_nome_unico",
+      "supabase_sql_2026_12_02_br_marina_nome_unico_a00_embarque_nome",
+      "supabase_sql_2026_12_02_br_marina_nome_unico_public_embarque_nome",
+      "supabase_sql_2026_12_02_br_marina_nome_unico_public_tg_embarque_nome"
+    ],
+    "258": [
       "supabase_sql_2026_12_03_sinal_dono_na_confirmacao",
       "supabase_sql_2026_12_03_sinal_dono_na_confirmacao_public_dono_libera_cartao",
       "v_cartao",
@@ -3616,9 +3619,9 @@
     "219": 0.08163265306122448,
     "220": 0.32142857142857145,
     "221": 0.18181818181818182,
-    "222": 0.2857142857142857,
+    "222": 1.0,
     "223": 0.3611111111111111,
-    "224": 0.42857142857142855,
+    "224": 0.2857142857142857,
     "225": 0.6666666666666666,
     "226": 0.1523809523809524,
     "227": 0.6666666666666666,
@@ -3633,15 +3636,15 @@
     "236": 1.0,
     "237": 1.0,
     "238": 1.0,
-    "239": 0.5238095238095238,
+    "239": 0.42857142857142855,
     "240": 1.0,
-    "241": 0.3333333333333333,
+    "241": 0.5238095238095238,
     "242": 0.1794871794871795,
     "243": 1.0,
     "244": 0.3333333333333333,
     "245": 1.0,
-    "246": 0.6,
-    "247": 0.6666666666666666,
+    "246": 0.3333333333333333,
+    "247": 0.6,
     "248": 0.0670762928827445,
     "249": 1.0,
     "250": 1.0,
@@ -3651,7 +3654,8 @@
     "254": 0.6666666666666666,
     "255": 1.0,
     "256": 0.23636363636363636,
-    "257": 0.5,
+    "257": 0.6666666666666666,
+    "258": 0.5,
     "261": 0.2857142857142857,
     "262": 1.0,
     "265": 1.0,
@@ -3770,7 +3774,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.creditos`, `public.bloqueios`, `p`, `public.consultas`, `public.consultas`, `vendedores`?",
-      "why": "High betweenness centrality (0.021) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.024) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3779,8 +3783,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `p`, `public.fotografos`, `public.bloqueios`?",
-      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
+      "question": "Why does `public.creditos` connect `public.creditos` to `public.clientes`, `b`, `public.bloqueios`, `public.bloqueios`?",
+      "why": "High betweenness centrality (0.020) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3789,8 +3793,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.prazo_curto` connect `2026-11-13_auditoria-e-registro-de-acessos.sql` to `public.pagamentos_asaas`?",
-      "why": "High betweenness centrality (0.016) - this node is a cross-community bridge."
+      "question": "Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `p`, `public.fotografos`, `public.bloqueios`?",
+      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",

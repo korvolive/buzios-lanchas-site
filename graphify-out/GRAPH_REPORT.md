@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 2868 nodes · 5299 edges · 262 communities (136 shown, 126 thin omitted)
+- 2869 nodes · 5299 edges · 263 communities (136 shown, 127 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6cfdddbb`
+- Built from commit: `be27b6ae`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -154,27 +154,27 @@
 - public.consultas
 - asaas-chaves-girar/index.ts
 - auto
-- public.atualizar_cliente_operador
 - public.lista_espera_registrar
-- public.tg_anotacao_jetski_segura
+- public.atualizar_cliente_operador
 - carregar
 - public.creditos
 - 2026-11-20_pausar-avaliacao-operador.sql
 - fotoAvisos
 - 2026-12-01_ordem-rodrigo-em-cima-da-hora.sql
 - 2026-11-22_zzzzz-horario-real-sem-sobreposicao.sql
-- public.aviso_cadastro_vendedor_chamar
+- public.tg_anotacao_jetski_segura
 - a1_preco_base_servidor
-- paypal-fatura/index.ts
+- public.aviso_cadastro_vendedor_chamar
 - public.jetskis
 - asaas-saude/index.ts
+- paypal-fatura/index.ts
 - 2026-12-01_marinheiro-fixo-ve-valores-sempre.sql
-- 2026-11-17_jetski-dono.sql
 - public.fotografos
 - wa_foto.ts
 - public.aceitar_convite_socio
-- a00_embarque_nome
+- 2026-11-17_jetski-dono.sql
 - contato
+- a00_embarque_nome
 - public._dono_libera_cartao
 - aviso-lucas/index.ts
 - convite_manual_marca_aviso
@@ -207,7 +207,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (262 total, 126 thin omitted)
+## Communities (263 total, 127 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -713,13 +713,9 @@ Nodes (10): fotoAvisos(), fotoPerfil(), primeiroNome(), criarWa(), aprovado(), c
 Cohesion: 0.29
 Nodes (3): a00_horario_real, public.janela_livre(), public.tg_anotacao_horario_real()
 
-### Community 239 - "public.aviso_cadastro_vendedor_chamar"
+### Community 241 - "public.aviso_cadastro_vendedor_chamar"
 Cohesion: 0.52
 Nodes (6): avisos_cadastro_vendedor_pend, avisos_cadastro_vendedor_um, public.aviso_cadastro_vendedor_chamar(), public.avisos_cadastro_vendedor, public.tg_aviso_cadastro_vendedor(), zz_aviso_cadastro_vendedor
-
-### Community 241 - "paypal-fatura/index.ts"
-Cohesion: 0.33
-Nodes (3): CORS, db, ITEM
 
 ### Community 242 - "public.jetskis"
 Cohesion: 0.18
@@ -729,13 +725,13 @@ Nodes (9): public.tg_pedido_jetski_uso(), jetski_usos_dia, public.jetski_choca()
 Cohesion: 0.33
 Nodes (6): API(), asaas(), db, Item, KEY(), testarSplit()
 
-### Community 246 - "2026-12-01_marinheiro-fixo-ve-valores-sempre.sql"
+### Community 246 - "paypal-fatura/index.ts"
+Cohesion: 0.33
+Nodes (3): CORS, db, ITEM
+
+### Community 247 - "2026-12-01_marinheiro-fixo-ve-valores-sempre.sql"
 Cohesion: 0.60
 Nodes (4): a1_mar_fixo_ve_valores, a1_vis_fixo_ve_valores, public.mar_fixo_ve_valores(), public.vis_fixo_ve_valores()
-
-### Community 247 - "2026-11-17_jetski-dono.sql"
-Cohesion: 0.67
-Nodes (3): jetski_sempre_aprendiz, public.meus_jetski_alugueis(), public.tg_jetski_aprendiz()
 
 ### Community 248 - "public.fotografos"
 Cohesion: 0.07
@@ -744,6 +740,10 @@ Nodes (41): asaas_contas_reenvio_token, public.jetski_salvar(), fotografo_dias_v
 ### Community 251 - "wa_foto.ts"
 Cohesion: 0.25
 Nodes (7): BT_APP, ES_DDI, langCli(), LC, Modelo, MODELOS, PT_DDI
+
+### Community 254 - "2026-11-17_jetski-dono.sql"
+Cohesion: 0.67
+Nodes (3): jetski_sempre_aprendiz, public.meus_jetski_alugueis(), public.tg_jetski_aprendiz()
 
 ### Community 256 - "contato"
 Cohesion: 0.24
@@ -754,21 +754,21 @@ Cohesion: 0.29
 Nodes (3): CORS, db, TXT
 
 ## Knowledge Gaps
-- **126 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **127 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.pedidos` to `public.creditos`, `public.bloqueios`, `p`, `public.consultas`, `public.consultas`, `vendedores`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `p`, `public.fotografos`, `public.bloqueios`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `public.creditos` connect `public.creditos` to `public.clientes`, `b`, `public.bloqueios`, `public.bloqueios`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.prazo_curto` connect `2026-11-13_auditoria-e-registro-de-acessos.sql` to `public.pagamentos_asaas`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `p`, `public.fotografos`, `public.bloqueios`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06890756302521009 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
