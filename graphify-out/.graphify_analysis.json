@@ -3039,6 +3039,9 @@
       "github_workflows_deploy_schedule_cron",
       "github_workflows_deploy_workflow_dispatch_inputs"
     ],
+    "222": [
+      "supabase_sql_2026_12_15_mb_libera_reveillon_feriadao"
+    ],
     "223": [
       "ativas",
       "supabase_sql_2026_12_06_lista_espera_cidades",
@@ -3560,6 +3563,7 @@
     "219": 0.07862903225806452,
     "220": 1.0,
     "221": 0.18181818181818182,
+    "222": 1.0,
     "223": 0.3611111111111111,
     "224": 1.0,
     "225": 0.6666666666666666,
@@ -3709,7 +3713,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public.creditos`, `vendedores`, `p`, `public.clientes`, `public.consultas`?",
-      "why": "High betweenness centrality (0.021) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3719,7 +3723,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public._prazo_curto_grupo()` connect `public.adicionar_lancha_pre_reserva` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `public.pedidos`, `public.bloqueios`?",
-      "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.015) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
