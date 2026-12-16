@@ -58,7 +58,7 @@ export const MODELOS: Record<string, Modelo> = {
       en: "Hi {{1}}! The photos of your tour on {{2}} on {{3}} will be taken by {{4}}. WhatsApp: {{5}}. The photographer boards and gets off with you and takes one seat on the boat.",
       es: "¡Hola, {{1}}! Las fotos de tu paseo en {{2}} el {{3}} quedan a cargo de {{4}}. WhatsApp: {{5}}. El fotógrafo embarca y desembarca con ustedes y ocupa un lugar en la lancha.",
     },
-    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "(21) 97256-6655"], en: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "+55 21 97256-6655"], es: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "+55 21 97256-6655"] },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "(21) 99999-0000"], en: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "+55 21 99999-0000"], es: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "+55 21 99999-0000"] },
   },
   foto_urgente_aceito: {
     txt: {

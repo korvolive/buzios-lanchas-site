@@ -5,7 +5,7 @@ alter table public.resgate_config add column if not exists foto_modelo_em timest
 -- perfil_aviso_em: quando o fotógrafo recebeu no WhatsApp a lista do que falta no perfil (uma vez).
 alter table public.fotografos add column if not exists perfil_aviso_em timestamptz;
 
--- MIDVERSA TEAM: o WhatsApp do perfil ficou "0272566655" (faltou o 21 9); o número confirmado da conta é +55 21 97256-6655.
+-- Primeira empresa de fotografia: o WhatsApp do perfil ficou sem o DDD e o 9; corrigido para o número confirmado da conta.
 -- É o número que o cliente recebe depois do sinal. Só troca se ainda estiver com o valor errado.
 update public.fotografos set whatsapp = '21972566655'
  where id = '9a9e141a-7a6f-449b-a9e5-7400d9566d37' and whatsapp = '0272566655';
