@@ -221,7 +221,7 @@ async function carregar(pid: number, k: string) {
   if (!pid || !/^[0-9a-f-]{36}$/i.test(String(k || ""))) return null;
   const { data: c } = await db.from("pagamentos_pp").select("pedido, pago_em, moeda, captura").eq("pedido", pid).eq("token", k).maybeSingle();
   if (!c) return null;
-  const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, bloqueio_id, status, sinal_valor, sinal_liberado_em, comprovante_em, repasse_dono, jetski_valor, fotografo_valor, pesca_valor, prazo_vencido_em, pagar_ate").eq("id", pid).maybeSingle();
+  const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, bloqueio_id, status, sinal_valor, sinal_liberado_em, comprovante_em, repasse_dono, jetski_valor, fotografo_valor, pesca_valor, barman_valor, prazo_vencido_em, pagar_ate").eq("id", pid).maybeSingle();
   if (!p) return null;
   // várias lanchas num pagamento só (Rodrigo 2026-11-19): o link de qualquer lancha do grupo cobra pela reserva principal
   const g = await grupo(p.id);
@@ -230,7 +230,7 @@ async function carregar(pid: number, k: string) {
     if (!pr) return null;
     if (pr.id !== p.id) {
       const { data: c2 } = await db.from("pagamentos_pp").select("pedido, pago_em, moeda, captura").eq("pedido", pr.id).maybeSingle();
-      const { data: p2 } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, bloqueio_id, status, sinal_valor, sinal_liberado_em, comprovante_em, repasse_dono, jetski_valor, fotografo_valor, pesca_valor, prazo_vencido_em, pagar_ate").eq("id", pr.id).maybeSingle();
+      const { data: p2 } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, bloqueio_id, status, sinal_valor, sinal_liberado_em, comprovante_em, repasse_dono, jetski_valor, fotografo_valor, pesca_valor, barman_valor, prazo_vencido_em, pagar_ate").eq("id", pr.id).maybeSingle();
       return c2 && p2 ? { c: c2, p: p2, g } : null;
     }
   }
@@ -265,7 +265,7 @@ async function precoNovo(p: any, aceito: unknown): Promise<Response | null> {
 
 // o que o cliente paga online: sinal da lancha + jetski inteiro (Rodrigo 2026-11-15); o sinal_valor continua só da lancha
 // fotógrafo (Rodrigo 2026-12-09): pago inteiro online junto, como o jetski
-const online = (p: any) => (+p.sinal_valor || 0) > 0 ? Math.round(((+p.sinal_valor || 0) + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0)) * 100) / 100 : 0;
+const online = (p: any) => (+p.sinal_valor || 0) > 0 ? Math.round(((+p.sinal_valor || 0) + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0) + (+p.barman_valor || 0)) * 100) / 100 : 0;
 // lanchas da própria Búzios Lanchas: o dono cadastrado não recebe parte nenhuma, tudo fica na conta da Búzios (Rodrigo 2026-10-25)
 const SEM_REPASSE = ["miss-bardot"];
 // conta Asaas do dono da lancha (um dono por lancha)
@@ -742,17 +742,25 @@ async function conferir(asaasId: string, status = false) {
   }
   // revisão 10/12: o cliente pôs o fotógrafo depois de gerar esta cobrança (Pix pago antes do aviso chegar). O dinheiro cobre a lancha,
   // não o fotógrafo: a lancha confirma normal, o fotógrafo sai do pedido e o administrador combina com o cliente (nunca sai da parte da Búzios)
-  let fotoFora = "";
+  let fotoFora = "", barmanFora = "";
   if (p && !(Array.isArray(row.partes) && row.partes.length > 1)) {
-    const { data: pf } = await db.from("pedidos").select("fotografo, sinal_valor, jetski_valor, fotografo_valor, pesca_valor, status").eq("id", p.id).maybeSingle();
+    const { data: pf } = await db.from("pedidos").select("fotografo, barman, sinal_valor, jetski_valor, fotografo_valor, pesca_valor, barman_valor, status").eq("id", p.id).maybeSingle();
     if (pf?.fotografo && pf.status === "pendente" && +row.sinal + 0.005 < online(pf)) {
       const { error: ef } = await db.from("pedidos").update({ fotografo: null, atualizado_em: new Date().toISOString() }).eq("id", p.id).eq("status", "pendente");
       if (ef) console.error("tirar fotografo nao pago", p.id, ef.message);
+      else pf.fotografo_valor = 0;
       fotoFora = (await db.from("fotografos").select("nome").eq("id", pf.fotografo).maybeSingle()).data?.nome || "o fotógrafo";
+    }
+    // barman (2026-12-16): mesma proteção. Pagou sem o barman (pôs depois de gerar a cobrança): a lancha confirma e o barman sai
+    if (pf?.barman && pf.status === "pendente" && +row.sinal + 0.005 < online(pf)) {
+      const { error: eb } = await db.from("pedidos").update({ barman: null, atualizado_em: new Date().toISOString() }).eq("id", p.id).eq("status", "pendente");
+      if (eb) console.error("tirar barman nao pago", p.id, eb.message);
+      barmanFora = (await db.from("barmans").select("nome").eq("id", pf.barman).maybeSingle()).data?.nome || "o barman";
     }
   }
   const ok = p ? await confirmarSozinho(p.id) : false;
   if (fotoFora) await pushAdmins({ title: "Fotógrafo saiu do pedido ⚠️", body: `Pedido ${p.id}: o cliente pagou ${brl(+row.valor)}, valor da lancha sem o fotógrafo (pôs ${fotoFora} depois de gerar a cobrança). A lancha foi confirmada e o fotógrafo saiu do pedido. Combine com o cliente se ele ainda quer o fotógrafo.` }, `foto-fora-${p.id}`).catch(e => console.error(e));
+  if (barmanFora) await pushAdmins({ title: "Barman saiu do pedido ⚠️", body: `Pedido ${p.id}: o cliente pagou ${brl(+row.valor)}, valor sem o barman (pôs ${barmanFora} depois de gerar a cobrança). A lancha foi confirmada e o barman saiu do pedido. Combine com o cliente se ele ainda quer o barman.` }, `barman-fora-${p.id}`).catch(e => console.error(e));
   for (const m of outros) await confirmarSozinho(m).catch(e => console.error("confirmar grupo", m, e));
   if (outros.length) { // lancha do grupo cancelada enquanto a cobrança estava aberta: o dinheiro entrou, alguém confere
     const { data: st } = await db.from("pedidos").select("id, status").in("id", outros);
@@ -1091,7 +1099,7 @@ async function filaPaypal(cfg: any) {
   const { data: ent } = await db.from("paypal_entradas").select("valor, visto_em");
   const { data: gs } = await db.from("pagamentos_pp").select("pedido, pago_em").not("pago_em", "is", null).not("captura", "is", null).gte("pago_em", cfg.paypal_pedidos_desde);
   const ids = [...new Set((gs || []).map((g: any) => +g.pedido))];
-  const { data: ps } = ids.length ? await db.from("pedidos").select("id, lancha, data, status, sinal_valor, jetski_valor, fotografo_valor, pesca_valor, repasse_dono").in("id", ids) : { data: [] };
+  const { data: ps } = ids.length ? await db.from("pedidos").select("id, lancha, data, status, sinal_valor, jetski_valor, fotografo_valor, pesca_valor, barman_valor, repasse_dono").in("id", ids) : { data: [] };
   const { data: pa } = ids.length ? await db.from("pagamentos_asaas").select("pedido").in("pedido", ids).not("pago_em", "is", null) : { data: [] };
   const peloAsaas = new Set((pa || []).map((r: any) => +r.pedido));
   const fila = (ps || []).filter((p: any) => !peloAsaas.has(+p.id) && online(p) > 0)
@@ -1295,7 +1303,7 @@ async function enviarSaldos() {
   }
   // 2b. fotógrafo (Rodrigo 2026-12-09): a diária vai para o fotógrafo depois que o passeio termina, como a comissão do vendedor.
   // Só se o passeio aconteceu e com o dinheiro deste pedido já caído cobrindo a parte do dono + o fotógrafo (nunca adianta com outra venda).
-  const { data: fs } = await db.from("pedidos").select("id, lancha, data, horario, bloqueio_id, motivo, fotografo, fotografo_neto, fotografo_valor, repasse_dono, sinal_valor, jetski_valor, pesca_valor")
+  const { data: fs } = await db.from("pedidos").select("id, lancha, data, horario, bloqueio_id, motivo, fotografo, fotografo_neto, fotografo_valor, repasse_dono, sinal_valor, jetski_valor, pesca_valor, barman_valor")
     .eq("status", "aprovado").not("fotografo", "is", null).gt("fotografo_neto", 0).is("fotografo_repasse", null).order("data").limit(50);
   for (const p of fs || []) {
     if (p.motivo === "credito" || !p.bloqueio_id) continue; // virou crédito ou o passeio saiu da agenda: o administrador acerta
@@ -1330,13 +1338,48 @@ async function enviarSaldos() {
     if (ef) console.error("fotografo_repasse", p.id, ef.message);
     saldo -= v; n++;
   }
+  // 2c. barman (Rodrigo 2026-12-16): mesma regra do fotógrafo. O líquido (diária + itens do cardápio) vai para a empresa depois do passeio,
+  // só com o dinheiro deste pedido já caído cobrindo a parte do dono + o barman.
+  const { data: bs } = await db.from("pedidos").select("id, lancha, data, horario, bloqueio_id, motivo, barman, barman_neto, barman_valor, repasse_dono, sinal_valor, jetski_valor, fotografo_valor, pesca_valor")
+    .eq("status", "aprovado").not("barman", "is", null).gt("barman_neto", 0).is("barman_repasse", null).order("data").limit(50);
+  for (const p of bs || []) {
+    if (p.motivo === "credito" || !p.bloqueio_id) continue;
+    const fim = (await db.from("anotacoes").select("hora_fim").eq("bloqueio_id", p.bloqueio_id).maybeSingle()).data?.hora_fim;
+    if (!acabou(p.data, p.horario, fim)) continue;
+    if ((await db.from("realizados").select("aconteceu").eq("bloqueio_id", p.bloqueio_id).maybeSingle()).data?.aconteceu === false) continue;
+    const v = Math.round(+p.barman_neto * 100) / 100;
+    if (!(v > 0) || v > (+p.barman_valor || 0) + 0.005) { console.error("saldo barman: líquido maior que o valor pago", p.id); continue; }
+    if (v > saldo) continue;
+    const rows = doPedido(p.id);
+    if (!rows.length) continue; // pago por fora do Asaas: o administrador acerta
+    if (!rows.some((r: any) => !r.foto && +r.sinal + 0.005 >= online(p))) { console.error("saldo barman: pagamento do pedido não inclui o barman", p.id); continue; }
+    await refrescar(rows);
+    const cx = caixaPedido(rows);
+    const split = rows.filter((r: any) => r.wallet_id && +r.repasse > 0).reduce((a: number, r: any) => a + +r.repasse, 0);
+    const dono = split > 0 ? split : SEM_REPASSE.includes(p.lancha) ? 0 : Math.max(+p.repasse_dono || 0, 0);
+    if (cx.estorno || quandoCobre(cx, dono + v) !== null) { esperando++; continue; }
+    const bu = (await db.from("barmans").select("user_id").eq("id", p.barman).maybeSingle()).data?.user_id;
+    const w = ok.find((c: any) => c.user_id === bu)?.wallet_id; if (!w) continue; // empresa sem conta aprovada: espera
+    const { data: trava } = await db.from("pedidos").update({ barman_repasse: "asaas:enviando" }).eq("id", p.id).eq("status", "aprovado").eq("barman", p.barman).is("barman_repasse", null).select("id");
+    if (!trava?.length) continue;
+    let tr: any;
+    try { tr = await asaas("/transfers", { value: v, walletId: w }); }
+    catch (e: any) {
+      console.error("saldo barman", p.id, e?.status, e?.message);
+      if (e?.status >= 400 && e?.status < 500) await db.from("pedidos").update({ barman_repasse: null }).eq("id", p.id).eq("barman_repasse", "asaas:enviando");
+      continue; // sem resposta clara: fica travado para conferir no Asaas, nunca manda duas vezes
+    }
+    const { error: eb } = await db.from("pedidos").update({ barman_repasse: "asaas:" + tr.id, barman_repasse_em: new Date().toISOString() }).eq("id", p.id);
+    if (eb) console.error("barman_repasse", p.id, eb.message);
+    saldo -= v; n++;
+  }
   // 3. jetski: o líquido do jetski vai para o dono do jetski (pago online junto com o sinal), em duas metades (Rodrigo 2026-11-19):
   // 1ª metade no dia do passeio, 2 h antes da saída da lancha (o dono nunca sai sem receber); 2ª metade sozinha no fim do horário
   // do jet ski. Cancelado/devolvido depois da 1ª: a 2ª fica na Búzios e o administrador acerta direto com o dono (jetski_acertos).
   const hoje = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
   // pagamento do cliente que cobre o jetski: cobrança do Asaas com o sinal + jetski; PayPal em reais com o valor certo
   const pagoJet = async (pid: number) => {
-    const { data: pq } = await db.from("pedidos").select("sinal_valor, jetski_valor, fotografo_valor, pesca_valor").eq("id", pid).maybeSingle();
+    const { data: pq } = await db.from("pedidos").select("sinal_valor, jetski_valor, fotografo_valor, pesca_valor, barman_valor").eq("id", pid).maybeSingle();
     const deve = online(pq || {});
     const pas = (await db.from("pagamentos_asaas").select("sinal").eq("pedido", pid).not("pago_em", "is", null)).data || [];
     const pp = (await db.from("pagamentos_pp").select("moeda, valor").eq("pedido", pid).not("pago_em", "is", null).maybeSingle()).data;
@@ -1667,7 +1710,7 @@ Deno.serve(async req => {
       // cobrança aberta de pedido que não está mais pendente (recusado, cancelado, vencido) ou cujo sinal mudou: cancela para ninguém pagar à toa
       const { data: abertas } = await db.from("pagamentos_asaas").select("pedido, sinal").is("pago_em", null).limit(200);
       const ids = [...new Set((abertas || []).map((r: any) => r.pedido))];
-      const { data: ps } = ids.length ? await db.from("pedidos").select("id, status, sinal_valor, jetski_valor, fotografo_valor, pesca_valor").in("id", ids) : { data: [] };
+      const { data: ps } = ids.length ? await db.from("pedidos").select("id, status, sinal_valor, jetski_valor, fotografo_valor, pesca_valor, barman_valor").in("id", ids) : { data: [] };
       let fora = 0;
       for (const pid of ids) {
         const p = (ps || []).find((x: any) => x.id === pid);
@@ -1781,9 +1824,10 @@ Deno.serve(async req => {
       if (vg === "pagando") return json({ erro: "pagando" }, 409); // outro cliente gerou o pagamento antes e está com a data segurada
       if (vg === "jetski") return json({ erro: "jetski" }, 409); // prazo vencido e o jetski foi para outro cliente: não cobra (Rodrigo 2026-11-15)
       if (vg === "fotografo") return json({ erro: "fotografo" }, 409); // idem com o fotógrafo (Rodrigo 2026-12-09): a página deixa tirar ou trocar
+      if (vg === "barman") return json({ erro: "barman" }, 409); // idem com o barman (2026-12-16): a empresa lotou nesse meio tempo
       for (const m of x.g.length > 1 ? x.g.filter((m: any) => m.id !== p.id) : []) { // grupo: cada lancha tem de continuar livre para este cliente
         const v2 = await vaga(+m.id, true);
-        if (v2 === "ocupada" || v2 === "pagando" || v2 === "jetski" || v2 === "fotografo") return json({ erro: v2 }, 409);
+        if (v2 === "ocupada" || v2 === "pagando" || v2 === "jetski" || v2 === "fotografo" || v2 === "barman") return json({ erro: v2 }, 409);
       }
       const metodo = b.metodo === "cartao" ? "cartao" : "pix"; // sinal da lancha + jetski
       // grupo: uma cobrança só, com a parte de cada dono separada (cada lancha com o seu sinal, jetski e repasse)
@@ -1847,7 +1891,7 @@ Deno.serve(async req => {
       const corpo: any = {
         customer: cus, billingType: metodo === "pix" ? "PIX" : "CREDIT_CARD", dueDate: venc,
         ...(np > 1 ? { installmentCount: np, installmentValue: op.parcela } : { value: tot }),
-        description: `Sinal da reserva · ${ehGrupo ? `${partes.length} lanchas` : lancha}${membros.some((m: any) => +m.jetski_valor > 0) ? " + jetski" : ""}${membros.some((m: any) => +m.fotografo_valor > 0) ? " + fotógrafo" : ""} · ${dataBR(p.data)}${np > 1 ? ` · ${np}x` : ""}`.slice(0, 500), externalReference: `PED${p.id}`,
+        description: `Sinal da reserva · ${ehGrupo ? `${partes.length} lanchas` : lancha}${membros.some((m: any) => +m.jetski_valor > 0) ? " + jetski" : ""}${membros.some((m: any) => +m.fotografo_valor > 0) ? " + fotógrafo" : ""}${membros.some((m: any) => +m.barman_valor > 0) ? " + barman" : ""} · ${dataBR(p.data)}${np > 1 ? ` · ${np}x` : ""}`.slice(0, 500), externalReference: `PED${p.id}`,
         ...(divisao.length ? { split: divisao.map(([w, v]) => ({ walletId: w, ...(np > 1 ? { totalFixedValue: v } : { fixedValue: v }) })) } : {}),
       };
       // Split desligado na conta Asaas (2026-11-16, caso Rafaella): o cliente nunca fica sem pagar. Cobra sem divisão,
@@ -1894,10 +1938,10 @@ Deno.serve(async req => {
         if (ei) throw new Error(ei.message);
         // gerou de novo: volta a valer, e o horário do jetski volta para este cliente (o banco recusa se outro pegou no meio tempo)
         const { error: ev } = await db.from("pedidos").update({ prazo_vencido_em: null }).eq("id", p.id);
-        if (ev && /JETSKI_|FOTOGRAFO_/.test(ev.message)) {
+        if (ev && /JETSKI_|FOTOGRAFO_|BARMAN_/.test(ev.message)) {
           // só apaga o registro se o Asaas cancelou mesmo; senão a cobrança fica registrada e o cron confere/cancela depois
           if (await cancelar(pg.id)) await db.from("pagamentos_asaas").delete().eq("asaas_id", pg.id).is("pago_em", null);
-          return json({ erro: /FOTOGRAFO_/.test(ev.message) ? "fotografo" : "jetski" }, 409);
+          return json({ erro: /FOTOGRAFO_/.test(ev.message) ? "fotografo" : /BARMAN_/.test(ev.message) ? "barman" : "jetski" }, 409);
         }
         if (ev) console.error("prazo_vencido_em", p.id, ev.message);
       } catch (e) { await cancelar(pg.id); throw e; } // sem registro, a cobrança não pode ficar aberta no Asaas
@@ -2017,7 +2061,9 @@ Deno.serve(async req => {
       const { data: jd } = await db.from("jetskis").select("id").eq("dono", u.id).eq("ativo", true).limit(1);
       // fotógrafo (Rodrigo 2026-12-09): recebe a diária pelo Asaas depois do passeio, como a comissão do vendedor
       const { data: fd } = await db.from("fotografos").select("id").eq("user_id", u.id).eq("ativo", true).limit(1);
-      if (!ds?.length && !vd && !jd?.length && !fd?.length) return json({ erro: "dono" }, 403); // dono de lancha, de jet ski, vendedor (comissão) ou fotógrafo
+      // empresa de barman (2026-12-16): recebe a diária e os itens pelo Asaas depois do passeio
+      const { data: bd } = fd?.length ? { data: fd } : await db.from("barmans").select("id").eq("user_id", u.id).eq("ativo", true).limit(1);
+      if (!ds?.length && !vd && !jd?.length && !fd?.length && !bd?.length) return json({ erro: "dono" }, 403); // dono de lancha, de jet ski, vendedor (comissão) ou fotógrafo
       if ((await db.from("asaas_contas").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "ja" }, 409);
       const doc = dig(b.cpfCnpj), pf = doc.length === 11;
       if (pf ? !cpfOk(doc) : !cnpjOk(doc)) return json({ erro: "doc" }, 400);
