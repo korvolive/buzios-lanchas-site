@@ -477,13 +477,18 @@ async function atualizarCredito(r: any) {
       const cr = la.find((a: any) => a.status === "CREDITED" || a.status === "DEBITED");
       const ab = la.find((a: any) => ["PENDING", "SCHEDULED"].includes(a.status));
       const a = cr || ab;
-      return a ? { st: cr ? "creditada" : "pedida", data: cr ? (cr.anticipationDate || null) : null, liquido: +a.netValue || null } : null;
+      // 16/12 (Rodrigo: "sem data até aprovar tá foda"): a pedida também ganha data. Histórico 67/84/162/168: o Asaas creditou no mesmo dia
+      // útil do pedido ou no seguinte, nunca depois. "ate" = 1º dia útil depois do pedido (ou a anticipationDate do Asaas, se for mais tarde).
+      let ate: string | null = null;
+      if (!cr) { const pd = String(a?.requestDate || "").slice(0, 10) || diaSP(Date.now()); ate = diaUtilDepois(pd, 1); const ad = String(a?.anticipationDate || "").slice(0, 10); if (ad > ate) ate = ad; }
+      return a ? { st: cr ? "creditada" : "pedida", data: cr ? (cr.anticipationDate || null) : null, ate, liquido: +a.netValue || null } : null;
     } catch (_) { return null; }
   };
   const lista = pg.installment ? ((await asaas(`/payments?installment=${encodeURIComponent(pg.installment)}&limit=24`))?.data || []).sort((a: any, z: any) => (+a.installmentNumber || 0) - (+z.installmentNumber || 0)) : [pg];
   const ants = await Promise.all(lista.map(antDe));
   const sts = ants.filter(Boolean).map((a: any) => a.st);
-  n.antecipacao = sts.length ? { status: sts.every((x: string) => x === "creditada") ? "creditada" : "pedida", parcelas: sts.length } : null;
+  const ates = ants.map((a: any) => a?.ate).filter(Boolean).sort();
+  n.antecipacao = sts.length ? { status: sts.every((x: string) => x === "creditada") ? "creditada" : "pedida", parcelas: sts.length, ate: ates[ates.length - 1] || undefined } : null;
   // 2026-12-03: guarda se o Asaas antecipa este cartão (estrangeiro não), para a confirmação do dono dizer quando a parte dele cai
   // (depois de antecipada, o Asaas devolve anticipable=false; aí vale anticipated=true)
   const p0 = lista[0] || pg;
@@ -493,7 +498,7 @@ async function atualizarCredito(r: any) {
     n.parcelas = lista.map((x: any, i: number) => {
       const a: any = ants[i], cred = a?.st === "creditada";
       return { n: +x.installmentNumber || i + 1, valor: +x.value, liquido: a?.liquido || +x.netValue || null, status: x.status, previsto: a ? null : (x.estimatedCreditDate || x.creditDate || x.dueDate || null),
-        credito: ok(x) ? (x.creditDate || x.paymentDate || null) : cred ? a.data : null, antecipada: cred || undefined, antecipacao: a && !cred ? "pedida" : undefined };
+        credito: ok(x) ? (x.creditDate || x.paymentDate || null) : cred ? a.data : null, antecipada: cred || undefined, antecipacao: a && !cred ? "pedida" : undefined, antecipacao_ate: a && !cred ? a.ate || undefined : undefined };
     });
     n.liquido = Math.max(0, Math.round(n.parcelas.reduce((a: number, x: any) => a + (+x.liquido || 0), 0) * 100) / 100);
     const fut = n.parcelas.filter((x: any) => !x.credito).map((x: any) => x.previsto).filter(Boolean).sort();
@@ -538,7 +543,8 @@ function caixaPedido(rows: any[]) {
     const itens = parc ? parc.map((x: any) => ({ x, d: x.previsto || null })) : [{ x: r, d: r.credito_previsto || null }];
     for (const { x, d } of itens) {
       const v = +(x.liquido ?? x.valor) || 0;
-      if (CAIU(x)) caiu += v; else fut.push({ d, v, a: x.antecipacao === "pedida" || x.antecipacao?.status === "pedida" || undefined }); // a = antecipação em análise no Asaas, sem data (cartão à vista guarda {status} na linha; parcelado, "pedida" em cada parcela; corrigido 15/12)
+      const ant = x.antecipacao === "pedida" || x.antecipacao?.status === "pedida";
+      if (CAIU(x)) caiu += v; else fut.push({ d: ant ? (x.antecipacao_ate || x.antecipacao?.ate || null) : d, v, a: ant || undefined }); // a = antecipação em análise no Asaas, sem data (cartão à vista guarda {status} na linha; parcelado, "pedida" em cada parcela; corrigido 15/12)
     }
   }
   fut.sort((a, z) => String(a.d || "9999").localeCompare(String(z.d || "9999")));
@@ -586,11 +592,11 @@ async function contaBuzios(vendas: any[], CX: Map<number, any>, pids: number[], 
   let cartao = 0;
   for (const cx of CX.values()) if (!cx.estorno) cartao += cx.fut.reduce((a: number, f: any) => a + (+f.v || 0), 0);
   // quando o cartão cai, por data (Rodrigo 2026-11-23): "não dá para saber quando exatamente vai ser liberado?"
-  // d = data prevista do Asaas; "ant" = antecipação em análise (o Asaas não dá data); null = sem data
+  // d = data prevista do Asaas; "ant:AAAA-MM-DD" = antecipação em análise, cai até essa data (estimada, 16/12); "ant" = sem data; null = sem data
   const CD = new Map<string, number>();
-  for (const cx of CX.values()) if (!cx.estorno) for (const f of cx.fut) { const k = f.a ? "ant" : (f.d || ""); CD.set(k, (CD.get(k) || 0) + (+f.v || 0)); }
+  for (const cx of CX.values()) if (!cx.estorno) for (const f of cx.fut) { const k = f.a ? (f.d ? "ant:" + f.d : "ant") : (f.d || ""); CD.set(k, (CD.get(k) || 0) + (+f.v || 0)); }
   const cartao_datas = [...CD.entries()].map(([d, v]) => ({ d: d || null, v: Math.round(v * 100) / 100 }))
-    .sort((a, z) => String(a.d === "ant" ? "0" : a.d || "9999").localeCompare(String(z.d === "ant" ? "0" : z.d || "9999")));
+    .sort((a, z) => { const k = (d: any) => d === "ant" ? "0" : String(d || "9999").replace(/^ant:/, ""); return k(a.d).localeCompare(k(z.d)); });
   for (const v of vendas) {
     if (v.situacao === "estornado") continue;
     for (const r of v.repasses || []) {
@@ -2256,7 +2262,7 @@ Deno.serve(async req => {
       for (const r of pgs || []) {
         const p: any = P.get(r.pedido); if (!p) continue;
         const sit = situacaoCredito(r), parc = Array.isArray(r.parcelas) ? r.parcelas : null;
-        uma(p, { metodo: r.metodo === "pix" ? "pix" : "cartao", n: parc?.length || 1, valor: r2(+r.valor), sinal: r2(+r.sinal), liquido: r.liquido != null ? r2(+r.liquido) : null, pago_em: r.pago_em, situacao: sit, status: r.status, previsto: sit === "recebido" ? null : (parc?.find((x: any) => x.status !== "RECEIVED")?.previsto || r.credito_previsto), credito_em: r.credito_em, recebidas: parc ? parc.filter((x: any) => x.status === "RECEIVED").length : null, parcelas: parc, split: r.wallet_id && +r.repasse > 0 ? r2(+r.repasse) : 0, split_user: r.wallet_id ? W.get(r.wallet_id) : null, antecipacao: !parc && sit !== "recebido" && r.antecipacao?.status === "pedida" ? "pedida" : undefined, recibo: r.status === "RECEIVED" || r.status === "CONFIRMED" });
+        uma(p, { metodo: r.metodo === "pix" ? "pix" : "cartao", n: parc?.length || 1, valor: r2(+r.valor), sinal: r2(+r.sinal), liquido: r.liquido != null ? r2(+r.liquido) : null, pago_em: r.pago_em, situacao: sit, status: r.status, previsto: sit === "recebido" ? null : (parc?.find((x: any) => x.status !== "RECEIVED")?.previsto || r.credito_previsto), credito_em: r.credito_em, recebidas: parc ? parc.filter((x: any) => x.status === "RECEIVED").length : null, parcelas: parc, split: r.wallet_id && +r.repasse > 0 ? r2(+r.repasse) : 0, split_user: r.wallet_id ? W.get(r.wallet_id) : null, antecipacao: !parc && sit !== "recebido" && r.antecipacao?.status === "pedida" ? "pedida" : undefined, antecipacao_ate: !parc && sit !== "recebido" && r.antecipacao?.status === "pedida" ? r.antecipacao?.ate || undefined : undefined, recibo: r.status === "RECEIVED" || r.status === "CONFIRMED" });
       }
       // PayPal (Rodrigo 2026-12-15): "recebido" só quando o saque do PayPal já caiu no Asaas (fila do PayPal);
       // antes disso fica "a liberar" com a data prevista. Fora da fila (antes da regra automática, ou pago pelo Asaas): já caiu.

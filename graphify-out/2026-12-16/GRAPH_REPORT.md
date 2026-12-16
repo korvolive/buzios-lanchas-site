@@ -1,17 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-16)
 
 ## Corpus Check
-- 433 files · ~682,187 words
+- 433 files · ~683,203 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
 ## Summary
-- 2877 nodes · 5325 edges · 259 communities (129 shown, 130 thin omitted)
+- 2877 nodes · 5327 edges · 259 communities (129 shown, 130 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4538e757`
+- Built from commit: `8f6dec30`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -510,8 +510,8 @@ Cohesion: 0.43
 Nodes (5): a_consulta_resgate_limpa_pedido, public.tg_consulta_resgate_limpa_pedido(), public.tg_fecha_consultas_site(), zz_anotacao_fecha_consultas, zz_consulta_lancada_fecha_site
 
 ### Community 124 - "contaBuzios"
-Cohesion: 0.22
-Nodes (8): contaBuzios(), r2(), soma(), diaSP(), diaUtilDepois(), feriadosBancarios(), filaPaypalCfg(), paypalPrevisto()
+Cohesion: 0.19
+Nodes (11): atualizarCredito(), antDe(), ok(), contaBuzios(), r2(), soma(), diaSP(), diaUtilDepois() (+3 more)
 
 ### Community 125 - "2026-12-09_fotografo-equipe.sql"
 Cohesion: 0.40
@@ -546,8 +546,8 @@ Cohesion: 0.17
 Nodes (15): acabou(), carteira(), donoLiberado(), donoLiberaEm(), enviarSaldos(), pagoJet(), filaPaypal(), hojeBRT() (+7 more)
 
 ### Community 147 - "asaas"
-Cohesion: 0.22
-Nodes (12): asaas(), atualizarCredito(), antDe(), ok(), chavePix(), entradaPaypal(), lerEntradasPaypal(), nomeLancha() (+4 more)
+Cohesion: 0.27
+Nodes (9): asaas(), chavePix(), entradaPaypal(), lerEntradasPaypal(), nomeLancha(), pixEstatico(), refEntrada(), valorTransf() (+1 more)
 
 ### Community 149 - "enviar"
 Cohesion: 0.33
@@ -728,15 +728,15 @@ Nodes (11): avisarAdmins(), avisarAntecipadas(), avisarAprovada(), avisarExpirou
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.creditos`, `public.bloqueios`, `public.clientes`, `public.consultas`, `public.consultas`, `vendedores`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public` to `public.fotografos`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.bloqueios`, `public.pagamentos_asaas`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **Why does `public.registrar_ref_vendedor()` connect `public.consultas` to `pedidos`, `vendedores`, `public`, `public.bloqueios`, `public.fotografos`, `public.clientes`, `public.resultado_vendedores`, `public.bloqueios`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.prazo_curto` connect `2026-11-13_auditoria-e-registro-de-acessos.sql` to `public`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `public._prazo_curto_grupo()` connect `public` to `public.fotografos`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.bloqueios`, `public.pagamentos_asaas`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06890756302521009 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
