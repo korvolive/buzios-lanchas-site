@@ -1176,6 +1176,37 @@ const donoLiberaEm = (data: string, pagoEm: string | number | null) => {
 const donoLiberado = (data: string, pagoEm: string | number | null) => donoLiberaEm(data, pagoEm) <= hojeBRT();
 const primeiroPago = (rows: any[]) => rows.map((r: any) => r.pago_em).filter(Boolean).sort()[0] || null;
 
+// Eventos do aviso principal do Asaas (16/12: + antecipação, para o card "A receber" e o repasse do dono andarem na hora em que ela cai)
+const WEBHOOK_EVENTOS = ["PAYMENT_RECEIVED", "PAYMENT_CONFIRMED", "RECEIVABLE_ANTICIPATION_CREDITED", "RECEIVABLE_ANTICIPATION_DENIED", "RECEIVABLE_ANTICIPATION_SCHEDULED", "RECEIVABLE_ANTICIPATION_CANCELLED"];
+// o robô confere (no máximo 1x por hora por instância) se o aviso tem esses eventos; se faltar, acrescenta sem tirar nenhum que já esteja lá
+let webhookConferido = 0;
+async function garantirWebhook() {
+  if (Date.now() - webhookConferido < 36e5) return null;
+  webhookConferido = Date.now();
+  const ja = ((await asaas("/webhooks"))?.data || []).find((w: any) => w.url === FN_URL);
+  if (!ja) return "sem_webhook";
+  const tem = new Set<string>(ja.events || []), falta = WEBHOOK_EVENTOS.filter((e) => !tem.has(e));
+  if (!falta.length) return "ok";
+  await asaas(`/webhooks/${ja.id}`, { name: ja.name, url: ja.url, email: ja.email, enabled: true, interrupted: false, apiVersion: ja.apiVersion || 3, sendType: ja.sendType || "SEQUENTIALLY", events: [...tem, ...falta] }, "PUT");
+  return "acrescentou " + falta.length;
+}
+// aviso de antecipação: atualiza todo cartão com antecipação ainda não creditada (são poucos) e, se creditou, roda os repasses.
+// O Asaas manda um aviso por parcela (6x = 6 avisos): enquanto um roda, os outros só pedem mais uma rodada no fim.
+let antRodando = false, antDeNovo = false, antCreditou = false;
+async function antecipacaoMudou(creditou: boolean) {
+  antCreditou = antCreditou || creditou;
+  if (antRodando) { antDeNovo = true; return; }
+  antRodando = true;
+  try {
+    do {
+      antDeNovo = false;
+      const { data: rs } = await db.from("pagamentos_asaas").select(COLS_PG + ", antecipacao").eq("metodo", "cartao").not("pago_em", "is", null).is("credito_em", null);
+      for (const r of (rs || []).filter((r: any) => !creditoFinal(r))) await atualizarCredito(r).catch((e) => console.error("antecipacao credito", r.pedido, e?.message));
+      if (antCreditou) { antCreditou = false; await enviarSaldos().catch((e) => console.error("antecipacao saldos", e?.message)); }
+    } while (antDeNovo);
+  } finally { antRodando = false; }
+}
+
 async function enviarSaldos() {
   const { data: cfg } = await db.from("asaas_config").select("saldo_auto").eq("id", 1).maybeSingle();
   if (!cfg?.saldo_auto) return { ligado: false };
@@ -1426,6 +1457,13 @@ Deno.serve(async req => {
     const b = await req.json().catch(() => ({}));
     if (b?.acao === "pagar" && b?.p) pedidoReq = b;
 
+    // antecipação mudou (16/12, Rodrigo: "essa atualização não tem como ser instantânea?"): o Asaas avisa na hora em que credita;
+    // não confia no corpo, confere no Asaas os cartões com antecipação e, creditada, já manda o repasse do dono. Responde na hora.
+    if (/^RECEIVABLE_ANTICIPATION_/.test(String(b?.event || ""))) {
+      const p = antecipacaoMudou(/CREDITED/.test(String(b.event))).catch(e => console.error("webhook antecipacao", e?.message));
+      const er = (globalThis as any).EdgeRuntime; if (er?.waitUntil) er.waitUntil(p); else await p;
+      return json({ ok: true });
+    }
     // aviso do Asaas: não confia no corpo, confere a cobrança direto no Asaas
     if (b?.event && b?.payment?.id) {
       if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await ligarEstatico(String(b.payment.id)).catch(e => console.error("webhook estatico", e?.message));
@@ -1656,6 +1694,7 @@ Deno.serve(async req => {
       const srkN = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       for (const v of (fvs || []).filter((v: any) => !String(v.avisado || "").includes("r")))
         await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/notificar", { method: "POST", headers: { authorization: "Bearer " + srkN, apikey: srkN, "content-type": "application/json" }, body: JSON.stringify({ tipo: "foto_urgente", id: v.pedido }) }).catch(e => console.error("notificar foto urg", e));
+      await garantirWebhook().then((x) => x && x !== "ok" && console.log("webhook eventos", x)).catch(e => console.error("webhook eventos", e?.message));
       const saldos = await enviarSaldos().catch(e => (console.error("saldos", e), null));
       await avisarAntecipadas().catch(e => console.error("antecipadas", e));
       await avisarCartaoAtrasado().catch(e => console.error("cartao atrasado", e));
@@ -2202,11 +2241,13 @@ Deno.serve(async req => {
         filaPaypalCfg(),
       ]);
       // confere no Asaas só o que ainda pode mudar (no máximo 25 por vez, cada um no máximo a cada 5 minutos)
-      const muda = (pgs || []).filter((r: any) => !creditoFinal(r) && (!r.conferido_em || Date.now() - new Date(r.conferido_em).getTime() > 5 * 60e3)).slice(0, 25);
+      // 16/12: antecipação em análise que pode cair hoje confere a cada 1 min e o card espera até 6 s por ela (antes mostrava o valor velho até a próxima abertura)
+      const hj = hojeBRT(), antHoje = (r: any) => r.antecipacao?.status === "pedida" && (!r.antecipacao?.ate || r.antecipacao.ate <= diaUtilDepois(hj, 1));
+      const muda = (pgs || []).filter((r: any) => !creditoFinal(r) && (!r.conferido_em || Date.now() - new Date(r.conferido_em).getTime() > (antHoje(r) ? 60e3 : 5 * 60e3))).slice(0, 25);
       if (muda.length) {
         const conf = Promise.all(muda.map((r: any) => atualizarCredito(r).then((n: any) => n && Object.assign(r, n)).catch(e => console.error("planilha credito", r.pedido, e?.message))));
         const er = (globalThis as any).EdgeRuntime;
-        if (er?.waitUntil) { er.waitUntil(conf); await Promise.race([conf, new Promise((ok) => setTimeout(ok, 1500))]); } else await conf;
+        if (er?.waitUntil) { er.waitUntil(conf); await Promise.race([conf, new Promise((ok) => setTimeout(ok, muda.some(antHoje) ? 6000 : 1500))]); } else await conf;
       }
       const pids = [...new Set([...(pgs || []).map((r: any) => r.pedido), ...(pps || []).map((r: any) => r.pedido)])];
       const [{ data: peds }, { data: rps }] = pids.length ? await Promise.all([
@@ -2446,7 +2487,7 @@ Deno.serve(async req => {
       if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
       const lista = await asaas("/webhooks");
       const ja = (lista?.data || []).find((w: any) => w.url === FN_URL);
-      const corpo = { name: "Site Búzios Lanchas", url: FN_URL, email: await contato(), enabled: true, interrupted: false, apiVersion: 3, sendType: "SEQUENTIALLY", events: ["PAYMENT_RECEIVED", "PAYMENT_CONFIRMED"] };
+      const corpo = { name: "Site Búzios Lanchas", url: FN_URL, email: await contato(), enabled: true, interrupted: false, apiVersion: 3, sendType: "SEQUENTIALLY", events: WEBHOOK_EVENTOS };
       const w = ja ? await asaas(`/webhooks/${ja.id}`, corpo, "PUT") : await asaas("/webhooks", corpo);
       return json({ ok: true, id: w.id });
     }
