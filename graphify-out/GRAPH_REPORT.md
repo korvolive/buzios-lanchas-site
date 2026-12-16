@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 2877 nodes · 5325 edges · 259 communities (129 shown, 130 thin omitted)
+- 2877 nodes · 5327 edges · 259 communities (129 shown, 130 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4538e757`
+- Built from commit: `8f6dec30`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -508,8 +508,8 @@ Cohesion: 0.43
 Nodes (5): a_consulta_resgate_limpa_pedido, public.tg_consulta_resgate_limpa_pedido(), public.tg_fecha_consultas_site(), zz_anotacao_fecha_consultas, zz_consulta_lancada_fecha_site
 
 ### Community 124 - "contaBuzios"
-Cohesion: 0.22
-Nodes (8): contaBuzios(), r2(), soma(), diaSP(), diaUtilDepois(), feriadosBancarios(), filaPaypalCfg(), paypalPrevisto()
+Cohesion: 0.19
+Nodes (11): atualizarCredito(), antDe(), ok(), contaBuzios(), r2(), soma(), diaSP(), diaUtilDepois() (+3 more)
 
 ### Community 125 - "2026-12-09_fotografo-equipe.sql"
 Cohesion: 0.40
@@ -544,8 +544,8 @@ Cohesion: 0.17
 Nodes (15): acabou(), carteira(), donoLiberado(), donoLiberaEm(), enviarSaldos(), pagoJet(), filaPaypal(), hojeBRT() (+7 more)
 
 ### Community 147 - "asaas"
-Cohesion: 0.22
-Nodes (12): asaas(), atualizarCredito(), antDe(), ok(), chavePix(), entradaPaypal(), lerEntradasPaypal(), nomeLancha() (+4 more)
+Cohesion: 0.27
+Nodes (9): asaas(), chavePix(), entradaPaypal(), lerEntradasPaypal(), nomeLancha(), pixEstatico(), refEntrada(), valorTransf() (+1 more)
 
 ### Community 149 - "enviar"
 Cohesion: 0.33
