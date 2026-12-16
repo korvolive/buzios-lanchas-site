@@ -5758,8 +5758,8 @@ function loadClis(){ /* só o administrador vê */
 /* parte do dono combinada no passeio (anotacoes.neto_dono, 18/11): o cartão do pedido mostra o neto e a comissão combinados, igual ao repasse do banco */
 const pedNd = L => { const ids=[...new Set((L||[]).map(p=>p.bloqueio_id).filter(Boolean))]; if(!ids.length) return Promise.resolve();
   return db(`anotacoes?select=bloqueio_id,neto_dono&neto_dono=not.is.null&bloqueio_id=in.(${ids.join(",")})`).then(r=>{ const m=new Map(r.map(x=>[x.bloqueio_id,+x.neto_dono])); L.forEach(p=>{ const v=m.get(p.bloqueio_id); if(v>0) p.neto_dono=v; }); }, ()=>{}); };
-/* horário e valor combinados no link (ofertas, o dono 2026-10-27): à parte, para funcionar antes e depois do SQL */
-const pedHrs = L => !L?.length ? Promise.resolve() : db("pedidos?select=id,hora_ini,hora_fim,oferta&oferta=not.is.null&order=id.desc&limit=300").then(async r=>{ const m=new Map(r.map(x=>[x.id,x])); L.forEach(p=>Object.assign(p, m.get(p.id)||{}));
+/* horário e valor combinados no link (ofertas, o dono 2026-10-27): à parte, para funcionar antes e depois do SQL; também o horário exato gravado no Editar sem oferta (revisão 16/12) */
+const pedHrs = L => !L?.length ? Promise.resolve() : db("pedidos?select=id,hora_ini,hora_fim,oferta&or=(oferta.not.is.null,hora_ini.not.is.null)&order=id.desc&limit=300").then(async r=>{ const m=new Map(r.map(x=>[x.id,x])); L.forEach(p=>Object.assign(p, m.get(p.id)||{}));
   /* valor da oferta: só ela libera o preço diferente da tabela; link só com horário não deixa o cliente escolher o preço (revisão de segurança 2026-10-28) */
   const ids=[...new Set(r.map(x=>x.oferta).filter(Boolean))]; if(!ids.length) return;
   const ov=new Map((await db(`ofertas?select=id,valor&id=in.(${ids.join(",")})`).catch(()=>[])).map(x=>[x.id,+x.valor||0]));

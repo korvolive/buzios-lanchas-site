@@ -1,4 +1,4 @@
--- Rodrigo 2026-12-15 (thread do pedido do vendedor Daniel Simas): pedido 293, Miss Bardot 02/01/2027 tarde, 15 pessoas.
+-- Rodrigo 2026-12-15 (thread do pedido de vendedor): pedido 293, Miss Bardot 02/01/2027 tarde, 15 pessoas.
 -- Muda para 14:30-18:30, embarque Píer Porto da Barra, e libera o pagamento igual ao "Liberar pagamento" do painel
 -- (liberar_sinal pede login de administrador; aqui é o mesmo passo a passo): pré-reserva + sinal de 50% do valor do cliente
 -- (R$ 4.725 -> R$ 2.362,50). O dono-aprovacao (linkReservaAuto) manda o link no WhatsApp do cliente em ~1 minuto.

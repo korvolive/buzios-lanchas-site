@@ -749,6 +749,8 @@ h1,h2,h3{line-height:1.15}
 .hero-text{gap:20px}
 .hero-rev{background:none;border:0;padding:0;font-size:15px;text-decoration:none} /* sem a linha embaixo (Rodrigo 2026-12-05) */
 .hero-rev:hover{opacity:.85}
+.hero-text{grid-template-columns:minmax(0,1fr)} /* celular de 320 px: o selo de avaliações (nowrap) alargava a coluna e o quadro Garantia saía da tela (revisão 16/12) */
+@media (max-width:340px){.hero-rev{font-size:12px;gap:4px}}
 .hero-text .guar{background:rgba(0,0,0,.32);border:0;border-radius:14px}
 .trust{background:rgba(234,244,246,.07);border:0;border-radius:20px}
 .trust li{border-top:0;padding:10px 0}
