@@ -60,6 +60,39 @@ export const MODELOS: Record<string, Modelo> = {
     },
     ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "(21) 99999-0000"], en: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "+55 21 99999-0000"], es: ["Ana", "Miss Bardot", "20/12/2026", "MIDVERSA TEAM", "+55 21 99999-0000"] },
   },
+  // barman (Rodrigo 2026-12-16): mesmos avisos do fotógrafo empresa, com o que levar
+  bar_passeio_confirmado: {
+    txt: { pt_BR: "Olá, {{1}}! A sua empresa tem barman confirmado no passeio da {{2}}: {{3}}, {{4}}. Embarque: {{5}}. Pessoas: {{6}}. Levar: {{7}}. Escolha no app quem da equipe vai." },
+    ex: { pt_BR: ["Cocktail & Dreams", "Miss Bardot", "20/12/2026", "diária (10h às 17h)", "Porto Veleiro", "12", "2x Absolut (1 L), 1x Frutas para drinks"] }, botao: BT_APP,
+  },
+  bar_passeio_alterado: {
+    txt: { pt_BR: "Olá, {{1}}. O passeio da {{2}} com barman da sua empresa mudou. Agora é {{3}}, {{4}}, embarque {{5}}. Confira no app." },
+    ex: { pt_BR: ["Cocktail & Dreams", "Miss Bardot", "21/12/2026", "diária (10h às 17h)", "Píer do Golfinho"] }, botao: BT_APP,
+  },
+  bar_passeio_amanha: {
+    txt: { pt_BR: "Olá, {{1}}! Amanhã tem barman da sua empresa no passeio da {{2}}, {{3}}. Embarque: {{4}}. Levar: {{5}}. O barman deve chegar uns minutos antes." },
+    ex: { pt_BR: ["Cocktail & Dreams", "Miss Bardot", "diária (10h às 17h)", "Porto Veleiro", "só o serviço, o cliente leva as bebidas"] }, botao: BT_APP,
+  },
+  bar_amanha_escolher: {
+    txt: { pt_BR: "Olá, {{1}}! Amanhã tem barman da sua empresa no passeio da {{2}}, {{3}}. Embarque: {{4}}. Levar: {{5}}. Ainda falta escolher no app quem da equipe vai." },
+    ex: { pt_BR: ["Cocktail & Dreams", "Miss Bardot", "diária (10h às 17h)", "Porto Veleiro", "2x Absolut (1 L)"] }, botao: { texto: { pt_BR: "Escolher agora" }, url: `${SITE}/login/` },
+  },
+  bar_contato_cliente: {
+    txt: {
+      pt_BR: "Olá, {{1}}! O barman do seu passeio na {{2}} em {{3}} vem da {{4}}. WhatsApp: {{5}}. Ele leva os itens que você escolheu, embarca e desembarca com vocês e ocupa um lugar na lancha.",
+      en: "Hi {{1}}! The bartender for your tour on {{2}} on {{3}} comes from {{4}}. WhatsApp: {{5}}. They bring the items you chose, board and get off with you and take one seat on the boat.",
+      es: "¡Hola, {{1}}! El barman de tu paseo en {{2}} el {{3}} viene de {{4}}. WhatsApp: {{5}}. Lleva los ítems que elegiste, embarca y desembarca con ustedes y ocupa un lugar en la lancha.",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "(21) 99999-0000"], en: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "+55 21 99999-0000"], es: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "+55 21 99999-0000"] },
+  },
+  bar_contato_cliente_sem: {
+    txt: {
+      pt_BR: "Olá, {{1}}! O barman do seu passeio na {{2}} em {{3}} vem da {{4}}. WhatsApp: {{5}}. Nenhuma bebida está incluída: levem as bebidas que quiserem. O barman ocupa um lugar na lancha.",
+      en: "Hi {{1}}! The bartender for your tour on {{2}} on {{3}} comes from {{4}}. WhatsApp: {{5}}. No drinks are included: bring the drinks you want. The bartender takes one seat on the boat.",
+      es: "¡Hola, {{1}}! El barman de tu paseo en {{2}} el {{3}} viene de {{4}}. WhatsApp: {{5}}. Ninguna bebida está incluida: lleven las bebidas que quieran. El barman ocupa un lugar en la lancha.",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "(21) 99999-0000"], en: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "+55 21 99999-0000"], es: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "+55 21 99999-0000"] },
+  },
   foto_urgente_aceito: {
     txt: {
       pt_BR: "Olá, {{1}}! {{2}} pode ir no seu passeio na {{3}} hoje. Para garantir, pague {{4}} por Pix até {{5}} pelo link abaixo.",
