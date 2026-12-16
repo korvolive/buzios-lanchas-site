@@ -209,6 +209,32 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
   },
   // avisos ao marinheiro (Rodrigo 2026-12-01): confirmado, alterado, véspera e ~2 h antes, com data, horário e embarque
   // fotógrafo (Rodrigo 2026-12-09): passeio confirmado com data, horário, embarque e o contato do cliente; o cliente recebe o contato do fotógrafo
+  // barman (Rodrigo 2026-12-16): a empresa recebe o passeio confirmado, mudanças, véspera (com lembrete de escolher quem vai) e ~2 h antes; o cliente recebe o contato da empresa
+  bar_conf: {
+    pt: p => ({ title: `Passeio com barman: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} pessoas`] : []), p.itens ? `Levar: ${p.itens}` : "Só o serviço: o cliente leva as bebidas"].join(" · ") }),
+    en: p => ({ title: `Tour with bartender: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.en}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} people`] : []), p.itens ? `Bring: ${p.itens}` : "Service only: the client brings the drinks"].join(" · ") }),
+    es: p => ({ title: `Paseo con barman: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.es}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} personas`] : []), p.itens ? `Llevar: ${p.itens}` : "Solo el servicio: el cliente lleva las bebidas"].join(" · ") }),
+  },
+  bar_alt: {
+    pt: p => ({ title: `Passeio mudou: ${p.lancha}`, body: [`Agora: ${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+    en: p => ({ title: `Tour changed: ${p.lancha}`, body: [`Now: ${dataBR(p.data)} · ${p.hor.en}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : [])].join(" · ") }),
+    es: p => ({ title: `El paseo cambió: ${p.lancha}`, body: [`Ahora: ${dataBR(p.data)} · ${p.hor.es}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+  },
+  bar_vespera: {
+    pt: p => ({ title: `Amanhã: ${p.lancha}`, body: [p.hor.pt, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.itens ? [`Levar: ${p.itens}`] : []), ...(p.falta ? ["Falta escolher no app quem da equipe vai"] : [])].join(" · ") }),
+    en: p => ({ title: `Tomorrow: ${p.lancha}`, body: [p.hor.en, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.itens ? [`Bring: ${p.itens}`] : []), ...(p.falta ? ["Choose in the app who from your team goes"] : [])].join(" · ") }),
+    es: p => ({ title: `Mañana: ${p.lancha}`, body: [p.hor.es, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.itens ? [`Llevar: ${p.itens}`] : []), ...(p.falta ? ["Falta elegir en la app quién del equipo va"] : [])].join(" · ") }),
+  },
+  bar_inicio: {
+    pt: p => ({ title: `Hoje: ${p.lancha}`, body: [p.hor.pt, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+    en: p => ({ title: `Today: ${p.lancha}`, body: [p.hor.en, ...(p.embarque ? [`Boarding: ${p.embarque}`] : [])].join(" · ") }),
+    es: p => ({ title: `Hoy: ${p.lancha}`, body: [p.hor.es, ...(p.embarque ? [`Embarque: ${p.embarque}`] : [])].join(" · ") }),
+  },
+  bar_cli: {
+    pt: p => ({ title: "Seu barman do passeio", body: `${p.bar} vai mandar um barman para o seu passeio na ${p.lancha}.${p.itens ? "" : " Lembre de levar as bebidas."}${p.wa ? ` WhatsApp da empresa: ${p.wa}` : ""}` }),
+    en: p => ({ title: "Your tour bartender", body: `${p.bar} will send a bartender for your tour on ${p.lancha}.${p.itens ? "" : " Remember to bring the drinks."}${p.wa ? ` Company WhatsApp: ${p.wa}` : ""}` }),
+    es: p => ({ title: "Tu barman del paseo", body: `${p.bar} va a mandar un barman para tu paseo en ${p.lancha}.${p.itens ? "" : " Recuerda llevar las bebidas."}${p.wa ? ` WhatsApp de la empresa: ${p.wa}` : ""}` }),
+  },
   foto_conf: {
     pt: p => ({ title: `Passeio confirmado: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...usoP(p, "pt")].join(" · ") }),
     en: p => ({ title: `Tour confirmed: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.en}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...usoP(p, "en")].join(" · ") }),
@@ -474,6 +500,26 @@ const MAIL: Record<string, Record<string, (p: any) => any>> = {
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: "These tours are on your schedule. Note the times:", linhas: [...p.itens.map((i: any) => [`${ROT_MAR.en[i.t]}: ${i.lancha}`, i.data, i.hor.en, ...(i.embarque ? [`Boarding: ${i.embarque}`] : []), ...(i.pessoas ? [`${i.pessoas} people`] : []), ...(i.cliente ? [`Client: ${i.cliente}`] : [])].join(" · ")), ...p.donos.map((d: any) => `Boat owner: ${d}`)], nota: "If you can't make one, tell the boat owner right away.", botao: "Open the app" }),
     es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: "Estos paseos están en tu agenda. Anota los horarios:", linhas: [...p.itens.map((i: any) => [`${ROT_MAR.es[i.t]}: ${i.lancha}`, i.data, i.hor.es, ...(i.embarque ? [`Embarque: ${i.embarque}`] : []), ...(i.pessoas ? [`${i.pessoas} personas`] : []), ...(i.cliente ? [`Cliente: ${i.cliente}`] : [])].join(" · ")), ...p.donos.map((d: any) => `Dueño de la lancha: ${d}`)], nota: "Si no puedes ir a alguno, avisa al dueño de la lancha enseguida.", botao: "Abrir la app" }),
   },
+  bar_conf: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `A sua empresa tem um passeio com barman confirmado pela Búzios Lanchas, na ${p.lancha} (diária completa). Mande um barman da sua equipe: ele embarca e desembarca junto com o grupo e ocupa um lugar na lancha:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : []), p.itens ? `Levar: ${p.itens}` : "Só o serviço: o cliente leva as bebidas", ...(p.falta ? ["Falta escolher no app quem da equipe vai"] : [])], nota: "O cliente também recebeu o contato da empresa. Escolha no app quem da equipe vai. Os seus passeios ficam no app.", botao: "Ver meus passeios" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Your company has a tour with a bartender confirmed by Búzios Lanchas, on ${p.lancha} (full day). Send a bartender from your team: they board and get off with the group and take one seat on the boat:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.mapa ? [`Map: ${p.mapa}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.tel ? [`Client's WhatsApp: ${p.tel}`] : []), p.itens ? `Bring: ${p.itens}` : "Service only: the client brings the drinks", ...(p.falta ? ["Choose in the app who from your team goes"] : [])], nota: "The client also got the company contact. Choose in the app who from your team goes. Your tours are in the app.", botao: "See my tours" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Tu empresa tiene un paseo con barman confirmado por Búzios Lanchas, en ${p.lancha} (día completo). Manda un barman de tu equipo: embarca y desembarca con el grupo y ocupa un lugar en la lancha:`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp del cliente: ${p.tel}`] : []), p.itens ? `Llevar: ${p.itens}` : "Solo el servicio: el cliente lleva las bebidas", ...(p.falta ? ["Falta elegir en la app quién del equipo va"] : [])], nota: "El cliente también recibió el contacto de la empresa. Elige en la app quién del equipo va. Tus paseos están en la app.", botao: "Ver mis paseos" }),
+  },
+  bar_alt: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `O passeio da ${p.lancha} com barman da sua empresa mudou. Veja como ficou:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : []), p.itens ? `Levar: ${p.itens}` : "Só o serviço: o cliente leva as bebidas", ...(p.falta ? ["Falta escolher no app quem da equipe vai"] : [])], nota: "Se não puder atender, fale com a Búzios Lanchas na hora.", botao: "Ver meus passeios" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `The ${p.lancha} tour with your company's bartender changed. Here is how it is now:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.mapa ? [`Map: ${p.mapa}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.tel ? [`Client's WhatsApp: ${p.tel}`] : []), p.itens ? `Bring: ${p.itens}` : "Service only: the client brings the drinks", ...(p.falta ? ["Choose in the app who from your team goes"] : [])], nota: "If you can't make it, tell Búzios Lanchas right away.", botao: "See my tours" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `El paseo de ${p.lancha} con barman de tu empresa cambió. Así quedó:`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp del cliente: ${p.tel}`] : []), p.itens ? `Llevar: ${p.itens}` : "Solo el servicio: el cliente lleva las bebidas", ...(p.falta ? ["Falta elegir en la app quién del equipo va"] : [])], nota: "Si no puedes atender, avisa a Búzios Lanchas enseguida.", botao: "Ver mis paseos" }),
+  },
+  bar_vespera: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Lembrete: amanhã a sua empresa tem barman no passeio da ${p.lancha}.`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : []), p.itens ? `Levar: ${p.itens}` : "Só o serviço: o cliente leva as bebidas", ...(p.falta ? ["Falta escolher no app quem da equipe vai"] : [])], nota: "O barman deve chegar uns minutos antes do horário.", botao: "Ver meus passeios" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Reminder: tomorrow your company has a bartender on the ${p.lancha} tour.`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.mapa ? [`Map: ${p.mapa}`] : []), ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.tel ? [`Client's WhatsApp: ${p.tel}`] : []), p.itens ? `Bring: ${p.itens}` : "Service only: the client brings the drinks", ...(p.falta ? ["Choose in the app who from your team goes"] : [])], nota: "The bartender should arrive a few minutes early.", botao: "See my tours" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Recordatorio: mañana tu empresa tiene barman en el paseo de ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Horario: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp del cliente: ${p.tel}`] : []), p.itens ? `Llevar: ${p.itens}` : "Solo el servicio: el cliente lleva las bebidas", ...(p.falta ? ["Falta elegir en la app quién del equipo va"] : [])], nota: "El barman debe llegar unos minutos antes.", botao: "Ver mis paseos" }),
+  },
+  bar_cli: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Você contratou o barman da empresa ${p.bar} para o seu passeio na ${p.lancha}. A empresa manda um barman, que embarca e desembarca junto com vocês:`, linhas: [`Empresa: ${p.bar}`, ...(p.wa ? [`WhatsApp da empresa: ${p.wa}`] : []), ...(p.ig ? [`Instagram: @${p.ig}`] : []), `Data: ${p.data}`, `Horário: ${p.horario}`, p.itens ? `Itens: ${p.itens}` : "Nenhuma bebida incluída: levem as bebidas que quiserem"], nota: "O barman ocupa um lugar na lancha.", botao: "Ver minha reserva" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `You hired the bartender from ${p.bar} for your tour on ${p.lancha}. The company sends a bartender, who boards and gets off with you:`, linhas: [`Company: ${p.bar}`, ...(p.wa ? [`Company WhatsApp: ${p.wa}`] : []), ...(p.ig ? [`Instagram: @${p.ig}`] : []), `Date: ${p.data}`, `Time: ${p.horario}`, p.itens ? `Items: ${p.itens}` : "No drinks included: bring the drinks you want"], nota: "The bartender takes one seat on the boat.", botao: "See my booking" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Contrataste el barman de la empresa ${p.bar} para tu paseo en ${p.lancha}. La empresa manda un barman, que embarca y desembarca con ustedes:`, linhas: [`Empresa: ${p.bar}`, ...(p.wa ? [`WhatsApp de la empresa: ${p.wa}`] : []), ...(p.ig ? [`Instagram: @${p.ig}`] : []), `Fecha: ${p.data}`, `Horario: ${p.horario}`, p.itens ? `Ítems: ${p.itens}` : "Ninguna bebida incluida: lleven las bebidas que quieran"], nota: "El barman ocupa un lugar en la lancha.", botao: "Ver mi reserva" }),
+  },
   foto_conf: {
     pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: p.emp ? `A sua empresa tem um passeio confirmado pela Búzios Lanchas, na ${p.lancha}. Mande um fotógrafo da sua equipe: ele embarca e desembarca junto com o grupo, no mesmo local:` : `Você tem um passeio confirmado pela Búzios Lanchas como fotógrafo, na ${p.lancha}. Você embarca e desembarca junto com o grupo, no mesmo local:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas} + você`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : []), ...usoF(p, "pt")], nota: "O cliente também recebeu o seu contato. Chegue uns minutos antes do horário. Os seus passeios ficam no app.", botao: "Ver meus passeios" }),
     en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: p.emp ? `Your company has a tour confirmed by Búzios Lanchas, on ${p.lancha}. Send a photographer from your team: they board and get off with the group, at the same place:` : `You have a tour confirmed by Búzios Lanchas as photographer, on ${p.lancha}. You board and get off with the group, at the same place:`, linhas: [`Date: ${p.data}`, `Time: ${p.horario}`, ...(p.embarque ? [`Boarding: ${p.embarque}`] : []), ...(p.mapa ? [`Map: ${p.mapa}`] : []), ...(p.pessoas ? [`People: ${p.pessoas} + you`] : []), ...(p.cliente ? [`Client: ${p.cliente}`] : []), ...(p.tel ? [`Client's WhatsApp: ${p.tel}`] : []), ...usoF(p, "en")], nota: "The client also got your contact. Arrive a few minutes early. Your tours are in the app.", botao: "See my tours" }),
@@ -616,6 +662,10 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   mar: { pt: p => `Você vai pilotar: ${p.lancha}${dd(p)}`, en: p => `You will skipper: ${p.lancha}${dd(p)}`, es: p => `Vas a pilotar: ${p.lancha}${dd(p)}` },
   ajud: { pt: p => `Escalado como ajudante: ${p.lancha}${dd(p)}`, en: p => `Assigned as deckhand: ${p.lancha}${dd(p)}`, es: p => `Asignado como ayudante: ${p.lancha}${dd(p)}` },
   mar_lista: { pt: p => `Sua agenda de passeios (${p.itens.length})`, en: p => `Your tour schedule (${p.itens.length})`, es: p => `Tu agenda de paseos (${p.itens.length})` },
+  bar_conf: { pt: p => `Passeio com barman confirmado: ${p.lancha}${dd(p)}`, en: p => `Tour with bartender confirmed: ${p.lancha}${dd(p)}`, es: p => `Paseo con barman confirmado: ${p.lancha}${dd(p)}` },
+  bar_alt: { pt: p => `Passeio mudou: ${p.lancha}${dd(p)}`, en: p => `Tour changed: ${p.lancha}${dd(p)}`, es: p => `El paseo cambió: ${p.lancha}${dd(p)}` },
+  bar_vespera: { pt: p => `Amanhã tem barman: ${p.lancha}${dd(p)}`, en: p => `Bartender tomorrow: ${p.lancha}${dd(p)}`, es: p => `Mañana hay barman: ${p.lancha}${dd(p)}` },
+  bar_cli: { pt: p => `Seu barman do passeio: ${p.lancha}${dd(p)}`, en: p => `Your tour bartender: ${p.lancha}${dd(p)}`, es: p => `Tu barman del paseo: ${p.lancha}${dd(p)}` },
   foto_conf: { pt: p => `Passeio confirmado como fotógrafo: ${p.lancha}${dd(p)}`, en: p => `Tour confirmed as photographer: ${p.lancha}${dd(p)}`, es: p => `Paseo confirmado como fotógrafo: ${p.lancha}${dd(p)}` },
   foto_alt: { pt: p => `Passeio mudou: ${p.lancha}${dd(p)}`, en: p => `Tour changed: ${p.lancha}${dd(p)}`, es: p => `El paseo cambió: ${p.lancha}${dd(p)}` },
   foto_vespera: { pt: p => `Amanhã tem passeio: ${p.lancha}${dd(p)}`, en: p => `Tour tomorrow: ${p.lancha}${dd(p)}`, es: p => `Mañana hay paseo: ${p.lancha}${dd(p)}` },
@@ -640,7 +690,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   avisarCli: { pt: p => `Avise o cliente: passeio em breve na ${p.lancha}`, en: p => `Remind the client: tour soon on ${p.lancha}`, es: p => `Avisa al cliente: paseo pronto en ${p.lancha}` },
   cliente: { pt: p => `Reserva confirmada: ${p.lancha}${dd(p)}`, en: p => `Booking confirmed: ${p.lancha}${dd(p)}`, es: p => `Reserva confirmada: ${p.lancha}${dd(p)}` },
 };
-async function mandarEmail(userId: string, tipo: "foto_novo" | "foto_conf" | "foto_alt" | "foto_vespera" | "foto_cli" | "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "mar_lista" | "ajud", p: any) {
+async function mandarEmail(userId: string, tipo: "bar_conf" | "bar_alt" | "bar_vespera" | "bar_cli" | "foto_novo" | "foto_conf" | "foto_alt" | "foto_vespera" | "foto_cli" | "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "mar_lista" | "ajud", p: any) {
   const { data } = await db.auth.admin.getUserById(userId);
   const u = data?.user;
   if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) return false; // conta só com WhatsApp: sem e-mail de verdade
@@ -891,6 +941,86 @@ async function fotoAvisos() {
   }
   return n;
 }
+// barman do passeio (Rodrigo 2026-12-16): depois do sinal pago, a empresa de barman recebe no app, por e-mail e no WhatsApp a data, o horário,
+// o embarque, as pessoas, o cliente e o que levar (itens do cardápio ou "só o serviço"). Também avisa se mudar, na véspera (18h-22h, com
+// lembrete de escolher quem da equipe vai) e ~2 h antes. O cliente recebe o contato da empresa. Tabela barman_avisos (uma vez cada).
+const barItens = (L: any) => (Array.isArray(L) ? L : []).map((x: any) => `${Number(x.qtd) || 1}x ${x.nome}${x.detalhe ? ` (${x.detalhe})` : ""}`).join(", ");
+async function barAvisos() {
+  const agora = new Date(Date.now() - 3 * 3600 * 1000), hoje = agora.toISOString().slice(0, 10), hora = agora.getUTCHours() + agora.getUTCMinutes() / 60;
+  const amanha = new Date(agora.getTime() + 864e5).toISOString().slice(0, 10), ate = new Date(agora.getTime() + 400 * 864e5).toISOString().slice(0, 10);
+  const { data: ps, error } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, embarque, bloqueio_id, motivo, barman, barman_itens")
+    .eq("status", "aprovado").not("barman", "is", null).not("bloqueio_id", "is", null).gte("data", hoje).lte("data", ate).limit(200);
+  if (error) { if (!/barman/.test(error.message)) console.error("bar_avisos", error.message); return 0; }
+  const L = (ps || []).filter(p => p.motivo !== "credito");
+  if (!L.length) return 0;
+  const { data: ja } = await db.from("barman_avisos").select("pedido_id, quem, tipo, assinatura").in("pedido_id", L.map(p => p.id));
+  const feito = new Map((ja || []).map(x => [`${x.pedido_id}|${x.quem}|${x.tipo}`, x.assinatura || ""]));
+  const acordado = hora >= 7 && hora < 23;
+  const zap = criarWa(db);
+  const waLog = (o: string) => (r: string) => { if (r !== "ok") console.log("wa_bar", o, r); };
+  let n = 0;
+  for (const p of L) {
+    const { data: a } = await db.from("anotacoes").select("cliente, telefone, pessoas, embarque, hora_ini, hora_fim").eq("bloqueio_id", p.bloqueio_id).maybeSingle();
+    const { data: f } = await db.from("barmans").select("id, user_id, nome, whatsapp, instagram").eq("id", p.barman).maybeSingle();
+    if (!f) continue;
+    const b = { id: p.bloqueio_id, data: p.data, horario: p.horario };
+    const an = { hora_ini: a?.hora_ini || p.hora_ini, hora_fim: a?.hora_fim || p.hora_fim };
+    const embarque = a?.embarque || p.embarque || "";
+    const ass = [p.data, p.horario, an.hora_ini || "", an.hora_fim || "", embarque].join("|");
+    const lancha = (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha;
+    const cl = (await db.from("clientes").select("nome, whatsapp").eq("user_id", p.cliente).maybeSingle()).data;
+    const cliente = String(a?.cliente || cl?.nome || "").trim(), tel = String(a?.telefone || cl?.whatsapp || "").trim();
+    const hor = { pt: horario(b, an, "pt"), en: horario(b, an, "en"), es: horario(b, an, "es") };
+    const hIni = an.hora_ini ? (([h, m]) => h + (m || 0) / 60)(String(an.hora_ini).split(":").map(Number)) : INI[p.horario] ?? 99;
+    const itens = barItens(p.barman_itens), pessoas = a?.pessoas || p.pessoas || "";
+    const k = (q: string, t: string) => `${p.id}|${q}|${t}`;
+    const marca = async (quem: string, tipo: string, assinatura: string | null) => {
+      const { data: ok } = await db.from("barman_avisos").upsert({ pedido_id: p.id, quem, tipo, assinatura, em: new Date().toISOString() }, { onConflict: "pedido_id,quem,tipo", ignoreDuplicates: true }).select("tipo");
+      return !!ok?.length;
+    };
+    const fTel = (await db.from("clientes").select("whatsapp").eq("user_id", f.user_id).maybeSingle()).data?.whatsapp || f.whatsapp;
+    const fNome = String(f.nome || "").trim();
+    const emb = embarque || "a confirmar", levar = itens || "só o serviço, o cliente leva as bebidas";
+    const dados: any = { b, a: an, lancha, data: dataBR(p.data), embarque, mapa: MAPA[embarque] || "", pessoas, cliente, tel: telLeg(tel) || tel, itens, nomes: { [f.user_id]: f.nome } };
+    const push: any = { id: `bar-${p.id}`, lancha, data: p.data, hor, embarque, pessoas, itens };
+    if (acordado && !feito.has(k("f", "conf"))) {
+      if (await marca("f", "conf", ass)) {
+        n += await enviar([f.user_id], "bar_conf", push, "/login/").catch(e => (console.error("bar push", e), 0));
+        await mandarEmail(f.user_id, "bar_conf", dados).catch(e => console.error("bar email", e));
+        await zap.enviar(fTel, "bar_passeio_confirmado", "pt", [fNome, lancha, dataBR(p.data), hor.pt, emb, String(pessoas || "-"), levar]).then(waLog("conf")).catch(e => console.error("wa_bar", e));
+      }
+    } else if (acordado && feito.get(k("f", "conf")) !== ass) {
+      const { data: up } = await db.from("barman_avisos").update({ assinatura: ass, em: new Date().toISOString() }).eq("pedido_id", p.id).eq("quem", "f").eq("tipo", "conf").eq("assinatura", feito.get(k("f", "conf")) || "").select("tipo");
+      if (up?.length) {
+        n += await enviar([f.user_id], "bar_alt", push, "/login/").catch(e => (console.error("bar push", e), 0));
+        await mandarEmail(f.user_id, "bar_alt", dados).catch(e => console.error("bar email", e));
+        await zap.enviar(fTel, "bar_passeio_alterado", "pt", [fNome, lancha, dataBR(p.data), hor.pt, emb]).then(waLog("alt")).catch(e => console.error("wa_bar", e));
+      }
+    }
+    if (p.data === amanha && hora >= 18 && hora < 22 && !feito.has(k("f", "vespera")) && await marca("f", "vespera", null)) {
+      const falta = !(await db.from("barman_quem").select("pedido_id").eq("pedido_id", p.id).maybeSingle()).data;
+      push.falta = falta; dados.falta = falta;
+      n += await enviar([f.user_id], "bar_vespera", push, "/login/").catch(e => (console.error("bar push", e), 0));
+      await mandarEmail(f.user_id, "bar_vespera", dados).catch(e => console.error("bar email", e));
+      await zap.enviar(fTel, falta ? "bar_amanha_escolher" : "bar_passeio_amanha", "pt", [fNome, lancha, hor.pt, emb, levar]).then(waLog("vespera")).catch(e => console.error("wa_bar", e));
+    }
+    if (p.data === hoje && hora >= Math.max(hIni - 2, 7) && hora < hIni && !feito.has(k("f", "inicio")) && await marca("f", "inicio", null))
+      n += await enviar([f.user_id], "bar_inicio", push, "/login/").catch(e => (console.error("bar push", e), 0));
+    // cliente: contato da empresa, uma vez
+    if (acordado && p.cliente && !feito.has(k("c", "conf")) && await marca("c", "conf", null)) {
+      const wa = telLeg(String(f.whatsapp || "")) || String(f.whatsapp || "");
+      n += await enviar([p.cliente], "bar_cli", { id: `barcli-${p.id}`, lancha, bar: f.nome, wa, itens }, "/login/").catch(e => (console.error("bar push cli", e), 0));
+      await mandarEmail(p.cliente, "bar_cli", { b, a: an, lancha, data: dataBR(p.data), bar: f.nome, wa, ig: f.instagram || "", itens }).catch(e => console.error("bar email cli", e));
+      const to = waNum(tel);
+      if (to) {
+        const lg = langCli((await db.auth.admin.getUserById(p.cliente)).data?.user?.user_metadata?.lang, to);
+        const ola = primeiroNome(cliente) || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[lg];
+        await zap.enviar(to, itens ? "bar_contato_cliente" : "bar_contato_cliente_sem", lg, [ola, lancha, dataBR(p.data), f.nome, wa || "-"]).then(waLog("cli")).catch(e => console.error("wa_bar", e));
+      }
+    }
+  }
+  return n;
+}
 // perfil de fotógrafo incompleto (Rodrigo 2026-12-15, caso MIDVERSA): uma mensagem no WhatsApp com o que falta, das 9h às 21h,
 // para quem está ativo e ainda escondido do site. Só marca depois de enviar (enquanto a Meta não aprova o modelo, tenta na próxima rodada).
 async function fotoPerfil() {
@@ -1136,7 +1266,7 @@ Deno.serve(async req => {
     if (corpo.tipo === "fim") { const ch = req.headers.get("x-chave") || "";
       const cfg = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
       if (!(cfg?.chave && ch === cfg.chave)) return json({ erro: "chave" }, 403); }
-    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), fotografo: await fotoAvisos().catch(e => (console.error("foto_avisos", e), 0)), foto_perfil: await fotoPerfil().catch(e => (console.error("foto_perfil", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
+    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), fotografo: await fotoAvisos().catch(e => (console.error("foto_avisos", e), 0)), barman: await barAvisos().catch(e => (console.error("bar_avisos", e), 0)), foto_perfil: await fotoPerfil().catch(e => (console.error("foto_perfil", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     // o próprio servidor (pagamento automático confirmou a reserva, função asaas/paypal-checkout) entra como administrador
     const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", sistema = !!srk && token === srk;
