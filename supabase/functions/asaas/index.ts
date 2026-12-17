@@ -1965,10 +1965,20 @@ Deno.serve(async req => {
     if (b.acao === "cancelar") {
       const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
       const eu = !!srk && tok === srk ? null : await quem(req);
-      if (!(!!srk && tok === srk) && !(eu && (await db.from("admins").select("user_id").eq("user_id", eu.id).maybeSingle()).data)) return json({ erro: "admin" }, 403);
+      const lista = (Array.isArray(b.pids) ? b.pids : [b.pid]).map(Number).filter(Boolean).slice(0, 50);
+      if (!(!!srk && tok === srk) && !(eu && (await db.from("admins").select("user_id").eq("user_id", eu.id).maybeSingle()).data)) {
+        // teste diário do grupo (Rodrigo 2026-12-17): o operador da VPS cancela só as cobranças de pedidos da CONTA DE TESTE, nunca fecha nada
+        const CONTA_TESTE = "a82d0149-8041-4a18-8928-b7c4267fb99e";
+        const op = eu && (await db.from("papeis_painel").select("papel").eq("user_id", eu.id).maybeSingle()).data?.papel === "operador";
+        if (!op || b.fechar === true) return json({ erro: "admin" }, 403);
+        if (lista.length) {
+          const { data: ps } = await db.from("pedidos").select("id, cliente").in("id", lista);
+          if ((ps || []).length !== lista.length || (ps || []).some((x: any) => x.cliente !== CONTA_TESTE)) return json({ erro: "admin" }, 403);
+        }
+      }
       if (b.fechar === true && Number(b.pid) > 0) return json(await fecharAbertas(Number(b.pid)));
       let n = 0;
-      for (const pid of (Array.isArray(b.pids) ? b.pids : [b.pid]).map(Number).filter(Boolean).slice(0, 50)) n += await cancelarAbertas(pid);
+      for (const pid of lista) n += await cancelarAbertas(pid);
       return json({ canceladas: n });
     }
 
