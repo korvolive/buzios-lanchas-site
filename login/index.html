@@ -2426,8 +2426,8 @@ const OFICIAL_TEL = "+55 21999272550";
 const donoNm = (l, o) => l==="midas" ? t("equipeL",{boat:boatName(l)}) : nome2(o.nome); /* Midas: o dono também se chama Rodrigo e o nome Rodrigo nunca sai para o cliente */
 /* desde 2026-11-23 18h (Rodrigo): qualquer marinheiro escalado no passeio, fixo da lancha ou freelancer; sem marinheiro, não cita */
 const marFixoDe = (l, uid) => uid ? (S.sailors||[]).find(m=>m.lancha===l && m.user_id===uid) || (S.free||[]).find(m=>m.user_id===uid) || null : null;
-/* marina (Rodrigo 2026-12-01): na BR Marina e na Azul Marina a lancha fica parada no píer; o cliente procura a lancha e avisa o marinheiro, sem ir ao final do píer acenar */
-const marinaDe = emb => /marina/i.test(emb||"") ? String(emb).trim() : "";
+/* marina (Rodrigo 2026-12-01): na BR Marina, na Azul Marina e na Marine Canal Búzios (2026-12-17) a lancha fica parada no píer; o cliente procura a lancha e avisa o marinheiro, sem ir ao final do píer acenar */
+const marinaDe = emb => /marin[ae]\b/i.test(emb||"") ? String(emb).trim() : "";
 function respMarTxt(l, uid, emb){ const mar=marFixoDe(l, uid); if(!mar) return "";
   const os=(S.owners||[]).filter(o=>o.lancha===l && waOf(o.telefone).length>=8), me=os.find(o=>o.user_id===mar.user_id);
   const telMar = waOf(mar.telefone).length>=8 ? mar.telefone : me?.telefone || "";
@@ -4375,11 +4375,11 @@ const ES_DDI = ["34","51","52","53","54","56","57","58","502","503","504","505",
 const PT_DDI = ["351","244","258","238","245","239","670"]; /* países de língua portuguesa recebem mensagem em português (caso Afonso +351, 2026-12-01) */
 const cliLang = tel => { const cc=splitPhone(tel).cc; return cc==="55"||PT_DDI.includes(cc) ? "pt" : ES_DDI.includes(cc) ? "es" : cc ? "en" : lang; };
 const inLang = (lg,f) => { const o=lang; lang=lg; try{ return f(); } finally{ lang=o; } };
-const BOARD_OPTS = ["Píer do Golfinho (Praia dos Ossos)", "Porto Veleiro (Praia dos Ossos)", "Píer do Centro", "Píer Porto da Barra", "Azul Marina", "BR Marina"], OTHER = "__outro";
+const BOARD_OPTS = ["Píer do Golfinho (Praia dos Ossos)", "Porto Veleiro (Praia dos Ossos)", "Píer do Centro", "Píer Porto da Barra", "Azul Marina", "BR Marina", "Marine Canal Búzios"], OTHER = "__outro";
 /* link de localização do embarque, só para o cliente (dono e marinheiro já conhecem os lugares): no celular, o próprio sistema oferece abrir no Google Maps, Waze etc. */
-const MAP_Q = {"Píer do Golfinho (Praia dos Ossos)":"https://maps.app.goo.gl/Qe2YacVDVvZcgYbN9" /* pin enviado pelo o dono */, "Porto Veleiro (Praia dos Ossos)":"https://maps.app.goo.gl/3YanCFbVSmcZjGdCA" /* pin enviado pelo o dono */, "BR Marina":"https://maps.app.goo.gl/2cNUHqhBYXmWD8By9" /* pin enviado pelo o dono */, "Píer do Centro":"https://maps.app.goo.gl/ZBat1GF7X6DfnJ9W7" /* pin enviado pelo o dono */, "Píer Porto da Barra":"https://maps.app.goo.gl/EEHSdyrpAcoogHULA" /* pin enviado pelo o dono */, "Azul Marina":"https://maps.app.goo.gl/92BjzPAprjhsMJxm6" /* pin enviado pelo o dono */};
+const MAP_Q = {"Píer do Golfinho (Praia dos Ossos)":"https://maps.app.goo.gl/Qe2YacVDVvZcgYbN9" /* pin enviado pelo o dono */, "Porto Veleiro (Praia dos Ossos)":"https://maps.app.goo.gl/3YanCFbVSmcZjGdCA" /* pin enviado pelo o dono */, "BR Marina":"https://maps.app.goo.gl/2cNUHqhBYXmWD8By9" /* pin enviado pelo o dono */, "Píer do Centro":"https://maps.app.goo.gl/ZBat1GF7X6DfnJ9W7" /* pin enviado pelo o dono */, "Píer Porto da Barra":"https://maps.app.goo.gl/EEHSdyrpAcoogHULA" /* pin enviado pelo o dono */, "Azul Marina":"https://maps.app.goo.gl/92BjzPAprjhsMJxm6" /* pin enviado pelo o dono */, "Marine Canal Búzios":"https://www.google.com/maps/place/Marine+Canal+B%C3%BAzios/@-22.7499168,-41.9606266,17z/data=!4m6!3m5!1s0x97014852c4a345:0x68b3527f45f989ff!8m2!3d-22.7499168!4d-41.9606266!16s%2Fg%2F11y3lw027g" /* pin enviado pelo Rodrigo 2026-12-17 (Av. das Angélicas, 130) */};
 const mapUrl = e => !MAP_Q[e] ? "" : /^https:/.test(MAP_Q[e]) ? MAP_Q[e] : "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(MAP_Q[e]); /* local "Outro" escrito pelo dono: sem link */
-/* taxa de embarque cobrada pelo píer particular, paga pelo cliente direto ao local (BR Marina, Azul Marina, Píer do Centro e Píer Porto da Barra não cobram) */
+/* taxa de embarque cobrada pelo píer particular, paga pelo cliente direto ao local (BR Marina, Azul Marina, Marine Canal Búzios, Píer do Centro e Píer Porto da Barra não cobram) */
 const TAXA = {"Porto Veleiro (Praia dos Ossos)":["Porto Veleiro",10], "Píer do Golfinho (Praia dos Ossos)":["Píer do Golfinho",5]};
 const feeTxt = e => TAXA[e] ? t("embFee",{place:TAXA[e][0], v:TAXA[e][1]}) : "";
 const feeS = e => TAXA[e] ? t("embFeeS",{v:TAXA[e][1]}) : ""; /* versão curta para o WhatsApp do cliente */

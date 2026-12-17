@@ -26,8 +26,9 @@ const MAPA: Record<string, string> = {
   "Píer do Centro": "https://maps.app.goo.gl/ZBat1GF7X6DfnJ9W7",
   "Píer Porto da Barra": "https://maps.app.goo.gl/EEHSdyrpAcoogHULA",
   "Azul Marina": "https://maps.app.goo.gl/92BjzPAprjhsMJxm6",
+  "Marine Canal Búzios": "https://www.google.com/maps/place/Marine+Canal+B%C3%BAzios/@-22.7499168,-41.9606266,17z/data=!4m6!3m5!1s0x97014852c4a345:0x68b3527f45f989ff!8m2!3d-22.7499168!4d-41.9606266!16s%2Fg%2F11y3lw027g",
 };
-// taxa de embarque dos píeres particulares, paga pelo cliente direto no local (BR Marina, Azul Marina, Píer do Centro e Píer Porto da Barra não cobram)
+// taxa de embarque dos píeres particulares, paga pelo cliente direto no local (BR Marina, Azul Marina, Marine Canal Búzios, Píer do Centro e Píer Porto da Barra não cobram)
 const TAXA: Record<string, [string, number]> = { "Porto Veleiro (Praia dos Ossos)": ["Porto Veleiro", 10], "Píer do Golfinho (Praia dos Ossos)": ["Píer do Golfinho", 5] };
 const TAXA_TXT: Record<string, (l: string, v: number) => string> = {
   pt: (l, v) => `Por ser um píer privativo, o ${l} cobra uma pequena taxa de embarque de R$ ${v} por pessoa, paga direto no local.`,
