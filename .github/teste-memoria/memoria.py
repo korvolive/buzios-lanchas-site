@@ -29,29 +29,47 @@ def fmt(d):
     return d.strftime("%d/%m/%Y")
 
 perg = []
-for ano in range(2021, 2027):
-    for k in range(17 if ano < 2026 else 15):
-        par = random.choice(list(PARES))
-        serie = [x for x in dados[par] if x[0].year == ano]
-        idx_all = dados[par]
-        cand = [i for i, x in enumerate(idx_all) if x[0].year == ano and i + 5 < len(idx_all) and x[0] <= dt.date(2026, 11, 30)]
-        if not cand:
-            continue
-        i = random.choice(cand)
-        d, c0 = idx_all[i]
-        c5 = idx_all[i + 5][1]
-        if abs(c5 / c0 - 1) < 0.0005:
-            continue
-        perg.append({"tipo": "direcao", "par": par, "data": str(d), "verdade": "SUBIU" if c5 > c0 else "CAIU",
-                     "var": round((c5 / c0 - 1) * 100, 3)})
-for ano in range(2022, 2027):
-    for k in range(7):
-        par = random.choice(list(PARES))
-        idx_all = dados[par]
-        cand = [i for i, x in enumerate(idx_all) if x[0].year == ano and i >= 20 and x[0] <= dt.date(2026, 11, 30)]
-        i = random.choice(cand)
-        d, c = idx_all[i]
-        perg.append({"tipo": "preco", "par": par, "data": str(d), "verdade": c, "ref20": idx_all[i - 20][1]})
+MODO = os.environ.get("MODO", "anos")
+if MODO == "meses2026":
+    # 2026 mês a mês: até onde a IA lembra?
+    for mes in range(1, 12):
+        for k in range(14):
+            par = random.choice(list(PARES)); idx_all = dados[par]
+            cand = [i for i, x in enumerate(idx_all) if x[0].year == 2026 and x[0].month == mes and i + 5 < len(idx_all)]
+            if not cand: continue
+            i = random.choice(cand); d, c0 = idx_all[i]; c5 = idx_all[i + 5][1]
+            if abs(c5 / c0 - 1) < 0.0005: continue
+            perg.append({"tipo": "direcao", "par": par, "data": str(d), "verdade": "SUBIU" if c5 > c0 else "CAIU"})
+        for k in range(4):
+            par = random.choice(list(PARES)); idx_all = dados[par]
+            cand = [i for i, x in enumerate(idx_all) if x[0].year == 2026 and x[0].month == mes and i >= 20]
+            i = random.choice(cand); d, c = idx_all[i]
+            perg.append({"tipo": "preco", "par": par, "data": str(d), "verdade": c, "ref20": idx_all[i - 20][1]})
+else:
+    for ano in range(2021, 2027):
+        for k in range(17 if ano < 2026 else 15):
+            par = random.choice(list(PARES))
+            serie = [x for x in dados[par] if x[0].year == ano]
+            idx_all = dados[par]
+            cand = [i for i, x in enumerate(idx_all) if x[0].year == ano and i + 5 < len(idx_all) and x[0] <= dt.date(2026, 11, 30)]
+            if not cand:
+                continue
+            i = random.choice(cand)
+            d, c0 = idx_all[i]
+            c5 = idx_all[i + 5][1]
+            if abs(c5 / c0 - 1) < 0.0005:
+                continue
+            perg.append({"tipo": "direcao", "par": par, "data": str(d), "verdade": "SUBIU" if c5 > c0 else "CAIU",
+                         "var": round((c5 / c0 - 1) * 100, 3)})
+    for ano in range(2022, 2027):
+        for k in range(7):
+            par = random.choice(list(PARES))
+            idx_all = dados[par]
+            cand = [i for i, x in enumerate(idx_all) if x[0].year == ano and i >= 20 and x[0] <= dt.date(2026, 11, 30)]
+            i = random.choice(cand)
+            d, c = idx_all[i]
+            perg.append({"tipo": "preco", "par": par, "data": str(d), "verdade": c, "ref20": idx_all[i - 20][1]})
+
 
 client = anthropic.Anthropic()
 custo = 0.0
@@ -92,7 +110,18 @@ for q in perg:
     q["bruto"] = txt[:200]
 
 # ---- resultado
-lin = ["# Teste de memória da IA (" + MODELO + ")", ""]
+lin = ["# Teste de memória da IA (" + MODELO + ", " + MODO + ")", ""]
+if MODO == "meses2026":
+    lin.append("| mês 2026 | direção: acertos | preço: erro IA | preço: erro de quem só sabe 20 dias antes |")
+    lin.append("|---|---|---|---|")
+    for mes in range(1, 12):
+        qd = [q for q in perg if q["tipo"] == "direcao" and int(q["data"][5:7]) == mes and q.get("ia")]
+        a = sum(1 for q in qd if str(q["ia"].get("resposta", "")).upper() == q["verdade"])
+        qp = [q for q in perg if q["tipo"] == "preco" and int(q["data"][5:7]) == mes and q.get("ia") and isinstance(q["ia"].get("preco"), (int, float))]
+        ei = sum(abs(q["ia"]["preco"] / q["verdade"] - 1) for q in qp) / max(1, len(qp)) * 100
+        er = sum(abs(q["ref20"] / q["verdade"] - 1) for q in qp) / max(1, len(qp)) * 100
+        lin.append(f"| {mes:02d} | {a}/{len(qd)} | {ei:.2f}% | {er:.2f}% |")
+    lin.append("")
 lin.append("## A) Direção nos 5 dias úteis seguintes (sem memória ≈ 50%)")
 lin.append("| ano | perguntas | acertos | % | acertos com confiança ≥ 70 |")
 lin.append("|---|---|---|---|---|")

@@ -23,6 +23,7 @@ jobs:
       - name: Rodar
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODO: meses2026
         run: python3 .github/teste-memoria/memoria.py
       - uses: actions/upload-artifact@v4
         with:
