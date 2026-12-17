@@ -315,6 +315,7 @@ function barRow(){ const B=D.barman, W=BW(); if(!B || !(+B.valor>0)) return ""; 
 let BST=null, bMsg="", bBusy=false;
 function barCard(ok){ const W=BW(), Lb=D.barmans||[]; if(!ok || !Array.isArray(D.barmans) || !Lb.length) return "";
   const cur=D.barman; if(!BST) BST={id:cur?.id||Lb[0].id, modo:cur?(bQtd(cur.itens)?"com":"so"):null, itens:Object.fromEntries((cur?.itens||[]).map(i=>[i.id,+i.qtd]))};
+  if(!Lb.some(x=>String(x.id)===String(BST.id))){ BST.id=Lb[0].id; BST.itens={}; } // a escolhida perdeu a vaga na atualização: volta para a que aparece
   const e=Lb.find(x=>x.id===BST.id)||Lb[0], it=BST.modo==="com"?BST.itens:{}, lot=!!D.barman_lotado && !cur;
   const tot=+e.valor+(e.itens||[]).reduce((a,i)=>a+(+it[i.id]||0)*(+i.valor||0),0);
   return `<div class="card f-card b-card"><h2>🍸 ${W.t}</h2><p class="muted f-sub">${tf(W.sub,{n:esc(e.nome)})}</p>

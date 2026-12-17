@@ -1200,13 +1200,17 @@ async function garantirWebhook() {
 }
 // aviso de antecipação: atualiza todo cartão com antecipação ainda não creditada (são poucos) e, se creditou, roda os repasses.
 // O Asaas manda um aviso por parcela (6x = 6 avisos): enquanto um roda, os outros só pedem mais uma rodada no fim.
-let antRodando = false, antDeNovo = false, antCreditou = false;
+let antRodando = false, antDeNovo = false, antCreditou = false, antUltimo = 0;
 async function antecipacaoMudou(creditou: boolean) {
   antCreditou = antCreditou || creditou;
   if (antRodando) { antDeNovo = true; return; }
   antRodando = true;
   try {
     do {
+      // o aviso não tem token: no máximo uma varredura a cada 30 s por instância (avisos no meio da espera viram uma só rodada)
+      const espera = antUltimo + 30000 - Date.now();
+      if (espera > 0) await new Promise((r) => setTimeout(r, espera));
+      antUltimo = Date.now();
       antDeNovo = false;
       const { data: rs } = await db.from("pagamentos_asaas").select(COLS_PG + ", antecipacao").eq("metodo", "cartao").not("pago_em", "is", null).is("credito_em", null);
       for (const r of (rs || []).filter((r: any) => !creditoFinal(r))) await atualizarCredito(r).catch((e) => console.error("antecipacao credito", r.pedido, e?.message));
@@ -2349,7 +2353,7 @@ Deno.serve(async req => {
       for (const r of pgs || []) {
         const p: any = P.get(r.pedido); if (!p) continue;
         const sit = situacaoCredito(r), parc = Array.isArray(r.parcelas) ? r.parcelas : null;
-        uma(p, { metodo: r.metodo === "pix" ? "pix" : "cartao", n: parc?.length || 1, valor: r2(+r.valor), sinal: r2(+r.sinal), liquido: r.liquido != null ? r2(+r.liquido) : null, pago_em: r.pago_em, situacao: sit, status: r.status, previsto: sit === "recebido" ? null : (parc?.find((x: any) => x.status !== "RECEIVED")?.previsto || r.credito_previsto), credito_em: r.credito_em, recebidas: parc ? parc.filter((x: any) => x.status === "RECEIVED").length : null, parcelas: parc, split: r.wallet_id && +r.repasse > 0 ? r2(+r.repasse) : 0, split_user: r.wallet_id ? W.get(r.wallet_id) : null, antecipacao: !parc && sit !== "recebido" && r.antecipacao?.status === "pedida" ? "pedida" : undefined, antecipacao_ate: !parc && sit !== "recebido" && r.antecipacao?.status === "pedida" ? r.antecipacao?.ate || undefined : undefined, recibo: r.status === "RECEIVED" || r.status === "CONFIRMED" });
+        uma(p, { metodo: r.metodo === "pix" ? "pix" : "cartao", n: parc?.length || 1, valor: r2(+r.valor), sinal: r2(+r.sinal), liquido: r.liquido != null ? r2(+r.liquido) : null, pago_em: r.pago_em, situacao: sit, status: r.status, previsto: sit === "recebido" ? null : (parc?.find((x: any) => x.status !== "RECEIVED")?.previsto || r.credito_previsto), credito_em: r.credito_em, recebidas: parc ? parc.filter((x: any) => x.status === "RECEIVED").length : null, parcelas: parc, split: r.wallet_id && +r.repasse > 0 ? r2(+r.repasse) : 0, split_user: r.wallet_id ? W.get(r.wallet_id) : null, antecipada: !parc && !!r.antecipada || undefined, antecipacao: !parc && sit !== "recebido" && r.antecipacao?.status === "pedida" ? "pedida" : undefined, antecipacao_ate: !parc && sit !== "recebido" && r.antecipacao?.status === "pedida" ? r.antecipacao?.ate || undefined : undefined, recibo: r.status === "RECEIVED" || r.status === "CONFIRMED" });
       }
       // PayPal (Rodrigo 2026-12-15): "recebido" só quando o saque do PayPal já caiu no Asaas (fila do PayPal);
       // antes disso fica "a liberar" com a data prevista. Fora da fila (antes da regra automática, ou pago pelo Asaas): já caiu.
