@@ -3735,7 +3735,8 @@ function bindDgAdd(){
     catch(e){ ad.disabled=false; toast(e.status===404 ? t("dgSql") : t("saveErr")); } };
 }
 const ESP_BOATS = ["miss-bardot"];
-const espList = () => (Array.isArray(S.prices?.especiais) ? S.prices.especiais : []).slice().sort((a,b)=>a.de.localeCompare(b.de));
+/* faixa que já terminou sai da lista na virada do dia, sem precisar salvar nada (Rodrigo 2026-12-17) */
+const espList = () => (Array.isArray(S.prices?.especiais) ? S.prices.especiais : []).filter(e=>e && e.ate>=todayISO()).sort((a,b)=>a.de.localeCompare(b.de));
 /* um período pode ter até 3 faixas de datas com o mesmo valor (2026-10-26): cada faixa é uma linha em precos.especiais, ligadas pelo mesmo g; o site não muda */
 const espKey = e => e.g || e.de+"|"+e.ate, ESP_MAX = 3;
 const espGroups = () => { const m=new Map(); for(const e of espList()){ const k=espKey(e); if(!m.has(k)) m.set(k,{k, nome:e.nome, v4:e.v4, v7:e.v7, g:e.g, rs:[]}); m.get(k).rs.push({de:e.de, ate:e.ate}); } return [...m.values()]; };
