@@ -154,6 +154,16 @@ async function asaas(path: string, body?: unknown, method = body === undefined ?
   if (!r.ok) { console.error("asaas", method, path, r.status, t.slice(0, 800)); const e: any = new Error(j?.errors?.[0]?.description || `asaas ${r.status}`); e.asaas = true; e.status = r.status; throw e; }
   return j;
 }
+// QR do Pix logo depois de criar a cobrança: o Asaas às vezes responde 400 "erro desconhecido" nos primeiros segundos e depois
+// gera normal (pedido 307, 17/12/2026: 4 falhas seguidas, a 5ª deu certo). Tenta de novo antes de cancelar e mostrar erro ao cliente.
+async function qrPix(id: string) {
+  for (let i = 0; ; i++) {
+    try { return await asaas(`/payments/${id}/pixQrCode`); } catch (e: any) {
+      if (i >= 5 || !(e?.asaas && (e.status === 400 || e.status >= 500))) throw e;
+      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+    }
+  }
+}
 // cancela no Asaas as cobranças ainda não pagas de um pedido (menos a que foi paga): pedido recusado, sinal trocado, ou o cliente já pagou pela outra forma
 async function cancelarAbertas(pid: number, menos?: number) {
   const { data: rs } = await db.from("pagamentos_asaas").select("id, asaas_id").eq("pedido", pid).is("pago_em", null);
@@ -1770,7 +1780,7 @@ Deno.serve(async req => {
       const pg = await asaas("/payments", { customer: cus, billingType: "PIX", value: +u.valor, dueDate: new Date(Date.now() + 864e5 - 3 * 36e5).toISOString().slice(0, 10),
         description: `Fotógrafo do passeio · ${lancha} · ${dataBR(x.p.data)}`, externalReference: `FOTO${u.id}` });
       let q: any = null;
-      try { q = await asaas(`/payments/${pg.id}/pixQrCode`); } catch (e) { await cancelar(pg.id); throw e; }
+      try { q = await qrPix(pg.id); } catch (e) { await cancelar(pg.id); throw e; }
       const { data: gravou } = await db.from("foto_urgentes").update({ asaas_id: pg.id, pix_payload: q.payload, pix_img: q.encodedImage, invoice_url: pg.invoiceUrl }).eq("id", u.id).eq("status", "aceito").is("asaas_id", null).select("id");
       if (!gravou?.length) { await cancelar(pg.id); return json({ erro: "tente" }, 409); }
       return json({ urgente: { ...base, pix_payload: q.payload, pix_img: q.encodedImage } });
@@ -1930,7 +1940,7 @@ Deno.serve(async req => {
       }
       let payload = null, img = null;
       try {
-        if (metodo === "pix") { const q = await asaas(`/payments/${pg.id}/pixQrCode`); payload = q.payload; img = q.encodedImage; }
+        if (metodo === "pix") { const q = await qrPix(pg.id); payload = q.payload; img = q.encodedImage; }
         // grupo: guarda a parte de cada lancha (valor pago proporcional ao sinal); pago, vira uma linha por pedido (espelhar_pagamento_grupo)
         let resto = tot;
         const pts = ehGrupo ? partes.map((q, i) => {
