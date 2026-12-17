@@ -10,6 +10,7 @@ import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { lanchasDB, precosDB, fotosDB, iaDB } from "./lanchas-db.mjs";
 import { gerarPaginas, guiaPath } from "./paginas.mjs";
+import { paraBordazul } from "./bordazul-meta.mjs";
 import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -124,6 +125,10 @@ for (const p of pages) {
   const out = path.join(ROOT, p.url, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, p.html);
+  /* cópia com a prévia de link do Bordazul (bordazul.com.br/buzios/...; scripts/bordazul-meta.mjs) */
+  const outBz = path.join(ROOT, "bordazul/buzios", p.url, "index.html");
+  fs.mkdirSync(path.dirname(outBz), { recursive: true });
+  fs.writeFileSync(outBz, paraBordazul(p.html, p.url));
 }
 
 const today = new Date().toISOString().slice(0, 10);
