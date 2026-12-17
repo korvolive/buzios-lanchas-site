@@ -3642,6 +3642,8 @@ function ownPricesHTML(){
 const mntList = () => S.mntL===S.cur && Array.isArray(S.mnt) ? S.mnt : [];
 const mntOn = d => mntList().find(m=>m.de<=d && d<=m.ate) || null;
 const dBR = x => x.split("-").reverse().join("/");
+/* início que já passou aparece como hoje e muda sozinho a cada dia (Rodrigo 2026-12-17: "12/11 já passou e estava mostrando") */
+const dHoje = (x,ate) => { const h=todayISO(); return x && x<h && !(ate && ate<h) ? h : x; }; /* período todo no passado fica como está */
 const mntCan = () => S.cur && S.cur!=="*" && !isRO() && (S.admin || (S.own||[]).includes(S.cur));
 function loadMnt(){ const l=S.cur; if(!l || l==="*") return Promise.resolve();
   return db(`manutencoes?select=id,lancha,de,ate&lancha=eq.${encodeURIComponent(l)}&ate=gte.${todayISO()}&order=de`)
@@ -3661,10 +3663,10 @@ function mntHTML(){
   if(!mntCan()) return "";
   if(S.mntL===S.cur && S.mnt===false) return S.admin ? `<div class="card"><p class="msg err" style="margin:0">${t("mntSql")}</p></div>` : "";
   const L=mntList(), td=todayISO(), E=L.find(m=>m.id===S.mntEd)||null; /* editar um período já marcado (Rodrigo 2026-11-22) */
-  const per = m => m.ate===m.de ? dBR(m.de) : (m.de.slice(0,4)===m.ate.slice(0,4) ? dBR(m.de).slice(0,5) : dBR(m.de))+" – "+dBR(m.ate); /* mesmo ano: "23/11 – 26/11/2026", cabe numa linha no celular */
+  const per = m => { const de=dHoje(m.de); return m.ate===de ? dBR(de) : (de.slice(0,4)===m.ate.slice(0,4) ? dBR(de).slice(0,5) : dBR(de))+" – "+dBR(m.ate); }; /* mesmo ano: "23/11 – 26/11/2026", cabe numa linha no celular */
   return `<div class="card espc mntc"><h2>${t("mntT")}</h2><p class="muted" style="margin-top:0">${t("mntSub")}</p>
     ${L.length ? `<ul class="espl">${L.map(m=>`<li${E&&E.id===m.id?' class="ed"':""}><span><b>${per(m)}</b><small${m.de<=td?' class="now"':""}>${E&&E.id===m.id?t("mntEding"):t(m.de<=td?"mntNow":"mntNext")}</small></span><span class="espb">${E ? "" : `<button type="button" class="link" data-mnted="${m.id}">${t("plEdit")}</button><button type="button" class="link danger" data-mntdel="${m.id}" data-mntp="${per(m)}">${t("dgDel")}</button>`}</span></li>`).join("")}</ul>` : ""}
-    ${L.length>=3 && !E ? `<p class="muted" style="margin:0"><small>${t("mntOne")}</small></p>` : `<div class="espf"><label>${t("espDe")}<input type="date" class="in dpshort" id="mntde" data-ate="mntate" min="${E && E.de<td ? E.de : td}" max="${maxISO()}"${E?` value="${E.de}"`:""}></label><label>${t("espAte")}<input type="date" class="in dpshort" id="mntate" min="${td}" max="${maxISO()}"${E?` value="${E.ate}"`:""}></label></div>
+    ${L.length>=3 && !E ? `<p class="muted" style="margin:0"><small>${t("mntOne")}</small></p>` : `<div class="espf"><label>${t("espDe")}<input type="date" class="in dpshort" id="mntde" data-ate="mntate" min="${td}" max="${maxISO()}"${E?` value="${dHoje(E.de)}"`:""}></label><label>${t("espAte")}<input type="date" class="in dpshort" id="mntate" min="${td}" max="${maxISO()}"${E?` value="${E.ate}"`:""}></label></div>
     <button type="button" class="btn" id="mntadd">${t(E?"mntUpd":"mntAdd")}</button>${E ? `<button type="button" class="link mntx" id="mntx">${t("plCancel")}</button>` : ""}`}</div>`;
 }
 function bindMnt(){
@@ -3700,7 +3702,7 @@ function loadDg(){ if(!dgCan()) return Promise.resolve(); const l=S.cur;
   return db(`descontos_grupo?select=id,de,ate,max_pessoas,pct&lancha=eq.${encodeURIComponent(l)}&ate=gte.${dgDesde()}&order=de`).then(r=>{ if(l===S.cur) S.dg=r; }, e=>{ if(l===S.cur) S.dg = e.status===404||e.status===400 ? false : null; }); }
 /* lista dos períodos num bloco próprio: é trocada sozinha quando a lista chega do banco, mesmo se a tela não puder redesenhar (2026-11-03) */
 function dgListHTML(){ const L=S.dg||[];
-  return `<div id="dglist">${L.length ? `<ul class="espl">${L.map(g=>`<li><span><b>${dBR(g.de)}${g.ate!==g.de?" – "+dBR(g.ate):""}</b><small>${t("dgLine",{n:g.max_pessoas, p:+g.pct})}</small></span><span class="espb"><button type="button" class="link" data-dged="${g.id}">${t("plEdit")}</button><button type="button" class="link danger" data-dgdel="${g.id}">${t("dgDel")}</button></span></li>`).join("")}</ul>` : `<p class="muted" style="margin:0 0 10px"><small>${t("dgNone")}</small></p>`}</div>`; }
+  return `<div id="dglist">${L.length ? `<ul class="espl">${L.map(g=>{ const de=dHoje(g.de); return `<li><span><b>${dBR(de)}${g.ate!==de?" – "+dBR(g.ate):""}</b><small>${t("dgLine",{n:g.max_pessoas, p:+g.pct})}</small></span><span class="espb"><button type="button" class="link" data-dged="${g.id}">${t("plEdit")}</button><button type="button" class="link danger" data-dgdel="${g.id}">${t("dgDel")}</button></span></li>`; }).join("")}</ul>` : `<p class="muted" style="margin:0 0 10px"><small>${t("dgNone")}</small></p>`}</div>`; }
 function dgRefresh(){ const el=document.getElementById("dglist"); if(!el || !Array.isArray(S.dg)) return; el.outerHTML=dgListHTML(); bindDgDel(); }
 function dgHTML(){
   if(!dgCan()) return "";
@@ -3718,7 +3720,7 @@ function bindDgDel(){
   /* editar (2026-11-03): os dados vão para o formulário de baixo, e o botão salva a alteração */
   app.querySelectorAll("[data-dged]").forEach(x=>x.onclick=()=>{ const g=(S.dg||[]).find(y=>y.id===+x.dataset.dged), ad=document.getElementById("dgadd"); if(!g || !ad) return;
     const set=(id,v)=>{ const el=document.getElementById(id); if(el){ if(el.min && v<el.min) el.min=v; el.value=v; } };
-    set("dgde",g.de); set("dgate",g.ate); set("dgpes",g.max_pessoas); set("dgpct",+g.pct);
+    set("dgde",dHoje(g.de)); set("dgate",g.ate); set("dgpes",g.max_pessoas); set("dgpct",+g.pct);
     ad.dataset.edit=g.id; ad.textContent=t("dgSaveEd"); ad.scrollIntoView({block:"center",behavior:"smooth"}); });
   app.querySelectorAll("[data-dgdel]").forEach(x=>x.onclick=async()=>{ if(!confirm(t("dgDelQ"))) return; x.disabled=true;
     try{ await db(`descontos_grupo?id=eq.${+x.dataset.dgdel}`,{method:"DELETE"}); await loadDg(); toast(t("dgRemoved")); }catch(e){ toast(t("saveErr")); } mainView(); }); }
@@ -3742,9 +3744,9 @@ function espMulti(){ const f=document.querySelector(".espf"); if(!f) return; con
 function espHTML(){
   if(!S.admin || !ESP_BOATS.includes(S.cur) || !S.prices || !("especiais" in S.prices)) return "";
   const G=espGroups(), d=x=>x.split("-").reverse().join("/"), E=S.espEdit ? G.find(e=>e.k===S.espEdit) : null, v=x=>x==null?"":esc(String(x)), rs=E?.rs||[], nr=Math.max(1,rs.length);
-  const row=i=>{ const r=rs[i]; return `<div class="esprow" data-er="${i}"${i<nr?"":" hidden"}><div class="esph"><span>${t("espDateN",{n:i+1})}</span><button type="button" class="espx" data-erx="${i}">✕ ${t("espRmDate")}</button></div><label>${t("espDe")}<input type="date" class="in" id="espde${i}" data-ate="espate${i}" min="${r && r.de<todayISO() ? r.de : todayISO()}" max="${maxISO()}" value="${v(r?.de)}"></label><label>${t("espAte")}<input type="date" class="in" id="espate${i}" min="${todayISO()}" max="${maxISO()}" value="${v(r?.ate)}"></label></div>`; };
+  const row=i=>{ const r=rs[i]; return `<div class="esprow" data-er="${i}"${i<nr?"":" hidden"}><div class="esph"><span>${t("espDateN",{n:i+1})}</span><button type="button" class="espx" data-erx="${i}">✕ ${t("espRmDate")}</button></div><label>${t("espDe")}<input type="date" class="in" id="espde${i}" data-ate="espate${i}" min="${r && dHoje(r.de,r.ate)<todayISO() ? r.de : todayISO()}" max="${maxISO()}" value="${v(dHoje(r?.de,r?.ate))}"></label><label>${t("espAte")}<input type="date" class="in" id="espate${i}" min="${todayISO()}" max="${maxISO()}" value="${v(r?.ate)}"></label></div>`; };
   return `<details class="pseason msec espc espin espd" data-mo="a_esp"${S.mnOpen?.a_esp || S.espOpen || S.espEdit ? " open" : ""}><summary class="msum mdr"><b>⭐ ${t("espT")}</b><span class="mdt">${G.length ? t(G.length>1?"espCntN":"espCnt1",{n:G.length}) : t("espNone")}</span></summary><p class="muted" style="margin-top:0">${t("espSub")}</p>
-    ${G.length ? `<ul class="espl">${G.map(e=>`<li><span><b>${esc(e.nome||t("espTag"))}</b>${e.rs.map(r=>`<small>${d(r.de)}${r.ate!==r.de?" – "+d(r.ate):""}</small>`).join("")}<small>${e.v4>0?"4h "+brl(e.v4):""}${e.v4>0&&e.v7>0?" · ":""}${e.v7>0?"7h "+brl(e.v7):""}</small></span><span class="espb"><button type="button" class="link" data-espedit="${esc(e.k)}">${t("espEdit")}</button><button type="button" class="link danger" data-espdel="${esc(e.k)}">${t("espDel")}</button></span></li>`).join("")}</ul>` : `<p class="muted">${t("espNone")}</p>`}
+    ${G.length ? `<ul class="espl">${G.map(e=>`<li><span><b>${esc(e.nome||t("espTag"))}</b>${e.rs.map(r=>{ const de=dHoje(r.de,r.ate); return `<small>${d(de)}${r.ate!==de?" – "+d(r.ate):""}</small>`; }).join("")}<small>${e.v4>0?"4h "+brl(e.v4):""}${e.v4>0&&e.v7>0?" · ":""}${e.v7>0?"7h "+brl(e.v7):""}</small></span><span class="espb"><button type="button" class="link" data-espedit="${esc(e.k)}">${t("espEdit")}</button><button type="button" class="link danger" data-espdel="${esc(e.k)}">${t("espDel")}</button></span></li>`).join("")}</ul>` : `<p class="muted">${t("espNone")}</p>`}
     ${S.espOpen || S.espEdit || !G.length ? `<div class="espf${nr>1?" multi":""}"><label class="espn">${t("espNome")}<input type="text" class="in" id="espnome" maxlength="40" placeholder="${t("espNomePh")}" value="${v(E?.nome)}"></label>${[...Array(ESP_MAX).keys()].map(row).join("")}<button type="button" class="link espmore" id="espmore"${nr<ESP_MAX?"":" hidden"}>${t("espMoreDate")}</button>
     <label>${t("espV4")}<input type="number" class="in" id="espv4" inputmode="numeric" min="0" max="9999" step="50" placeholder="R$" value="${v(E?.v4)}"></label><label>${t("espV7")}<input type="number" class="in" id="espv7" inputmode="numeric" min="0" max="9999" step="50" placeholder="R$" value="${v(E?.v7)}"></label></div>
     <button type="button" class="btn" id="espadd">${t(E?"espSaveEd":"espAdd")}</button>${G.length?`<button type="button" class="btn sec" id="espcancel">${t("espCancel")}</button>`:""}` : `<button type="button" class="btn sec" id="espnew">${t("espNew")}</button>`}</details>`;
