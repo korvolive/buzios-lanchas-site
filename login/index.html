@@ -4670,7 +4670,11 @@ async function loadBar(){
   if(!S.bar){ S.barAg=[]; S.barEq=[]; S.barIt=[]; return; }
   const [a,e,i]=await Promise.all([RPC("barman_agenda",{}).catch(()=>[]), RPC("barman_equipe_meus",{}).catch(()=>[]), RPC("barman_bebidas_minhas",{}).catch(()=>[])]);
   S.barAg=a||[]; S.barEq=e||[]; S.barIt=i||[]; }
-const barRedraw = () => { if(view==="main" && !sheetDay && !tripRow) mainView(); };
+// redesenhar não apaga o que a empresa já digitou no perfil (e, no calendário, no item novo do cardápio)
+const barRedraw = (itens) => { if(view!=="main" || sheetDay || tripRow) return;
+  const ids=["bp-pn","bp-bio","bp-diaria","bp-vagas","bp-pwa","bp-ig"].concat(itens?["bp-itn","bp-itd","bp-itv"]:[]);
+  const v={}; ids.forEach(id=>{ const el=document.getElementById(id); if(el) v[id]=el.value; });
+  mainView(); Object.entries(v).forEach(([id,x])=>{ const el=document.getElementById(id); if(el && el.value!==x) el.value=x; }); };
 const bpPas = () => { const hoje=todayISO(); return (S.barAg||[]).filter(d=>d.tipo==="passeio" && d.pedido && d.data>=hoje); };
 const bpOcupado = (mid, data, pid) => bpPas().some(a=>+a.membro===+mid && +a.pedido!==+pid && a.data===data);
 const bpItens = L => (L||[]).map(x=>`${+x.qtd||1}× ${x.nome}${x.detalhe?" ("+x.detalhe+")":""}`).join(", ");
@@ -4759,10 +4763,10 @@ document.addEventListener("click", async e=>{ const x=e.target.closest("[data-bp
     if(nome.length<2 || !(v>=1 && v<=5000)) return toast(t("bpCardErr")); x.disabled=true;
     try{ await RPC("barman_bebida_salvar",{p_id:null, p_nome:nome, p_detalhe:det||null, p_neto:v, p_ativo:true}); toast(t("bpCardOk")); }catch(err){ x.disabled=false; return toast(bpErr(err)); }
     await loadBar(); return barRedraw(); }
-  if(x.dataset.barmes){ const m=S.barMes; S.barMes=new Date(m.getFullYear(), m.getMonth()+(+x.dataset.barmes), 1); return barRedraw(); }
+  if(x.dataset.barmes){ const m=S.barMes; S.barMes=new Date(m.getFullYear(), m.getMonth()+(+x.dataset.barmes), 1); return barRedraw(true); }
   if(x.dataset.barday){ const d=x.dataset.barday, cur=(S.barAg||[]).some(r=>r.data===d && r.tipo==="bloqueio");
     if(!cur && (S.barAg||[]).some(r=>r.data===d && r.tipo==="passeio")) return toast(t("bpTemPasseio"), 5000);
-    x.disabled=true; try{ await RPC("barman_bloquear",{p_data:d, p_bloquear:!cur}); S.barAg=await RPC("barman_agenda",{}).catch(()=>S.barAg); }catch(err){ toast(bpErr(err), 5000); } return barRedraw(); }
+    x.disabled=true; try{ await RPC("barman_bloquear",{p_data:d, p_bloquear:!cur}); S.barAg=await RPC("barman_agenda",{}).catch(()=>S.barAg); }catch(err){ toast(bpErr(err), 5000); } return barRedraw(true); }
   if(x.id==="bp-save"){ const dv=Math.round(+document.getElementById("bp-diaria").value), vg=Math.round(+document.getElementById("bp-vagas").value);
     if(!(dv>=150 && dv<=2000)) return toast(t("bpErrDiaria")); if(!(vg>=1 && vg<=20)) return toast(t("bpErrVagas"));
     const p={nome:document.getElementById("bp-pn").value.trim(), bio:document.getElementById("bp-bio").value.trim(), diaria:dv, vagas:vg, whatsapp:document.getElementById("bp-pwa").value.trim(), instagram:document.getElementById("bp-ig").value.trim()};
@@ -7615,7 +7619,7 @@ function pvCard(v){
   const pedTxt = v.pedido==="cancelado" ? ` · ${t("pvCanc")}` : v.pedido==="recusado" ? ` · ${t("pvRecus")}` : "";
   return `<details class="pvc" data-pvk="${esc(k)}"${aberto?" open":""}><summary><span class="pvl"><strong>${esc(v.cliente)} · ${esc(v.lancha)}</strong><br><small class="muted">#${v.pid} · ${t("pvTrip",{d:pvD(v.data)})} · ${esc(pvMet(v))} ${pvVal(v)}${pedTxt}</small></span><span class="pvr">${pvChip(v)}<i class="chev" aria-hidden="true">›</i></span></summary>
     <ul class="pvd"><li><span>${t("pvPago",{d:pvDH(v.pago_em)})}${v.total>v.sinal?`<br><small class="muted">${t("pvSinalDe",{s:brl2(v.sinal),t:brl2(v.total)})}</small>`:""}</span><span class="pvr">${v.recibo?`<button type="button" class="btn sec pvb" data-pvp="${v.pid}">${t("pvRecibo")}</button>`:""}</span></li>
-    ${v.metodo==="cartao" ? `<li><span class="muted" style="font-size:13px">${t("pvCartBz")}: ${(parc||[{n:1,status:v.situacao==="recebido"?"RECEIVED":"",credito:v.credito_em,previsto:v.previsto,antecipacao:v.antecipacao,antecipacao_ate:v.antecipacao_ate}]).map(x=>`${parc?t("pvParc",{n:x.n})+" ":""}${x.antecipada ? t("pvAnt",{d:pvD(x.credito)}) : x.antecipacao==="pedida" ? (x.antecipacao_ate ? t("pvAntPD",{d:pvD(x.antecipacao_ate)}) : t("pvAntP")) : x.status==="RECEIVED"||x.status==="RECEIVED_IN_CASH" ? t("pvCaiu",{d:pvD(x.credito||x.previsto)}) : x.previsto ? pvD(x.previsto) : t("pvLibS").toLowerCase()}`).join(" · ")}</span></li>` : ""}
+    ${v.metodo==="cartao" ? `<li><span class="muted" style="font-size:13px">${t("pvCartBz")}: ${(parc||[{n:1,status:v.situacao==="recebido"?"RECEIVED":"",antecipada:v.antecipada,credito:v.credito_em,previsto:v.previsto,antecipacao:v.antecipacao,antecipacao_ate:v.antecipacao_ate}]).map(x=>`${parc?t("pvParc",{n:x.n})+" ":""}${x.antecipada ? t("pvAnt",{d:pvD(x.credito)}) : x.antecipacao==="pedida" ? (x.antecipacao_ate ? t(x.antecipacao_ate<new Date().toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"})?"pcCdAntA":"pvAntPD",{d:pvD(x.antecipacao_ate)}) : t("pvAntP")) : x.status==="RECEIVED"||x.status==="RECEIVED_IN_CASH" ? t("pvCaiu",{d:pvD(x.credito||x.previsto)}) : x.previsto ? pvD(x.previsto) : t("pvLibS").toLowerCase()}`).join(" · ")}</span></li>` : ""}
     ${v.metodo==="paypal" ? `<li><span class="muted" style="font-size:13px">${t("pvPpBz")}: ${v.situacao==="recebido" ? (v.credito_em ? t("pvCaiu",{d:pvD(v.credito_em)}) : t("pvRec").toLowerCase()) : pvPpQuando(v.previsto, v.previsto_ate)}</span></li>` : ""}
     ${taxa?`<li><span class="muted">${t("pvTaxa")}</span><span class="pvr muted">${brl2(taxa)}</span></li>`:""}
     ${(v.repasses||[]).map(pvRep).join("")}

@@ -277,7 +277,7 @@ async function fotoInfo(p: any, c: any, g: any[], vg: string) {
     if (error) console.error("fotografos_site", error.message);
     fotografos = (Array.isArray(L) ? L : []).filter((x: any) => x.livre || x.id === p.fotografo);
     const { data: cap } = await db.rpc("lancha_capacidade", { p_lancha: p.lancha });
-    foto_lotado = !p.fotografo && +cap > 0 && (+p.pessoas || 0) + 1 > +cap;
+    foto_lotado = !p.fotografo && +cap > 0 && (+p.pessoas || 0) + 1 + (p.barman ? 1 : 0) > +cap; // o barman também ocupa um lugar
     foto_cap = +cap > 0 ? +cap : null; // a página diz "até N pessoas + o fotógrafo" (Rodrigo 2026-12-09: vale para toda lancha)
   }
   return { fotografo, fotografos, foto_lotado, foto_cap, foto_uso: p.fotografo ? p.foto_uso ?? null : null };
