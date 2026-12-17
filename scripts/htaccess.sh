@@ -73,6 +73,10 @@ RewriteCond %{THE_REQUEST} !\s/buzios[/?\s]
 RewriteCond %{DOCUMENT_ROOT}/bordazul/$1 -f [OR]
 RewriteCond %{DOCUMENT_ROOT}/bordazul/$1index.html -f
 RewriteRule ^(.*)$ bordazul/$1 [L]
+# Prévia de link do Bordazul (2026-12-17): início e páginas de lancha têm uma cópia com título e og: do Bordazul (scripts/bordazul-meta.mjs)
+RewriteCond %{HTTP_HOST} (^|\.)bordazul\.com\.br$ [NC]
+RewriteCond %{DOCUMENT_ROOT}/bordazul/buzios/$1index.html -f
+RewriteRule ^buzios/((?:(?:en|es)/)?(?:lancha/[a-z0-9-]+/)?)$ bordazul/buzios/$1index.html [L]
 RewriteCond %{HTTP_HOST} (^|\.)bordazul\.com\.br$ [NC]
 RewriteRule ^buzios/(.*)$ $1 [L]
 RewriteCond %{HTTP_HOST} (^|\.)bordazul\.com\.br$ [NC]
