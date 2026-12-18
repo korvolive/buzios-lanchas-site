@@ -2815,7 +2815,7 @@ function clientView(){
     try{ for(const pid of x.dataset.gu.split(",").map(Number)) await db("rpc/cancelar_pedido",{method:"POST",body:{pid}}); /* grupo de lanchas: desiste de todas (revisão 2026-12-15) */ toast(t("gaveUp")); await loadMyReq(); clientView(); }catch(e){ toast(t("saveErr")); } });
 }
 /* ao sair, volta para o site; quem quiser entrar de novo usa o botão Entrar do site */
-const logout = () => { const tok=ses?.access_token; pushForget(tok); try{ navigator.clearAppBadge?.().catch(()=>{}); navigator.serviceWorker?.controller?.postMessage({tipo:"badge", n:0}); }catch(e){} badgeN=-1; saveSes(null); store.set("conta-tipo",null); app.innerHTML=""; top_.hidden=true;
+const logout = () => { const tok=ses?.access_token; try{ asRascLimpa(); }catch{} pushForget(tok); try{ navigator.clearAppBadge?.().catch(()=>{}); navigator.serviceWorker?.controller?.postMessage({tipo:"badge", n:0}); }catch(e){} badgeN=-1; saveSes(null); store.set("conta-tipo",null); app.innerHTML=""; top_.hidden=true;
   Promise.race([authCall("logout?scope=local",null,"POST",tok) /* scope=local: sai só deste aparelho; o padrão (global) derrubava o login nos outros aparelhos da pessoa */.catch(()=>{}), new Promise(r=>setTimeout(r,1500))]).then(()=>location.replace("/")); };
 
 function headerHTML(){
@@ -5749,7 +5749,9 @@ function asJanela(){
   if(!S.admin && dono && !go && !doc && !prep && !asBarX && typeof view!=="undefined" && view==="main"){
     const sq=S.sqEd, rb=S.rbIn, x=document.createElement("div"); x.innerHTML=asAvisoHTML(false); S.sqEd=sq; S.rbIn=rb;
     go=x.querySelector("#as-av-go"); doc=x.querySelector("#as-av-doc"); prep=x.querySelector("#as-av-prep"); fora=true; }
-  if(S.admin || (!go && !doc && !prep) || asBarX){ if(old) old.remove(); return; }
+  /* cadastro aberto na tela (a pessoa está preenchendo): a janela não volta por cima ao retornar ao app (Rodrigo 2026-12-18) */
+  const asF=document.getElementById("as-f"), preenche=!!asF && !!asF.closest("details")?.open && asF.getClientRects().length>0;
+  if(S.admin || (!go && !doc && !prep) || asBarX || preenche && !doc){ if(old) old.remove(); return; }
   const w=old || document.createElement("div");
   w.id="asjan"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true");
   w.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(4,16,22,.45);display:flex;align-items:center;justify-content:center;padding:16px";
@@ -5837,6 +5839,26 @@ document.addEventListener("input", e=>{ if(e.target.id==="as-doc"){ const pj=e.t
   if(e.target.id==="as-cep"){ const c=e.target.value.replace(/\D/g,""), r=document.getElementById("as-rua"), b=document.getElementById("as-bairro"), v=document.getElementById("as-endv"), box=document.getElementById("as-end");
     const abre=()=>{ box.hidden=false; v.hidden=true; };
     if(c.length===8) fetch(`https://viacep.com.br/ws/${c}/json/`).then(r=>r.json()).then(j=>{ if(j.erro || !j.logradouro || !j.bairro) return abre(); r.value=j.logradouro; b.value=j.bairro; if(box.hidden){ v.innerHTML=`📍 ${esc(j.logradouro)}, ${esc(j.bairro)} · ${esc(j.localidade||"")}/${esc(j.uf||"")} <button type="button" class="link" data-asendfix>${t("asEndFix")}</button>`; v.hidden=false; } }).catch(abre); } });
+/* rascunho do cadastro no Asaas (Rodrigo 2026-12-18: vendedor minimizou o app para olhar algo e, ao voltar, o cadastro estava do zero).
+   O que a pessoa digita fica guardado só neste aparelho por 24 h; se o app redesenhar a tela ou o celular fechar o app por falta de memória,
+   o formulário volta aberto e preenchido. Some ao criar a conta ou ao sair do app. Vale para dono, vendedor, fotógrafo, barman e mercado (mesmo formulário). */
+const AS_RASC_CAMPOS=["as-doc","as-nasc","as-tipo","as-nome","as-email","as-cel","as-renda","as-cep","as-num","as-rua","as-bairro","as-comp"];
+const asRascKey = () => "as-rasc-"+(ses?.user?.id||"");
+const asRascLimpa = () => { try{ localStorage.removeItem(asRascKey()); }catch{} };
+const asRascLe = () => { try{ const r=JSON.parse(localStorage.getItem(asRascKey())||"null"); if(r && Date.now()-r.em < 864e5) return r; if(r) asRascLimpa(); }catch{} return null; };
+function asRascGuarda(){ const f=document.getElementById("as-f"); if(!f || !ses?.user?.id) return; const v={};
+  AS_RASC_CAMPOS.forEach(id=>{ const el=document.getElementById(id); if(el && el.value) v[id]=el.value; });
+  try{ localStorage.setItem(asRascKey(), JSON.stringify({em:Date.now(), v, end:!document.getElementById("as-end")?.hidden, meus:!document.getElementById("as-meus")?.hidden})); }catch{} }
+["input","change"].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target?.closest?.("#as-f")) asRascGuarda(); }));
+document.addEventListener("click", e=>{ if(e.target.closest?.("#as-f [data-asendfix],[data-asalt]")) setTimeout(asRascGuarda, 0); });
+function asRascVolta(f){ f.dataset.rasc="1"; const r=asRascLe(); if(!r || !Object.keys(r.v||{}).length) return;
+  for(const [id,val] of Object.entries(r.v)){ const el=f.querySelector("#"+id); if(!el) continue; el.value=val; } /* sem marcar como digitado: um redesenho da tela só volta a preencher, não trava as atualizações da aba */
+  const doc=(r.v["as-doc"]||"").replace(/\D/g,""), pj=doc.length>11, a=f.querySelector("#as-pj"), b=f.querySelector("#as-pf"); if(a) a.hidden=!pj; if(b) b.hidden=pj;
+  if(r.end || r.v["as-rua"] || r.v["as-bairro"]){ const e=f.querySelector("#as-end"); if(e) e.hidden=false; const ev=f.querySelector("#as-endv"); if(ev) ev.hidden=true; }
+  if(r.meus){ const m=f.querySelector("#as-meus"); if(m) m.hidden=false; f.querySelector(".asmeus")?.remove(); }
+  const dd=f.closest("details"); if(dd) dd.open=true; }
+const asRascOlha = () => { const f=document.getElementById("as-f"); if(f && !f.dataset.rasc) asRascVolta(f); }; asRascOlha();
+new MutationObserver(asRascOlha).observe(document.body,{childList:true,subtree:true});
 /* renda por faixa (Rodrigo 2026-11-11): um toque, o valor vai no campo escondido as-renda */
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-asrenda]"); if(!b) return; document.getElementById("as-renda").value=b.dataset.asrenda; b.parentNode.querySelectorAll("[data-asrenda]").forEach(x=>{ x.classList.toggle("sec", x!==b); x.setAttribute("aria-pressed", String(x===b)); }); });
 document.addEventListener("click", e=>{ if(!e.target.closest("[data-asendfix]")) return; document.getElementById("as-end").hidden=false; document.getElementById("as-endv").hidden=true; document.getElementById("as-rua").focus(); });
@@ -5854,7 +5876,7 @@ document.addEventListener("click", async e=>{
   if(falta){ const [id,k]=falta; if(id==="as-rua"||id==="as-bairro"){ document.getElementById("as-end").hidden=false; document.getElementById("as-endv").hidden=true; } if(["as-nome","as-email","as-cel"].includes(id)){ document.getElementById("as-meus").hidden=false; document.querySelector(".asmeus")?.remove(); }
     const el=document.getElementById(id); el.classList.add("miss"); msg.innerHTML=`<p class="msg err">${t(k)}</p>`; el.scrollIntoView({block:"center"}); el.focus({preventScroll:true}); return; }
   b.disabled=true; msg.innerHTML=`<p class="muted">⏳ ${t("asEnviando")}</p>`;
-  const ok=()=>{ try{ localStorage.setItem(asCriadaKey(), JSON.stringify({nome:body.nome, email:body.email, em:Date.now()})); }catch{} S.asConta={nome:body.nome, email:body.email, local:true}; S.asSem=false; S.asDocs=undefined; S.asDocsTry=0; toast(t("asCriada")); S.isClient ? clientView() : mainView(); window.scrollTo(0,0); }; /* desenha direto: o bgView não redesenha com o formulário preenchido (busyTyping) e a tela parecia congelada (2026-11-11) */
+  const ok=()=>{ asRascLimpa(); try{ localStorage.setItem(asCriadaKey(), JSON.stringify({nome:body.nome, email:body.email, em:Date.now()})); }catch{} S.asConta={nome:body.nome, email:body.email, local:true}; S.asSem=false; S.asDocs=undefined; S.asDocsTry=0; toast(t("asCriada")); S.isClient ? clientView() : mainView(); window.scrollTo(0,0); }; /* desenha direto: o bgView não redesenha com o formulário preenchido (busyTyping) e a tela parecia congelada (2026-11-11) */
   try{ await asFn(body); ok(); }
   catch(x){ if(x.message==="ja" || x.status===409 && /ja|exist/i.test(x.message||"")) return ok(); b.disabled=false; const ER={doc:"asDocBad", sem_chaves:"asNoKey", nascimento:"asErrNasc", renda:"asErrRenda", endereco:"asErrEnd", dados:"asErrDados", cpf:"asDocBad"};
     msg.innerHTML=`<p class="msg err">${x.message==="asaas"?esc(x.det||t("asErrRede")):t(ER[x.message]||"asErrRede")}</p>`; msg.scrollIntoView({block:"center"}); } }); /* erro de rede ou do servidor não diz mais "preencha todos os campos" (2026-11-11) */
