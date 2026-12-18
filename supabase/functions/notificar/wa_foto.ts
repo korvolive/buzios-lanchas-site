@@ -93,6 +93,27 @@ export const MODELOS: Record<string, Modelo> = {
     },
     ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "(21) 99999-0000"], en: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "+55 21 99999-0000"], es: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "+55 21 99999-0000"] },
   },
+  // mercado parceiro (Rodrigo 2026-12-18, Duo Market): entrega de bebidas e comidas na lancha
+  merc_entrega_confirmada: {
+    txt: { pt_BR: "Olá, {{1}}! Entrega paga pela Búzios Lanchas na lancha {{2}}: {{3}}, {{4}}. Embarque: {{5}}. Cliente: {{6}}. Levar: {{7}}. Você recebe {{8}}. Entregue antes do início e marque no app." },
+    ex: { pt_BR: ["Duo Market", "Miss Bardot", "20/12/2026", "diária (10h às 17h)", "Porto Veleiro", "Ana Souza", "12 un. Heineken long neck (330 ml), 1x Gin Tanqueray (750 ml)", "R$ 219"] }, botao: BT_APP,
+  },
+  merc_entrega_alterada: {
+    txt: { pt_BR: "Olá, {{1}}. A entrega na lancha {{2}} mudou. Agora é {{3}}, {{4}}, embarque {{5}}. Confira no app." },
+    ex: { pt_BR: ["Duo Market", "Miss Bardot", "21/12/2026", "diária (10h às 17h)", "Píer do Golfinho"] }, botao: BT_APP,
+  },
+  merc_entrega_amanha: {
+    txt: { pt_BR: "Olá, {{1}}! Amanhã tem entrega na lancha {{2}}, {{3}}. Embarque: {{4}}. Levar: {{5}}. Entregue antes do início e marque no app." },
+    ex: { pt_BR: ["Duo Market", "Miss Bardot", "diária (10h às 17h)", "Porto Veleiro", "12 un. Heineken long neck (330 ml), 1x Gin Tanqueray (750 ml)"] }, botao: BT_APP,
+  },
+  merc_contato_cliente: {
+    txt: {
+      pt_BR: "Olá, {{1}}! As bebidas e comidas do seu passeio na {{2}} em {{3}} são entregues pela {{4}} direto na lancha, antes do embarque. WhatsApp do mercado: {{5}}.",
+      en: "Hi {{1}}! The drinks and food for your tour on {{2}} on {{3}} are delivered by {{4}} straight to the boat, before boarding. Store WhatsApp: {{5}}.",
+      es: "¡Hola, {{1}}! Las bebidas y comidas de tu paseo en {{2}} el {{3}} las entrega {{4}} directo en la lancha, antes del embarque. WhatsApp del mercado: {{5}}.",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "Duo Market", "(22) 99999-0000"], en: ["Ana", "Miss Bardot", "20/12/2026", "Duo Market", "+55 22 99999-0000"], es: ["Ana", "Miss Bardot", "20/12/2026", "Duo Market", "+55 22 99999-0000"] },
+  },
   foto_urgente_aceito: {
     txt: {
       pt_BR: "Olá, {{1}}! {{2}} pode ir no seu passeio na {{3}} hoje. Para garantir, pague {{4}} por Pix até {{5}} pelo link abaixo.",

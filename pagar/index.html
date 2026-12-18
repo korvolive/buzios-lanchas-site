@@ -77,6 +77,7 @@ main{padding-bottom:96px}
 .chwin{position:fixed;inset:0;z-index:30;background:var(--surface)}.chwin[hidden]{display:none}.chwin iframe{border:0;width:100%;height:100%;display:block}
 .chwin .chx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);font-size:24px;font-weight:700;cursor:pointer;z-index:1}.chwin .chx[hidden]{display:none}
 @media (min-width:700px){.chwin{inset:auto 18px 18px auto;width:400px;height:min(640px,calc(100vh - 36px));border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}}
+.f-av.mc-av{background:#06394a;overflow:hidden}.mc-card .f-bt:disabled{opacity:.45;cursor:default}.mc-av img{width:78%;height:78%;object-fit:contain}.mc-det summary{cursor:pointer;font-weight:600;color:var(--sea-deep);padding:6px 0}.mc-det[open] summary{margin-bottom:4px}
 .b-st{display:flex;align-items:center;gap:8px;margin-left:auto}.b-st button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:17px;line-height:1;cursor:pointer}.b-st button:disabled{opacity:.35;cursor:default}.b-st b{min-width:16px;text-align:center}
 .f-card h2{margin:0 0 2px;font-size:17px}.f-sub{margin:0 0 8px;font-size:13px}.f-it{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 6px}.f-l1{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.f-tx small{font-size:13px;line-height:1.35}.f-uso{display:grid;gap:6px;margin:4px 0 10px}.f-uso h4{margin:0;font-size:14px}.f-uo{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;width:100%}.f-uo[aria-pressed=true]{border-color:var(--sea-deep);box-shadow:0 0 0 2px rgba(10,80,100,.18)}.f-uo b{white-space:nowrap}.f-tg{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 2px}.f-tg span{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--chip,#eef3f5);color:var(--ink,#123)}.f-it.on{border-color:var(--sea-deep)}
 .f-av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px;display:grid;place-items:center;background:var(--chip);font-size:22px}.f-av.f-big{width:72px;height:72px;flex-basis:72px}
@@ -354,6 +355,71 @@ document.addEventListener("click", e=>{
     if(!BST.modo || (BST.modo==="com" && !itens.length)){ bMsg=`<p class="msg err">${BW().escolha}</p>`; render(); return; }
     barSet(BST.id, itens); return; }
   const no=e.target.closest("[data-bno]"); if(no){ e.preventDefault(); barSet(null, []); return; } });
+/* bebidas e comidas do mercado parceiro (Rodrigo 2026-12-18, Duo Market): entregues na lancha; pagas junto com o sinal.
+   Antes de pagar o cliente põe, muda ou tira; o WhatsApp do mercado aparece só depois da reserva confirmada */
+const MCL={pt:{t:"Bebidas e comidas a bordo",sub:"A {n} entrega o seu pedido direto na lancha, antes do embarque.",tot:"Total",add:"Adicionar ao pedido",save:"Salvar",rem:"Tirar as bebidas",
+    row:"🛒 Bebidas e comidas · {n}",it:"{n} itens",it1:"1 item",min:"Pedido mínimo {v}.",falta:"Faltam {v} para o pedido mínimo.",regra:"Pedido até {h} horas antes do passeio.",pac:"pacote com {n}",un:"{n} un.",
+    err:"Não deu para mudar as bebidas agora. Tente de novo.",tarde:"Já passou o prazo para o mercado entregar neste passeio.",minE:"O pedido está abaixo do mínimo.",pago:"O pagamento já foi feito; para mudar as bebidas, fale com a gente.",
+    meu:"Suas bebidas e comidas",meuTx:"A {n} entrega tudo na lancha antes do embarque. Qualquer dúvida sobre o pedido, fale direto com eles.",wa:"Falar com a {n}",
+    gone:"Já passou o prazo para o mercado entregar as bebidas neste passeio. Tire as bebidas para pagar só o passeio.",goneBt:"Tirar as bebidas e pagar o passeio",dep:" + bebidas",menos:"Menos",mais:"Mais",ver:"Ver produtos",mudar:"Mudar o pedido",
+    cat:{cerveja:"Cervejas",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",carne:"Carnes para o churrasco",petisco:"Petiscos",outro:"Outros"}},
+  en:{t:"Drinks and food on board",sub:"{n} delivers your order straight to the boat before boarding.",tot:"Total",add:"Add to my booking",save:"Save",rem:"Remove drinks",
+    row:"🛒 Drinks and food · {n}",it:"{n} items",it1:"1 item",min:"Minimum order {v}.",falta:"{v} to go for the minimum order.",regra:"Order at least {h} hours before the tour.",pac:"pack of {n}",un:"{n} pcs",
+    err:"We couldn't change the drinks now. Please try again.",tarde:"It's too late for the store to deliver on this tour.",minE:"The order is below the minimum.",pago:"The payment is already done; to change the drinks, talk to us.",
+    meu:"Your drinks and food",meuTx:"{n} delivers everything to the boat before boarding. For any question about the order, message them directly.",wa:"Message {n}",
+    gone:"It's now too late for the store to deliver the drinks on this tour. Remove the drinks to pay for the tour only.",goneBt:"Remove drinks and pay for the tour",dep:" + drinks",menos:"Less",mais:"More",ver:"See products",mudar:"Change the order",
+    cat:{cerveja:"Beer",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",carne:"BBQ meat",petisco:"Snacks",outro:"Other"}},
+  es:{t:"Bebidas y comidas a bordo",sub:"{n} entrega tu pedido directo en la lancha, antes del embarque.",tot:"Total",add:"Agregar a la reserva",save:"Guardar",rem:"Quitar las bebidas",
+    row:"🛒 Bebidas y comidas · {n}",it:"{n} ítems",it1:"1 ítem",min:"Pedido mínimo {v}.",falta:"Faltan {v} para el pedido mínimo.",regra:"Pedido hasta {h} horas antes del paseo.",pac:"pack de {n}",un:"{n} un.",
+    err:"No pudimos cambiar las bebidas ahora. Inténtalo de nuevo.",tarde:"Ya pasó el plazo para que el mercado entregue en este paseo.",minE:"El pedido está por debajo del mínimo.",pago:"El pago ya fue hecho; para cambiar las bebidas, habla con nosotros.",
+    meu:"Tus bebidas y comidas",meuTx:"{n} entrega todo en la lancha antes del embarque. Cualquier duda sobre el pedido, habla directo con ellos.",wa:"Hablar con {n}",
+    gone:"Ya pasó el plazo para que el mercado entregue las bebidas en este paseo. Quita las bebidas para pagar solo el paseo.",goneBt:"Quitar las bebidas y pagar el paseo",dep:" + bebidas",menos:"Menos",mais:"Más",ver:"Ver productos",mudar:"Cambiar el pedido",
+    cat:{cerveja:"Cervezas",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",carne:"Carnes para el asado",petisco:"Snacks",outro:"Otros"}}};
+const MW=()=>MCL[lg]||MCL.pt;
+const MC_ORD=["cerveja","gin","vodka","whisky","destilado","espumante","vinho","sem_alcool","carne","petisco","outro"];
+const mcAv=m=>m.foto?`<span class="f-av mc-av"><img src="${esc(m.foto)}" alt=""></span>`:`<span class="f-av" aria-hidden="true">🛒</span>`;
+const mcMax=i=>(+i.pacote||1)>1?(+i.pacote)*8:12;
+function mercRow(){ const M=D.mercado, W=MW(); if(!M || !(+M.valor>0)) return ""; const n=(M.itens||[]).length;
+  return `<li><span>${tf(W.row,{n:esc(M.nome)})} · ${n===1?W.it1:tf(W.it,{n})}</span><b>${brl(+M.valor)}</b></li>`; }
+let MST=null, mMsg="", mBusy=false, mOpen=false;
+document.addEventListener("toggle", e=>{ if(e.target.classList?.contains("mc-det")) mOpen=e.target.open; }, true);
+function mercCard(ok){ const W=MW(), Lm=D.mercados||[]; if(!ok || !Array.isArray(D.mercados) || !Lm.length || D.mercado_fora) return "";
+  const cur=D.mercado; if(!MST) MST={id:cur?.id||Lm[0].id, itens:Object.fromEntries((cur?.itens||[]).map(i=>[i.id,+i.qtd]))};
+  const m=Lm.find(x=>x.id===MST.id)||Lm[0], its=m.itens||[];
+  const tot=Math.round(its.reduce((a,i)=>a+(+MST.itens[i.id]||0)*(+i.valor||0),0)*100)/100, min=+m.minimo||0, falta=Math.max(0,Math.round((min-tot)*100)/100);
+  const cats=MC_ORD.filter(c=>its.some(i=>i.categoria===c));
+  return `<div class="card f-card mc-card"><h2>🛒 ${W.t}</h2><p class="muted f-sub">${tf(W.sub,{n:esc(m.nome)})}</p>
+    ${Lm.length>1?Lm.map(x=>`<div class="f-it${x.id===m.id?" on":""}" data-memp="${esc(x.id)}" style="cursor:pointer">${mcAv(x)}<span class="f-tx"><b>${esc(x.nome)}</b></span></div>`).join(""):`<div class="f-it on">${mcAv(m)}<span class="f-tx"><b>${esc(m.nome)}</b>${m.bio?`<small>${esc(m.bio)}</small>`:""}</span></div>`}
+    <details class="mc-det"${mOpen||cur||Object.keys(MST.itens).length?" open":""}><summary>${cur?W.mudar:W.ver}</summary>
+    ${cats.map(c=>`<h4 style="margin:12px 0 6px">${esc(W.cat[c]||c)}</h4>${its.filter(i=>i.categoria===c).map(i=>{ const n=+MST.itens[i.id]||0, p=+i.pacote||1;
+      return `<div class="f-it b-it"><span class="f-tx"><b>${esc(i.nome)}</b><small>${[i.detalhe?esc(i.detalhe):"", p>1?tf(W.pac,{n:p})+" · "+brl(+i.valor*p):brl(+i.valor)].filter(Boolean).join(" · ")}</small></span>
+      <span class="b-st"><button type="button" data-mq="${i.id}" data-d="-1" aria-label="${W.menos}"${n<=0?" disabled":""}>−</button><b>${p>1&&n?tf(W.un,{n}):n}</b><button type="button" data-mq="${i.id}" data-d="1" aria-label="${W.mais}"${n>=mcMax(i)?" disabled":""}>+</button></span></div>`; }).join("")}`).join("")}
+    <p class="f-l1" style="display:flex;justify-content:space-between;margin:10px 0 2px"><span>${W.tot}</span><b>${brl(tot)}</b></p>
+    <p class="muted f-note" style="margin:0 0 8px">${falta>0&&tot>0?`<b style="color:#b42318">${tf(W.falta,{v:brl(falta)})}</b>`:tf(W.min,{v:brl(min)})} ${tf(W.regra,{h:+m.antecedencia_h||4})}</p>
+    <button type="button" class="btn f-bt" data-mok${!(tot>0)||falta>0?" disabled":""}>${cur?W.save:W.add}</button>${cur?`<button type="button" class="btn sec f-bt" data-mno>${W.rem}</button>`:""}</details>
+    <div id="mmsg">${mMsg}</div></div>`; }
+function mercMeu(conf){ const M=D.mercado, W=MW(); if(!conf || !M) return ""; const w=String(M.whatsapp||"").replace(/\D/g,""), its=(M.itens||[]);
+  return `<div class="card f-card"><h2>🛒 ${W.meu}</h2><div class="f-it on">${mcAv(M)}<span class="f-tx"><b>${esc(M.nome)}</b>${M.instagram?`<small>@${esc(String(M.instagram).replace(/^@/,""))}</small>`:""}</span></div>
+    <ul class="rows">${its.map(i=>`<li><span>${+i.qtd}x ${esc(i.nome)}${i.detalhe?` <small class="muted">${esc(i.detalhe)}</small>`:""}</span></li>`).join("")}</ul>
+    <p class="muted f-note">${tf(W.meuTx,{n:esc(M.nome)})}</p>${w.length>=10?`<a class="btn" href="https://wa.me/${w}" target="_blank" rel="noopener">${tf(W.wa,{n:esc(M.nome)})}</a>`:""}</div>`; }
+async function mercSet(id, itens){ if(mBusy) return; const W=MW(); mBusy=true;
+  document.querySelectorAll("[data-mok],[data-mno],[data-mfora]").forEach(b=>b.disabled=true);
+  try{ const j=await post({acao:"mercado", m:id||null, itens:itens||[]});
+    mMsg = j.ok ? "" : `<p class="msg err">${j.erro==="tarde"||j.erro==="fechado"||j.erro==="indisponivel"?W.tarde:j.erro==="minimo"?W.minE:j.erro==="pago"?W.pago:W.err}</p>`;
+    const r=await fetch(`${FN}?p=${encodeURIComponent(P)}&k=${encodeURIComponent(K)}`,{headers:{apikey:KEY}}); if(r.ok) D=await r.json();
+    if(j.ok) MST=null;
+    if(AS){ try{ A=await fetch(`${FN_AS}?p=${encodeURIComponent(P)}&k=${encodeURIComponent(K)}`,{headers:{apikey:KEY}}).then(r=>r.json()); if(A.pago) state="paid"; }catch(x){} }
+    AX.alt=null; AX.altLoading=0; AX.altErr=0; /* QR sem vencimento: busca de novo com o valor novo */
+  }catch(x){ mMsg=`<p class="msg err">${W.err}</p>`; }
+  mBusy=false; render(); }
+document.addEventListener("click", e=>{
+  const em=e.target.closest("[data-memp]"); if(em && MST){ if(MST.id!==em.dataset.memp){ MST.id=em.dataset.memp; MST.itens={}; } mMsg=""; render(); return; }
+  const q=e.target.closest("[data-mq]"); if(q && MST){ e.preventDefault(); const m=(D.mercados||[]).find(x=>x.id===MST.id), i=(m?.itens||[]).find(x=>String(x.id)===q.dataset.mq); if(!i) return;
+    const k=q.dataset.mq; MST.itens[k]=Math.max(0, Math.min(mcMax(i), (+MST.itens[k]||0)+(+i.pacote||1)*(+q.dataset.d))); if(!MST.itens[k]) delete MST.itens[k]; mMsg=""; render(); return; }
+  const ok=e.target.closest("[data-mok]"); if(ok && MST){ e.preventDefault();
+    const itens=Object.entries(MST.itens).filter(([,n])=>n>0).map(([id,n])=>({id:+id, qtd:+n})); if(!itens.length) return;
+    mercSet(MST.id, itens); return; }
+  const no=e.target.closest("[data-mno],[data-mfora]"); if(no){ e.preventDefault(); mercSet(null, []); return; } });
 /* várias lanchas num pagamento só (Rodrigo 2026-11-19): quanto vai para cada lancha e cada jetski, tudo junto no mesmo pagamento */
 /* como o cliente paga o restante no embarque (Rodrigo 2026-12-07): chave "Aceito cartão no embarque" da lancha; diz só o que é aceito */
 const FORMA_RESTO={pt:["em Pix ou dinheiro em espécie","em Pix, dinheiro ou cartão"], en:["by Pix or in cash (please bring Brazilian reais)","by Pix, cash or card"], es:["por Pix o en efectivo (trae reales en efectivo)","por Pix, en efectivo o con tarjeta"]};
@@ -470,6 +536,7 @@ function render(){ const su=document.getElementById("asaas-sup"); if(su) su.text
   else if(gone) payArea=`<p class="msg err">${tf(L.gone,{b:esc(D.lancha)})}</p><a class="btn" href="${livres}">${L.goneBtn}</a>`;
   /* com o Asaas na tela, o Pix manual some (dois QR codes diferentes levavam a pagar em dobro); outro cliente pagando: só o aviso (revisão 2026-10-25) */
   else if(open && !paid && D.foto_fora) payArea=`<p class="msg err">${FL[lg].gone}</p>${D.chat?`<button type="button" class="btn" data-chat="${D.chat}">💬 ${L.chats}</button>`:""}`;
+  else if(open && !paid && D.mercado_fora) payArea=`<p class="msg err">${MW().gone}</p><button type="button" class="btn" data-mfora>${MW().goneBt}</button>${mMsg}`;
   else if(open && !paid && D.barman_fora) payArea=`<p class="msg err">${BW().gone}</p>${D.chat?`<button type="button" class="btn" data-chat="${D.chat}">💬 ${L.chats}</button>`:""}`;
   else if(open && !paid && D.jetski_fora) payArea=`<p class="msg err">${JL[lg].gone}</p>${D.chat?`<button type="button" class="btn" data-chat="${D.chat}">💬 ${L.chats}</button>`:""}`;
   else if(open && !paid && D.pagando) payArea=`<p class="msg err">${L.busy}</p>`;
@@ -481,16 +548,16 @@ function render(){ const su=document.getElementById("asaas-sup"); if(su) su.text
   else if(open && !paid) payArea = ((h=>foreign ? (pixUlt() ? h + pp + (AS && A && A.ativo && A.pix ? asPixHTML(L,true) : pix) : h.includes('data-m="as-pix"') ? h.replace("<!--PP-->", pp) : pix + pp + h.replace("<!--PP-->", "")) : h + pp + (h.includes('data-m="as-pix"') ? "" : pix))(asHTML())) /* Asaas ligado: sem o Pix manual do CNPJ para brasileiro (Rodrigo 2026-11-11); estrangeiro vê o Pix do CNPJ primeiro, porque muitos já estão no Brasil (Rodrigo 2026-11-14) */ /* forma de pagamento indisponível não aparece, nem com aviso (Rodrigo 2026-12-08: "o que não está disponível é melhor que nem apareça") */;
   else if(!open && !conf) payArea=`<p class="msg err">${L.closed}</p>`;
   /* nenhuma forma de pagar sobrou (Asaas desligado e PayPal fora, por exemplo): diz o que fazer em vez de deixar a área vazia (revisão 2026-12-09) */
-  if(open && !paid && state!=="paid" && !gone && !D.jetski_fora && !D.foto_fora && !D.barman_fora && !D.pagando && !D.espera_dono && !D.preco_novo && (polOk || D.aceite) && !payArea.includes('class="pay"'))
+  if(open && !paid && state!=="paid" && !gone && !D.jetski_fora && !D.foto_fora && !D.barman_fora && !D.mercado_fora && !D.pagando && !D.espera_dono && !D.preco_novo && (polOk || D.aceite) && !payArea.includes('class="pay"'))
     payArea += `<p class="msg err">${NOPAY[lg]||NOPAY.pt}</p>${waBtn()}`;
   /* o chat fica só no botão Suporte do canto (2026-10-25); aqui sobra o WhatsApp (sem chat) e Ver meus passeios */
   const my=(R?`<button type="button" class="btn" data-rc="1">${L.rcOpen}</button>`:"")+(conf||paid?`<a class="btn sec" href="/login/">${L.my}</a>`:"");
   const chats=!D.chat?`<div class="card"><h2>${L.chats}</h2>${waBtn()}${my}</div>`:my?`<div class="card">${my}</div>`:"";
   box.innerHTML=`<div class="card"><p class="muted" style="margin:0">${esc(L.hi(D.nome))}</p><h1>${L.title}</h1>
     <ul class="rows"><li><span>${D.itens?(GL[lg]||GL.pt).boats:L.boat}</span><b>${esc(D.lancha)}</b></li><li><span>${L.date}</span><b>${esc(d)}</b></li>
-    <li><span>${L.time}</span><b>${esc(hrsTxt(L))}</b></li><li><span>${L.people}</span><b>${esc(D.pessoas)}</b></li>${D.itens?grpRows():jetRows(L)+fotoRow()+barRow()+pescaRow()}</ul>
+    <li><span>${L.time}</span><b>${esc(hrsTxt(L))}</b></li><li><span>${L.people}</span><b>${esc(D.pessoas)}</b></li>${D.itens?grpRows():jetRows(L)+fotoRow()+barRow()+mercRow()+pescaRow()}</ul>
     ${D.muda && open && !paid && !conf && !gone && state!=="paid" ? mudHTML() : ""}
-    <div class="muted">${D.itens?((GL[lg]||GL.pt)[D.itens.some(i=>i.jetski&&+i.jetski.valor>0)?"depJ":"dep"]):D.fotografo?.valor>0?FL[lg][D.jetski?.valor>0?"depJ":"dep"]:D.jetski?.valor>0?JL[lg].dep:L.dep}${!D.itens&&D.pesca?.valor>0?({pt:" + kits de pesca",en:" + fishing kits",es:" + kits de pesca"}[lg]||" + kits de pesca"):""}${!D.itens&&D.barman?.valor>0?BW().dep:""}</div><div class="amt">${esc(D.texto)}</div>${foreign&&brlV?`<div class="muted">${brl(brlV)}</div>`:""}${gone?"":`<p class="muted" style="margin:6px 0 0">${(D.resto_brl>0 ? L.restV.replace("{v}", brl(D.resto_brl)) : D.resto_brl===0 ? L.rest0 : L.rest /* com o valor do restante, em reais (2026-10-25) */).replace("{f}", (FORMA_RESTO[lg]||FORMA_RESTO.pt)[D.cartao_emb?1:0])}</p>`}</div>${fotoCard(open && !paid && !conf && !gone && state!=="paid" && !D.pagando && !D.espera_dono)}${barCard(open && !paid && !conf && !gone && state!=="paid" && !D.pagando && !D.espera_dono)}${fotoMeu(conf)}${barMeu(conf)}${urgCard()}${gone||(step===1&&state!=="paid")?"":steps /* "Estado" só depois de pagar (Rodrigo 2026-12-17): antes disso não informa nada */}${payArea?`<div class="card">${payArea}</div>`:""}${csHTML(paid||conf||state==="paid")}${chats}`;
+    <div class="muted">${D.itens?((GL[lg]||GL.pt)[D.itens.some(i=>i.jetski&&+i.jetski.valor>0)?"depJ":"dep"]):D.fotografo?.valor>0?FL[lg][D.jetski?.valor>0?"depJ":"dep"]:D.jetski?.valor>0?JL[lg].dep:L.dep}${!D.itens&&D.pesca?.valor>0?({pt:" + kits de pesca",en:" + fishing kits",es:" + kits de pesca"}[lg]||" + kits de pesca"):""}${!D.itens&&D.barman?.valor>0?BW().dep:""}${!D.itens&&D.mercado?.valor>0?MW().dep:""}</div><div class="amt">${esc(D.texto)}</div>${foreign&&brlV?`<div class="muted">${brl(brlV)}</div>`:""}${gone?"":`<p class="muted" style="margin:6px 0 0">${(D.resto_brl>0 ? L.restV.replace("{v}", brl(D.resto_brl)) : D.resto_brl===0 ? L.rest0 : L.rest /* com o valor do restante, em reais (2026-10-25) */).replace("{f}", (FORMA_RESTO[lg]||FORMA_RESTO.pt)[D.cartao_emb?1:0])}</p>`}</div>${fotoCard(open && !paid && !conf && !gone && state!=="paid" && !D.pagando && !D.espera_dono)}${barCard(open && !paid && !conf && !gone && state!=="paid" && !D.pagando && !D.espera_dono)}${mercCard(open && !paid && !conf && !gone && state!=="paid" && !D.pagando && !D.espera_dono)}${fotoMeu(conf)}${barMeu(conf)}${mercMeu(conf)}${urgCard()}${gone||(step===1&&state!=="paid")?"":steps /* "Estado" só depois de pagar (Rodrigo 2026-12-17): antes disso não informa nada */}${payArea?`<div class="card">${payArea}</div>`:""}${csHTML(paid||conf||state==="paid")}${chats}`;
   csBind();
   if(document.getElementById("pp")) mountPP();
   fabs();
@@ -605,6 +672,7 @@ document.addEventListener("click", async e=>{ const b=e.target.closest("[data-as
     if(j.erro==="jetski"){ D.jetski_fora=true; render(); return; }
     if(j.erro==="fotografo"){ D.foto_fora=true; render(); return; }
     if(j.erro==="barman"){ D.barman_fora=true; render(); return; }
+    if(j.erro==="mercado"){ D.mercado_fora=true; render(); return; }
     if(j.erro==="pagando"||j.erro==="passou"){ msg.innerHTML=`<p class="msg err">${j.erro==="passou"?L.late:L.busy}</p>`; b.disabled=false; return; }
     if(j.erro==="cpf"){ const keep=ci?.value||"", novo=!ci; A.cpf=false; if(D.moeda!=="BRL") AX.pedeCpf=true; render(); const nc=document.getElementById("as-cpf"); if(nc){ nc.value=keep; if(novo) nc.focus(); } const m2=asMsgEl(b.dataset.as); if(m2) m2.innerHTML=`<p class="msg err">${novo?(CPF_NEED[lg]||CPF_NEED.pt):L.asCpfBad}</p>`; return; }
     if(j.erro==="cartao_prazo"){ A.cartao_ok=false; render(); const cp=j.grupo ? L.asGrupo : (j.dias<0||A.cartao_dias<0) ? L.asCardNo : L.asCardPrazo.replace("{n}", j.dias||A.cartao_dias||5); const am=document.getElementById("asmsg"); if(am) am.innerHTML=`<p class="msg err">${cp}</p>`; else box.insertAdjacentHTML("beforeend",`<div class="card"><p class="msg err">${cp}</p></div>`); /* o bloco do cartão some no render: o aviso não pode sumir junto (revisão 2026-11-12) */ return; }
@@ -630,7 +698,7 @@ function loadSdk(){
   return sdk;
 }
 /* o servidor não cobra se a lancha já foi para outro cliente ("ocupada") ou se alguém está pagando agora ("pagando") */
-function vagaErr(j, msg){ if(j.erro==="preco_novo"){ D.preco_novo={antigo:j.antigo, valor:j.valor}; render(); scrollTo(0,0); return true; } if(j.erro==="ocupada"){ D.indisponivel=true; render(); return true; } if(j.erro==="jetski"){ D.jetski_fora=true; render(); return true; } if(j.erro==="fotografo"){ D.foto_fora=true; render(); return true; } if(j.erro==="barman"){ D.barman_fora=true; render(); return true; } if(j.erro==="passou"){ msg.dataset.vaga="1"; msg.innerHTML=`<p class="msg err">${T[lg].late}</p>`; return true; } if(j.erro==="pagando"){ msg.dataset.vaga="1"; msg.innerHTML=`<p class="msg err">${T[lg].busy}</p>`; return true; } return false; }
+function vagaErr(j, msg){ if(j.erro==="preco_novo"){ D.preco_novo={antigo:j.antigo, valor:j.valor}; render(); scrollTo(0,0); return true; } if(j.erro==="ocupada"){ D.indisponivel=true; render(); return true; } if(j.erro==="jetski"){ D.jetski_fora=true; render(); return true; } if(j.erro==="fotografo"){ D.foto_fora=true; render(); return true; } if(j.erro==="barman"){ D.barman_fora=true; render(); return true; } if(j.erro==="mercado"){ D.mercado_fora=true; render(); return true; } if(j.erro==="passou"){ msg.dataset.vaga="1"; msg.innerHTML=`<p class="msg err">${T[lg].late}</p>`; return true; } if(j.erro==="pagando"){ msg.dataset.vaga="1"; msg.innerHTML=`<p class="msg err">${T[lg].busy}</p>`; return true; } return false; }
 async function mountPP(){
   const el=document.getElementById("pp"), msg=document.getElementById("ppmsg");
   try{ await loadSdk(); }catch(e){ ppFalhou=true; const bl=el&&el.closest(".pay"); if(bl) bl.remove(); if(!document.querySelector("#box .pay")) render(); return; } /* PayPal não carregou: o quadro some (Rodrigo 2026-12-08) */
@@ -688,7 +756,7 @@ document.addEventListener("click", async e=>{ const c=e.target.closest(".mdia");
 document.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{ lg=b.dataset.lg; try{ localStorage.setItem("pagar-lang",lg); }catch(e){} render(); });
 render();
 /* a página se atualiza sozinha (2026-10-22): a cada 20 s e ao voltar para a aba, até a reserva ser confirmada; só redesenha se o andamento mudou */
-const sig=d=>d?[d.pago_em,d.comprovante_em,d.confirmada,d.status,d.indisponivel,d.pagando,d.jetski_fora,d.foto_fora,d.barman_fora,d.barman?.id,d.barman?.valor,d.barman?.whatsapp,(d.barmans||[]).map(x=>x.id+":"+x.livre).join(","),d.fotografo?.id,d.fotografo?.whatsapp,(d.fotografos||[]).map(x=>x.id).join(","),d.foto_lotado,d.preco_novo?.valor,d.texto,d.espera_dono,d.data,d.horario,d.muda].join("|"):"";
+const sig=d=>d?[d.pago_em,d.comprovante_em,d.confirmada,d.status,d.indisponivel,d.pagando,d.jetski_fora,d.foto_fora,d.barman_fora,d.barman?.id,d.mercado_fora,d.mercado?.id,d.mercado?.valor,d.mercado?.whatsapp,(d.mercados||[]).map(x=>x.id).join(","),d.barman?.valor,d.barman?.whatsapp,(d.barmans||[]).map(x=>x.id+":"+x.livre).join(","),d.fotografo?.id,d.fotografo?.whatsapp,(d.fotografos||[]).map(x=>x.id).join(","),d.foto_lotado,d.preco_novo?.valor,d.texto,d.espera_dono,d.data,d.horario,d.muda].join("|"):"";
 /* "Concordo com o novo valor": o servidor atualiza o pedido e o sinal; depois recarrega os valores da página e do Asaas */
 document.addEventListener("click", async e=>{ const b=e.target.closest("[data-pn]"); if(!b || !D?.preco_novo) return; const m=document.getElementById("pnmsg");
   b.disabled=true; if(m) m.innerHTML=`<p class="muted">…</p>`;
