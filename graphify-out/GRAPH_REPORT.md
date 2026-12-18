@@ -740,11 +740,11 @@ Nodes (7): public.meus_repasses_pp(), public.repasses_feitos(), public.saude_che
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.pedidos`, `public._ligar_passeio`, `public._pre_reserva_volta`, `vendedores`, `public.clientes`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `vendedores`, `public.clientes`, `public._ligar_passeio`, `public._pre_reserva_volta`, `public.pedidos`?**
   _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `public.anotacoes`?**
+- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public.anotacoes`, `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`?**
   _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
