@@ -119,6 +119,12 @@ export const MODELOS: Record<string, Modelo> = {
     txt: { pt_BR: "Lembrete: amanhã tem entrega da Búzios Lanchas para o {{1}}.\n\nLancha: {{2}}\nData: {{3}}\nHorário do passeio: {{4}}\nLocal de entrega: {{5}}\nCliente: {{6}}\nMarinheiro: {{7}}\n\nLevar: {{8}}\n\nChegue ao local de embarque pelo menos 15 minutos antes do horário do passeio e entregue ao cliente. Não chegue em cima da hora: atrasa o passeio. A lancha fica na água e o marinheiro não desce para receber. Combine o encontro com o cliente pelo WhatsApp." },
     ex: { pt_BR: ["Duo Market", "Miss Bardot", "20/12/2026", "diária (10h às 17h)", "Porto Veleiro, https://maps.app.goo.gl/exemplo", "Ana Souza, (21) 99999-0000", "João, (22) 99999-1111", "12 un. Heineken long neck (330 ml), 1x Gin Tanqueray (750 ml)"] }, botao: BT_APP,
   },
+  // Rodrigo 18/12: a lista de itens nunca é cortada. Se não couber na mensagem da entrega (a Meta aceita até 1024 caracteres), o resto vem
+  // nesta, numerado em sequência, quantas vezes precisar
+  merc_entrega_itens: {
+    txt: { pt_BR: "Continuação da lista de itens da entrega na lancha {{1}} em {{2}} ({{3}}):\n\n{{4}}\n\nConfira cada item ao separar o pedido." },
+    ex: { pt_BR: ["Miss Bardot", "20/12/2026", "parte 2 de 2", "13) 2 un. Picanha Bassi (peça de cerca de 1 a 1,3 kg); 14) 1 un. Pão de alho Santa Massa (pacote)"] },
+  },
   // Rodrigo 18/12: entrega é ao CLIENTE no local de embarque, cliente chega 10-15 min antes, Duo 15 min antes (lancha na água, marinheiro não desce); cliente combina com o mercado pelo WhatsApp
   merc_contato_cliente3: {
     txt: {
@@ -139,6 +145,8 @@ export const MODELOS: Record<string, Modelo> = {
   },
 };
 
+// parâmetro sem quebra de linha, tab nem 4+ espaços seguidos (a Meta recusa)
+const limpa = (t: unknown) => String(t || "-").replace(/\s*\n+\s*/g, " ").replace(/\t/g, " ").replace(/ {4,}/g, "   ");
 export function criarWa(db: SupabaseClient) {
   let key: string | null = null, lista: any[] | null = null, criou = false;
   const chave = async () => {
@@ -179,18 +187,20 @@ export function criarWa(db: SupabaseClient) {
     return !!ts?.some(t => t?.name === nome && String(t.language) === lc && String(t.status).toLowerCase() === "approved" && String(t.category).toUpperCase() === "UTILITY");
   };
   // manda o modelo; devolve "ok" | motivo (sem_numero, sem_chave, sem_modelo, falhou). Parâmetros sem quebra de linha (a Meta recusa).
-  const enviar = async (para: unknown, nome: string, l: string, pars: string[], urlVar?: string) => {
+  const enviar = async (para: unknown, nome: string, l: string, pars: string[], urlVar?: string, lim = 300) => {
     const to = waNum(para); if (!to) return "sem_numero";
     if (!(await chave())) return "sem_chave";
     const lc = LC[l] || "pt_BR";
     const usa = MODELOS[nome].txt[lc] ? lc : "pt_BR";
     if (!(await aprovado(nome, usa))) return "sem_modelo";
-    const comp: any[] = [{ type: "body", parameters: pars.map(t => ({ type: "text", text: String(t || "-").replace(/\s*\n+\s*/g, " ").slice(0, 300) })) }];
+    const comp: any[] = [{ type: "body", parameters: pars.map(t => ({ type: "text", text: limpa(t).slice(0, lim) })) }];
     if (urlVar) comp.push({ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: urlVar }] });
     const r = await fetch(`${D360}/messages`, { method: "POST", headers: { "D360-API-KEY": key!, "content-type": "application/json" },
       body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "template", template: { name: nome, language: { code: usa }, components: comp } }) });
     if (!r.ok) { console.error("wa_foto falhou", nome, r.status, (await r.text()).slice(0, 300)); return "falhou"; }
     return "ok";
   };
-  return { enviar, garantir, aprovado };
+  // tamanho do texto final do modelo com os parâmetros (limite da Meta: 1024)
+  const tamanho = (nome: string, lc: string, pars: string[]) => (MODELOS[nome]?.txt[lc] || MODELOS[nome]?.txt.pt_BR || "").replace(/\{\{(\d+)\}\}/g, (_: string, i: string) => limpa(pars[+i - 1])).length;
+  return { enviar, garantir, aprovado, tamanho };
 }
