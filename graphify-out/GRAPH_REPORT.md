@@ -770,11 +770,11 @@ Nodes (15): public.tg_pedido_jetski(), public.tg_pedido_jetski(), public.tg_pedi
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.pedidos`, `public.vendedores`, `public.consultas`, `public.creditos`, `vendedores`, `public.clientes`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.creditos`, `vendedores`, `public.clientes`, `public.vendedores`, `public.consultas`, `public.pedidos`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public._prazo_curto_grupo` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `2026-11-16_bordazul-cadastro-dono.sql`, `public`, `public.anotacoes`?**
+- **Why does `public._prazo_curto_grupo()` connect `public._prazo_curto_grupo` to `public.anotacoes`, `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `2026-11-16_bordazul-cadastro-dono.sql`, `public.pedidos`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
