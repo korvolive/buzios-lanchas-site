@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797617534.3067682,
-    "seen": 1797618806.1680403,
-    "ast_hash": "7179ab1c465574c189b561ae9c9e54d0",
+    "mtime": 1797619009.4034746,
+    "seen": 1797619029.4647598,
+    "ast_hash": "8a0e6440d08998e938eac361264121c4",
     "semantic_hash": ""
   },
   "login/index.html": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1797617534.30927,
-    "seen": 1797618806.1680434,
-    "ast_hash": "0889e2ad30d38626d99d1f627ec15fca",
+    "mtime": 1797619009.40754,
+    "seen": 1797619029.4647777,
+    "ast_hash": "22b51c01b1ace96934344de53273ad15",
     "semantic_hash": ""
   },
   "privacidade/index.html": {
@@ -4752,9 +4752,9 @@
     "semantic_hash": ""
   },
   "img/mercado/guarana-lata.webp": {
-    "mtime": 1797615378.143466,
-    "seen": 1797618806.1683125,
-    "ast_hash": "82cb0d4f548e6f779ede11b90af391bd",
+    "mtime": 1797618997.1477885,
+    "seen": 1797619029.4680715,
+    "ast_hash": "14171d2277c0c2f711665b2d7712b629",
     "semantic_hash": ""
   },
   "img/mercado/heineken-ln.webp": {
@@ -4881,6 +4881,498 @@
     "mtime": 1797618551.8833928,
     "seen": 1797618806.1680129,
     "ast_hash": "2a8497720893277340bda3a157d291d7",
+    "semantic_hash": ""
+  },
+  "img/mercado/amendoim.webp": {
+    "mtime": 1797618997.1471286,
+    "seen": 1797619029.467456,
+    "ast_hash": "f40844824cafc84c27632ebcb1c18e34",
+    "semantic_hash": ""
+  },
+  "img/mercado/aperol.webp": {
+    "mtime": 1797618997.1471643,
+    "seen": 1797619029.4674742,
+    "ast_hash": "7ef70fb247fe9ada95975a701de23b43",
+    "semantic_hash": ""
+  },
+  "img/mercado/bottega-gold.webp": {
+    "mtime": 1797618997.1471815,
+    "seen": 1797619029.4674914,
+    "ast_hash": "b86306c3ba8b7b3c021ff3c9f0375898",
+    "semantic_hash": ""
+  },
+  "img/mercado/bottega-millesimato.webp": {
+    "mtime": 1797618997.1471977,
+    "seen": 1797619029.4675086,
+    "ast_hash": "10817e17046f06d72b70674e0eb70eb4",
+    "semantic_hash": ""
+  },
+  "img/mercado/bottega-rose-gold.webp": {
+    "mtime": 1797618997.1472135,
+    "seen": 1797619029.4675255,
+    "ast_hash": "5fa0cfbcccfe06b3de9749e30759a07f",
+    "semantic_hash": ""
+  },
+  "img/mercado/budweiser-lata.webp": {
+    "mtime": 1797618997.1472337,
+    "seen": 1797619029.4675434,
+    "ast_hash": "e686d3ff87fbd0d2f8d7028c206f24bd",
+    "semantic_hash": ""
+  },
+  "img/mercado/cachaca-51.webp": {
+    "mtime": 1797618997.1472566,
+    "seen": 1797619029.467625,
+    "ast_hash": "012323ead0b977557279506070203191",
+    "semantic_hash": ""
+  },
+  "img/mercado/cachaca-sagatiba.webp": {
+    "mtime": 1797618997.147272,
+    "seen": 1797619029.4676435,
+    "ast_hash": "d769cc761101ba4c2f6916c923128c0b",
+    "semantic_hash": ""
+  },
+  "img/mercado/castanhas.webp": {
+    "mtime": 1797618997.1472855,
+    "seen": 1797619029.4676611,
+    "ast_hash": "9c5835bcf2b847d141f4bda42e6029db",
+    "semantic_hash": ""
+  },
+  "img/mercado/chandon-brut.webp": {
+    "mtime": 1797618997.1473162,
+    "seen": 1797619029.4677093,
+    "ast_hash": "095e5c72d7c82e4b9bc5bf0940725e07",
+    "semantic_hash": ""
+  },
+  "img/mercado/chandon-rose.webp": {
+    "mtime": 1797618997.14733,
+    "seen": 1797619029.4677258,
+    "ast_hash": "d3acfa2c5376cac65a5d14d8a99cfca2",
+    "semantic_hash": ""
+  },
+  "img/mercado/clicquot-brut.webp": {
+    "mtime": 1797618997.1473415,
+    "seen": 1797619029.4677875,
+    "ast_hash": "3cdfc9bf4afa99172b6cc34bd6708cc3",
+    "semantic_hash": ""
+  },
+  "img/mercado/coca-2l.webp": {
+    "mtime": 1797618997.1473541,
+    "seen": 1797619029.4677887,
+    "ast_hash": "7937ccb24adc4b753b03b1c70db8ccc8",
+    "semantic_hash": ""
+  },
+  "img/mercado/coca-lata.webp": {
+    "mtime": 1797618997.147369,
+    "seen": 1797619029.4678059,
+    "ast_hash": "86f60849a6e270197486c3091c59dabc",
+    "semantic_hash": ""
+  },
+  "img/mercado/coca-zero-2l.webp": {
+    "mtime": 1797618997.1473832,
+    "seen": 1797619029.4678073,
+    "ast_hash": "543407795fda3a4ecdec878554c8dd97",
+    "semantic_hash": ""
+  },
+  "img/mercado/coca-zero-lata.webp": {
+    "mtime": 1797618997.147397,
+    "seen": 1797619029.4678087,
+    "ast_hash": "5f4723badca2f66bf8f7c3f4a7ac53fa",
+    "semantic_hash": ""
+  },
+  "img/mercado/contrafile-bassi.webp": {
+    "mtime": 1797618997.1474154,
+    "seen": 1797619029.4678097,
+    "ast_hash": "e289af28f011ac62c625fbb3ab7517e7",
+    "semantic_hash": ""
+  },
+  "img/mercado/contrafile-maturatta.webp": {
+    "mtime": 1797618997.1474278,
+    "seen": 1797619029.467811,
+    "ast_hash": "8d9bb11374f95ff65ec89fe1f9db0312",
+    "semantic_hash": ""
+  },
+  "img/mercado/coracao-nabrasa.webp": {
+    "mtime": 1797618997.1474407,
+    "seen": 1797619029.467812,
+    "ast_hash": "8045c9d8b8d9ddcf4bfaad131988ba9f",
+    "semantic_hash": ""
+  },
+  "img/mercado/corona-lata.webp": {
+    "mtime": 1797618997.1474626,
+    "seen": 1797619029.4678743,
+    "ast_hash": "ec9e5744807988bcab5662269d87ccb0",
+    "semantic_hash": ""
+  },
+  "img/mercado/corona-ln.webp": {
+    "mtime": 1797618997.1474752,
+    "seen": 1797619029.4678907,
+    "ast_hash": "3f3db93cc995b6ea37e7c14a336fc963",
+    "semantic_hash": ""
+  },
+  "img/mercado/coronita.webp": {
+    "mtime": 1797618997.1474884,
+    "seen": 1797619029.4679081,
+    "ast_hash": "18e6c303dfd00a71fede11381fbac388",
+    "semantic_hash": ""
+  },
+  "img/mercado/coxinha-asa-nabrasa.webp": {
+    "mtime": 1797618997.1475015,
+    "seen": 1797619029.4679093,
+    "ast_hash": "b8cbdfe3c5d010cb13a645881f71b7c7",
+    "semantic_hash": ""
+  },
+  "img/mercado/fandangos.webp": {
+    "mtime": 1797618997.1475215,
+    "seen": 1797619029.467955,
+    "ast_hash": "d8ae4b053369be97835d42902ab6dfd9",
+    "semantic_hash": ""
+  },
+  "img/mercado/freixenet-zero.webp": {
+    "mtime": 1797618997.1475384,
+    "seen": 1797619029.467986,
+    "ast_hash": "b72ed75417c1651503daa895a60ef150",
+    "semantic_hash": ""
+  },
+  "img/mercado/gin-beefeater.webp": {
+    "mtime": 1797618997.147583,
+    "seen": 1797619029.4680026,
+    "ast_hash": "c0c60c5895ab1a6ce622ce8622ceab07",
+    "semantic_hash": ""
+  },
+  "img/mercado/gin-bombay.webp": {
+    "mtime": 1797618997.1476007,
+    "seen": 1797619029.4680212,
+    "ast_hash": "d8d8334cf035621ef36f9765f88d1bd2",
+    "semantic_hash": ""
+  },
+  "img/mercado/gin-gordons.webp": {
+    "mtime": 1797618997.1476243,
+    "seen": 1797619029.4680376,
+    "ast_hash": "7b7a584ee587516cfb137cb61786b4ee",
+    "semantic_hash": ""
+  },
+  "img/mercado/gin-tanqueray.webp": {
+    "mtime": 1797618997.1476378,
+    "seen": 1797619029.4680536,
+    "ast_hash": "3ec68c63e9ff8c5cbce320591262abab",
+    "semantic_hash": ""
+  },
+  "img/mercado/guarana-2l.webp": {
+    "mtime": 1797618997.147655,
+    "seen": 1797619029.4680548,
+    "ast_hash": "2447407b7a207ca4e180fd5b59203255",
+    "semantic_hash": ""
+  },
+  "img/mercado/guarana-zero-2l.webp": {
+    "mtime": 1797618997.1478338,
+    "seen": 1797619029.4680727,
+    "ast_hash": "8ef56f96bb7fffc3cc56f21be3ebaad9",
+    "semantic_hash": ""
+  },
+  "img/mercado/guarana-zero-lata.webp": {
+    "mtime": 1797618997.1478522,
+    "seen": 1797619029.4680734,
+    "ast_hash": "fc1f3e3268e3150bf5c2e2324ccaf4b3",
+    "semantic_hash": ""
+  },
+  "img/mercado/heineken-lata.webp": {
+    "mtime": 1797618997.1478696,
+    "seen": 1797619029.4680912,
+    "ast_hash": "51f597138f82446d4fd546833ed5714c",
+    "semantic_hash": ""
+  },
+  "img/mercado/heineken-mini.webp": {
+    "mtime": 1797618997.1478882,
+    "seen": 1797619029.4681392,
+    "ast_hash": "82bd783b3fbba442033b2326d2b6a605",
+    "semantic_hash": ""
+  },
+  "img/mercado/heineken-zero.webp": {
+    "mtime": 1797618997.147907,
+    "seen": 1797619029.4681547,
+    "ast_hash": "016a69e979d5d5886a530e18e7d23b3a",
+    "semantic_hash": ""
+  },
+  "img/mercado/kiwi.webp": {
+    "mtime": 1797618997.147924,
+    "seen": 1797619029.4681559,
+    "ast_hash": "944ef3b837db3548692bf951e7e84eec",
+    "semantic_hash": ""
+  },
+  "img/mercado/licor-43-chocolate.webp": {
+    "mtime": 1797618997.147941,
+    "seen": 1797619029.4682307,
+    "ast_hash": "1df72835833b08afe32e28e2da40e981",
+    "semantic_hash": ""
+  },
+  "img/mercado/licor-43.webp": {
+    "mtime": 1797618997.147956,
+    "seen": 1797619029.4682467,
+    "ast_hash": "683c4d54c1da2b3ce0597f32fbf2a046",
+    "semantic_hash": ""
+  },
+  "img/mercado/licor-baileys.webp": {
+    "mtime": 1797618997.147978,
+    "seen": 1797619029.4682624,
+    "ast_hash": "a95beec53f503352155af2a5db238593",
+    "semantic_hash": ""
+  },
+  "img/mercado/limao.webp": {
+    "mtime": 1797618997.1479945,
+    "seen": 1797619029.4682634,
+    "ast_hash": "80d1961271b800bdf0d20e690ba3b32b",
+    "semantic_hash": ""
+  },
+  "img/mercado/linguica-costela-carapreta.webp": {
+    "mtime": 1797618997.14801,
+    "seen": 1797619029.4682648,
+    "ast_hash": "fced02e8b4db8c4c7f26f23901498d3a",
+    "semantic_hash": ""
+  },
+  "img/mercado/linguica-cuiabana-seara.webp": {
+    "mtime": 1797618997.1480277,
+    "seen": 1797619029.4682658,
+    "ast_hash": "d7316ac6470b6a89afb305fd6ddb0206",
+    "semantic_hash": ""
+  },
+  "img/mercado/linguica-toscana-nabrasa.webp": {
+    "mtime": 1797618997.148046,
+    "seen": 1797619029.4682667,
+    "ast_hash": "d1d2aa0e643f36b965020450cb713bfe",
+    "semantic_hash": ""
+  },
+  "img/mercado/maracuja.webp": {
+    "mtime": 1797618997.148064,
+    "seen": 1797619029.4682834,
+    "ast_hash": "4ae2324f057afc675cdc12d9635785d4",
+    "semantic_hash": ""
+  },
+  "img/mercado/moet-brut.webp": {
+    "mtime": 1797618997.1480782,
+    "seen": 1797619029.4683008,
+    "ast_hash": "5d343f8224e921b2594039638caef784",
+    "semantic_hash": ""
+  },
+  "img/mercado/moet-rose.webp": {
+    "mtime": 1797618997.1480908,
+    "seen": 1797619029.4683213,
+    "ast_hash": "e0a377538e90db1b205c51384d8b7465",
+    "semantic_hash": ""
+  },
+  "img/mercado/pao-de-alho-santamassa.webp": {
+    "mtime": 1797618997.148103,
+    "seen": 1797619029.4683225,
+    "ast_hash": "c12800c843335a9e4e0b8c98f02fe8b2",
+    "semantic_hash": ""
+  },
+  "img/mercado/picanha-bassi.webp": {
+    "mtime": 1797618997.1481209,
+    "seen": 1797619029.46834,
+    "ast_hash": "8447d0b162185f7dfd789e6e2c2f87c1",
+    "semantic_hash": ""
+  },
+  "img/mercado/picanha-maturatta.webp": {
+    "mtime": 1797618997.1481333,
+    "seen": 1797619029.4683416,
+    "ast_hash": "294369ddb0fa987348e6958bcf724fab",
+    "semantic_hash": ""
+  },
+  "img/mercado/queijo-coalho.webp": {
+    "mtime": 1797618997.148148,
+    "seen": 1797619029.468357,
+    "ast_hash": "b36e96321681217dec2557355df68703",
+    "semantic_hash": ""
+  },
+  "img/mercado/red-stripe-ln.webp": {
+    "mtime": 1797618997.1481676,
+    "seen": 1797619029.4683745,
+    "ast_hash": "2516cc2a6592fb8ad91381d58f9ae6fe",
+    "semantic_hash": ""
+  },
+  "img/mercado/redbull-zero.webp": {
+    "mtime": 1797618997.1481824,
+    "seen": 1797619029.4684854,
+    "ast_hash": "0a5d567ee8e827c180336ad3196e786e",
+    "semantic_hash": ""
+  },
+  "img/mercado/rum-bacardi.webp": {
+    "mtime": 1797618997.1481957,
+    "seen": 1797619029.4685333,
+    "ast_hash": "d53498fa3b37cbc2969f4b0af8866042",
+    "semantic_hash": ""
+  },
+  "img/mercado/stella-lata.webp": {
+    "mtime": 1797618997.1482103,
+    "seen": 1797619029.468549,
+    "ast_hash": "67947e901e35f0e0f6796dd460180f4e",
+    "semantic_hash": ""
+  },
+  "img/mercado/stella-normal-lata.webp": {
+    "mtime": 1797618997.1482227,
+    "seen": 1797619029.4686234,
+    "ast_hash": "f6b6464d5becc30eb3930185a1aaa75d",
+    "semantic_hash": ""
+  },
+  "img/mercado/stella-normal-ln.webp": {
+    "mtime": 1797618997.1482446,
+    "seen": 1797619029.468644,
+    "ast_hash": "7ca1da33e5eaf928ef5a80274fff72c6",
+    "semantic_hash": ""
+  },
+  "img/mercado/stiksy.webp": {
+    "mtime": 1797618997.1482615,
+    "seen": 1797619029.4686618,
+    "ast_hash": "13530d576e380125882f656de555dcfc",
+    "semantic_hash": ""
+  },
+  "img/mercado/takis-fuego.webp": {
+    "mtime": 1797618997.1482801,
+    "seen": 1797619029.46868,
+    "ast_hash": "99ee8e2c98c449dfe3fc927cb15f213d",
+    "semantic_hash": ""
+  },
+  "img/mercado/takis-nacho.webp": {
+    "mtime": 1797618997.1483207,
+    "seen": 1797619029.4686987,
+    "ast_hash": "3bd08a7e2cc7eaa4182d4170cfa1e2e8",
+    "semantic_hash": ""
+  },
+  "img/mercado/tonica-lata.webp": {
+    "mtime": 1797618997.1483402,
+    "seen": 1797619029.4687157,
+    "ast_hash": "eaf8427b9643fa7f233a5d07201eb1ce",
+    "semantic_hash": ""
+  },
+  "img/mercado/vb-alfredo-roca.webp": {
+    "mtime": 1797618997.1485887,
+    "seen": 1797619029.4687335,
+    "ast_hash": "95122e587e837e885fe8178ccf783ca9",
+    "semantic_hash": ""
+  },
+  "img/mercado/vb-chablis.webp": {
+    "mtime": 1797618997.1486046,
+    "seen": 1797619029.4687521,
+    "ast_hash": "e4e3f7b505a4eab55e62acfc8bd85af4",
+    "semantic_hash": ""
+  },
+  "img/mercado/vb-corbelli.webp": {
+    "mtime": 1797618997.1486182,
+    "seen": 1797619029.468769,
+    "ast_hash": "4d26c1f4619a625c22a7955ebf72b9de",
+    "semantic_hash": ""
+  },
+  "img/mercado/vb-patriarche.webp": {
+    "mtime": 1797618997.1486313,
+    "seen": 1797619029.4687862,
+    "ast_hash": "f82712a3fcd2d93c4a2312ee84958bd7",
+    "semantic_hash": ""
+  },
+  "img/mercado/vb-porteno.webp": {
+    "mtime": 1797618997.1486437,
+    "seen": 1797619029.4688032,
+    "ast_hash": "f8fb2bacda5dc090d693217ba48e3af8",
+    "semantic_hash": ""
+  },
+  "img/mercado/veuve-brut.webp": {
+    "mtime": 1797618997.1486554,
+    "seen": 1797619029.4688213,
+    "ast_hash": "c04d54e5f974bb2462118831cd32bc43",
+    "semantic_hash": ""
+  },
+  "img/mercado/veuve-rose.webp": {
+    "mtime": 1797618997.1486676,
+    "seen": 1797619029.468838,
+    "ast_hash": "a1180a1a3694d81c1c231670ce0b7320",
+    "semantic_hash": ""
+  },
+  "img/mercado/vodka-absolut.webp": {
+    "mtime": 1797618997.1486828,
+    "seen": 1797619029.468857,
+    "ast_hash": "e7be951156cc8878d73d6bac6d220194",
+    "semantic_hash": ""
+  },
+  "img/mercado/vodka-belvedere.webp": {
+    "mtime": 1797618997.1486986,
+    "seen": 1797619029.4688764,
+    "ast_hash": "5a41a3c7ba89fa34bad6bbc2d36bf599",
+    "semantic_hash": ""
+  },
+  "img/mercado/vodka-ciroc.webp": {
+    "mtime": 1797618997.1487105,
+    "seen": 1797619029.4688962,
+    "ast_hash": "ebad229f287f13499687e0819fc0f5e6",
+    "semantic_hash": ""
+  },
+  "img/mercado/vodka-grey-goose.webp": {
+    "mtime": 1797618997.1487222,
+    "seen": 1797619029.4689593,
+    "ast_hash": "5a7932c510235be3023f3b64a16013bd",
+    "semantic_hash": ""
+  },
+  "img/mercado/vodka-smirnoff.webp": {
+    "mtime": 1797618997.148735,
+    "seen": 1797619029.46898,
+    "ast_hash": "f4fc5060ac1296edae0bd6da5ba35fc6",
+    "semantic_hash": ""
+  },
+  "img/mercado/vr-patriarche.webp": {
+    "mtime": 1797618997.148748,
+    "seen": 1797619029.468997,
+    "ast_hash": "bdb73c2710590153f0509d26b9b68bde",
+    "semantic_hash": ""
+  },
+  "img/mercado/whisky-ballantines.webp": {
+    "mtime": 1797618997.1487591,
+    "seen": 1797619029.46903,
+    "ast_hash": "ea9c705f47e4d7bc67ee7c10dd40b147",
+    "semantic_hash": ""
+  },
+  "img/mercado/whisky-ballantines12.webp": {
+    "mtime": 1797618997.1487718,
+    "seen": 1797619029.4690564,
+    "ast_hash": "13b039bfefa1d2ea1a99a034621ce985",
+    "semantic_hash": ""
+  },
+  "img/mercado/whisky-black.webp": {
+    "mtime": 1797618997.1487863,
+    "seen": 1797619029.4690766,
+    "ast_hash": "058505f94dd34b212557ede9dbfd0500",
+    "semantic_hash": ""
+  },
+  "img/mercado/whisky-buchanans.webp": {
+    "mtime": 1797618997.1487992,
+    "seen": 1797619029.4690952,
+    "ast_hash": "980f557c43385dc93be205f834f2db15",
+    "semantic_hash": ""
+  },
+  "img/mercado/whisky-chivas.webp": {
+    "mtime": 1797618997.1488116,
+    "seen": 1797619029.4691133,
+    "ast_hash": "d82720d58ff792db8d74a5269e43fb81",
+    "semantic_hash": ""
+  },
+  "img/mercado/whisky-gold.webp": {
+    "mtime": 1797618997.148828,
+    "seen": 1797619029.469131,
+    "ast_hash": "0bc16733f0f2c71016263d3f70cf3b22",
+    "semantic_hash": ""
+  },
+  "img/mercado/whisky-jack.webp": {
+    "mtime": 1797618997.148844,
+    "seen": 1797619029.4691472,
+    "ast_hash": "447e68fd9c6f8bdcdbb94a40b289acfd",
+    "semantic_hash": ""
+  },
+  "img/mercado/whisky-macallan.webp": {
+    "mtime": 1797618997.148862,
+    "seen": 1797619029.4691665,
+    "ast_hash": "7f89b5ba781885c75bda1504679d0d35",
+    "semantic_hash": ""
+  },
+  "img/mercado/whisky-red.webp": {
+    "mtime": 1797618997.1488733,
+    "seen": 1797619029.4691842,
+    "ast_hash": "a5338e3dad3f3468d70f28e118ec1fcb",
     "semantic_hash": ""
   }
 }
