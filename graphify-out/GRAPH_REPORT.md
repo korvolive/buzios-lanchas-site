@@ -790,11 +790,11 @@ Nodes (3): a0_embarque_periodo, public._embarque_periodo(), public.tg_embarque_p
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.pedidos` to `public._ligar_passeio`, `p`, `public.creditos`, `public.bloqueios`, `vendedores`, `public.clientes`?**
+- **Why does `public.vendas_manuais` connect `public.pedidos` to `public.creditos`, `public.bloqueios`, `vendedores`, `public._ligar_passeio`, `p`, `public.clientes`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `2026-11-16_bordazul-cadastro-dono.sql`, `public`, `public.registrar_ref_vendedor`, `public.anotacoes`?**
+- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public.registrar_ref_vendedor`, `public`, `public.anotacoes`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `2026-11-16_bordazul-cadastro-dono.sql`?**
   _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
