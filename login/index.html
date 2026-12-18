@@ -4388,7 +4388,7 @@ const feeTxt = e => TAXA[e] ? t("embFee",{place:TAXA[e][0], v:TAXA[e][1]}) : "";
 const feeS = e => TAXA[e] ? t("embFeeS",{v:TAXA[e][1]}) : ""; /* versão curta para o WhatsApp do cliente */
 const mapLink = e => (!mapUrl(e) ? `<span class="tmap">📍 ${esc(e)}</span>` : `<a class="tmap" href="${mapUrl(e)}" target="_blank" rel="noopener">📍 ${esc(e)} <u>${t("mapOpen")}</u></a>`) + (TAXA[e] ? `<span class="tfee">ℹ️ ${esc(feeTxt(e))}</span>` : "");
 /* passeio sem local salvo: já vem marcado o local da lancha para aquele período quando ela só tem um (2026-11-21) */
-const embPadrao = (l,h) => { const e=l && h ? boatRow(l)?.dados?.embarque : null; if(!e) return null; const L=(h==="dia"?e["7"]:(e[h]?.length?e[h]:e["4"]))||[]; return L.length===1 ? L[0] : null; };
+const embPadrao = (l,h) => { const e=l && h ? boatRow(l)?.dados?.embarque : null; if(!e) return null; const e4=e["4"]||[], e7=e["7"]||[]; const L=h==="dia" ? (e7.length?e7:e4) : (e[h]?.length?e[h]:(e4.length?e4:e7)); return L[0]||null; }; /* nunca vazio (Rodrigo 18/12, Angela 26/12): mesma regra do banco (_embarque_padrao) e do site (embOf): outra duração se a do horário estiver vazia; com 2+ locais, o primeiro já vem marcado */
 const boarding = (l,h) => { const e=boatRow(l)?.dados?.embarque; if(e){ const L=(h==="dia"?e["7"]:(e[h]?.length?e[h]:e["4"]))||[]; return L.length ? L.join(" / ") : t("nbTbd"); } return boardingCode(l,h); };
 const boardingCode = (l,h) => BOARD_PV.includes(l) ? (h==="dia" ? "Porto Veleiro (Praia dos Ossos) / BR Marina" : "Porto Veleiro (Praia dos Ossos)") : "Píer do Golfinho (Praia dos Ossos)";
 /* ajudante (Rodrigo 2026-11-09): só o administrador dá o cargo, numa lancha, e escala no passeio; o ajudante vê só os passeios dele, sem nada do cliente */
