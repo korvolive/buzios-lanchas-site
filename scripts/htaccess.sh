@@ -58,6 +58,13 @@ RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteCond %{HTTP_HOST} (^|\.)lanchaembuzios\.com\.br$ [NC]
 RewriteRule ^ https://www.lanchaembuzios.com.br%{REQUEST_URI} [R=301,L,NE]
+# Endereço sem www vai para o www (2026-12-18): o Google contava lanchaembuzios.com.br e www.lanchaembuzios.com.br como sites
+# separados (Search Console: a home aparecia nos dois), dividindo a força da página. .well-known fica nos dois (Apple não segue redirecionamento)
+RewriteCond %{HTTP_HOST} ^lanchaembuzios\.com\.br$ [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://www.lanchaembuzios.com.br%{REQUEST_URI} [R=301,L,NE]
+# Endereços de WordPress de um site antigo que o Google ainda tinha: avisa que sumiram de vez (410)
+RewriteRule ^(wp-login\.php|wp-admin(/.*)?|xmlrpc\.php)$ - [G,L]
 # Bordazul (2026-11-16): bordazul.com.br aponta para esta mesma pasta. O início do Bordazul vem da pasta bordazul/
 # e o site de Búzios inteiro (vitrine, conta, pagamento) aparece em bordazul.com.br/buzios/, com a marca trocada pelo marca.js.
 RewriteCond %{HTTP_HOST} (^|\.)bordazul\.com\.br$ [NC]

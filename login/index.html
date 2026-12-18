@@ -3339,7 +3339,7 @@ const avHrs = (s, slot) => slot==="manha" && s?.cedo ? t("hoursCustom",{a:hhmm(s
 /* link da página pública da lancha, para mandar ao cliente (Rodrigo 2026-12-14: "tenho que ir no site pegar").
    Sempre o endereço do site da cidade da lancha (não location.origin: no app ou no bordazul.com.br sairia outro endereço).
    É o link em português: o site leva sozinho para /en/ ou /es/ quem abre com o celular em outra língua. Angra ainda é prévia (?cidade=). */
-const SITE_CID = {buzios:"https://lanchaembuzios.com.br", "cabo-frio":"https://www.cabofriolanchas.com.br", arraial:"https://www.lanchasemarraial.com.br"};
+const SITE_CID = {buzios:"https://www.lanchaembuzios.com.br", "cabo-frio":"https://www.cabofriolanchas.com.br", arraial:"https://www.lanchasemarraial.com.br"};
 const boatLink = slug => { const c=cityOf(slug); return (SITE_CID[c]||SITE_CID.buzios) + `/lancha/${encodeURIComponent(slug)}/` + (SITE_CID[c] ? "" : `?cidade=${encodeURIComponent(c)}`); };
 /* celular: abre o "Compartilhar" (WhatsApp direto); computador: copia. Copia nos dois casos, para colar se o compartilhar for fechado */
 async function shareBoatLink(slug){ const u=boatLink(slug), nm=boatName(slug);

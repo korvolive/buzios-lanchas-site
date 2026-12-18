@@ -264,15 +264,15 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797591015.1925077,
-    "seen": 1797591357.3887222,
-    "ast_hash": "6f7dfaac29297a7101226220f97036f5",
+    "mtime": 1797591947.1365213,
+    "seen": 1797591978.6153433,
+    "ast_hash": "ca9db57aa69d34ff08277181884b93dc",
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1797588648.3499272,
-    "seen": 1797591357.388723,
-    "ast_hash": "1fa57601c59fa146113a966b286127c8",
+    "mtime": 1797591947.1584225,
+    "seen": 1797591978.6153443,
+    "ast_hash": "442cb43815a02774c0d27cd5541d9722",
     "semantic_hash": ""
   },
   "pagar/index.html": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "scripts/htaccess.sh": {
-    "mtime": 1797588648.4341,
-    "seen": 1797591357.3882053,
-    "ast_hash": "33adddd187bea1b03c467f5866280968",
+    "mtime": 1797591947.1608574,
+    "seen": 1797591978.6148918,
+    "ast_hash": "95a20ffd2713e831ba3162a4b95b569a",
     "semantic_hash": ""
   },
   "scripts/ios/appdelegate.py": {
@@ -1356,8 +1356,8 @@
     "semantic_hash": ""
   },
   "scripts/webp.py": {
-    "mtime": 1797590951.908403,
-    "seen": 1797591357.3882306,
+    "mtime": 1797591903.0504208,
+    "seen": 1797591978.6149116,
     "ast_hash": "f98baeca9253015d522c3ce037965fbf",
     "semantic_hash": ""
   },
@@ -2406,8 +2406,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/dono-aprovacao/index.ts": {
-    "mtime": 1797591352.6491263,
-    "seen": 1797591357.3882892,
+    "mtime": 1797591903.0504208,
+    "seen": 1797591978.6149616,
     "ast_hash": "e4e375a46c1b88ab7c3371bf7809a558",
     "semantic_hash": ""
   },
