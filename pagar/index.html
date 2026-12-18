@@ -150,8 +150,11 @@ const POL={pt:{t:"Termos do passeio",r:["A Búzios Lanchas intermedeia a reserva
 const polKey=()=>"termo-ok-"+TERMO_V+"-"+P;
 let aceiteRe=false;
 let polOk=(()=>{ try{ return localStorage.getItem(polKey())==="1"; }catch(e){ return false; } })();
-function polHTML(){ const X=POL[lg]||POL.pt; return `<div class="pay" data-m="politica"><h3>${X.t}</h3>${X.r.map(x=>`<p class="muted" style="margin:0 0 8px">${x}</p>`).join("")}
-  <p style="margin:0 0 10px"><a href="/termos/?l=${lg}" target="_blank" rel="noopener">${X.ver}</a> · <a href="/cancelamento/?l=${lg}" target="_blank" rel="noopener">${X.pol}</a></p>
+/* termos recolhidos (Rodrigo 2026-12-17): o texto fica atrás de "Ler os termos", como nos sites; a caixinha de aceite continua obrigatória */
+const POL_ABRIR={pt:"Ler os termos",en:"Read the terms",es:"Leer los términos"};
+function polHTML(){ const X=POL[lg]||POL.pt; return `<div class="pay" data-m="politica"><h3>${X.t}</h3>
+  <details style="margin:0 0 12px"><summary style="cursor:pointer;color:var(--sea);font-weight:600">${POL_ABRIR[lg]||POL_ABRIR.pt}</summary><div style="margin-top:8px">${X.r.map(x=>`<p class="muted" style="margin:0 0 8px">${x}</p>`).join("")}
+  <p style="margin:0"><a href="/termos/?l=${lg}" target="_blank" rel="noopener">${X.ver}</a> · <a href="/cancelamento/?l=${lg}" target="_blank" rel="noopener">${X.pol}</a></p></div></details>
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;cursor:pointer"><input type="checkbox" id="pol-ok" style="width:22px;height:22px;margin:2px 0 0;flex:none"> <span>${X.ok}</span></label></div>`; }
 /* grava o aceite no pedido e em aceites_termo; se falhar, o cliente paga do mesmo jeito */
 document.addEventListener("change", e=>{ if(e.target.id==="pol-ok" && e.target.checked){ polOk=true; try{ localStorage.setItem(polKey(),"1"); }catch(x){}
