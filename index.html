@@ -2370,21 +2370,21 @@ function fotoInfo(f, b, lot){
    ocupa um lugar na lancha. Nenhuma bebida inclusa: o cliente leva as dele ou marca itens do cardápio que o barman leva.
    Preços já com a comissão (calculados no banco); o banco confere tudo de novo ao gravar o pedido */
 Object.assign(UI.pt, {barAdd:"Adicionar barman", barIsca:"Drinks preparados a bordo", barT:"Barman a bordo", barSub:"Um barman da {n} vai com vocês e prepara os drinks durante o passeio.",
-  barNada:"Nenhuma bebida está inclusa. Leve as suas bebidas ou escolha abaixo o que o barman leva.", barSo:"Só o barman", barSoS:"eu levo as bebidas", barCom:"Barman + itens do cardápio", barComS:"o barman leva o que eu marcar",
+  barNada:"O barman não leva bebidas. Leve as suas ou peça em Bebidas e comidas a bordo.", barNada0:"O barman não leva bebidas: leve as suas.", barSo:"Só o barman", barSoS:"eu levo as bebidas", barCom:"Barman + itens do cardápio", barComS:"o barman leva o que eu marcar",
   barItens:"Cardápio", barTot:"Total do barman", barNoteN:"O barman ocupa 1 lugar: até {n} pessoas + o barman.", barRegra:"Contratação até 24 horas antes, só na diária completa.",
   barQuero:"Adicionar ao pedido", barSalvar:"Salvar", barTirar:"Tirar o barman", barEsc:"Barman: {n}", barEscItens:"{n} itens", barEscItem:"1 item", barSoC:"só o barman",
   barSoDia:"Barman a bordo: só na diária completa", barLot:"Lancha cheia: o barman ocupa 1 lugar (até {n} pessoas + o barman).", barEscolha:"Marque pelo menos um item ou escolha só o barman.",
   barMenos:"Menos um", barMais:"Mais um", barWa:" Quero também o barman da {n} ({v}).", barWaIt:" Itens: {i}.",
   barErr:"O barman não pôde entrar neste pedido (sem vaga na data, lancha cheia ou fora do prazo de 24 horas). Envie o pedido sem ele.", barNone:"Sem barman"});
 Object.assign(UI.en, {barAdd:"Add a bartender", barIsca:"Drinks made on board", barT:"Bartender on board", barSub:"A bartender from {n} comes with you and makes the drinks during the tour.",
-  barNada:"No drinks are included. Bring your own drinks or choose below what the bartender brings.", barSo:"Bartender only", barSoS:"I'll bring the drinks", barCom:"Bartender + menu items", barComS:"the bartender brings what I choose",
+  barNada:"The bartender doesn't bring drinks. Bring your own or order them in Drinks and food on board.", barNada0:"The bartender doesn't bring drinks: bring your own.", barSo:"Bartender only", barSoS:"I'll bring the drinks", barCom:"Bartender + menu items", barComS:"the bartender brings what I choose",
   barItens:"Menu", barTot:"Bartender total", barNoteN:"The bartender takes 1 seat: up to {n} people + the bartender.", barRegra:"Book at least 24 hours ahead, full-day tours only.",
   barQuero:"Add to my booking", barSalvar:"Save", barTirar:"Remove the bartender", barEsc:"Bartender: {n}", barEscItens:"{n} items", barEscItem:"1 item", barSoC:"bartender only",
   barSoDia:"Bartender on board: full-day tours only", barLot:"Boat is full: the bartender takes 1 seat (up to {n} people + the bartender).", barEscolha:"Choose at least one item or pick bartender only.",
   barMenos:"One less", barMais:"One more", barWa:" I'd also like the bartender from {n} ({v}).", barWaIt:" Items: {i}.",
   barErr:"The bartender couldn't be added to this booking (no slot on that date, boat full or less than 24 hours ahead). Send the request without one.", barNone:"No bartender"});
 Object.assign(UI.es, {barAdd:"Agregar barman", barIsca:"Tragos preparados a bordo", barT:"Barman a bordo", barSub:"Un barman de {n} va con ustedes y prepara los tragos durante el paseo.",
-  barNada:"No incluye ninguna bebida. Lleva tus bebidas o elige abajo lo que lleva el barman.", barSo:"Solo el barman", barSoS:"yo llevo las bebidas", barCom:"Barman + ítems del menú", barComS:"el barman lleva lo que yo marque",
+  barNada:"El barman no lleva bebidas. Lleva las tuyas o pídelas en Bebidas y comidas a bordo.", barNada0:"El barman no lleva bebidas: lleva las tuyas.", barSo:"Solo el barman", barSoS:"yo llevo las bebidas", barCom:"Barman + ítems del menú", barComS:"el barman lleva lo que yo marque",
   barItens:"Menú", barTot:"Total del barman", barNoteN:"El barman ocupa 1 lugar: hasta {n} personas + el barman.", barRegra:"Se contrata hasta 24 horas antes, solo en el día completo.",
   barQuero:"Agregar a la reserva", barSalvar:"Guardar", barTirar:"Quitar el barman", barEsc:"Barman: {n}", barEscItens:"{n} ítems", barEscItem:"1 ítem", barSoC:"solo el barman",
   barSoDia:"Barman a bordo: solo en el día completo", barLot:"Lancha llena: el barman ocupa 1 lugar (hasta {n} personas + el barman).", barEscolha:"Marca al menos un ítem o elige solo el barman.",
@@ -2424,7 +2424,7 @@ async function barRender(b){
 /* janela: empresa (se houver mais de uma), "só o barman" ou "barman + itens", cardápio com quantidades e o total */
 function barLista(b, livres, cap){
   document.getElementById("jet-dlg")?.remove();
-  const st={id:pick.bar?.id||livres[0].id, modo:pick.bar ? (Object.values(pick.bar.itens||{}).some(q=>q>0)?"com":"so") : null, itens:{...(pick.bar?.itens||{})}};
+  const st={id:pick.bar?.id||livres[0].id, modo:pick.bar ? (Object.values(pick.bar.itens||{}).some(q=>q>0)?"com":"so") : (livres.some(x=>(x.itens||[]).length)?null:"so"), /* sem cardápio (barman = só o serviço, 18/12): já vem marcado */ itens:{...(pick.bar?.itens||{})}};
   const dl=document.createElement("dialog"); dl.id="jet-dlg"; dl.className="stop-dlg jet-dlg jet-inf foto-dlg foto-lst";
   const draw=()=>{ const e=livres.find(x=>x.id===st.id)||livres[0], it=st.modo==="com"?st.itens:{}, tot=barValor(e, it), y=dl.scrollTop;
     dl.innerHTML=`<button type="button" class="jet-x" aria-label="${t("jetClose")}">✕</button>
@@ -2433,7 +2433,7 @@ function barLista(b, livres, cap){
       ${livres.length>1?`<div class="foto-cs" role="radiogroup" aria-label="${t("barT")}">${livres.map(x=>`<div class="foto-c${x.id===e.id?" on":""}" role="radio" aria-checked="${x.id===e.id}" tabindex="0" data-bemp="${esc(x.id)}">
         ${x.foto?`<img class="foto-av" src="${esc(x.foto)}" alt="" loading="lazy">`:`<span class="foto-av foto-av0" aria-hidden="true">🍸</span>`}<span class="foto-cb"><span class="foto-l1"><strong>${esc(x.nome)}</strong><span class="foto-pr">${money(+x.valor)}</span></span></span></div>`).join("")}</div>`:""}
       ${e.bio?`<p class="foto-bio">${esc(e.bio)}</p>`:""}
-      <p class="foto-nt" style="margin:0 0 10px;font-weight:600">${t("barNada")}</p>
+      <p class="foto-nt" style="margin:0 0 10px;font-weight:600">${t(MC_L.length?"barNada":"barNada0")}</p>
       <div class="foto-uso" role="radiogroup" aria-label="${t("barT")}">
         <button type="button" class="foto-uo" role="radio" aria-checked="${st.modo==="so"}" data-bmodo="so"><span>${t("barSo")}<small style="display:block;font-weight:400">${t("barSoS")}</small></span><b>${money(+e.valor)}</b></button>
         ${(e.itens||[]).length?`<button type="button" class="foto-uo" role="radio" aria-checked="${st.modo==="com"}" data-bmodo="com"><span>${t("barCom")}<small style="display:block;font-weight:400">${t("barComS")}</small></span></button>`:""}
