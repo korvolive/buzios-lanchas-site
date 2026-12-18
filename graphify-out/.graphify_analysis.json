@@ -3655,6 +3655,9 @@
     ],
     "278": [
       "supabase_sql_2026_12_18_storage_mercado_reais_fecha"
+    ],
+    "279": [
+      "supabase_sql_2026_12_18_hora_extra_janela_permissao"
     ]
   },
   "cohesion": {
@@ -3936,7 +3939,8 @@
     "275": 0.6666666666666666,
     "276": 1.0,
     "277": 1.0,
-    "278": 1.0
+    "278": 1.0,
+    "279": 1.0
   },
   "gods": [
     {
@@ -4050,8 +4054,8 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.marcar_wa`, `public.creditos`, `vendedores`, `public.pedidos`, `public._ligar_passeio`, `public.donos`, `public.registrar_ref_vendedor`?",
-      "why": "High betweenness centrality (0.022) - this node is a cross-community bridge."
+      "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.donos`, `public.marcar_wa`, `public.registrar_ref_vendedor`, `public._ligar_passeio`, `public.creditos`, `vendedores`, `public.pedidos`?",
+      "why": "High betweenness centrality (0.021) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -4060,7 +4064,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.alteracoes_pedidas` connect `2026-10-30_operador-um-toque.sql` to `public.marcar_wa`, `public.consultas`, `public.donos`, `public.anotacoes`?",
+      "question": "Why does `public.alteracoes_pedidas` connect `2026-10-30_operador-um-toque.sql` to `public.donos`, `public.marcar_wa`, `public.consultas`, `public.anotacoes`?",
       "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
     },
     {
@@ -4070,7 +4074,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.marcar_wa()` connect `public.anotacoes` to `public.pedidos`, `2026-10-30_operador-um-toque.sql`, `public.pedidos`, `public.donos`, `public.registrar_ref_vendedor`?",
+      "question": "Why does `public.marcar_wa()` connect `public.anotacoes` to `public.donos`, `public.registrar_ref_vendedor`, `2026-10-30_operador-um-toque.sql`, `public.pedidos`, `public.pedidos`?",
       "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
     },
     {
