@@ -236,6 +236,11 @@ async function avisarDonos(cfg: any) {
   const wcl = new Map((pcl || []).map(x => [x.user_id, x.whatsapp]));
   const cs = [...(cs0 || []), ...(cs1 || []),
     ...(ped || []).map(p => ({ ...p, id: null, pedido_id: p.id, telefone: wcl.get(p.cliente) || "", neto_garantido: null, grupo: null, criado_por: null }))];
+  // Teste nunca chega ao dono (17/12/2026: o teste "Midas sozinha" mandou o pedido de aprovação ao dono real da Midas).
+  // Teste = conta de teste ou telefone fictício +55 21 90000-00xx.
+  const CONTA_TESTE = "a82d0149-8041-4a18-8928-b7c4267fb99e";
+  const ehTeste = (c: any) => c.cliente === CONTA_TESTE || c.criado_por === CONTA_TESTE || /^(55)?219000000\d\d$/.test(String(c.telefone || "").replace(/\D/g, ""));
+  for (let i = cs.length - 1; i >= 0; i--) if (ehTeste(cs[i])) cs.splice(i, 1);
   if (!cs.length) return { pendentes: 0, resolvidas: fim, prazos };
   const slugs = [...new Set(cs.map(c => c.lancha))];
   const { data: ds } = await db.from("donos").select("lancha, user_id").in("lancha", slugs);
