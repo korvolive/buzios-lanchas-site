@@ -706,10 +706,12 @@ async function ligarEstatico(asaasId: string) {
   // uma linha de Pix por pedido (pedido, metodo único): a cobrança com vencimento que estava aberta vira este pagamento,
   // sem divisão (a parte do dono sai pelo saldo), e a cobrança velha é cancelada no Asaas (19/11: o insert batia na chave única)
   const lin = { asaas_id: asaasId, valor: +est.valor, sinal: +(est.sinal ?? est.valor), repasse: 0, wallet_id: null, status: pg.status, pix_qr: est.qr_id, pix_payload: null, pix_img: null, invoice_url: null };
-  const { data: velha } = await db.from("pagamentos_asaas").select("id, asaas_id, pago_em, sinal").eq("pedido", est.pedido).eq("metodo", "pix").maybeSingle();
+  const { data: velha } = await db.from("pagamentos_asaas").select("id, asaas_id, pago_em, sinal, partes").eq("pedido", est.pedido).eq("metodo", "pix").maybeSingle();
   if (velha && +velha.sinal > 0) lin.sinal = +velha.sinal; // sinal sem a taxa do Pix, como na cobrança de antes
   let error: any = null;
-  if (velha?.pago_em) error = { message: "Pix já pago neste pedido" };
+  // grupo (17/12): a linha velha guarda as partes de cada lancha e fica com elas; sem a linha velha, um grupo não pode virar pagamento de uma lancha só
+  if (!velha && (await grupo(est.pedido).catch(() => [1, 2])).length > 1) error = { message: "grupo sem a cobrança com as partes" };
+  else if (velha?.pago_em) error = { message: "Pix já pago neste pedido" };
   else if (velha) ({ error } = await db.from("pagamentos_asaas").update(lin).eq("id", velha.id).is("pago_em", null));
   else ({ error } = await db.from("pagamentos_asaas").insert({ pedido: est.pedido, metodo: "pix", ...lin, criado_em: new Date().toISOString() }));
   if (error) {
@@ -1790,15 +1792,25 @@ Deno.serve(async req => {
       const x = await carregar(Number(b.p), b.k);
       if (!x) return json({ erro: "link" }, 404);
       const { p, c } = x;
-      // reais também (Rodrigo 2026-12-08: vigia manda o Pix no WhatsApp a qualquer cliente que não consegue pagar);
-      // grupo não: o QR estático só liga um pedido (ligarEstatico), o grupo usa o Pix com vencimento já gerado
-      if (x.g.length > 1 || (String(c.moeda || "BRL") === "BRL" && !b.vigia)) return json({ erro: "pix" }, 400);
+      // reais também (Rodrigo 2026-12-08: vigia manda o Pix no WhatsApp a qualquer cliente que não consegue pagar)
+      if (String(c.moeda || "BRL") === "BRL" && !b.vigia) return json({ erro: "pix" }, 400);
       if (c.pago_em) return json({ pago: true });
       if (p.status !== "pendente" || !p.sinal_liberado_em || p.prazo_vencido_em) return json({ erro: "status" }, 409);
       if (await tardeCombinado(p)) return json({ erro: "passou" }, 409);
       const s = onlineTotal(p, x.g);
       if (!(s > 0)) return json({ erro: "status" }, 409);
-      const e = await pixEstatico(p.id, (await totais(s)).pix, s); // mesmo valor do Pix com vencimento
+      const tot = (await totais(s)).pix; // mesmo valor do Pix com vencimento
+      // grupo também (caso Manuel, argentino, 17/12: grupo MB + Vem Verão só tinha o QR com vencimento, que o Mercado Pago da Argentina recusa).
+      // O QR estático liga só o pedido principal (ligarEstatico); a divisão por lancha vem da cobrança com vencimento do grupo (partes),
+      // que precisa existir e valer para este mesmo grupo e valor. Sem ela, a página gera primeiro o Pix do grupo ("gerar") e pede de novo.
+      if (x.g.length > 1) {
+        if (x.g.some((m: any) => m.status !== "pendente") || x.g[0]?.id !== p.id) return json({ erro: "status" }, 409);
+        const { data: cob } = await db.from("pagamentos_asaas").select("valor, partes, pago_em, criado_em").eq("pedido", p.id).eq("metodo", "pix").maybeSingle();
+        if (cob?.pago_em) return json({ pago: true });
+        const ids = (v: any[]) => v.map((m: any) => +m.pedido || +m.id).sort((a, b) => a - b).join(",");
+        if (!cob || !Array.isArray(cob.partes) || ids(cob.partes) !== ids(x.g) || Math.abs(+cob.valor - tot) > 0.005 || !vale(cob, p.pagar_ate)) return json({ erro: "gerar" }, 409);
+      }
+      const e = await pixEstatico(p.id, tot, s);
       return json({ payload: e.payload, img: e.img, chave: e.chave, valor: +e.valor });
     }
     if (b.acao === "pagar" || b.acao === "conferir") {
