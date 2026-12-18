@@ -4823,7 +4823,7 @@ Object.assign(T.pt, {mpT:"🛒 Seu mercado no site", mpSub:"Bebidas, carnes e pe
   mpFalta:"Passeio já começou: falta marcar entregue", mpRepOk:"pago", mpRepEnv:"pagamento em andamento", mpRepAg:"a receber depois do passeio",
   mpEntQ:"Confirmar que entregou tudo na lancha?", mpDesfQ:"Desfazer a entrega marcada?", mpOkEnt:"Entrega marcada", mpOkDesf:"Entrega desmarcada",
   mpWaMsg:"Olá {n}! Aqui é da {m}. Vamos entregar as bebidas do passeio de {d} na lancha {l}.",
-  mpCatT:"Catálogo", mpCatSub:"Preço que VOCÊ recebe por unidade (o site soma a taxa da Búzios). Em pacote, o cliente compra de {p} em {p}.",
+  mpCatT:"Catálogo", mpCatSub:"Os produtos são escolhidos pela Búzios Lanchas. Você ajusta só o preço que VOCÊ recebe por unidade (o site soma a taxa da Búzios). Cerveja e latas: o cliente compra de {p} em {p}.",
   mpCatNeto:"Você recebe (R$ por unidade)", mpCatNome:"Produto", mpCatDet:"Detalhe (ex.: 750 ml)", mpCatPac:"Vende de quantos em quantos", mpCatCat:"Tipo", mpCatAdd:"Adicionar ao catálogo",
   mpCatOk:"Catálogo salvo", mpCatErr:"Confira o nome e o valor (R$ 0,50 a R$ 5.000).", mpCatRmQ:"Tirar este produto do catálogo?", mpPacN:"pacote {n}", mpUn:"un.",
   mpCalT:"Dias sem entrega", mpCalHelp:"Toque num dia para fechar (o site não oferece bebidas nessa data). Toque de novo para abrir.", mpCalFech:"fechado", mpCalEnt:"com entrega",
@@ -4847,7 +4847,7 @@ Object.assign(T.en, {mpT:"🛒 Your store on the site", mpSub:"Drinks, BBQ meat 
   mpFalta:"Tour has started: mark it delivered", mpRepOk:"paid", mpRepEnv:"payment in progress", mpRepAg:"to receive after the tour",
   mpEntQ:"Confirm you delivered everything to the boat?", mpDesfQ:"Undo the delivery?", mpOkEnt:"Delivery marked", mpOkDesf:"Delivery unmarked",
   mpWaMsg:"Hi {n}! This is {m}. We'll deliver the drinks for the {d} tour to the boat {l}.",
-  mpCatT:"Catalog", mpCatSub:"Price YOU receive per unit (the site adds the Búzios fee). In packs, the client buys {p} at a time.",
+  mpCatT:"Catalog", mpCatSub:"Products are chosen by Búzios Lanchas. You only set the price YOU receive per unit (the site adds the Búzios fee). Beer and cans: the client buys {p} at a time.",
   mpCatNeto:"You receive (R$ per unit)", mpCatNome:"Product", mpCatDet:"Detail (e.g. 750 ml)", mpCatPac:"Sold in multiples of", mpCatCat:"Type", mpCatAdd:"Add to catalog",
   mpCatOk:"Catalog saved", mpCatErr:"Check the name and price (R$ 0.50 to R$ 5,000).", mpCatRmQ:"Remove this product from the catalog?", mpPacN:"pack {n}", mpUn:"pcs",
   mpCalT:"Days without delivery", mpCalHelp:"Tap a day to close it (the site won't offer drinks on that date). Tap again to open.", mpCalFech:"closed", mpCalEnt:"with delivery",
@@ -4871,7 +4871,7 @@ Object.assign(T.es, {mpT:"🛒 Tu mercado en el sitio", mpSub:"Bebidas, carnes y
   mpFalta:"El paseo ya empezó: falta marcar entregado", mpRepOk:"pagado", mpRepEnv:"pago en curso", mpRepAg:"por recibir después del paseo",
   mpEntQ:"¿Confirmas que entregaste todo en la lancha?", mpDesfQ:"¿Deshacer la entrega marcada?", mpOkEnt:"Entrega marcada", mpOkDesf:"Entrega desmarcada",
   mpWaMsg:"¡Hola {n}! Somos de {m}. Vamos a entregar las bebidas del paseo del {d} en la lancha {l}.",
-  mpCatT:"Catálogo", mpCatSub:"Precio que TÚ recibes por unidad (el sitio suma la tasa de Búzios). En pack, el cliente compra de {p} en {p}.",
+  mpCatT:"Catálogo", mpCatSub:"Los productos los elige Búzios Lanchas. Tú ajustas solo el precio que TÚ recibes por unidad (el sitio suma la tasa de Búzios). Cerveza y latas: el cliente compra de {p} en {p}.",
   mpCatNeto:"Recibes (R$ por unidad)", mpCatNome:"Producto", mpCatDet:"Detalle (ej.: 750 ml)", mpCatPac:"Se vende de cuántos en cuántos", mpCatCat:"Tipo", mpCatAdd:"Agregar al catálogo",
   mpCatOk:"Catálogo guardado", mpCatErr:"Revisa el nombre y el valor (R$ 0,50 a R$ 5.000).", mpCatRmQ:"¿Quitar este producto del catálogo?", mpPacN:"pack {n}", mpUn:"un.",
   mpCalT:"Días sin entrega", mpCalHelp:"Toca un día para cerrarlo (el sitio no ofrece bebidas esa fecha). Toca de nuevo para abrir.", mpCalFech:"cerrado", mpCalEnt:"con entrega",
@@ -4927,13 +4927,13 @@ function mpCatHTML(){ const L=(S.mercIt||[]).filter(i=>i.ativo), cats=MP_CATS.fi
   return `<section class="fq"><div class="fq-head"><h3>${t("mpCatT")}</h3>${L.length?`<span class="fq-pill">${L.length}</span>`:""}</div><p class="muted fq-sub">${t("mpCatSub",{p:6})}</p>
     ${cats.map(c=>`<h4 style="margin:12px 0 6px">${esc(mpCatN(c))}</h4><div class="fq-list">${L.filter(i=>i.categoria===c).map(i=>`<div class="fq-row"><span class="fq-rn" style="cursor:default"><strong>${esc(i.nome)}</strong><small class="muted">${[i.detalhe?esc(i.detalhe):"", +i.pacote>1?t("mpPacN",{n:+i.pacote}):""].filter(Boolean).join(" · ")}${S.admin&&i.valor!=null?` · cliente ${brl(+i.valor)}`:""}</small></span>
       <label style="display:flex;align-items:center;gap:4px;font-size:13px">R$<input class="in" type="number" inputmode="decimal" min="0.5" max="5000" step="0.1" data-mpit="${i.id}" value="${+i.neto}" aria-label="${esc(t("mpCatNeto"))}" style="width:84px;padding:6px 8px;min-height:0"></label>
-      <button type="button" class="fq-rm" data-mpitrm="${i.id}" aria-label="${t("remove")}">✕</button></div>`).join("")}</div>`).join("")}
-    <div class="fq-addc"><label class="fq-fld"><span>${t("mpCatCat")}</span><select class="in" id="mp-itc">${MP_CATS.map(c=>`<option value="${c}">${esc(mpCatN(c))}</option>`).join("")}</select></label>
+      ${S.admin?`<button type="button" class="fq-rm" data-mpitrm="${i.id}" aria-label="${t("remove")}">✕</button>`:""}</div>`).join("")}</div>`).join("")}
+    ${S.admin?`<div class="fq-addc"><label class="fq-fld"><span>${t("mpCatCat")}</span><select class="in" id="mp-itc">${MP_CATS.map(c=>`<option value="${c}">${esc(mpCatN(c))}</option>`).join("")}</select></label>
       <label class="fq-fld"><span>${t("mpCatNome")}</span><input id="mp-itn" maxlength="60" autocomplete="off" placeholder="Heineken long neck"></label>
       <label class="fq-fld"><span>${t("mpCatDet")}</span><input id="mp-itd" maxlength="60" autocomplete="off" placeholder="330 ml"></label>
       <label class="fq-fld"><span>${t("mpCatPac")}</span><input id="mp-itp" type="number" inputmode="numeric" min="1" max="48" step="1" value="1"></label>
       <label class="fq-fld"><span>${t("mpCatNeto")}</span><input id="mp-itv" type="number" inputmode="decimal" min="0.5" max="5000" step="0.1"></label>
-      <div class="fq-addb"><button type="button" class="btn" id="mp-itadd">${t("mpCatAdd")}</button></div></div></section>`; }
+      <div class="fq-addb"><button type="button" class="btn" id="mp-itadd">${t("mpCatAdd")}</button></div></div>`:""}</section>`; }
 function mpCalHTML(){ const fe=new Set(S.mercFe||[]), ent=new Set((S.mercEnt||[]).filter(r=>r.pago).map(r=>r.data)), m=S.mercMes || (S.mercMes=new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const first=(m.getDay()+6)%7, n=new Date(m.getFullYear(), m.getMonth()+1, 0).getDate(), hoje=todayISO();
   const cells=[...Array(first).fill(`<span></span>`), ...Array.from({length:n},(_,i)=>{ const d=iso(new Date(m.getFullYear(), m.getMonth(), i+1)), f=fe.has(d), k=ent.has(d);
