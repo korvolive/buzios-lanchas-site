@@ -107,26 +107,26 @@ export const MODELOS: Record<string, Modelo> = {
     ex: { pt_BR: ["Duo Market", "Miss Bardot", "diária (10h às 17h)", "Porto Veleiro", "12 un. Heineken long neck (330 ml), 1x Gin Tanqueray (750 ml)"] }, botao: BT_APP,
   },
   // Rodrigo 18/12: o pedido chega organizado para o dono (Thiago) e para o delivery do mercado: lancha, data, horário, local + mapa, contato do cliente e do marinheiro, itens
-  merc_entrega_nova: {
-    txt: { pt_BR: "Nova entrega da Búzios Lanchas para o {{1}}.\n\nLancha: {{2}}\nData: {{3}}\nHorário do passeio: {{4}}\nLocal de entrega: {{5}}\nCliente: {{6}}\nMarinheiro: {{7}}\n\nLevar: {{8}}\n\nEntregue na lancha antes do embarque. Qualquer dúvida, fale com o cliente ou com o marinheiro." },
+  merc_entrega_nova2: {
+    txt: { pt_BR: "Nova entrega da Búzios Lanchas para o {{1}}.\n\nLancha: {{2}}\nData: {{3}}\nHorário do passeio: {{4}}\nLocal de entrega: {{5}}\nCliente: {{6}}\nMarinheiro: {{7}}\n\nLevar: {{8}}\n\nEntregue ao cliente no local de embarque, 10 minutos antes do horário do passeio. O marinheiro fica na lancha e não desce para receber. Combine o encontro com o cliente pelo WhatsApp." },
     ex: { pt_BR: ["Duo Market", "Miss Bardot", "20/12/2026", "diária (10h às 17h)", "Porto Veleiro, https://maps.app.goo.gl/exemplo", "Ana Souza, (21) 99999-0000", "João, (22) 99999-1111", "12 un. Heineken long neck (330 ml), 1x Gin Tanqueray (750 ml)"] }, botao: BT_APP,
   },
-  merc_entrega_mudou: {
-    txt: { pt_BR: "A entrega da Búzios Lanchas para o {{1}} mudou. Veja como ficou:\n\nLancha: {{2}}\nData: {{3}}\nHorário do passeio: {{4}}\nLocal de entrega: {{5}}\nCliente: {{6}}\nMarinheiro: {{7}}\n\nLevar: {{8}}\n\nEntregue na lancha antes do embarque." },
+  merc_entrega_mudou2: {
+    txt: { pt_BR: "A entrega da Búzios Lanchas para o {{1}} mudou. Veja como ficou:\n\nLancha: {{2}}\nData: {{3}}\nHorário do passeio: {{4}}\nLocal de entrega: {{5}}\nCliente: {{6}}\nMarinheiro: {{7}}\n\nLevar: {{8}}\n\nEntregue ao cliente no local de embarque, 10 minutos antes do horário do passeio. O marinheiro fica na lancha e não desce para receber." },
     ex: { pt_BR: ["Duo Market", "Miss Bardot", "20/12/2026", "diária (10h às 17h)", "Porto Veleiro, https://maps.app.goo.gl/exemplo", "Ana Souza, (21) 99999-0000", "João, (22) 99999-1111", "12 un. Heineken long neck (330 ml), 1x Gin Tanqueray (750 ml)"] }, botao: BT_APP,
   },
-  merc_entrega_lembrete: {
-    txt: { pt_BR: "Lembrete: amanhã tem entrega da Búzios Lanchas para o {{1}}.\n\nLancha: {{2}}\nData: {{3}}\nHorário do passeio: {{4}}\nLocal de entrega: {{5}}\nCliente: {{6}}\nMarinheiro: {{7}}\n\nLevar: {{8}}\n\nEntregue na lancha antes do embarque." },
+  merc_entrega_lembrete2: {
+    txt: { pt_BR: "Lembrete: amanhã tem entrega da Búzios Lanchas para o {{1}}.\n\nLancha: {{2}}\nData: {{3}}\nHorário do passeio: {{4}}\nLocal de entrega: {{5}}\nCliente: {{6}}\nMarinheiro: {{7}}\n\nLevar: {{8}}\n\nEntregue ao cliente no local de embarque, 10 minutos antes do horário do passeio. O marinheiro fica na lancha e não desce para receber." },
     ex: { pt_BR: ["Duo Market", "Miss Bardot", "20/12/2026", "diária (10h às 17h)", "Porto Veleiro, https://maps.app.goo.gl/exemplo", "Ana Souza, (21) 99999-0000", "João, (22) 99999-1111", "12 un. Heineken long neck (330 ml), 1x Gin Tanqueray (750 ml)"] }, botao: BT_APP,
   },
-  // texto geral (Rodrigo 18/12: sem "bebidas e comidas"); nome novo porque o antigo já foi enviado à Meta
-  merc_contato_cliente2: {
+  // Rodrigo 18/12: entrega é ao CLIENTE no local de embarque, 10 min antes (o marinheiro não desce); cliente combina com o mercado pelo WhatsApp
+  merc_contato_cliente3: {
     txt: {
-      pt_BR: "Olá, {{1}}! Seu pedido no {{2}} para o passeio na {{3}} em {{4}} será entregue direto na lancha, antes do embarque. Qualquer dúvida, fale com eles pelo WhatsApp: {{5}}.",
-      en: "Hi {{1}}! Your order with {{2}} for your tour on {{3}} on {{4}} will be delivered straight to the boat, before boarding. Any questions, message them on WhatsApp: {{5}}.",
-      es: "¡Hola, {{1}}! Tu pedido en {{2}} para el paseo en {{3}} el {{4}} se entrega directo en la lancha, antes del embarque. Cualquier duda, escríbeles por WhatsApp: {{5}}.",
+      pt_BR: "Olá, {{1}}! Seu pedido no {{2}} para o passeio na {{3}} em {{4}} será entregue a você no local de embarque ({{5}}). Chegue 10 minutos antes do horário do passeio para receber: o marinheiro fica na lancha e não desce para buscar. Combine o encontro pelo WhatsApp deles e avise quando chegar: {{6}}.",
+      en: "Hi {{1}}! Your order with {{2}} for your tour on {{3}} on {{4}} will be handed to you at the boarding point ({{5}}). Please arrive 10 minutes before the tour time to receive it: the skipper stays on the boat and can't come ashore. Arrange the meeting on their WhatsApp and tell them when you arrive: {{6}}.",
+      es: "¡Hola, {{1}}! Tu pedido en {{2}} para el paseo en {{3}} el {{4}} se te entrega en el lugar de embarque ({{5}}). Llega 10 minutos antes del horario del paseo para recibirlo: el marinero se queda en la lancha y no baja a buscarlo. Combina el encuentro por su WhatsApp y avisa cuando llegues: {{6}}.",
     },
-    ex: { pt_BR: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "(22) 99999-0000"], en: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "+55 22 99999-0000"], es: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "+55 22 99999-0000"] },
+    ex: { pt_BR: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "Porto Veleiro", "(22) 99999-0000"], en: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "Porto Veleiro", "+55 22 99999-0000"], es: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "Porto Veleiro", "+55 22 99999-0000"] },
   },
   foto_urgente_aceito: {
     txt: {
