@@ -3285,6 +3285,9 @@
       "supabase_sql_2026_10_30_comprovante_no_passeio_public_anexar_comprovante_passeio",
       "supabase_sql_2026_10_30_comprovante_no_passeio_public_comprovante_segura"
     ],
+    "242": [
+      "supabase_sql_2026_12_18_duo_antecedencia_3h"
+    ],
     "243": [
       "supabase_sql_2026_12_15_fotografo_modelo_perfil"
     ],
@@ -3833,6 +3836,7 @@
     "239": 0.2857142857142857,
     "240": 1.0,
     "241": 0.5,
+    "242": 1.0,
     "243": 1.0,
     "244": 0.2857142857142857,
     "245": 1.0,
@@ -3967,7 +3971,7 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public.anotacoes`, `public.creditos`, `vendedores`, `public.clientes`, `public.consultas`, `public._ligar_passeio`?",
+      "question": "Why does `public._prazo_curto_grupo()` connect `public.anotacoes` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `2026-11-16_bordazul-cadastro-dono.sql`, `public._ligar_passeio`?",
       "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
     },
     {
@@ -3977,8 +3981,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public._prazo_curto_grupo()` connect `public.anotacoes` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `2026-11-16_bordazul-cadastro-dono.sql`, `public._ligar_passeio`?",
-      "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
+      "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public.anotacoes`, `public.creditos`, `vendedores`, `public.clientes`, `public.consultas`, `public._ligar_passeio`?",
+      "why": "High betweenness centrality (0.016) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
