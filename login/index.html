@@ -4818,7 +4818,7 @@ Object.assign(T.pt, {mpT:"🛒 Seu mercado no site", mpSub:"Bebidas, carnes e pe
   mpEntT:"A entregar", mpEntSub:"Pedidos pagos. Chegue ao local de embarque pelo menos 15 min antes do passeio, entregue ao cliente (o marinheiro não desce) e toque em Marcar entregue.", mpEntNone:"Nenhuma entrega pendente.",
   mpAgT:"Aguardando pagamento", mpAgSub:"O cliente escolheu, mas ainda não pagou. Não separe ainda: avisamos quando pagar.",
   mpHistT:"Histórico de vendas", mpHistNone:"Nenhuma entrega feita ainda.", mpHistSub:"Toque numa venda para ver tudo o que foi vendido.", mpResT:"Suas vendas", mpResTot:"Total vendido", mpResMes:"Neste mês", mpResProx:"A entregar", mpResN:"{n} vendas", mpResN1:"1 venda", mpMesTot:"{n} · {v}", mpEntregueEm:"Entregue em {d}", mpVendaCli:"Cliente", mpVendaRec:"Você recebeu", mpVendaPes:"{n} pessoas", mpHoje:"Hoje", mpAmanha:"Amanhã",
-  mpIni:"Início {h}", mpEmb:"Embarque", mpPes:"{n} pessoas", mpCli:"Cliente", mpMar:"Marinheiro", mpMapa:"Mapa",
+  mpIni:"passeio começa {h}", mpAteE:"Entregar até {h}", mpEmb:"Embarque", mpPes:"{n} pessoas", mpCli:"Cliente", mpMar:"Marinheiro", mpMapa:"Mapa",
   mpRec:"Você recebe {v}", mpMarcar:"✓ Marcar entregue", mpDesf:"Desfazer entregue", mpEntregue:"Entregue {d}", mpCedo:"Dá para marcar a partir da véspera.",
   mpFalta:"Passeio já começou: falta marcar entregue", mpRepOk:"pago", mpRepEnv:"pagamento em andamento", mpRepAg:"a receber",
   mpEntQ:"Confirmar que entregou tudo ao cliente?", mpDesfQ:"Desfazer a entrega marcada?", mpOkEnt:"Entrega marcada", mpOkDesf:"Entrega desmarcada",
@@ -4842,7 +4842,7 @@ Object.assign(T.en, {mpT:"🛒 Your store on the site", mpSub:"Drinks, BBQ meat 
   mpEntT:"To deliver", mpEntSub:"Paid orders. Be at the boarding point at least 15 min before the tour, hand it to the client (the skipper stays on board) and tap Mark delivered.", mpEntNone:"No pending deliveries.",
   mpAgT:"Awaiting payment", mpAgSub:"The client chose but hasn't paid yet. Don't prepare it yet: we'll tell you when they pay.",
   mpHistT:"Sales history", mpHistNone:"No deliveries yet.", mpHistSub:"Tap a sale to see everything that was sold.", mpResT:"Your sales", mpResTot:"Total sold", mpResMes:"This month", mpResProx:"To deliver", mpResN:"{n} sales", mpResN1:"1 sale", mpMesTot:"{n} · {v}", mpEntregueEm:"Delivered on {d}", mpVendaCli:"Client", mpVendaRec:"You received", mpVendaPes:"{n} people", mpHoje:"Today", mpAmanha:"Tomorrow",
-  mpIni:"Starts {h}", mpEmb:"Boarding", mpPes:"{n} people", mpCli:"Client", mpMar:"Skipper", mpMapa:"Map",
+  mpIni:"tour starts {h}", mpAteE:"Deliver by {h}", mpEmb:"Boarding", mpPes:"{n} people", mpCli:"Client", mpMar:"Skipper", mpMapa:"Map",
   mpRec:"You receive {v}", mpMarcar:"✓ Mark delivered", mpDesf:"Undo delivered", mpEntregue:"Delivered {d}", mpCedo:"You can mark it from the day before.",
   mpFalta:"Tour has started: mark it delivered", mpRepOk:"paid", mpRepEnv:"payment in progress", mpRepAg:"to receive",
   mpEntQ:"Confirm you delivered everything to the client?", mpDesfQ:"Undo the delivery?", mpOkEnt:"Delivery marked", mpOkDesf:"Delivery unmarked",
@@ -4866,7 +4866,7 @@ Object.assign(T.es, {mpT:"🛒 Tu mercado en el sitio", mpSub:"Bebidas, carnes y
   mpEntT:"Por entregar", mpEntSub:"Pedidos pagados. Llega al lugar de embarque al menos 15 min antes del paseo, entrégalo al cliente (el marinero no baja) y toca Marcar entregado.", mpEntNone:"Ninguna entrega pendiente.",
   mpAgT:"Esperando pago", mpAgSub:"El cliente eligió pero aún no pagó. No prepares todavía: avisamos cuando pague.",
   mpHistT:"Historial de ventas", mpHistNone:"Ninguna entrega todavía.", mpHistSub:"Toca una venta para ver todo lo que se vendió.", mpResT:"Tus ventas", mpResTot:"Total vendido", mpResMes:"Este mes", mpResProx:"Por entregar", mpResN:"{n} ventas", mpResN1:"1 venta", mpMesTot:"{n} · {v}", mpEntregueEm:"Entregado el {d}", mpVendaCli:"Cliente", mpVendaRec:"Recibiste", mpVendaPes:"{n} personas", mpHoje:"Hoy", mpAmanha:"Mañana",
-  mpIni:"Inicio {h}", mpEmb:"Embarque", mpPes:"{n} personas", mpCli:"Cliente", mpMar:"Marinero", mpMapa:"Mapa",
+  mpIni:"el paseo empieza {h}", mpAteE:"Entregar hasta {h}", mpEmb:"Embarque", mpPes:"{n} personas", mpCli:"Cliente", mpMar:"Marinero", mpMapa:"Mapa",
   mpRec:"Recibes {v}", mpMarcar:"✓ Marcar entregado", mpDesf:"Deshacer entregado", mpEntregue:"Entregado {d}", mpCedo:"Se puede marcar desde la víspera.",
   mpFalta:"El paseo ya empezó: falta marcar entregado", mpRepOk:"pagado", mpRepEnv:"pago en curso", mpRepAg:"por recibir",
   mpEntQ:"¿Confirmas que entregaste todo al cliente?", mpDesfQ:"¿Deshacer la entrega marcada?", mpOkEnt:"Entrega marcada", mpOkDesf:"Entrega desmarcada",
@@ -4897,6 +4897,8 @@ async function loadMerc(id=null){
 }
 const mpPm = () => S.mercId ? {p_mercado:S.mercId} : {};
 const mercRedraw = () => { if(S.mercId && S.mercSheet) return mpSheet(); if(view==="main" && !sheetDay && !tripRow) mainView(); };
+/* Rodrigo 18/12: o mercado vê a hora de ENTREGAR (15 min antes do passeio), não só a do início */
+const mpAte = r => { const [h,m]=mpHora(r).split(":").map(Number), x=h*60+m-15; return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0"); };
 const mpHora = r => { const h=r.hora_ini ? String(r.hora_ini).slice(0,5) : ({tarde:"14:00",noite:"18:00"}[r.horario]||"10:00"); return h; };
 const mpDia = d => { const hj=todayISO(), am=iso(new Date(Date.now()+864e5)); if(d===hj) return t("mpHoje"); if(d===am) return t("mpAmanha");
   const s=dateOf(d).toLocaleDateString(t("locale"),{weekday:"long",day:"numeric",month:"long"}); return s.charAt(0).toUpperCase()+s.slice(1); };
@@ -4911,7 +4913,7 @@ const mpWa = (num, msg="") => { const w=String(num||"").replace(/\D/g,""); if(w.
 const mpRep = r => { const rp=String(r.repasse||""); return rp.startsWith("asaas:") ? (rp==="asaas:enviando" ? t("mpRepEnv") : "✓ "+t("mpRepOk")) : t("mpRepAg"); };
 function mpEntCard(r){ const hj=todayISO(), cedo=r.data>iso(new Date(Date.now()+864e5)), comecou=r.inicio && Date.parse(r.inicio)<Date.now();
   const msg=r.cliente ? t("mpWaMsg",{n:String(r.cliente).split(/\s+/)[0], m:S.merc?.nome||"", d:dateOf(r.data).toLocaleDateString(t("locale"),{day:"2-digit",month:"2-digit"}), l:r.lancha||""}) : "";
-  return `<div class="fq-trip mp-trip${comecou?" falta":""}"><div class="fq-tt"><div><strong>${esc(mpDia(r.data))} · ${esc(t("mpIni",{h:mpHora(r)}))}</strong><span class="muted">⛵ ${esc(r.lancha||"")}</span>
+  return `<div class="fq-trip mp-trip${comecou?" falta":""}"><div class="fq-tt"><div><strong>${esc(mpDia(r.data))} · ${esc(t("mpAteE",{h:mpAte(r)}))}</strong><span class="muted">⛵ ${esc(r.lancha||"")} · ${esc(t("mpIni",{h:mpHora(r)}))}</span>
       ${r.embarque?`<span class="muted">${t("mpEmb")}: ${esc(r.embarque)} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.embarque+", Búzios RJ")}" target="_blank" rel="noopener">${t("mpMapa")}</a></span>`:""}</div>
       <div class="fq-tags">${r.pessoas?`<i>${t("mpPes",{n:r.pessoas})}</i>`:""}<i>💵 ${t("mpRec",{v:brl(+r.neto||0)})}</i></div></div>
     ${r.cliente?`<p class="fq-cli">${t("mpCli")}: <b>${esc(r.cliente)}</b> ${mpWa(r.whatsapp, msg)}</p>`:""}
@@ -4937,11 +4939,11 @@ function mpEntHTML(){ const L=S.mercEnt||[], pend=L.filter(r=>r.pago && !r.entre
   return `${mpResHTML(L.filter(r=>r.pago), pend)}<section class="fq"><div class="fq-head"><h3>${t("mpEntT")}</h3>${pend.length?`<span class="fq-pill warn">${pend.length}</span>`:""}</div><p class="muted fq-sub">${t("mpEntSub")}</p>
     ${pend.length?pend.map(mpEntCard).join(""):`<p class="msg" style="margin:0">${t("mpEntNone")}</p>`}</section>
     ${ag.length?`<section class="fq"><div class="fq-head"><h3>${t("mpAgT")}</h3><span class="fq-pill">${ag.length}</span></div><p class="muted fq-sub">${t("mpAgSub")}</p>
-      ${ag.map(r=>`<div class="fq-trip"><div class="fq-tt"><div><strong>${esc(mpDia(r.data))} · ${esc(t("mpIni",{h:mpHora(r)}))}</strong><span class="muted">⛵ ${esc(r.lancha||"")}</span></div><div class="fq-tags"><i>💵 ${t("mpRec",{v:brl(+r.neto||0)})}</i></div></div>${mpItens(r.itens)}</div>`).join("")}</section>`:""}
+      ${ag.map(r=>`<div class="fq-trip"><div class="fq-tt"><div><strong>${esc(mpDia(r.data))} · ${esc(t("mpAteE",{h:mpAte(r)}))}</strong><span class="muted">⛵ ${esc(r.lancha||"")} · ${esc(t("mpIni",{h:mpHora(r)}))}</span></div><div class="fq-tags"><i>💵 ${t("mpRec",{v:brl(+r.neto||0)})}</i></div></div>${mpItens(r.itens)}</div>`).join("")}</section>`:""}
     <section class="fq"><div class="fq-head"><h3>${t("mpHistT")}</h3>${hist.length?`<span class="fq-pill ok">${hist.length}</span>`:""}</div>${hist.length?`<p class="muted fq-sub">${t("mpHistSub")}</p>`:""}${mpHistHTML(hist)}</section>`; }
 function mpCatHTML(){ const L=(S.mercIt||[]).filter(i=>i.ativo), cats=MP_CATS.filter(c=>L.some(i=>i.categoria===c));
   return `<section class="fq"><div class="fq-head"><h3>${t("mpCatT")}</h3>${L.length?`<span class="fq-pill">${L.length}</span>`:""}</div><p class="muted fq-sub">${t("mpCatSub",{p:6})}</p>
-    ${cats.map(c=>`<h4 style="margin:12px 0 6px">${esc(mpCatN(c))}</h4><div class="fq-list">${L.filter(i=>i.categoria===c).map(i=>`<div class="fq-row">${i.foto?`<img src="/${esc(i.foto)}" alt="" width="36" height="43" style="flex:none;border-radius:6px" loading="lazy">`:""}<span class="fq-rn" style="cursor:default;min-width:0;flex:1"><strong style="white-space:normal">${esc(i.nome)}</strong><small class="muted">${[i.detalhe?esc(i.detalhe):"", +i.pacote>1?t("mpPacN",{n:+i.pacote}):"", i.preco_min!=null?t("mpFaixa",{a:mpBrl(+i.preco_min),b:mpBrl(+i.preco_max)}):""].filter(Boolean).join(" · ")}${S.admin&&i.valor!=null?` · cliente ${brl(+i.valor)}`:""}</small></span>
+    ${cats.map(c=>`<h4 style="margin:12px 0 6px">${esc(mpCatN(c))}</h4><div class="fq-list">${L.filter(i=>i.categoria===c).map(i=>`<div class="fq-row">${i.foto?`<img src="/${esc(i.foto)}" alt="" width="36" height="43" style="flex:none;border-radius:6px" loading="lazy">`:""}<span class="fq-rn" style="cursor:default;min-width:0;flex:1"><strong style="white-space:normal">${esc(i.nome)}</strong><small class="muted">${[i.detalhe?esc(i.detalhe):"", +i.pacote>1?t("mpPacN",{n:+i.pacote}):""].filter(Boolean).join(" · ")}${S.admin&&i.valor!=null?` · cliente ${brl(+i.valor)}`:""}</small></span>
       <label style="display:flex;align-items:center;gap:4px;font-size:13px">R$<input class="in" type="number" inputmode="decimal" min="${i.preco_min??0.5}" max="${i.preco_max??5000}" step="0.1" data-mpit="${i.id}" value="${+i.neto}" aria-label="${esc(t("mpCatNeto"))}" style="width:84px;padding:6px 8px;min-height:0"></label>
       ${S.admin?`<button type="button" class="fq-rm" data-mpitrm="${i.id}" aria-label="${t("remove")}">✕</button>`:""}</div>`).join("")}</div>`).join("")}
     ${S.admin?`<div class="fq-addc"><label class="fq-fld"><span>${t("mpCatCat")}</span><select class="in" id="mp-itc">${MP_CATS.map(c=>`<option value="${c}">${esc(mpCatN(c))}</option>`).join("")}</select></label>
