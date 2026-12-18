@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 2945 nodes · 5561 edges · 269 communities (143 shown, 126 thin omitted)
+- 2945 nodes · 5562 edges · 267 communities (141 shown, 126 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3427c201`
+- Built from commit: `8c4c3b8c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -39,7 +39,7 @@
 - steps
 - convite-email/index.ts
 - cadastro-whatsapp/index.ts
-- ref_npm_supabase
+- ref_npm_web_push_3_6_7
 - aviso-seguranca/index.ts
 - aviso-chat/index.ts
 - public.consultas
@@ -127,7 +127,7 @@
 - pedidos
 - public._pre_reserva_pendente_outra_data
 - waPagamento
-- aviso-comprovante/index.ts
+- asaas-saude/index.ts
 - ref_node_fs
 - vencerPre
 - asaas-chaves-girar/index.ts
@@ -171,9 +171,7 @@
 - wa_foto.ts
 - a0_embarque_periodo
 - public.lanchas
-- alerta-equipe/index.ts
 - 2026-11-21_bordazul-dono-confirma.sql
-- aviso-preco/index.ts
 - public.jetski_salvar
 - 2026-10-30_comprovante-no-passeio.sql
 - lanchas
@@ -210,7 +208,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (269 total, 126 thin omitted)
+## Communities (267 total, 126 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -222,7 +220,7 @@ Nodes (26): a(), D(), e(), f(), Ft(), G(), h(), I() (+18 more)
 
 ### Community 2 - "asaas/index.ts"
 Cohesion: 0.06
-Nodes (33): APROVADA, AV_DEV, avisarAdmins(), b64(), carregar(), cifrar(), comQuem(), CORS (+25 more)
+Nodes (31): APROVADA, AV_DEV, avisarAdmins(), b64(), cifrar(), comQuem(), CORS, db (+23 more)
 
 ### Community 3 - "notificar/index.ts"
 Cohesion: 0.06
@@ -293,8 +291,8 @@ Cohesion: 0.16
 Nodes (13): CORS, dataBR(), db, ddiLang(), email(), ES_DDI, lang(), livres() (+5 more)
 
 ### Community 21 - "conferir"
-Cohesion: 0.24
-Nodes (11): avisarAcertosJetski(), brl(), cancelar(), cancelarAbertas(), conferir(), conferirFoto(), confirmarSozinho(), diaCurto() (+3 more)
+Cohesion: 0.20
+Nodes (13): avisarAcertosJetski(), brl(), cancelar(), cancelarAbertas(), carregar(), conferir(), conferirFoto(), confirmarSozinho() (+5 more)
 
 ### Community 22 - "steps"
 Cohesion: 0.15
@@ -308,9 +306,9 @@ Nodes (8): CORS, db, ES_DDI, LIGA, MAPA, SLOT, TAXA, TAXA_TXT
 Cohesion: 0.20
 Nodes (9): codigoDe(), confere(), CORS, db, dig(), json(), LANG, mandaCodigo() (+1 more)
 
-### Community 25 - "ref_npm_supabase"
-Cohesion: 0.13
-Nodes (11): API(), asaas(), db, Item, KEY(), testarSplit(), db, T (+3 more)
+### Community 25 - "ref_npm_web_push_3_6_7"
+Cohesion: 0.07
+Nodes (15): CAT, CORS, db, CORS, db, SLOT, TXT, CORS (+7 more)
 
 ### Community 26 - "aviso-seguranca/index.ts"
 Cohesion: 0.15
@@ -600,9 +598,9 @@ Nodes (4): public.tg_tel_padrao(), a_trava_segunda_pre_reserva, public._trava_se
 Cohesion: 0.23
 Nodes (12): d360Key(), dataLonga(), diasAte(), dig(), hh(), horaTxt(), listaLanchas(), nomeOk() (+4 more)
 
-### Community 167 - "aviso-comprovante/index.ts"
-Cohesion: 0.29
-Nodes (4): CORS, db, SLOT, TXT
+### Community 167 - "asaas-saude/index.ts"
+Cohesion: 0.33
+Nodes (6): API(), asaas(), db, Item, KEY(), testarSplit()
 
 ### Community 169 - "ref_node_fs"
 Cohesion: 0.20
@@ -756,17 +754,9 @@ Nodes (3): a0_embarque_periodo, public._embarque_periodo(), public.tg_embarque_p
 Cohesion: 0.08
 Nodes (17): public.ordenar_lanchas(), public.tg_pedido_jetski(), public._jetski_confere(), public.jetski_cotar(), public.jetskis_site_v2(), public.lancar_reserva_com_jetski(), public.tg_pedido_jetski(), public.tg_pedido_jetski_segurado() (+9 more)
 
-### Community 256 - "alerta-equipe/index.ts"
-Cohesion: 0.40
-Nodes (3): CAT, CORS, db
-
 ### Community 257 - "2026-11-21_bordazul-dono-confirma.sql"
 Cohesion: 0.40
 Nodes (4): a_consulta_origem, public.atendimento_origem, public.lancha_confirma_dono(), public.marcar_origem()
-
-### Community 258 - "aviso-preco/index.ts"
-Cohesion: 0.40
-Nodes (3): CORS, db, T
 
 ### Community 260 - "2026-10-30_comprovante-no-passeio.sql"
 Cohesion: 0.50
@@ -799,8 +789,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `public.pedidos`, `public.bloqueios`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06219512195121951 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05873015873015873 - nodes in this community are weakly interconnected._
