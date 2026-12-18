@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/notificar/index.ts": {
-    "mtime": 1797622171.0330346,
-    "seen": 1797622450.6953428,
-    "ast_hash": "7ead5974404ab19c4f896ddae89ae1f9",
+    "mtime": 1797624964.2271867,
+    "seen": 1797624975.635974,
+    "ast_hash": "d6a5e517ae97650b7d4c00dafae605fb",
     "semantic_hash": ""
   },
   "supabase/functions/paypal-checkout/index.ts": {
@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797623188.6280975,
-    "seen": 1797623216.5946648,
-    "ast_hash": "190700fde8a7aad56feaac2379e0b8d1",
+    "mtime": 1797624964.143225,
+    "seen": 1797624975.6364732,
+    "ast_hash": "a73857cd496a524e0807399c8e59795e",
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1797623123.2163231,
-    "seen": 1797623216.5946662,
-    "ast_hash": "6310eb8de77a340e510f85cca362febb",
+    "mtime": 1797624964.2191865,
+    "seen": 1797624975.6364744,
+    "ast_hash": "ec143ad84e9d5e80fc6bf6a882b7cf91",
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1797623081.4280326,
-    "seen": 1797623216.594667,
-    "ast_hash": "b8f9e1ece9e1a715d78eea3b64fca242",
+    "mtime": 1797624964.1461558,
+    "seen": 1797624975.6364756,
+    "ast_hash": "00de3dceb65e6b596a8410688addc019",
     "semantic_hash": ""
   },
   "privacidade/index.html": {
@@ -3990,9 +3990,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/notificar/wa_foto.ts": {
-    "mtime": 1797622164.1161416,
-    "seen": 1797622450.695345,
-    "ast_hash": "49b6ea2706f68b6eff256fc880eb1b36",
+    "mtime": 1797624964.2296538,
+    "seen": 1797624975.6359766,
+    "ast_hash": "7b8e3a51a8354249de02ebfda3aa48cd",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-15_fotografo-whatsapp.sql": {
