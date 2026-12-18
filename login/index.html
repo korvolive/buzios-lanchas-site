@@ -4811,7 +4811,7 @@ const marBar = r => { const f=r.bar; if(!f) return ""; const w=String(f.whatsapp
    O mercado vê as entregas (a entregar, aguardando pagamento, histórico), o contato do cliente e do marinheiro depois do sinal pago,
    marca "entregue", monta o catálogo com o preço LÍQUIDO dele, fecha dias e edita o perfil. Recebe pelo Asaas depois de marcar entregue
    e o passeio acabar. O painel mostra só o que o mercado recebe (nunca o preço do cliente nem a comissão). ============ */
-const MP_CATS=["cerveja","espumante","vinho_branco","vinho_rose","vinho","gin","vodka","whisky","destilado","sem_alcool","carne","petisco","outro"];
+const MP_CATS=["cerveja","espumante","vinho_branco","vinho_rose","vinho","gin","vodka","whisky","cachaca","licor","destilado","sem_alcool","carne","petisco","outro"];
 Object.assign(T.pt, {mpT:"🛒 Seu mercado no site", mpSub:"Bebidas, carnes e petiscos que os clientes pedem junto com o passeio. Você entrega na lancha.",
   mpOculto:"Ainda não aparece no site. Confira os preços do catálogo e o perfil (logo e WhatsApp); a Búzios Lanchas libera.", mpVisivel:"Aparecendo no site para os clientes.",
   mpRegras:"Pedido mínimo {m} · pedidos até {h} h antes do passeio · cerveja e latas em pacotes.",
@@ -4831,7 +4831,7 @@ Object.assign(T.pt, {mpT:"🛒 Seu mercado no site", mpSub:"Bebidas, carnes e pe
   mpBio:"Apresentação (aparece para o cliente)", mpWa:"WhatsApp do mercado (o cliente recebe depois de pagar)", mpIg:"Instagram", mpSalvar:"Salvar perfil", mpSalvo:"Salvo",
   mpAsaas:"Você recebe 100% do seu valor pelo Asaas assim que o cliente paga, antes da entrega. Crie a sua conta abaixo para receber.",
   mpErrIg:"Instagram inválido.", mpErrWa:"Coloque o WhatsApp do mercado.", mpErrFoto:"Envie a logo primeiro.",
-  mpFaixa:"de {a} a {b}", mpFaixaErr:"Preço fora da faixa permitida: de {a} a {b}.", mpCat:{cerveja:"Cervejas",vinho_branco:"Vinhos brancos",vinho_rose:"Vinhos rosés",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",carne:"Carnes",petisco:"Petiscos",outro:"Outros"},
+  mpFaixa:"de {a} a {b}", mpFaixaErr:"Preço fora da faixa permitida: de {a} a {b}.", mpCat:{cerveja:"Cervejas",vinho_branco:"Vinhos brancos",vinho_rose:"Vinhos rosés",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaças",licor:"Licores",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",carne:"Carnes",petisco:"Petiscos",outro:"Outros"},
   role_merc:"Mercado", uf_merc:"Mercados", userMercOn:"Tornar mercado parceiro", madOk:"Mercado criado com o catálogo inicial. Aparece no site só quando você ligar.",
   madVis:"No site", madVisNeed:"Falta a logo ou o WhatsApp no perfil do mercado.", madCom:"Taxa da Búzios (%)", madMin:"Pedido mínimo (R$)", madAnt:"Antecedência (horas)",
   madInfo:"{i} produtos · {e} a entregar", madAbrir:"Abrir painel do mercado", madSalvo:"Salvo",
@@ -4855,7 +4855,7 @@ Object.assign(T.en, {mpT:"🛒 Your store on the site", mpSub:"Drinks, BBQ meat 
   mpBio:"Introduction (shown to clients)", mpWa:"Store WhatsApp (client gets it after paying)", mpIg:"Instagram", mpSalvar:"Save profile", mpSalvo:"Saved",
   mpAsaas:"You get 100% of your amount through Asaas as soon as the client pays, before the delivery. Create your account below to receive.",
   mpErrIg:"Invalid Instagram.", mpErrWa:"Add the store WhatsApp.", mpErrFoto:"Upload the logo first.",
-  mpFaixa:"from {a} to {b}", mpFaixaErr:"Price outside the allowed range: {a} to {b}.", mpCat:{cerveja:"Beer",vinho_branco:"White wine",vinho_rose:"Rosé wine",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",carne:"Meat",petisco:"Snacks",outro:"Other"},
+  mpFaixa:"from {a} to {b}", mpFaixaErr:"Price outside the allowed range: {a} to {b}.", mpCat:{cerveja:"Beer",vinho_branco:"White wine",vinho_rose:"Rosé wine",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaça",licor:"Liqueurs",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",carne:"Meat",petisco:"Snacks",outro:"Other"},
   role_merc:"Store", uf_merc:"Stores", userMercOn:"Make partner store", madOk:"Store created with the starter catalog. It shows on the site only when you turn it on.",
   madVis:"On the site", madVisNeed:"The store profile is missing the logo or WhatsApp.", madCom:"Búzios fee (%)", madMin:"Minimum order (R$)", madAnt:"Lead time (hours)",
   madInfo:"{i} products · {e} to deliver", madAbrir:"Open store panel", madSalvo:"Saved",
@@ -4879,7 +4879,7 @@ Object.assign(T.es, {mpT:"🛒 Tu mercado en el sitio", mpSub:"Bebidas, carnes y
   mpBio:"Presentación (la ve el cliente)", mpWa:"WhatsApp del mercado (el cliente lo recibe después de pagar)", mpIg:"Instagram", mpSalvar:"Guardar perfil", mpSalvo:"Guardado",
   mpAsaas:"Recibes el 100% de tu valor por Asaas en cuanto el cliente paga, antes de la entrega. Crea tu cuenta abajo para recibir.",
   mpErrIg:"Instagram inválido.", mpErrWa:"Pon el WhatsApp del mercado.", mpErrFoto:"Sube el logo primero.",
-  mpFaixa:"de {a} a {b}", mpFaixaErr:"Precio fuera del rango permitido: de {a} a {b}.", mpCat:{cerveja:"Cervezas",vinho_branco:"Vinos blancos",vinho_rose:"Vinos rosados",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",carne:"Carnes",petisco:"Snacks",outro:"Otros"},
+  mpFaixa:"de {a} a {b}", mpFaixaErr:"Precio fuera del rango permitido: de {a} a {b}.", mpCat:{cerveja:"Cervezas",vinho_branco:"Vinos blancos",vinho_rose:"Vinos rosados",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachazas",licor:"Licores",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",carne:"Carnes",petisco:"Snacks",outro:"Otros"},
   role_merc:"Mercado", uf_merc:"Mercados", userMercOn:"Hacer mercado aliado", madOk:"Mercado creado con el catálogo inicial. Aparece en el sitio solo cuando lo actives.",
   madVis:"En el sitio", madVisNeed:"Falta el logo o el WhatsApp en el perfil del mercado.", madCom:"Tasa de Búzios (%)", madMin:"Pedido mínimo (R$)", madAnt:"Anticipación (horas)",
   madInfo:"{i} productos · {e} por entregar", madAbrir:"Abrir panel del mercado", madSalvo:"Guardado",

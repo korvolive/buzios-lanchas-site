@@ -2479,25 +2479,25 @@ Object.assign(UI.pt, {mcAdd:"Bebidas e comidas a bordo", mcIsca:"Entregamos na l
   mcRegra:"Pedido até {h} horas antes do passeio.", mcPac:"pacote com {n}", mcMenos:"Menos", mcMais:"Mais", mcUn:"{n} un.",
   mcWa:" Quero também bebidas e comidas da {n} ({v}): {i}.", mcErr:"As bebidas não puderam entrar neste pedido (fora do prazo ou o mercado não entrega nessa data). Envie o pedido sem elas.",
   mcMinErr:"O pedido de bebidas está abaixo do mínimo. Confira os itens e toque de novo.", mcPacErr:"Algum item mudou. Confira as bebidas e toque de novo.",
-  mcCat:{cerveja:"Cervejas",vinho_branco:"Vinhos brancos",vinho_rose:"Vinhos rosés",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",carne:"Carnes para o churrasco",petisco:"Petiscos",outro:"Outros"}});
+  mcCat:{cerveja:"Cervejas",vinho_branco:"Vinhos brancos",vinho_rose:"Vinhos rosés",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaças",licor:"Licores",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",carne:"Carnes para o churrasco",petisco:"Petiscos",outro:"Outros"}});
 Object.assign(UI.en, {mcAdd:"Drinks and food on board", mcIsca:"Delivered to your boat: beer, gin, vodka, BBQ meat and snacks", mcT:"Drinks and food on board",
   mcSub:"{n} delivers your order straight to the boat before boarding. Paid together with the deposit.", mcMin:"Minimum order {v}.", mcFalta:"{v} to go for the minimum order.",
   mcTot:"Total", mcQuero:"Add to my booking", mcSalvar:"Save", mcTirar:"Remove drinks", mcEsc:"Drinks and food: {n}", mcEscIt:"{n} items", mcEscIt1:"1 item",
   mcRegra:"Order at least {h} hours before the tour.", mcPac:"pack of {n}", mcMenos:"Less", mcMais:"More", mcUn:"{n} pcs",
   mcWa:" I'd also like drinks and food from {n} ({v}): {i}.", mcErr:"The drinks couldn't be added to this booking (too close to the tour or no delivery on that date). Send the request without them.",
   mcMinErr:"The drinks order is below the minimum. Check the items and tap again.", mcPacErr:"An item has changed. Check the drinks and tap again.",
-  mcCat:{cerveja:"Beer",vinho_branco:"White wine",vinho_rose:"Rosé wine",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",carne:"BBQ meat",petisco:"Snacks",outro:"Other"}});
+  mcCat:{cerveja:"Beer",vinho_branco:"White wine",vinho_rose:"Rosé wine",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaça",licor:"Liqueurs",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",carne:"BBQ meat",petisco:"Snacks",outro:"Other"}});
 Object.assign(UI.es, {mcAdd:"Bebidas y comidas a bordo", mcIsca:"Entregamos en la lancha: cerveza, gin, vodka, carnes y snacks", mcT:"Bebidas y comidas a bordo",
   mcSub:"{n} entrega tu pedido directo en la lancha, antes del embarque. Se paga junto con la seña.", mcMin:"Pedido mínimo {v}.", mcFalta:"Faltan {v} para el pedido mínimo.",
   mcTot:"Total", mcQuero:"Agregar a la reserva", mcSalvar:"Guardar", mcTirar:"Quitar las bebidas", mcEsc:"Bebidas y comidas: {n}", mcEscIt:"{n} ítems", mcEscIt1:"1 ítem",
   mcRegra:"Pedido hasta {h} horas antes del paseo.", mcPac:"pack de {n}", mcMenos:"Menos", mcMais:"Más", mcUn:"{n} un.",
   mcWa:" También quiero bebidas y comidas de {n} ({v}): {i}.", mcErr:"Las bebidas no pudieron entrar en esta reserva (fuera de plazo o el mercado no entrega en esa fecha). Envía la solicitud sin ellas.",
   mcMinErr:"El pedido de bebidas está por debajo del mínimo. Revisa los ítems y toca de nuevo.", mcPacErr:"Algún ítem cambió. Revisa las bebidas y toca de nuevo.",
-  mcCat:{cerveja:"Cervezas",vinho_branco:"Vinos blancos",vinho_rose:"Vinos rosados",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",carne:"Carnes para el asado",petisco:"Snacks",outro:"Otros"}});
+  mcCat:{cerveja:"Cervezas",vinho_branco:"Vinos blancos",vinho_rose:"Vinos rosados",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachazas",licor:"Licores",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",carne:"Carnes para el asado",petisco:"Snacks",outro:"Otros"}});
 const MC_C = new Map(); let MC_L = [];
-const MC_ORD = ["cerveja","espumante","vinho_branco","vinho_rose","vinho","gin","vodka","whisky","destilado","sem_alcool","carne","petisco","outro"];
+const MC_ORD = ["cerveja","espumante","vinho_branco","vinho_rose","vinho","gin","vodka","whisky","cachaca","licor","destilado","sem_alcool","carne","petisco","outro"];
 /* limite por pessoa (mesma conta do banco, mercado_limite): casal conta como 2; cerveja e refri em unidades, garrafas, carne em kg */
-const MC_GRP = c => c==="cerveja"?"cerveja":["espumante","vinho_branco","vinho_rose","vinho"].includes(c)?"vinho":["gin","vodka","whisky","destilado"].includes(c)?"destilado":c==="sem_alcool"?"sem_alcool":c==="carne"?"carne":"petisco";
+const MC_GRP = c => c==="cerveja"?"cerveja":["espumante","vinho_branco","vinho_rose","vinho"].includes(c)?"vinho":["gin","vodka","whisky","cachaca","licor","destilado"].includes(c)?"destilado":c==="sem_alcool"?"sem_alcool":c==="carne"?"carne":"petisco";
 const mcLim = (g, pes) => { const p=Math.max(2, +pes||2), m=Math.min, M=Math.max, h=Math.ceil(p/2);
   return g==="cerveja"?m(144,M(24,12*p)) : g==="vinho"?m(12,M(3,p)) : g==="destilado"?m(6,M(2,h)) : g==="sem_alcool"?m(72,M(12,6*p)) : g==="carne"?m(8,M(2,h)) : m(16,M(3,p)); };
 const mcGrpTot = (m, it, g) => mcItensSel(m, it).filter(i=>(i.grupo||MC_GRP(i.categoria))===g).reduce((a,i)=>a+i.qtd,0);
