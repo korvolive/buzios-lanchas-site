@@ -806,11 +806,11 @@ Nodes (3): a_comprovante_segura, public.anexar_comprovante_passeio(), public._co
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `anon`, `public.anotacoes`?**
+- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `public.anotacoes`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `anon`, `public`?**
   _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.registrar_ref_vendedor`, `vendedores`, `public.clientes`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.registrar_ref_vendedor`, `vendedores`, `public.clientes`, `public._pre_reserva_volta`?**
   _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
