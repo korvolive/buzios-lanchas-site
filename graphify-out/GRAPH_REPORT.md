@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7a83ebda`
+- Built from commit: `9fe2ec3a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -784,15 +784,15 @@ Nodes (34): public.tg_pedido_jetski(), public.tg_pedido_jetski(), public.tg_pedi
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.anotacoes` to `public._ligar_passeio`, `public.anotacoes`, `public.creditos`, `public.bloqueios`, `vendedores`, `public.clientes`?**
+- **Why does `public.vendas_manuais` connect `public.anotacoes` to `public.anotacoes`, `public.creditos`, `public.bloqueios`, `vendedores`, `public._ligar_passeio`, `public.clientes`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `2026-12-09_fotografo-urgente.sql`, `public.juntar_contas_vazias`, `vendedores`, `public`, `public.pedidos`, `public.anotacoes`, `p`, `public.pedidos`, `public`?**
+- **Why does `public._convite_pagar()` connect `public.clientes` to `public.anotacoes`, `public.cupons`, `vendedores`, `public`, `public.creditos`, `p`, `public`, `2026-12-09_fotografo-urgente.sql`, `public.juntar_contas_vazias`, `public.pedidos`, `public.pedidos`?**
   _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.papeis_painel` connect `public.clientes` to `public`, `public._ligar_passeio`, `public`, `public.pedidos`, `anon`, `public.pedidos`, `public.creditos`, `public.bloqueios`?**
+- **Why does `public.papeis_painel` connect `public.clientes` to `public`, `public.creditos`, `public.bloqueios`, `public._ligar_passeio`, `anon`, `public`, `public.pedidos`, `public.pedidos`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._
