@@ -8453,13 +8453,13 @@ function openBoatInfo(slug){
 function baixarFotoMarca(src, nome, btn){
   const im=new Image(); im.crossOrigin="anonymous"; if(btn) btn.disabled=true;
   im.onload=()=>{ try{ const W=im.naturalWidth, H=im.naturalHeight, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d"); x.drawImage(im,0,0);
-      /* marca d'água no centro, grande e meio transparente, com o nome da empresa e o site embaixo, como banco de imagens (Rodrigo 2026-11-23) */
-      const marca=t("appName"), site=location.hostname.replace(/^www\./,""), F="system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+      /* marca d'água no centro, grande e meio transparente, com o nome da empresa e o site embaixo, como banco de imagens (Rodrigo 2026-11-23); vendedor liberado baixa sem (2026-12-18) */
+      if(!S.semMarca){ const marca=t("appName"), site=location.hostname.replace(/^www\./,""), F="system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
       let f1=Math.round(W*0.11); x.font=`800 ${f1}px ${F}`; const w1=x.measureText(marca).width; if(w1>W*0.82) f1=Math.floor(f1*W*0.82/w1);
       let f2=Math.round(f1*0.5); x.font=`600 ${f2}px ${F}`; const w2=x.measureText(site).width; if(w2>W*0.7) f2=Math.floor(f2*W*0.7/w2);
       const g=Math.round(f1*0.25), y0=H/2-(f1+g+f2)/2;
       x.textAlign="center"; x.textBaseline="top"; x.shadowColor="rgba(0,0,0,.35)"; x.shadowBlur=Math.round(f1*0.12); x.fillStyle="rgba(255,255,255,.55)";
-      x.font=`800 ${f1}px ${F}`; x.fillText(marca, W/2, y0); x.font=`600 ${f2}px ${F}`; x.fillText(site, W/2, y0+f1+g);
+      x.font=`800 ${f1}px ${F}`; x.fillText(marca, W/2, y0); x.font=`600 ${f2}px ${F}`; x.fillText(site, W/2, y0+f1+g); }
       c.toBlob(bl=>{ if(btn) btn.disabled=false; if(!bl) return toast(t("biDlErr")); const u=URL.createObjectURL(bl), a=document.createElement("a"); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000); }, "image/jpeg", 0.92);
     }catch(e){ if(btn) btn.disabled=false; toast(t("biDlErr")); } };
   im.onerror=()=>{ if(btn) btn.disabled=false; toast(t("biDlErr")); };
@@ -10238,6 +10238,7 @@ async function boot(){
       if(qx.get("aprovar") && cid>0){ let n=0; const go=()=>{ const c=(S.cons||[]).find(x=>x.id===cid), b=c && (c.grupo ? document.querySelector(`[data-csgrp="${CSS.escape(String(c.grupo))}"]`) : document.querySelector(`[data-csone="${cid}"]`)); if(b){ b.scrollIntoView({block:"center",behavior:"smooth"}); if(c.grupo) setTimeout(()=>b.click(),400); else { b.style.outline="3px solid #f5b301"; setTimeout(()=>{ b.style.outline=""; },4000); } return; } /* avulsa aprova direto (#1220): o toque no aviso só leva até o botão, nunca aprova sozinho */ if(++n<40) setTimeout(go,500); else if(!(S.cons||[]).some(c=>c.id===cid)) toast(t("csJaFoi")); }; setTimeout(go,800); } } /* aviso "não chamou no WhatsApp" */
     await socioAceitar();
     S.vend = (await db("rpc/meu_vendedor",{method:"POST",body:{}}).catch(()=>[]))[0] || null; await loadVendIds();
+    S.semMarca = S.vend ? await db("rpc/foto_sem_marca",{method:"POST",body:{}}).then(r=>r===true, ()=>false) : false; /* vendedor liberado baixa a foto sem marca d'água (Rodrigo 2026-12-18, NICOL BY RIO) */
     S.vcid = S.vend ? await db(`vendedores?select=cidades&user_id=eq.${ses.user.id}`).then(r=>r?.[0]?.cidades||null, ()=>null) : null; /* cidades em que vende (2026-11-03) */
     await loadEq(); /* chat da equipe: quem é da equipe vê o card */
     await loadBz(); if(S.admin && new URLSearchParams(location.search).get("bordazul")){ history.replaceState(null,"",location.pathname); setTimeout(openBz, 600); } /* toque no aviso de barco novo do Bordazul */
