@@ -4811,7 +4811,7 @@ const marBar = r => { const f=r.bar; if(!f) return ""; const w=String(f.whatsapp
    O mercado vê as entregas (a entregar, aguardando pagamento, histórico), o contato do cliente e do marinheiro depois do sinal pago,
    marca "entregue", monta o catálogo com o preço LÍQUIDO dele, fecha dias e edita o perfil. Recebe pelo Asaas depois de marcar entregue
    e o passeio acabar. O painel mostra só o que o mercado recebe (nunca o preço do cliente nem a comissão). ============ */
-const MP_CATS=["cerveja","gin","vodka","whisky","destilado","espumante","vinho","sem_alcool","carne","petisco","outro"];
+const MP_CATS=["cerveja","espumante","vinho_branco","vinho_rose","vinho","gin","vodka","whisky","destilado","sem_alcool","carne","petisco","outro"];
 Object.assign(T.pt, {mpT:"🛒 Seu mercado no site", mpSub:"Bebidas, carnes e petiscos que os clientes pedem junto com o passeio. Você entrega na lancha.",
   mpOculto:"Ainda não aparece no site. Confira os preços do catálogo e o perfil (logo e WhatsApp); a Búzios Lanchas libera.", mpVisivel:"Aparecendo no site para os clientes.",
   mpRegras:"Pedido mínimo {m} · pedidos até {h} h antes do passeio · cerveja e latas em pacotes.",
@@ -4820,7 +4820,7 @@ Object.assign(T.pt, {mpT:"🛒 Seu mercado no site", mpSub:"Bebidas, carnes e pe
   mpHistT:"Histórico", mpHistNone:"Nenhuma entrega feita ainda.", mpHoje:"Hoje", mpAmanha:"Amanhã",
   mpIni:"Início {h}", mpEmb:"Embarque", mpPes:"{n} pessoas", mpCli:"Cliente", mpMar:"Marinheiro", mpMapa:"Mapa",
   mpRec:"Você recebe {v}", mpMarcar:"✓ Marcar entregue", mpDesf:"Desfazer entregue", mpEntregue:"Entregue {d}", mpCedo:"Dá para marcar a partir da véspera.",
-  mpFalta:"Passeio já começou: falta marcar entregue", mpRepOk:"pago", mpRepEnv:"pagamento em andamento", mpRepAg:"a receber depois do passeio",
+  mpFalta:"Passeio já começou: falta marcar entregue", mpRepOk:"pago", mpRepEnv:"pagamento em andamento", mpRepAg:"a receber",
   mpEntQ:"Confirmar que entregou tudo na lancha?", mpDesfQ:"Desfazer a entrega marcada?", mpOkEnt:"Entrega marcada", mpOkDesf:"Entrega desmarcada",
   mpWaMsg:"Olá {n}! Aqui é da {m}. Vamos entregar as bebidas do passeio de {d} na lancha {l}.",
   mpCatT:"Catálogo", mpCatSub:"Os produtos são escolhidos pela Búzios Lanchas. Você ajusta só o preço que VOCÊ recebe por unidade (o site soma a taxa da Búzios). Cerveja e latas: o cliente compra de {p} em {p}.",
@@ -4829,9 +4829,9 @@ Object.assign(T.pt, {mpT:"🛒 Seu mercado no site", mpSub:"Bebidas, carnes e pe
   mpCalT:"Dias sem entrega", mpCalHelp:"Toque num dia para fechar (o site não oferece bebidas nessa data). Toque de novo para abrir.", mpCalFech:"fechado", mpCalEnt:"com entrega",
   mpTemEnt:"Esse dia já tem entrega paga. Fale com a Búzios Lanchas.", mpPerfil:"Perfil no site", mpLogo:"Enviar logo", mpLogoTroca:"Trocar logo", mpNome:"Nome",
   mpBio:"Apresentação (aparece para o cliente)", mpWa:"WhatsApp do mercado (o cliente recebe depois de pagar)", mpIg:"Instagram", mpSalvar:"Salvar perfil", mpSalvo:"Salvo",
-  mpAsaas:"Você recebe pelo Asaas depois de marcar a entrega e o passeio terminar. Crie a sua conta abaixo para receber.",
+  mpAsaas:"Você recebe 100% do seu valor pelo Asaas assim que o cliente paga, antes da entrega. Crie a sua conta abaixo para receber.",
   mpErrIg:"Instagram inválido.", mpErrWa:"Coloque o WhatsApp do mercado.", mpErrFoto:"Envie a logo primeiro.",
-  mpCat:{cerveja:"Cervejas",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",carne:"Carnes",petisco:"Petiscos",outro:"Outros"},
+  mpFaixa:"de {a} a {b}", mpFaixaErr:"Preço fora da faixa permitida: de {a} a {b}.", mpCat:{cerveja:"Cervejas",vinho_branco:"Vinhos brancos",vinho_rose:"Vinhos rosés",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",carne:"Carnes",petisco:"Petiscos",outro:"Outros"},
   role_merc:"Mercado", uf_merc:"Mercados", userMercOn:"Tornar mercado parceiro", madOk:"Mercado criado com o catálogo inicial. Aparece no site só quando você ligar.",
   madVis:"No site", madVisNeed:"Falta a logo ou o WhatsApp no perfil do mercado.", madCom:"Taxa da Búzios (%)", madMin:"Pedido mínimo (R$)", madAnt:"Antecedência (horas)",
   madInfo:"{i} produtos · {e} a entregar", madAbrir:"Abrir painel do mercado", madSalvo:"Salvo",
@@ -4844,7 +4844,7 @@ Object.assign(T.en, {mpT:"🛒 Your store on the site", mpSub:"Drinks, BBQ meat 
   mpHistT:"History", mpHistNone:"No deliveries yet.", mpHoje:"Today", mpAmanha:"Tomorrow",
   mpIni:"Starts {h}", mpEmb:"Boarding", mpPes:"{n} people", mpCli:"Client", mpMar:"Skipper", mpMapa:"Map",
   mpRec:"You receive {v}", mpMarcar:"✓ Mark delivered", mpDesf:"Undo delivered", mpEntregue:"Delivered {d}", mpCedo:"You can mark it from the day before.",
-  mpFalta:"Tour has started: mark it delivered", mpRepOk:"paid", mpRepEnv:"payment in progress", mpRepAg:"to receive after the tour",
+  mpFalta:"Tour has started: mark it delivered", mpRepOk:"paid", mpRepEnv:"payment in progress", mpRepAg:"to receive",
   mpEntQ:"Confirm you delivered everything to the boat?", mpDesfQ:"Undo the delivery?", mpOkEnt:"Delivery marked", mpOkDesf:"Delivery unmarked",
   mpWaMsg:"Hi {n}! This is {m}. We'll deliver the drinks for the {d} tour to the boat {l}.",
   mpCatT:"Catalog", mpCatSub:"Products are chosen by Búzios Lanchas. You only set the price YOU receive per unit (the site adds the Búzios fee). Beer and cans: the client buys {p} at a time.",
@@ -4853,9 +4853,9 @@ Object.assign(T.en, {mpT:"🛒 Your store on the site", mpSub:"Drinks, BBQ meat 
   mpCalT:"Days without delivery", mpCalHelp:"Tap a day to close it (the site won't offer drinks on that date). Tap again to open.", mpCalFech:"closed", mpCalEnt:"with delivery",
   mpTemEnt:"That day already has a paid delivery. Talk to Búzios Lanchas.", mpPerfil:"Site profile", mpLogo:"Upload logo", mpLogoTroca:"Change logo", mpNome:"Name",
   mpBio:"Introduction (shown to clients)", mpWa:"Store WhatsApp (client gets it after paying)", mpIg:"Instagram", mpSalvar:"Save profile", mpSalvo:"Saved",
-  mpAsaas:"You get paid through Asaas after marking the delivery and the tour ends. Create your account below to receive.",
+  mpAsaas:"You get 100% of your amount through Asaas as soon as the client pays, before the delivery. Create your account below to receive.",
   mpErrIg:"Invalid Instagram.", mpErrWa:"Add the store WhatsApp.", mpErrFoto:"Upload the logo first.",
-  mpCat:{cerveja:"Beer",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",carne:"Meat",petisco:"Snacks",outro:"Other"},
+  mpFaixa:"from {a} to {b}", mpFaixaErr:"Price outside the allowed range: {a} to {b}.", mpCat:{cerveja:"Beer",vinho_branco:"White wine",vinho_rose:"Rosé wine",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",carne:"Meat",petisco:"Snacks",outro:"Other"},
   role_merc:"Store", uf_merc:"Stores", userMercOn:"Make partner store", madOk:"Store created with the starter catalog. It shows on the site only when you turn it on.",
   madVis:"On the site", madVisNeed:"The store profile is missing the logo or WhatsApp.", madCom:"Búzios fee (%)", madMin:"Minimum order (R$)", madAnt:"Lead time (hours)",
   madInfo:"{i} products · {e} to deliver", madAbrir:"Open store panel", madSalvo:"Saved",
@@ -4868,7 +4868,7 @@ Object.assign(T.es, {mpT:"🛒 Tu mercado en el sitio", mpSub:"Bebidas, carnes y
   mpHistT:"Historial", mpHistNone:"Ninguna entrega todavía.", mpHoje:"Hoy", mpAmanha:"Mañana",
   mpIni:"Inicio {h}", mpEmb:"Embarque", mpPes:"{n} personas", mpCli:"Cliente", mpMar:"Marinero", mpMapa:"Mapa",
   mpRec:"Recibes {v}", mpMarcar:"✓ Marcar entregado", mpDesf:"Deshacer entregado", mpEntregue:"Entregado {d}", mpCedo:"Se puede marcar desde la víspera.",
-  mpFalta:"El paseo ya empezó: falta marcar entregado", mpRepOk:"pagado", mpRepEnv:"pago en curso", mpRepAg:"por recibir después del paseo",
+  mpFalta:"El paseo ya empezó: falta marcar entregado", mpRepOk:"pagado", mpRepEnv:"pago en curso", mpRepAg:"por recibir",
   mpEntQ:"¿Confirmas que entregaste todo en la lancha?", mpDesfQ:"¿Deshacer la entrega marcada?", mpOkEnt:"Entrega marcada", mpOkDesf:"Entrega desmarcada",
   mpWaMsg:"¡Hola {n}! Somos de {m}. Vamos a entregar las bebidas del paseo del {d} en la lancha {l}.",
   mpCatT:"Catálogo", mpCatSub:"Los productos los elige Búzios Lanchas. Tú ajustas solo el precio que TÚ recibes por unidad (el sitio suma la tasa de Búzios). Cerveza y latas: el cliente compra de {p} en {p}.",
@@ -4877,13 +4877,14 @@ Object.assign(T.es, {mpT:"🛒 Tu mercado en el sitio", mpSub:"Bebidas, carnes y
   mpCalT:"Días sin entrega", mpCalHelp:"Toca un día para cerrarlo (el sitio no ofrece bebidas esa fecha). Toca de nuevo para abrir.", mpCalFech:"cerrado", mpCalEnt:"con entrega",
   mpTemEnt:"Ese día ya tiene una entrega pagada. Habla con Búzios Lanchas.", mpPerfil:"Perfil en el sitio", mpLogo:"Subir logo", mpLogoTroca:"Cambiar logo", mpNome:"Nombre",
   mpBio:"Presentación (la ve el cliente)", mpWa:"WhatsApp del mercado (el cliente lo recibe después de pagar)", mpIg:"Instagram", mpSalvar:"Guardar perfil", mpSalvo:"Guardado",
-  mpAsaas:"Recibes por Asaas después de marcar la entrega y terminar el paseo. Crea tu cuenta abajo para recibir.",
+  mpAsaas:"Recibes el 100% de tu valor por Asaas en cuanto el cliente paga, antes de la entrega. Crea tu cuenta abajo para recibir.",
   mpErrIg:"Instagram inválido.", mpErrWa:"Pon el WhatsApp del mercado.", mpErrFoto:"Sube el logo primero.",
-  mpCat:{cerveja:"Cervezas",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",carne:"Carnes",petisco:"Snacks",outro:"Otros"},
+  mpFaixa:"de {a} a {b}", mpFaixaErr:"Precio fuera del rango permitido: de {a} a {b}.", mpCat:{cerveja:"Cervezas",vinho_branco:"Vinos blancos",vinho_rose:"Vinos rosados",gin:"Gin",vodka:"Vodka",whisky:"Whisky",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",carne:"Carnes",petisco:"Snacks",outro:"Otros"},
   role_merc:"Mercado", uf_merc:"Mercados", userMercOn:"Hacer mercado aliado", madOk:"Mercado creado con el catálogo inicial. Aparece en el sitio solo cuando lo actives.",
   madVis:"En el sitio", madVisNeed:"Falta el logo o el WhatsApp en el perfil del mercado.", madCom:"Tasa de Búzios (%)", madMin:"Pedido mínimo (R$)", madAnt:"Anticipación (horas)",
   madInfo:"{i} productos · {e} por entregar", madAbrir:"Abrir panel del mercado", madSalvo:"Guardado",
   merPedL:"Bebidas: {n} · {v}", merPedWa:"WhatsApp del mercado", merEnt:"entregado", merRepOk:"mercado pagado", merRepEnv:"pago del mercado en curso", merMar:"Bebidas de {n} entregadas en la lancha", merMarOk:"ya entregadas"});
+const mpBrl = v => "R$ "+(+v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const mpCatN = c => (T[lang]?.mpCat||T.pt.mpCat)[c] || c;
 /* S.mercId: administrador abrindo o painel de um mercado (p_mercado); o próprio mercado usa null (o banco acha o dele) */
 async function loadMerc(id=null){
@@ -4925,8 +4926,8 @@ function mpEntHTML(){ const L=S.mercEnt||[], pend=L.filter(r=>r.pago && !r.entre
         <small class="muted">${brl(+r.neto||0)} · ${esc(mpRep(r))}${r.cliente?" · "+esc(r.cliente):""}</small></span>${String(r.repasse||"").startsWith("asaas:")?"":`<button type="button" class="fq-rm" data-mpdesf="${r.pedido}">${t("mpDesf")}</button>`}</div>`).join(""):`<p class="muted">${t("mpHistNone")}</p>`}</details>`; }
 function mpCatHTML(){ const L=(S.mercIt||[]).filter(i=>i.ativo), cats=MP_CATS.filter(c=>L.some(i=>i.categoria===c));
   return `<section class="fq"><div class="fq-head"><h3>${t("mpCatT")}</h3>${L.length?`<span class="fq-pill">${L.length}</span>`:""}</div><p class="muted fq-sub">${t("mpCatSub",{p:6})}</p>
-    ${cats.map(c=>`<h4 style="margin:12px 0 6px">${esc(mpCatN(c))}</h4><div class="fq-list">${L.filter(i=>i.categoria===c).map(i=>`<div class="fq-row"><span class="fq-rn" style="cursor:default"><strong>${esc(i.nome)}</strong><small class="muted">${[i.detalhe?esc(i.detalhe):"", +i.pacote>1?t("mpPacN",{n:+i.pacote}):""].filter(Boolean).join(" · ")}${S.admin&&i.valor!=null?` · cliente ${brl(+i.valor)}`:""}</small></span>
-      <label style="display:flex;align-items:center;gap:4px;font-size:13px">R$<input class="in" type="number" inputmode="decimal" min="0.5" max="5000" step="0.1" data-mpit="${i.id}" value="${+i.neto}" aria-label="${esc(t("mpCatNeto"))}" style="width:84px;padding:6px 8px;min-height:0"></label>
+    ${cats.map(c=>`<h4 style="margin:12px 0 6px">${esc(mpCatN(c))}</h4><div class="fq-list">${L.filter(i=>i.categoria===c).map(i=>`<div class="fq-row">${i.foto?`<img src="/${esc(i.foto)}" alt="" width="36" height="43" style="flex:none;border-radius:6px" loading="lazy">`:""}<span class="fq-rn" style="cursor:default;min-width:0;flex:1"><strong style="white-space:normal">${esc(i.nome)}</strong><small class="muted">${[i.detalhe?esc(i.detalhe):"", +i.pacote>1?t("mpPacN",{n:+i.pacote}):"", i.preco_min!=null?t("mpFaixa",{a:mpBrl(+i.preco_min),b:mpBrl(+i.preco_max)}):""].filter(Boolean).join(" · ")}${S.admin&&i.valor!=null?` · cliente ${brl(+i.valor)}`:""}</small></span>
+      <label style="display:flex;align-items:center;gap:4px;font-size:13px">R$<input class="in" type="number" inputmode="decimal" min="${i.preco_min??0.5}" max="${i.preco_max??5000}" step="0.1" data-mpit="${i.id}" value="${+i.neto}" aria-label="${esc(t("mpCatNeto"))}" style="width:84px;padding:6px 8px;min-height:0"></label>
       ${S.admin?`<button type="button" class="fq-rm" data-mpitrm="${i.id}" aria-label="${t("remove")}">✕</button>`:""}</div>`).join("")}</div>`).join("")}
     ${S.admin?`<div class="fq-addc"><label class="fq-fld"><span>${t("mpCatCat")}</span><select class="in" id="mp-itc">${MP_CATS.map(c=>`<option value="${c}">${esc(mpCatN(c))}</option>`).join("")}</select></label>
       <label class="fq-fld"><span>${t("mpCatNome")}</span><input id="mp-itn" maxlength="60" autocomplete="off" placeholder="Heineken long neck"></label>
@@ -4964,7 +4965,8 @@ document.addEventListener("change", async e=>{ const x=e.target; if(!S.merc) ret
     try{ await RPC("mercado_salvar",{p:{id:S.merc.id, foto:phBase+name}}); S.merc.foto=phBase+name; toast(t("mpSalvo")); }catch(err){ toast(mpErr(err)); } return mercRedraw(); }
   if(x.dataset?.mpit){ const id=+x.dataset.mpit, it=(S.mercIt||[]).find(i=>+i.id===id), v=Math.round(+x.value*100)/100; if(!it) return;
     if(!(v>=0.5 && v<=5000)){ x.value=+it.neto; return toast(t("mpCatErr")); }
-    try{ await RPC("mercado_produto_salvar",{p_id:id, p_categoria:it.categoria, p_nome:it.nome, p_detalhe:it.detalhe||null, p_neto:v, p_pacote:+it.pacote||1, p_ativo:true, p_mercado:S.merc.id}); it.neto=v; toast(t("mpCatOk")); }catch(err){ x.value=+it.neto; toast(mpErr(err)); } }
+    if(!S.admin && it.preco_min!=null && (v<+it.preco_min || v>+it.preco_max)){ x.value=+it.neto; return toast(t("mpFaixaErr",{a:mpBrl(+it.preco_min),b:mpBrl(+it.preco_max)})); }
+    try{ await RPC("mercado_produto_salvar",{p_id:id, p_categoria:it.categoria, p_nome:it.nome, p_detalhe:it.detalhe||null, p_neto:v, p_pacote:+it.pacote||1, p_ativo:true, p_mercado:S.merc.id}); it.neto=v; toast(t("mpCatOk")); }catch(err){ x.value=+it.neto; toast(/PRECO_LIMITE/.test(String(err?.message))&&it.preco_min!=null?t("mpFaixaErr",{a:mpBrl(+it.preco_min),b:mpBrl(+it.preco_max)}):mpErr(err)); } }
 });
 document.addEventListener("click", async e=>{ const x=e.target.closest("[data-mpent],[data-mpdesf],[data-mpitrm],#mp-itadd,[data-mpday],[data-mpmes],#mp-save"); if(!x || !S.merc || x.disabled) return;
   if(x.dataset.mpent || x.dataset.mpdesf){ const ent=!!x.dataset.mpent, pid=+(x.dataset.mpent||x.dataset.mpdesf); if(!confirm(t(ent?"mpEntQ":"mpDesfQ"))) return; x.disabled=true;

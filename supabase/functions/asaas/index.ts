@@ -1402,14 +1402,12 @@ async function enviarSaldos() {
     if (eb) console.error("barman_repasse", p.id, eb.message);
     saldo -= v; n++;
   }
-  // 2d. bebidas do mercado (Rodrigo 2026-12-18, Duo Market): o líquido das bebidas vai para o mercado depois do passeio, só com a entrega
-  // marcada no painel (pelo mercado ou pelo administrador) e com o dinheiro deste pedido já caído cobrindo o dono + os adicionais + o mercado.
+  // 2d. bebidas do mercado (Rodrigo 2026-12-18, Duo Market): "ninguém entrega bebida que não esteja paga": o mercado recebe 100% do líquido
+  // assim que o dinheiro deste pedido cai e cobre o dono + os adicionais + o mercado (antes da entrega; reserva confirmada).
   const { data: ms } = await db.from("pedidos").select("id, lancha, data, horario, bloqueio_id, motivo, mercado, mercado_neto, mercado_valor, mercado_entregue_em, repasse_dono, sinal_valor, jetski_valor, fotografo_valor, fotografo_neto, fotografo_repasse, pesca_valor, barman_valor, barman_neto, barman_repasse")
-    .eq("status", "aprovado").not("mercado", "is", null).gt("mercado_neto", 0).is("mercado_repasse", null).not("mercado_entregue_em", "is", null).order("data").limit(50);
+    .eq("status", "aprovado").not("mercado", "is", null).gt("mercado_neto", 0).is("mercado_repasse", null).order("data").limit(50);
   for (const p of ms || []) {
     if (p.motivo === "credito" || !p.bloqueio_id) continue;
-    const fim = (await db.from("anotacoes").select("hora_fim").eq("bloqueio_id", p.bloqueio_id).maybeSingle()).data?.hora_fim;
-    if (!acabou(p.data, p.horario, fim)) continue;
     const v = Math.round(+p.mercado_neto * 100) / 100;
     if (!(v > 0) || v > (+p.mercado_valor || 0) + 0.005) { console.error("saldo mercado: líquido maior que o valor pago", p.id); continue; }
     if (v > saldo) continue;
@@ -2148,7 +2146,7 @@ Deno.serve(async req => {
       const { data: fd } = await db.from("fotografos").select("id").eq("user_id", u.id).eq("ativo", true).limit(1);
       // empresa de barman (2026-12-16): recebe a diária e os itens pelo Asaas depois do passeio
       const { data: bd } = fd?.length ? { data: fd } : await db.from("barmans").select("id").eq("user_id", u.id).eq("ativo", true).limit(1);
-      // mercado que entrega bebidas na lancha (2026-12-18): recebe o líquido das bebidas pelo Asaas depois do passeio
+      // mercado que entrega bebidas na lancha (2026-12-18): recebe o líquido das bebidas pelo Asaas assim que o cliente paga
       const { data: md } = fd?.length || bd?.length ? { data: [1] } : await db.from("mercados").select("id").eq("user_id", u.id).eq("ativo", true).limit(1);
       if (!ds?.length && !vd && !jd?.length && !fd?.length && !bd?.length && !md?.length) return json({ erro: "dono" }, 403); // dono de lancha, de jet ski, vendedor (comissão) ou fotógrafo
       if ((await db.from("asaas_contas").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "ja" }, 409);
