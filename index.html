@@ -2468,38 +2468,40 @@ function barFalhou(b){ BAR_C.clear(); pick.bar=null; barRender(b).then(()=>jetTo
    de o mercado entregar (padrão 4 h antes do início). Cerveja e latas em pacotes (6, 12, 18...). Pedido mínimo do mercado (R$ 200).
    Preços já com a comissão (calculados no banco); o banco confere tudo de novo ao gravar o pedido */
 Object.assign(UI.pt, {mcAte:"até {n}", mcLimHit:"Chegou ao máximo de {g} para {p} pessoas.", mcLimErr:"O pedido de bebidas passou do máximo para o número de pessoas. Confira os itens e toque de novo.",
-  mcG:{cerveja:"cerveja",vinho:"espumantes e vinhos",destilado:"destilados",sem_alcool:"bebidas sem álcool",carne:"carnes",petisco:"petiscos"}});
+  mcG:{cerveja:"cerveja",vinho:"espumantes e vinhos",destilado:"destilados",sem_alcool:"bebidas sem álcool",carne:"carnes",fruta:"frutas",petisco:"petiscos"}});
 Object.assign(UI.en, {mcAte:"up to {n}", mcLimHit:"You've reached the maximum of {g} for {p} people.", mcLimErr:"The drinks order is above the maximum for the number of people. Check the items and tap again.",
-  mcG:{cerveja:"beer",vinho:"sparkling and wine",destilado:"spirits",sem_alcool:"soft drinks",carne:"meat",petisco:"snacks"}});
+  mcG:{cerveja:"beer",vinho:"sparkling and wine",destilado:"spirits",sem_alcool:"soft drinks",carne:"meat",fruta:"fruit",petisco:"snacks"}});
 Object.assign(UI.es, {mcAte:"hasta {n}", mcLimHit:"Llegaste al máximo de {g} para {p} personas.", mcLimErr:"El pedido de bebidas pasó del máximo para el número de personas. Revisa los ítems y toca de nuevo.",
-  mcG:{cerveja:"cerveza",vinho:"espumantes y vinos",destilado:"destilados",sem_alcool:"bebidas sin alcohol",carne:"carnes",petisco:"snacks"}});
+  mcG:{cerveja:"cerveza",vinho:"espumantes y vinos",destilado:"destilados",sem_alcool:"bebidas sin alcohol",carne:"carnes",fruta:"frutas",petisco:"snacks"}});
 Object.assign(UI.pt, {mcAdd:"Bebidas e comidas a bordo", mcIsca:"Entregamos na lancha: cerveja, gin, vodka, carnes e petiscos", mcT:"Bebidas e comidas a bordo",
   mcSub:"A {n} entrega o seu pedido direto na lancha, antes do embarque. Pago junto com o sinal.", mcMin:"Pedido mínimo {v}.", mcFalta:"Faltam {v} para o pedido mínimo.",
   mcTot:"Total", mcQuero:"Adicionar ao pedido", mcSalvar:"Salvar", mcTirar:"Tirar as bebidas", mcEsc:"Bebidas e comidas: {n}", mcEscIt:"{n} itens", mcEscIt1:"1 item",
   mcRegra:"Pedido até {h} horas antes do passeio.", mcPac:"pacote com {n}", mcMenos:"Menos", mcMais:"Mais", mcUn:"{n} un.",
   mcWa:" Quero também bebidas e comidas da {n} ({v}): {i}.", mcErr:"As bebidas não puderam entrar neste pedido (fora do prazo ou o mercado não entrega nessa data). Envie o pedido sem elas.",
   mcMinErr:"O pedido de bebidas está abaixo do mínimo. Confira os itens e toque de novo.", mcPacErr:"Algum item mudou. Confira as bebidas e toque de novo.",
-  mcChurr:"Já incluso em todas as lanchas: carvão, sal grosso, gelo e a equipe que prepara o churrasco. Aqui você escolhe só o que quer comer.",extTit:"Extras do passeio",mcOrdL:"Ordenar",mcOrd:{az:"A a Z",menor:"Menor preço",maior:"Maior preço"},mcCat:{cerveja:"Cervejas",vinho_branco:"Vinhos brancos",vinho_rose:"Vinhos rosés",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaças",licor:"Licores",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",carne:"Churrasco",petisco:"Petiscos",outro:"Outros"}});
+  mcChurr:"Já incluso em todas as lanchas: carvão, sal grosso, gelo e a equipe que prepara o churrasco. Aqui você escolhe só o que quer comer.",mcCred:"Fotos de produtos: Open Food Facts (CC BY-SA). Imagens ilustrativas.",extTit:"Extras do passeio",mcOrdL:"Ordenar",mcOrd:{az:"A a Z",menor:"Menor preço",maior:"Maior preço"},mcCat:{cerveja:"Cervejas",vinho_branco:"Vinhos brancos",vinho_rose:"Vinhos rosés",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaças",licor:"Licores",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",fruta:"Frutas para drinks",carne:"Churrasco",petisco:"Petiscos",outro:"Outros"}});
 Object.assign(UI.en, {mcAdd:"Drinks and food on board", mcIsca:"Delivered to your boat: beer, gin, vodka, BBQ meat and snacks", mcT:"Drinks and food on board",
   mcSub:"{n} delivers your order straight to the boat before boarding. Paid together with the deposit.", mcMin:"Minimum order {v}.", mcFalta:"{v} to go for the minimum order.",
   mcTot:"Total", mcQuero:"Add to my booking", mcSalvar:"Save", mcTirar:"Remove drinks", mcEsc:"Drinks and food: {n}", mcEscIt:"{n} items", mcEscIt1:"1 item",
   mcRegra:"Order at least {h} hours before the tour.", mcPac:"pack of {n}", mcMenos:"Less", mcMais:"More", mcUn:"{n} pcs",
   mcWa:" I'd also like drinks and food from {n} ({v}): {i}.", mcErr:"The drinks couldn't be added to this booking (too close to the tour or no delivery on that date). Send the request without them.",
   mcMinErr:"The drinks order is below the minimum. Check the items and tap again.", mcPacErr:"An item has changed. Check the drinks and tap again.",
-  mcChurr:"Already included on every boat: charcoal, coarse salt, ice and the crew who grills for you. Here you only pick what you want to eat.",extTit:"Tour extras",mcOrdL:"Sort",mcOrd:{az:"A to Z",menor:"Lowest price",maior:"Highest price"},mcCat:{cerveja:"Beer",vinho_branco:"White wine",vinho_rose:"Rosé wine",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaça",licor:"Liqueurs",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",carne:"BBQ",petisco:"Snacks",outro:"Other"}});
+  mcChurr:"Already included on every boat: charcoal, coarse salt, ice and the crew who grills for you. Here you only pick what you want to eat.",mcCred:"Product photos: Open Food Facts (CC BY-SA). Images for illustration.",extTit:"Tour extras",mcOrdL:"Sort",mcOrd:{az:"A to Z",menor:"Lowest price",maior:"Highest price"},mcCat:{cerveja:"Beer",vinho_branco:"White wine",vinho_rose:"Rosé wine",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaça",licor:"Liqueurs",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",fruta:"Fruit for cocktails",carne:"BBQ",petisco:"Snacks",outro:"Other"}});
 Object.assign(UI.es, {mcAdd:"Bebidas y comidas a bordo", mcIsca:"Entregamos en la lancha: cerveza, gin, vodka, carnes y snacks", mcT:"Bebidas y comidas a bordo",
   mcSub:"{n} entrega tu pedido directo en la lancha, antes del embarque. Se paga junto con la seña.", mcMin:"Pedido mínimo {v}.", mcFalta:"Faltan {v} para el pedido mínimo.",
   mcTot:"Total", mcQuero:"Agregar a la reserva", mcSalvar:"Guardar", mcTirar:"Quitar las bebidas", mcEsc:"Bebidas y comidas: {n}", mcEscIt:"{n} ítems", mcEscIt1:"1 ítem",
   mcRegra:"Pedido hasta {h} horas antes del paseo.", mcPac:"pack de {n}", mcMenos:"Menos", mcMais:"Más", mcUn:"{n} un.",
   mcWa:" También quiero bebidas y comidas de {n} ({v}): {i}.", mcErr:"Las bebidas no pudieron entrar en esta reserva (fuera de plazo o el mercado no entrega en esa fecha). Envía la solicitud sin ellas.",
   mcMinErr:"El pedido de bebidas está por debajo del mínimo. Revisa los ítems y toca de nuevo.", mcPacErr:"Algún ítem cambió. Revisa las bebidas y toca de nuevo.",
-  mcChurr:"Ya incluido en todas las lanchas: carbón, sal gruesa, hielo y el equipo que prepara el asado. Aquí eliges solo lo que quieres comer.",extTit:"Extras del paseo",mcOrdL:"Ordenar",mcOrd:{az:"A a Z",menor:"Menor precio",maior:"Mayor precio"},mcCat:{cerveja:"Cervezas",vinho_branco:"Vinos blancos",vinho_rose:"Vinos rosados",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachazas",licor:"Licores",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",carne:"Asado",petisco:"Snacks",outro:"Otros"}});
+  mcChurr:"Ya incluido en todas las lanchas: carbón, sal gruesa, hielo y el equipo que prepara el asado. Aquí eliges solo lo que quieres comer.",mcCred:"Fotos de productos: Open Food Facts (CC BY-SA). Imágenes ilustrativas.",extTit:"Extras del paseo",mcOrdL:"Ordenar",mcOrd:{az:"A a Z",menor:"Menor precio",maior:"Mayor precio"},mcCat:{cerveja:"Cervezas",vinho_branco:"Vinos blancos",vinho_rose:"Vinos rosados",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachazas",licor:"Licores",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",fruta:"Frutas para tragos",carne:"Asado",petisco:"Snacks",outro:"Otros"}});
 const MC_C = new Map(); let MC_L = [];
-const MC_ORD = ["cerveja","espumante","vinho_branco","vinho_rose","vinho","gin","vodka","whisky","cachaca","licor","destilado","sem_alcool","carne","petisco","outro"];
+const MC_ORD = ["cerveja","espumante","vinho_branco","vinho_rose","vinho","gin","vodka","whisky","cachaca","licor","destilado","sem_alcool","fruta","carne","petisco","outro"];
 /* limite por pessoa (mesma conta do banco, mercado_limite): casal conta como 2; cerveja e refri em unidades, garrafas, carne em kg */
-const MC_GRP = c => c==="cerveja"?"cerveja":["espumante","vinho_branco","vinho_rose","vinho"].includes(c)?"vinho":["gin","vodka","whisky","cachaca","licor","destilado"].includes(c)?"destilado":c==="sem_alcool"?"sem_alcool":c==="carne"?"carne":"petisco";
+const MC_GRP = c => c==="cerveja"?"cerveja":["espumante","vinho_branco","vinho_rose","vinho"].includes(c)?"vinho":["gin","vodka","whisky","cachaca","licor","destilado"].includes(c)?"destilado":c==="sem_alcool"?"sem_alcool":c==="carne"?"carne":c==="fruta"?"fruta":"petisco";
 const mcLim = (g, pes) => { const p=Math.max(2, +pes||2), m=Math.min, M=Math.max, h=Math.ceil(p/2);
-  return g==="cerveja"?m(144,M(24,12*p)) : g==="vinho"?m(12,M(3,p)) : g==="destilado"?m(6,M(2,h)) : g==="sem_alcool"?m(72,M(12,6*p)) : g==="carne"?m(8,M(2,h)) : m(16,M(3,p)); };
+  return g==="cerveja"?m(144,M(24,12*p)) : g==="vinho"?m(12,M(3,p)) : g==="destilado"?m(6,M(2,h)) : g==="sem_alcool"?m(72,M(12,6*p)) : g==="carne"?m(8,M(2,h)) : g==="fruta"?m(6,M(2,h)) : m(16,M(3,p)); };
+/* frutas de 500 em 500 g (Rodrigo 18/12): a quantidade aparece em peso */
+const mcKg = n => n%2 ? (n>1?String(n/2).replace(".",",")+" kg":"500 g") : (n/2)+" kg";
 const mcGrpTot = (m, it, g) => mcItensSel(m, it).filter(i=>(i.grupo||MC_GRP(i.categoria))===g).reduce((a,i)=>a+i.qtd,0);
 const mcImg = i => i.foto ? `<img class="mc-img" src="/${esc(i.foto)}" alt="" loading="lazy" width="50" height="60">` : "";
 const loadMercs = d => { if(!MC_C.has(d)) MC_C.set(d, fetch(SB_URL+"/rest/v1/rpc/mercados_site",{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:JSON.stringify({p_data:d})}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(L=>Array.isArray(L)?L:[])); return MC_C.get(d); };
@@ -2508,7 +2510,7 @@ const mcATempo = m => !!pick.date && !!pick.slot && fotoIni() - (+m.antecedencia
 const mcSel = () => pick.merc && MC_L.find(x=>x.id===pick.merc.id);
 const mcItensSel = (m, it) => (m?.itens||[]).filter(i=>+(it||{})[i.id]>0).map(i=>({...i, qtd:+it[i.id]}));
 const mcValor = (m, it) => Math.round(mcItensSel(m, it).reduce((a,i)=>a+i.qtd*(+i.valor||0),0)*100)/100;
-const mcItensTxt = L => L.map(i=>`${i.qtd}x ${i.nome}`).join(", ");
+const mcItensTxt = L => L.map(i=>i.categoria==="fruta"?`${mcKg(i.qtd)} ${i.nome}`:`${i.qtd}x ${i.nome}`).join(", ");
 const mcAv = (m, cls="") => m.foto ? `<span class="foto-av mc-av ${cls}"><img src="${esc(m.foto)}" alt="${esc(m.nome)}" loading="lazy"></span>` : `<span class="foto-av foto-av0 ${cls}" aria-hidden="true">🛒</span>`;
 async function mcRender(b){
   const box=document.getElementById("merc-box"); if(!box) return;
@@ -2537,7 +2539,7 @@ function mcLista(b){
   const dl=document.createElement("dialog"); dl.id="jet-dlg"; dl.className="stop-dlg jet-dlg jet-inf foto-dlg foto-lst mc-dlg";
   const cur=()=>MC_L.find(x=>x.id===st.id)||MC_L[0];
   const conta=()=>{ const m=cur(), tot=mcValor(m, st.itens), min=+m.minimo||0; return {m, tot, min, falta:Math.max(0, Math.round((min-tot)*100)/100)}; };
-  const qtxt=(i,n)=>(+i.pacote||1)>1&&n?t("mcUn",{n}):String(n);
+  const qtxt=(i,n)=>i.categoria==="fruta"&&n?mcKg(n):(+i.pacote||1)>1&&n?t("mcUn",{n}):String(n);
   const grp=i=>i.grupo||MC_GRP(i.categoria);
   const podeMais=i=>{ const g=grp(i); return mcGrpTot(cur(), st.itens, g)+(+i.pacote||1) <= mcLim(g, pes); };
   let hit=null;
@@ -2560,9 +2562,10 @@ function mcLista(b){
         ${mcAv(x)}<span class="foto-cb"><span class="foto-l1"><strong>${esc(x.nome)}</strong></span></span></div>`).join("")}</div>`:""}
       ${m.bio?`<p class="foto-bio">${esc(m.bio)}</p>`:""}
       ${cats.map(c=>{ const L=mcOrdena((m.itens||[]).filter(i=>i.categoria===c), st.ord), g=grp(L[0]), un=["cerveja","sem_alcool"].includes(g);
-        return `<p class="jet-q mc-cat" id="mcc-${c}"><span>${catN(c)}</span>${un?`<small>${t("mcAte",{n:t("mcUn",{n:mcLim(g,pes)})})}</small>`:""}</p>${c==="carne"?`<p class="foto-nt mc-inc">✓ ${t("mcChurr")}</p>`:""}<div class="bar-its mc-its">${L.map(i=>{ const n=+st.itens[i.id]||0, p=+i.pacote||1;
+        return `<p class="jet-q mc-cat" id="mcc-${c}"><span>${catN(c)}</span>${un?`<small>${t("mcAte",{n:t("mcUn",{n:mcLim(g,pes)})})}</small>`:g==="fruta"?`<small>${t("mcAte",{n:mcKg(mcLim(g,pes))})}</small>`:""}</p>${c==="carne"?`<p class="foto-nt mc-inc">✓ ${t("mcChurr")}</p>`:""}<div class="bar-its mc-its">${L.map(i=>{ const n=+st.itens[i.id]||0, p=+i.pacote||1;
         return `<div class="pk-kit${n?" on":""}" data-mrow="${i.id}">${mcImg(i)}<span class="pk-kt"><strong>${esc(i.nome)}</strong><small>${[i.detalhe?esc(i.detalhe):"", p>1?t("mcPac",{n:p})+" · "+money(+i.valor*p):money(+i.valor)].filter(Boolean).join(" · ")}</small></span>
           <span class="pk-st" role="group" aria-label="${esc(i.nome)}"><button type="button" data-mq="${i.id}" data-d="-1" aria-label="${t("mcMenos")}"${n<=0?" disabled":""}>−</button><b aria-live="polite">${qtxt(i,n)}</b><button type="button" data-mq="${i.id}" data-d="1" aria-label="${t("mcMais")}"${!podeMais(i)?" disabled":""}>+</button></span></div>`; }).join("")}</div>`; }).join("")}
+      <p class="foto-nt" style="font-size:11px;opacity:.7;margin:10px 0 0">${t("mcCred")}</p>
       <div class="mc-pe"><div class="mc-pi">${peHTML()}</div>
         <button type="button" class="btn jet-add" data-mok${!(tot>0)||falta>0?" disabled":""}>${t(pick.merc?"mcSalvar":"mcQuero")}</button>
         ${pick.merc?`<button type="button" class="btn sec jet-add" data-mno>${t("mcTirar")}</button>`:""}</div>`;
