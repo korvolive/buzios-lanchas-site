@@ -4833,7 +4833,7 @@ Object.assign(T.pt, {mpT:"🛒 Seu mercado no site", mpSub:"Bebidas, carnes e pe
   mpAsaas:"Você recebe 100% do seu valor pelo Asaas assim que o cliente paga, antes da entrega. Crie a sua conta abaixo para receber.",
   mpErrIg:"Instagram inválido.", mpErrWa:"Coloque o WhatsApp do mercado.", mpErrFoto:"Envie a logo primeiro.",
   mpFaixa:"de {a} a {b}", mpFaixaErr:"Preço fora da faixa permitida: de {a} a {b}.", mpCat:{cerveja:"Cervejas",vinho_branco:"Vinhos brancos",vinho_rose:"Vinhos rosés",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaças",licor:"Licores",destilado:"Outros destilados",espumante:"Espumantes",vinho:"Vinhos",sem_alcool:"Sem álcool",fruta:"Frutas (500 g)",carne:"Carnes",petisco:"Petiscos",outro:"Outros"},
-  role_merc:"Mercado", uf_merc:"Mercados", userMercOn:"Tornar mercado parceiro", madOk:"Mercado criado com o catálogo inicial. Aparece no site só quando você ligar.",
+  role_merc:"Mercado", uf_merc:"Mercados", userFunT:"Dar outra função (fotógrafo, barman, mercado)", userFunS:"Use só para cadastrar um parceiro novo. Cada botão transforma esta pessoa nesse tipo de parceiro.", userMercOn:"Tornar mercado parceiro", madOk:"Mercado criado com o catálogo inicial. Aparece no site só quando você ligar.",
   madVis:"No site", madVisNeed:"Falta a logo ou o WhatsApp no perfil do mercado.", madCom:"Taxa da Búzios (%)", madMin:"Pedido mínimo (R$)", madAnt:"Antecedência (horas)",
   madInfo:"{i} produtos · {e} a entregar", madAbrir:"Abrir painel do mercado", madSalvo:"Salvo",
   merPedL:"Bebidas: {n} · {v}", merPedWa:"WhatsApp do mercado", merEnt:"entregue", merRepOk:"mercado pago", merRepEnv:"pagamento do mercado em andamento", merMar:"Bebidas da {n} entregues na lancha", merMarOk:"já entregues"});
@@ -4857,7 +4857,7 @@ Object.assign(T.en, {mpT:"🛒 Your store on the site", mpSub:"Drinks, BBQ meat 
   mpAsaas:"You get 100% of your amount through Asaas as soon as the client pays, before the delivery. Create your account below to receive.",
   mpErrIg:"Invalid Instagram.", mpErrWa:"Add the store WhatsApp.", mpErrFoto:"Upload the logo first.",
   mpFaixa:"from {a} to {b}", mpFaixaErr:"Price outside the allowed range: {a} to {b}.", mpCat:{cerveja:"Beer",vinho_branco:"White wine",vinho_rose:"Rosé wine",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachaça",licor:"Liqueurs",destilado:"Other spirits",espumante:"Sparkling wine",vinho:"Wine",sem_alcool:"Soft drinks",fruta:"Fruit (500 g)",carne:"Meat",petisco:"Snacks",outro:"Other"},
-  role_merc:"Store", uf_merc:"Stores", userMercOn:"Make partner store", madOk:"Store created with the starter catalog. It shows on the site only when you turn it on.",
+  role_merc:"Store", uf_merc:"Stores", userFunT:"Give another role (photographer, bartender, store)", userFunS:"Only to register a new partner. Each button turns this person into that kind of partner.", userMercOn:"Make partner store", madOk:"Store created with the starter catalog. It shows on the site only when you turn it on.",
   madVis:"On the site", madVisNeed:"The store profile is missing the logo or WhatsApp.", madCom:"Búzios fee (%)", madMin:"Minimum order (R$)", madAnt:"Lead time (hours)",
   madInfo:"{i} products · {e} to deliver", madAbrir:"Open store panel", madSalvo:"Saved",
   merPedL:"Drinks: {n} · {v}", merPedWa:"Store WhatsApp", merEnt:"delivered", merRepOk:"store paid", merRepEnv:"store payment in progress", merMar:"Drinks from {n} delivered to the boat", merMarOk:"already delivered"});
@@ -4881,7 +4881,7 @@ Object.assign(T.es, {mpT:"🛒 Tu mercado en el sitio", mpSub:"Bebidas, carnes y
   mpAsaas:"Recibes el 100% de tu valor por Asaas en cuanto el cliente paga, antes de la entrega. Crea tu cuenta abajo para recibir.",
   mpErrIg:"Instagram inválido.", mpErrWa:"Pon el WhatsApp del mercado.", mpErrFoto:"Sube el logo primero.",
   mpFaixa:"de {a} a {b}", mpFaixaErr:"Precio fuera del rango permitido: de {a} a {b}.", mpCat:{cerveja:"Cervezas",vinho_branco:"Vinos blancos",vinho_rose:"Vinos rosados",gin:"Gin",vodka:"Vodka",whisky:"Whisky",cachaca:"Cachazas",licor:"Licores",destilado:"Otros destilados",espumante:"Espumantes",vinho:"Vinos",sem_alcool:"Sin alcohol",fruta:"Frutas (500 g)",carne:"Carnes",petisco:"Snacks",outro:"Otros"},
-  role_merc:"Mercado", uf_merc:"Mercados", userMercOn:"Hacer mercado aliado", madOk:"Mercado creado con el catálogo inicial. Aparece en el sitio solo cuando lo actives.",
+  role_merc:"Mercado", uf_merc:"Mercados", userFunT:"Dar otra función (fotógrafo, barman, mercado)", userFunS:"Úsalo solo para registrar un socio nuevo. Cada botón convierte a esta persona en ese tipo de socio.", userMercOn:"Hacer mercado aliado", madOk:"Mercado creado con el catálogo inicial. Aparece en el sitio solo cuando lo actives.",
   madVis:"En el sitio", madVisNeed:"Falta el logo o el WhatsApp en el perfil del mercado.", madCom:"Tasa de Búzios (%)", madMin:"Pedido mínimo (R$)", madAnt:"Anticipación (horas)",
   madInfo:"{i} productos · {e} por entregar", madAbrir:"Abrir panel del mercado", madSalvo:"Guardado",
   merPedL:"Bebidas: {n} · {v}", merPedWa:"WhatsApp del mercado", merEnt:"entregado", merRepOk:"mercado pagado", merRepEnv:"pago del mercado en curso", merMar:"Bebidas de {n} entregadas en la lancha", merMarOk:"ya entregadas"});
@@ -7414,9 +7414,11 @@ function openUser(uid, msg=""){
     ${!me && S.admin && barDe(uid) ? barUserHTML(barDe(uid)) : ""}
     ${!me && S.admin && mercDe(uid) ? mercUserHTML(mercDe(uid)) : ""}
     ${me || u.admin || u.vendedor ? "" : `<button type="button" class="btn sec" id="uvend" style="margin:0 6px 10px 0">💼 ${t("userVendOn")}</button>`}
-    ${me || u.admin || !S.admin || S.fotoAdm===false || fotoDe(uid) ? "" : `<button type="button" class="btn sec" id="ufotoon" style="margin:0 6px 10px 0">📷 ${t("userFotoOn")}</button>`}
-    ${me || u.admin || !S.admin || S.barAdm===false || barDe(uid) ? "" : `<button type="button" class="btn sec" id="ubaron" style="margin:0 6px 10px 0">🍸 ${t("userBarOn")}</button>`}
-    ${me || u.admin || !S.admin || S.mercAdm===false || mercDe(uid) ? "" : `<button type="button" class="btn sec" id="umercon" style="margin:0 6px 10px 0">🛒 ${t("userMercOn")}</button>`}
+    ${me || u.admin || !S.admin ? "" : `<details class="ufun" style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:600;color:var(--sea-deep);padding:4px 0">${t("userFunT")}</summary><p class="muted" style="margin:4px 0 8px;font-size:13px">${t("userFunS")}</p>
+      ${me || u.admin || !S.admin || S.fotoAdm===false || fotoDe(uid) ? "" : `<button type="button" class="btn sec" id="ufotoon" style="margin:0 6px 10px 0">📷 ${t("userFotoOn")}</button>`}
+      ${me || u.admin || !S.admin || S.barAdm===false || barDe(uid) ? "" : `<button type="button" class="btn sec" id="ubaron" style="margin:0 6px 10px 0">🍸 ${t("userBarOn")}</button>`}
+      ${me || u.admin || !S.admin || S.mercAdm===false || mercDe(uid) ? "" : `<button type="button" class="btn sec" id="umercon" style="margin:0 6px 10px 0">🛒 ${t("userMercOn")}</button>`}
+    </details>`}
     ${me || u.admin ? "" : `<div id="umodb"><button type="button" class="btn sec" disabled style="margin:0 0 10px;visibility:hidden">${t("eqMakeMod")}</button></div>`} <!-- espaço do botão já reservado: ele aparecia depois e o toque caía nele (2026-11-04) -->
     ${me ? "" : `<form id="uadd" class="uadd" novalidate><select class="in" id="uat" aria-label="${t("userWhat")}">${roleOpts(u.freelancer)}</select><select class="in" id="ual" aria-label="${t("boat")}">${boatOpts()}</select><button class="btn sec" id="uago">+ ${t("userGive")}</button></form>`}
     <h3 class="uh">${t("userData")}</h3>
