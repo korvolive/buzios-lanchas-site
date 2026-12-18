@@ -296,19 +296,19 @@ document.addEventListener("click", e=>{ const s=e.target.closest("[data-fset]");
 /* barman a bordo (Rodrigo 2026-12-16): pela empresa, só na diária completa e até 24 h antes; nenhuma bebida inclusa.
    O cliente põe "só o barman" ou marca itens do cardápio; paga junto com o sinal. Contato da empresa só depois de confirmado */
 const BL={pt:{t:"Barman a bordo",sub:"Um barman da {n} vai com vocês e prepara os drinks durante o passeio.",nada:"O barman não leva bebidas. Leve as suas ou peça em Bebidas e comidas a bordo.",nada0:"O barman não leva bebidas: leve as suas.",
-    so:"Só o barman",soS:"eu levo as bebidas",com:"Barman + itens do cardápio",comS:"o barman leva o que eu marcar",itens:"Cardápio",tot:"Total do barman",add:"Adicionar barman",save:"Salvar",rem:"Tirar o barman",
+    cfT:"O barman não leva bebidas",cfTx:"Coqueteleira e utensílios já estão na lancha. Para os drinks que você quer, traga as bebidas e os ingredientes ou peça no Duo Market, que entrega no embarque.",cfTx0:"Coqueteleira e utensílios já estão na lancha. Para os drinks que você quer, traga as bebidas e os ingredientes.",cfDuo:"Escolher bebidas no Duo Market",cfLevo:"Vou levar as minhas",cfVolta:"Voltar",so:"Só o barman",soS:"eu levo as bebidas",com:"Barman + itens do cardápio",comS:"o barman leva o que eu marcar",itens:"Cardápio",tot:"Total do barman",add:"Adicionar barman",save:"Salvar",rem:"Tirar o barman",
     row:"🍸 Barman · {n}",rowIt:"{n} itens",rowIt1:"1 item",rowSo:"só o barman",note:"O barman ocupa 1 lugar na lancha. Contratação até 24 horas antes, só na diária completa.",lot:"A lancha está cheia: o barman ocupa 1 lugar.",
     escolha:"Marque pelo menos um item ou escolha só o barman.",err:"Não deu para mudar o barman agora. Tente de novo.",ocup:"A empresa ficou sem vaga nesta data.",tarde:"O barman só pode ser contratado até 24 horas antes do passeio.",
     pago:"O pagamento já foi feito; para mudar o barman, fale com a gente.",meu:"Seu barman",meuTx:"A empresa manda um dos barmans da equipe, que embarca e desembarca com vocês.",wa:"Falar com a {n}",
     gone:"A empresa de barman ficou sem vaga nesta data enquanto o prazo estava vencido. Fale com a gente para seguir sem o barman.",dep:" + barman",menos:"Menos um",mais:"Mais um"},
   en:{t:"Bartender on board",sub:"A bartender from {n} comes with you and makes the drinks during the tour.",nada:"The bartender doesn't bring drinks. Bring your own or order them in Drinks and food on board.",nada0:"The bartender doesn't bring drinks: bring your own.",
-    so:"Bartender only",soS:"I'll bring the drinks",com:"Bartender + menu items",comS:"the bartender brings what I choose",itens:"Menu",tot:"Bartender total",add:"Add a bartender",save:"Save",rem:"Remove the bartender",
+    cfT:"The bartender doesn't bring drinks",cfTx:"Shaker and bar tools are already on board. For the drinks you want, bring the spirits and ingredients or order them from Duo Market, delivered at boarding.",cfTx0:"Shaker and bar tools are already on board. For the drinks you want, bring the spirits and ingredients.",cfDuo:"Choose drinks at Duo Market",cfLevo:"I'll bring my own",cfVolta:"Back",so:"Bartender only",soS:"I'll bring the drinks",com:"Bartender + menu items",comS:"the bartender brings what I choose",itens:"Menu",tot:"Bartender total",add:"Add a bartender",save:"Save",rem:"Remove the bartender",
     row:"🍸 Bartender · {n}",rowIt:"{n} items",rowIt1:"1 item",rowSo:"bartender only",note:"The bartender takes 1 seat on the boat. Book at least 24 hours ahead, full-day tours only.",lot:"The boat is full: the bartender takes 1 seat.",
     escolha:"Choose at least one item or pick bartender only.",err:"We couldn't change the bartender now. Please try again.",ocup:"The company has no slot left on this date.",tarde:"A bartender can only be booked up to 24 hours before the tour.",
     pago:"The payment is already done; to change the bartender, talk to us.",meu:"Your bartender",meuTx:"The company sends one of its bartenders, who boards and gets off with you.",wa:"Message {n}",
     gone:"The bartender company ran out of slots on this date while the deadline had passed. Talk to us to continue without the bartender.",dep:" + bartender",menos:"One less",mais:"One more"},
   es:{t:"Barman a bordo",sub:"Un barman de {n} va con ustedes y prepara los tragos durante el paseo.",nada:"El barman no lleva bebidas. Lleva las tuyas o pídelas en Bebidas y comidas a bordo.",nada0:"El barman no lleva bebidas: lleva las tuyas.",
-    so:"Solo el barman",soS:"yo llevo las bebidas",com:"Barman + ítems del menú",comS:"el barman lleva lo que yo marque",itens:"Menú",tot:"Total del barman",add:"Agregar barman",save:"Guardar",rem:"Quitar el barman",
+    cfT:"El barman no lleva bebidas",cfTx:"La coctelera y los utensilios ya están en la lancha. Para los tragos que quieras, trae las bebidas y los ingredientes o pídelos en Duo Market, que entrega en el embarque.",cfTx0:"La coctelera y los utensilios ya están en la lancha. Para los tragos que quieras, trae las bebidas y los ingredientes.",cfDuo:"Elegir bebidas en Duo Market",cfLevo:"Llevaré las mías",cfVolta:"Volver",so:"Solo el barman",soS:"yo llevo las bebidas",com:"Barman + ítems del menú",comS:"el barman lleva lo que yo marque",itens:"Menú",tot:"Total del barman",add:"Agregar barman",save:"Guardar",rem:"Quitar el barman",
     row:"🍸 Barman · {n}",rowIt:"{n} ítems",rowIt1:"1 ítem",rowSo:"solo el barman",note:"El barman ocupa 1 lugar en la lancha. Se contrata hasta 24 horas antes, solo en el día completo.",lot:"La lancha está llena: el barman ocupa 1 lugar.",
     escolha:"Marca al menos un ítem o elige solo el barman.",err:"No pudimos cambiar el barman ahora. Inténtalo de nuevo.",ocup:"La empresa se quedó sin cupo en esta fecha.",tarde:"El barman solo se puede contratar hasta 24 horas antes del paseo.",
     pago:"El pago ya fue hecho; para cambiar el barman, habla con nosotros.",meu:"Tu barman",meuTx:"La empresa manda uno de sus barmans, que embarca y desembarca con ustedes.",wa:"Hablar con {n}",
@@ -323,6 +323,10 @@ function barCard(ok){ const W=BW(), Lb=D.barmans||[]; if(!ok || !Array.isArray(D
   if(!Lb.some(x=>String(x.id)===String(BST.id))){ BST.id=Lb[0].id; BST.itens={}; } // a escolhida perdeu a vaga na atualização: volta para a que aparece
   const e=Lb.find(x=>x.id===BST.id)||Lb[0], it=BST.modo==="com"?BST.itens:{}, lot=!!D.barman_lotado && !cur;
   const tot=+e.valor+(e.itens||[]).reduce((a,i)=>a+(+it[i.id]||0)*(+i.valor||0),0);
+  if(BST.conf){ const duo=(D.mercados||[]).length>0 && !D.mercado_fora; /* só o barman e nada no Duo (Rodrigo 18/12): confirma quem leva as bebidas */
+    return `<div class="card f-card b-card"><h2>🍸 ${W.cfT}</h2><p class="f-sub" style="margin:6px 0 12px">${duo?W.cfTx:W.cfTx0}</p>
+    ${duo?`<button type="button" class="btn f-bt" data-bduo>${W.cfDuo}</button>`:""}<button type="button" class="btn${duo?" sec":""} f-bt" data-bleva>${W.cfLevo}</button>
+    <button type="button" class="btn sec f-bt" data-bvolta>${W.cfVolta}</button><div id="bmsg">${bMsg}</div></div>`; }
   return `<div class="card f-card b-card"><h2>🍸 ${W.t}</h2><p class="muted f-sub">${tf(W.sub,{n:esc(e.nome)})}</p>
     ${Lb.length>1?Lb.map(x=>`<div class="f-it${x.id===e.id?" on":""}" data-bemp="${esc(x.id)}" style="cursor:pointer">${fAv(x)}<span class="f-tx"><span class="f-l1"><b>${esc(x.nome)}</b><span>${brl(+x.valor)}</span></span></span></div>`).join(""):""}
     <p class="msg" style="margin:6px 0 8px"><b>${(D.mercados||[]).length&&!D.mercado_fora?W.nada:W.nada0}</b></p>
@@ -354,7 +358,11 @@ document.addEventListener("click", e=>{
   const ok=e.target.closest("[data-bok]"); if(ok && BST){ e.preventDefault();
     const itens=BST.modo==="com" ? Object.entries(BST.itens).filter(([,n])=>n>0).map(([id,n])=>({id:+id, qtd:+n})) : [];
     if(!BST.modo || (BST.modo==="com" && !itens.length)){ bMsg=`<p class="msg err">${BW().escolha}</p>`; render(); return; }
+    if(BST.modo==="so" && !D.mercado && !BST.conf){ BST.conf=true; bMsg=""; render(); return; }
     barSet(BST.id, itens); return; }
+  if(e.target.closest("[data-bvolta]") && BST){ e.preventDefault(); BST.conf=false; render(); return; }
+  if(e.target.closest("[data-bleva]") && BST){ e.preventDefault(); barSet(BST.id, []); return; }
+  if(e.target.closest("[data-bduo]") && BST){ e.preventDefault(); mOpen=true; barSet(BST.id, []).then(()=>document.querySelector(".mc-card")?.scrollIntoView({block:"start",behavior:"smooth"})); return; }
   const no=e.target.closest("[data-bno]"); if(no){ e.preventDefault(); barSet(null, []); return; } });
 /* bebidas e comidas do mercado parceiro (Rodrigo 2026-12-18, Duo Market): entregues na lancha; pagas junto com o sinal.
    Antes de pagar o cliente põe, muda ou tira; o WhatsApp do mercado aparece só depois da reserva confirmada */
