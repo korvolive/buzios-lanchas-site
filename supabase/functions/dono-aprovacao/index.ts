@@ -418,8 +418,18 @@ async function linkReservaAuto() {
     .order("id").limit(20);
   if (error) throw error;
   // deno-lint-ignore no-explicit-any
-  const ps = (ps0 || []).filter((p: any) => { const b = Array.isArray(p.bloqueios) ? p.bloqueios[0] : p.bloqueios;
-    return !p.bloqueio_id || (b?.criado_em && Date.parse(b.criado_em) >= Date.parse(p.criado_em)); }).slice(0, 5);
+  const ps1 = (ps0 || []).filter((p: any) => { const b = Array.isArray(p.bloqueios) ? p.bloqueios[0] : p.bloqueios;
+    return !p.bloqueio_id || (b?.criado_em && Date.parse(b.criado_em) >= Date.parse(p.criado_em)); });
+  // Pré-reserva que já teve convite enviado, ou que é de grupo (o link do grupo sai pelo caminho do grupo), nunca recebe este link
+  // (18/12/2026: prazo de um grupo estendido mexeu na hora da pré-reserva e o cliente recebeu um link avulso em dólar às 7h).
+  // deno-lint-ignore no-explicit-any
+  const bids = ps1.filter((p: any) => p.bloqueio_id).map((p: any) => p.bloqueio_id);
+  // deno-lint-ignore no-explicit-any
+  const { data: an } = bids.length ? await db.from("anotacoes").select("bloqueio_id, grupo, wa_convite_em").in("bloqueio_id", bids) : { data: [] as any[] };
+  // deno-lint-ignore no-explicit-any
+  const pula = new Set((an || []).filter((a: any) => a.grupo != null || a.wa_convite_em != null).map((a: any) => a.bloqueio_id));
+  // deno-lint-ignore no-explicit-any
+  const ps = ps1.filter((p: any) => !pula.has(p.bloqueio_id)).slice(0, 5);
   const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const call = (body: unknown) => fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/paypal-checkout`, { method: "POST",
     headers: { authorization: `Bearer ${srk}`, apikey: srk, "content-type": "application/json" }, body: JSON.stringify(body) }).then(x => x.json()).catch(() => null);
