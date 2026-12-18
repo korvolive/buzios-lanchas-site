@@ -1,17 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-18)
 
 ## Corpus Check
-- 464 files · ~750,893 words
+- 465 files · ~750,978 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
 ## Summary
-- 3076 nodes · 6047 edges · 266 communities (132 shown, 134 thin omitted)
+- 3077 nodes · 6047 edges · 267 communities (132 shown, 135 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `640fac49`
+- Built from commit: `8eb8b211`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -182,8 +182,8 @@
 ## God Nodes (most connected - your core abstractions)
 1. `public.mercados` - 47 edges
 2. `public.mercado_produtos` - 42 edges
-3. `public.fotografos` - 36 edges
-4. `public.jetskis` - 36 edges
+3. `public.jetskis` - 36 edges
+4. `public.fotografos` - 36 edges
 5. `public.jetski_usos` - 30 edges
 6. `public._convite_pagar()` - 26 edges
 7. `public.fotografo_dias` - 25 edges
@@ -206,7 +206,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (266 total, 134 thin omitted)
+## Communities (267 total, 135 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -737,21 +737,21 @@ Cohesion: 0.13
 Nodes (7): public.meus_repasses_pp(), public.repasses_feitos(), public.saude_checagens, public.juntar_contas_vazias(), public.tg_anotacao_neto_hora_extra(), public.tg_anotacao_neto_hora_extra(), zz_anotacao_neto_hora_extra
 
 ## Knowledge Gaps
-- **134 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **135 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.pedidos`, `public._ligar_passeio`, `public._pre_reserva_volta`, `vendedores`, `public.clientes`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `public.anotacoes`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public.prazo_curto` connect `2026-11-13_auditoria-e-registro-de-acessos.sql` to `public._ligar_passeio`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
