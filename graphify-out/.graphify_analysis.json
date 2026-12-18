@@ -3514,6 +3514,9 @@
       "v_cartao",
       "v_cartao_v_caiu_v_nao_antecipa_v_previsto_v_pago_em"
     ],
+    "265": [
+      "supabase_sql_2026_12_18_korvo_bot_sorteio_desligado"
+    ],
     "266": [
       "supabase_sql_2026_10_30_asaas_validacao_saques",
       "supabase_sql_2026_10_30_asaas_validacao_saques_asaas_validacoes_id",
@@ -3854,6 +3857,7 @@
     "262": 1.0,
     "263": 0.5,
     "264": 0.5,
+    "265": 1.0,
     "266": 0.6666666666666666,
     "267": 0.06120218579234973,
     "271": 1.0
@@ -3971,7 +3975,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.anotacoes` to `public._ligar_passeio`, `public.anotacoes`, `public.creditos`, `public.bloqueios`, `vendedores`, `public.clientes`?",
-      "why": "High betweenness centrality (0.030) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.028) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3980,8 +3984,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.papeis_painel` connect `public.clientes` to `public`, `public._ligar_passeio`, `public`, `public.pedidos`, `anon`, `public.pedidos`, `public.creditos`, `public.bloqueios`?",
-      "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
+      "question": "Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `2026-12-09_fotografo-urgente.sql`, `public.juntar_contas_vazias`, `vendedores`, `public`, `public.pedidos`, `public.anotacoes`, `p`, `public.pedidos`, `public`?",
+      "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -3990,7 +3994,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `2026-12-09_fotografo-urgente.sql`, `public.juntar_contas_vazias`, `vendedores`, `public`, `public.pedidos`, `public.anotacoes`, `p`, `public.pedidos`, `public`?",
+      "question": "Why does `public.papeis_painel` connect `public.clientes` to `public`, `public._ligar_passeio`, `public`, `public.pedidos`, `anon`, `public.pedidos`, `public.creditos`, `public.bloqueios`?",
       "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
     },
     {

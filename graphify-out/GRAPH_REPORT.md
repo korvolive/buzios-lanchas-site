@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 3051 nodes · 5972 edges · 268 communities (142 shown, 126 thin omitted)
+- 3052 nodes · 5972 edges · 269 communities (142 shown, 127 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bff408d7`
+- Built from commit: `7a83ebda`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -208,7 +208,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (268 total, 126 thin omitted)
+## Communities (269 total, 127 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -779,20 +779,20 @@ Cohesion: 0.06
 Nodes (34): public.tg_pedido_jetski(), public.tg_pedido_jetski(), public.tg_pedido_jetski(), public.tirar_jetski(), public.mover_passeio_v2(), public.painel_sinais_desde(), public.painel_sinais_hoje(), public.meus_repasses_pp() (+26 more)
 
 ## Knowledge Gaps
-- **126 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **127 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.anotacoes` to `public._ligar_passeio`, `public.anotacoes`, `public.creditos`, `public.bloqueios`, `vendedores`, `public.clientes`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.papeis_painel` connect `public.clientes` to `public`, `public._ligar_passeio`, `public`, `public.pedidos`, `anon`, `public.pedidos`, `public.creditos`, `public.bloqueios`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `2026-12-09_fotografo-urgente.sql`, `public.juntar_contas_vazias`, `vendedores`, `public`, `public.pedidos`, `public.anotacoes`, `p`, `public.pedidos`, `public`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `2026-12-09_fotografo-urgente.sql`, `public.juntar_contas_vazias`, `vendedores`, `public`, `public.pedidos`, `public.anotacoes`, `p`, `public.pedidos`, `public`?**
+- **Why does `public.papeis_painel` connect `public.clientes` to `public`, `public._ligar_passeio`, `public`, `public.pedidos`, `anon`, `public.pedidos`, `public.creditos`, `public.bloqueios`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._
