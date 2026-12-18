@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 3090 nodes · 6080 edges · 267 communities (138 shown, 129 thin omitted)
+- 3091 nodes · 6080 edges · 268 communities (138 shown, 130 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 31 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9c46b82f`
+- Built from commit: `fabd73ab`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -159,17 +159,17 @@
 - 2026-11-20_pausar-avaliacao-operador.sql
 - mercLista
 - 2026-11-16_bordazul-cadastro-dono.sql
-- 2026-10-30_comprovante-no-passeio.sql
 - a1_preco_base_servidor
-- trava_cond_aviso
+- 2026-10-30_comprovante-no-passeio.sql
 - whatsapp-webhook/index.ts
 - public.lista_espera_registrar
 - public.passeios_para_google
 - public.pedidos
 - wa_foto.ts
-- public.mercado_prazo
+- trava_cond_aviso
 - whatsapp-codigo/index.ts
 - public.lanchas
+- public.mercado_prazo
 - cid
 - public.jetskis
 - public.buscar_clientes
@@ -204,7 +204,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (267 total, 129 thin omitted)
+## Communities (268 total, 130 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -706,7 +706,7 @@ Nodes (3): mercItens(), mercKg(), mercLista()
 Cohesion: 0.07
 Nodes (19): public.alterar_pedido(), public.segredos_app, public.pedidos_prazo_vencido(), public.pp_vaga_h(), public._troca_ok(), public.trocar_horario_pedido(), public.trocas_pedido(), public.aplicar_netos() (+11 more)
 
-### Community 233 - "2026-10-30_comprovante-no-passeio.sql"
+### Community 241 - "2026-10-30_comprovante-no-passeio.sql"
 Cohesion: 0.50
 Nodes (3): a_comprovante_segura, public.anexar_comprovante_passeio(), public._comprovante_segura()
 
@@ -759,17 +759,17 @@ Cohesion: 0.07
 Nodes (22): public._desc_parceiro(), public.jetski_cortesia(), public.conversoes_chamar(), public.aviso_seguranca_chamar(), lancha_lotacao_texto, public._lancha_lotacao_texto(), public.estorno_avisado(), public.cobrancas_asaas_abertas() (+14 more)
 
 ## Knowledge Gaps
-- **129 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **130 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.marcar_wa` to `public.creditos`, `vendedores`, `public.consultas`, `public.pedidos`, `public._ligar_passeio`, `public.lanchas`, `public`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public.jetski_usos` connect `public.jetskis` to `2026-11-19_jetski-repasse-metades.sql`, `public.tg_anotacao_jetski_segura`, `2026-11-17_jetski-repasse-cancelado.sql`, `public.pagamentos_asaas`, `2026-11-15_jetski-pedido.sql`, `public.pedidos`, `2026-11-17_jetski-preco-por-tempo.sql`, `2026-11-15_jetski-lucas.sql`, `public.lanchas`, `public.jetskis`, `public.anotacoes`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `anon`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `public.anotacoes`, `public`?**

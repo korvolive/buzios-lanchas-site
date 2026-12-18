@@ -3218,6 +3218,9 @@
       "supabase_sql_2026_12_09_fotografo_taxa_10_25_public_fotografo_valor",
       "supabase_sql_2026_12_09_fotografo_taxa_10_25_public_fotografo_valor_x"
     ],
+    "233": [
+      "supabase_sql_2026_12_18_storage_mercado_reais_temp2"
+    ],
     "234": [
       "supabase_sql_2026_12_09_fotografo_pacote_padrao"
     ],
@@ -3848,6 +3851,7 @@
     "230": 1.0,
     "231": 1.0,
     "232": 0.6666666666666666,
+    "233": 1.0,
     "234": 1.0,
     "235": 0.6666666666666666,
     "236": 1.0,
@@ -3994,7 +3998,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.marcar_wa`, `public._ligar_passeio`, `public.consultas`, `vendedores`, `public.bloqueios`?",
-      "why": "High betweenness centrality (0.027) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.022) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -4014,7 +4018,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.prazo_curto` connect `2026-11-13_auditoria-e-registro-de-acessos.sql` to `public._ligar_passeio`?",
-      "why": "High betweenness centrality (0.015) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
