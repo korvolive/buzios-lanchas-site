@@ -3967,7 +3967,7 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public._ligar_passeio`, `public.anotacoes`, `public.consultas`, `public.creditos`, `vendedores`, `public.clientes`?",
+      "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public.anotacoes`, `public.creditos`, `vendedores`, `public.clientes`, `public.consultas`, `public._ligar_passeio`?",
       "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
     },
     {
@@ -3977,7 +3977,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public._prazo_curto_grupo()` connect `public.anotacoes` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public._ligar_passeio`, `2026-11-16_bordazul-cadastro-dono.sql`, `public`, `public.pedidos`?",
+      "question": "Why does `public._prazo_curto_grupo()` connect `public.anotacoes` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `2026-11-16_bordazul-cadastro-dono.sql`, `public._ligar_passeio`?",
       "why": "High betweenness centrality (0.018) - this node is a cross-community bridge."
     },
     {
