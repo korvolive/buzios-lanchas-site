@@ -1,9 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-18)
 
 ## Corpus Check
-- 471 files · ~757,756 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
+- cluster-only mode — file stats not available
 
 ## Summary
 - 3104 nodes · 6121 edges · 279 communities (147 shown, 132 thin omitted)
@@ -209,8 +207,8 @@
   supabase/sql/2026-11-15_jetski-revisao-geral.sql → supabase/sql/2026-11-15_jetski.sql
 - `rastreio_visitas_wa_tel8` --indexes--> `public.rastreio_visitas`  [EXTRACTED]
   supabase/sql/2026-11-29_consultas-arquivo-e-funil-vendas.sql → supabase/sql/2026-11-19_rastreio-server-side.sql
-- `public._foto_minha()` --reads_from--> `public.fotografos`  [EXTRACTED]
-  supabase/sql/2026-12-09_fotografo-equipe.sql → supabase/sql/2026-12-09_fotografo.sql
+- `public.juntar_contas_vazias()` --writes_to--> `public.saude_checagens`  [EXTRACTED]
+  supabase/sql/2026-12-05_contas-repetidas-revisao.sql → supabase/sql/2026-11-16_revisao-geral-dados.sql
 
 ## Import Cycles
 - None detected.
@@ -811,15 +809,15 @@ Nodes (4): jobs, medir, runs-on, timeout-minutes
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.pedidos` to `public.donos`, `public.pedidos`, `public._ligar_passeio`, `public._pre_reserva_volta`, `vendedores`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `public.vendas_manuais` connect `public.pedidos` to `vendedores`, `public._pre_reserva_volta`, `public._ligar_passeio`, `public.donos`, `public.pedidos`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.alteracoes_pedidas` connect `public.creditos` to `public.donos`, `2026-10-30_operador-um-toque.sql`, `public.lancar_pedido_operador`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `public.creditos` connect `public.creditos` to `auth.users`, `public.pedidos`, `public.usar_credito`, `public._pre_reserva_volta`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.creditos` connect `public.creditos` to `auth.users`, `public.pedidos`, `public.usar_credito`, `public._pre_reserva_volta`?**
+- **Why does `public._prazo_curto_grupo()` connect `public.anotacoes` to `public`, `anon`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public._ligar_passeio`, `public.pp_vaga_h`, `public.pedidos`?**
   _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._
