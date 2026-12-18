@@ -742,11 +742,11 @@ Nodes (4): a1_mar_fixo_ve_valores, a1_vis_fixo_ve_valores, public.mar_fixo_ve_va
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public._prazo_curto_grupo()` connect `public.fotografos` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.adicionar_lancha_pre_reserva`, `anon`, `public.anotacoes`?**
+- **Why does `public._prazo_curto_grupo()` connect `public.fotografos` to `public.anotacoes`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.adicionar_lancha_pre_reserva`, `anon`?**
   _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.bloqueios`, `vendedores`, `public.clientes`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `vendedores`, `public.bloqueios`, `public.clientes`, `public._pre_reserva_volta`?**
   _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
