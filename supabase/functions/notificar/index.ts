@@ -242,9 +242,9 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     es: p => ({ title: "Bebidas sin entrega marcada ⚠️", body: `${p.merc} todavía no marcó la entrega en ${p.lancha} (${dataBR(p.data)}).` }),
   },
   merc_cli: {
-    pt: p => ({ title: `Seu pedido no ${p.merc}`, body: `Chegue ao embarque 10 a 15 min antes para receber.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
-    en: p => ({ title: `Your order with ${p.merc}`, body: `Arrive at boarding 10 to 15 min early to receive it.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
-    es: p => ({ title: `Tu pedido en ${p.merc}`, body: `Llega al embarque 10 a 15 min antes para recibirlo.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
+    pt: p => ({ title: `Seu pedido no ${p.merc}`, body: `Chegue ao embarque 15 min antes para receber.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
+    en: p => ({ title: `Your order with ${p.merc}`, body: `Arrive at boarding 15 min early to receive it.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
+    es: p => ({ title: `Tu pedido en ${p.merc}`, body: `Llega al embarque 15 min antes para recibirlo.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
   },
   bar_conf: {
     pt: p => ({ title: `Passeio com barman: ${p.lancha}`, body: [`${dataBR(p.data)} · ${p.hor.pt}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.pessoas ? [`${p.pessoas} pessoas`] : []), p.itens ? `Levar: ${p.itens}` : "Só o serviço: o cliente leva as bebidas"].join(" · ") }),
@@ -553,9 +553,9 @@ const MAIL: Record<string, Record<string, (p: any) => any>> = {
     es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Recordatorio: mañana hay entrega de bebidas en la lancha ${p.lancha}.`, linhas: [`Fecha: ${p.data}`, `Entregar al cliente hasta: ${p.ate}`, `Paseo: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.mar ? [`Marinero: ${p.mar}`] : []), `Ítems del pedido (${p.lista.length}):`, ...p.lista.map((x: string) => `• ${x}`)] }),
   },
   merc_cli: {
-    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Seu pedido no ${p.merc} para o passeio na ${p.lancha} será entregue a você no local de embarque. Chegue 10 a 15 minutos antes do horário do passeio para receber (a lancha fica na água e o marinheiro não desce; chegar em cima da hora atrasa o passeio) e combine o encontro com eles pelo WhatsApp:`, linhas: [`Mercado: ${p.merc}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), `Data: ${p.data}`, `Seu pedido (${p.lista.length} itens):`, ...p.lista.map((x: string) => `• ${x}`)] }),
-    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Your order with ${p.merc} for your tour on ${p.lancha} will be handed to you at the boarding point. Arrive 10 to 15 minutes before the tour time to receive it (the boat stays in the water; arriving late delays your tour) and arrange the meeting with them on WhatsApp:`, linhas: [`Store: ${p.merc}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), `Date: ${p.data}`, `Your order (${p.lista.length} items):`, ...p.lista.map((x: string) => `• ${x}`)] }),
-    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Tu pedido en ${p.merc} para el paseo en ${p.lancha} se te entrega en el lugar de embarque. Llega 10 a 15 minutos antes del horario del paseo para recibirlo (la lancha queda en el agua; llegar tarde atrasa tu paseo) y combina el encuentro con ellos por WhatsApp:`, linhas: [`Mercado: ${p.merc}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), `Fecha: ${p.data}`, `Tu pedido (${p.lista.length} ítems):`, ...p.lista.map((x: string) => `• ${x}`)] }),
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Seu pedido no ${p.merc} para o passeio na ${p.lancha} será entregue a você no local de embarque. Chegue 15 minutos antes do horário do passeio para receber (o marinheiro te aguarda na lancha; chegar em cima da hora atrasa o passeio) e combine o encontro com eles pelo WhatsApp:`, linhas: [`Mercado: ${p.merc}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), `Data: ${p.data}`, `Seu pedido (${p.lista.length} itens):`, ...p.lista.map((x: string) => `• ${x}`)] }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Your order with ${p.merc} for your tour on ${p.lancha} will be handed to you at the boarding point. Arrive 15 minutes before the tour time to receive it (the skipper waits for you on the boat; arriving late delays your tour) and arrange the meeting with them on WhatsApp:`, linhas: [`Store: ${p.merc}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), `Date: ${p.data}`, `Your order (${p.lista.length} items):`, ...p.lista.map((x: string) => `• ${x}`)] }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Tu pedido en ${p.merc} para el paseo en ${p.lancha} se te entrega en el lugar de embarque. Llega 15 minutos antes del horario del paseo para recibirlo (el marinero te espera en la lancha; llegar tarde atrasa tu paseo) y combina el encuentro con ellos por WhatsApp:`, linhas: [`Mercado: ${p.merc}`, ...(p.wa ? [`WhatsApp: ${p.wa}`] : []), `Fecha: ${p.data}`, `Tu pedido (${p.lista.length} ítems):`, ...p.lista.map((x: string) => `• ${x}`)] }),
   },
   bar_conf: {
     pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `A sua empresa tem um passeio com barman confirmado pela Búzios Lanchas, na ${p.lancha} (diária completa). Mande um barman da sua equipe: ele embarca e desembarca junto com o grupo e ocupa um lugar na lancha:`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.embarque ? [`Embarque: ${p.embarque}`] : []), ...(p.mapa ? [`Mapa: ${p.mapa}`] : []), ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.cliente ? [`Cliente: ${p.cliente}`] : []), ...(p.tel ? [`WhatsApp do cliente: ${p.tel}`] : []), p.itens ? `Levar: ${p.itens}` : "Só o serviço: o cliente leva as bebidas", ...(p.falta ? ["Falta escolher no app quem da equipe vai"] : [])], nota: "O cliente também recebeu o contato da empresa. Escolha no app quem da equipe vai. Os seus passeios ficam no app.", botao: "Ver meus passeios" }),
@@ -1131,7 +1131,7 @@ async function mercAvisos() {
       if (to) {
         const lg = langCli((await db.auth.admin.getUserById(p.cliente)).data?.user?.user_metadata?.lang, to);
         const ola = primeiroNome(cliente) || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[lg];
-        await zap.enviar(to, "merc_contato_cliente3", lg, [ola, mNome, lancha, dataBR(p.data), embarque || ({ pt: "a confirmar", en: "to be confirmed", es: "a confirmar" } as Record<string, string>)[lg] || "-", wa || "-"]).then(waLog("cli")).catch(e => console.error("wa_merc", e));
+        await zap.enviar(to, "merc_contato_cliente4", lg, [ola, mNome, lancha, dataBR(p.data), embarque || ({ pt: "a confirmar", en: "to be confirmed", es: "a confirmar" } as Record<string, string>)[lg] || "-", wa || "-"]).then(waLog("cli")).catch(e => console.error("wa_merc", e));
       }
     }
   }

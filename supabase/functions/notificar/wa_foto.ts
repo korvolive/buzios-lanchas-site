@@ -125,12 +125,12 @@ export const MODELOS: Record<string, Modelo> = {
     txt: { pt_BR: "Continuação da lista de itens da entrega na lancha {{1}} em {{2}} ({{3}}):\n\n{{4}}\n\nConfira cada item ao separar o pedido." },
     ex: { pt_BR: ["Miss Bardot", "20/12/2026", "parte 2 de 2", "13) 2 un. Picanha Bassi (peça de cerca de 1 a 1,3 kg); 14) 1 un. Pão de alho Santa Massa (pacote)"] },
   },
-  // Rodrigo 18/12: entrega é ao CLIENTE no local de embarque, cliente chega 10-15 min antes, Duo 15 min antes (lancha na água, marinheiro não desce); cliente combina com o mercado pelo WhatsApp
-  merc_contato_cliente3: {
+  // Rodrigo 18/12: entrega é ao CLIENTE no local de embarque, cliente chega 15 min antes, Duo 15 min antes (lancha na água, marinheiro não desce); cliente combina com o mercado pelo WhatsApp
+  merc_contato_cliente4: {
     txt: {
-      pt_BR: "Olá, {{1}}! Seu pedido no {{2}} para o passeio na {{3}} em {{4}} será entregue a você no local de embarque ({{5}}). Chegue 10 a 15 minutos antes do horário do passeio para receber: a lancha fica na água e o marinheiro não desce para buscar. Chegar em cima da hora atrasa o seu passeio. Combine o encontro pelo WhatsApp deles e avise quando chegar: {{6}}.",
-      en: "Hi {{1}}! Your order with {{2}} for your tour on {{3}} on {{4}} will be handed to you at the boarding point ({{5}}). Please arrive 10 to 15 minutes before the tour time to receive it: the boat stays in the water and the skipper can't come ashore. Arriving at the last minute delays your tour. Arrange the meeting on their WhatsApp and tell them when you arrive: {{6}}.",
-      es: "¡Hola, {{1}}! Tu pedido en {{2}} para el paseo en {{3}} el {{4}} se te entrega en el lugar de embarque ({{5}}). Llega 10 a 15 minutos antes del horario del paseo para recibirlo: la lancha queda en el agua y el marinero no baja a buscarlo. Llegar justo a la hora atrasa tu paseo. Combina el encuentro por su WhatsApp y avisa cuando llegues: {{6}}.",
+      pt_BR: "Olá, {{1}}! Seu pedido no {{2}} para o passeio na {{3}} em {{4}} será entregue a você no local de embarque ({{5}}). Chegue 15 minutos antes do horário do passeio para receber: o marinheiro te aguarda na lancha. Chegar em cima da hora atrasa o seu passeio. Combine o encontro pelo WhatsApp deles e avise quando chegar: {{6}}.",
+      en: "Hi {{1}}! Your order with {{2}} for your tour on {{3}} on {{4}} will be handed to you at the boarding point ({{5}}). Please arrive 15 minutes before the tour time to receive it: the skipper waits for you on the boat. Arriving at the last minute delays your tour. Arrange the meeting on their WhatsApp and tell them when you arrive: {{6}}.",
+      es: "¡Hola, {{1}}! Tu pedido en {{2}} para el paseo en {{3}} el {{4}} se te entrega en el lugar de embarque ({{5}}). Llega 15 minutos antes del horario del paseo para recibirlo: el marinero te espera en la lancha. Llegar justo a la hora atrasa tu paseo. Combina el encuentro por su WhatsApp y avisa cuando llegues: {{6}}.",
     },
     ex: { pt_BR: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "Porto Veleiro", "(22) 99999-0000"], en: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "Porto Veleiro", "+55 22 99999-0000"], es: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "Porto Veleiro", "+55 22 99999-0000"] },
   },
