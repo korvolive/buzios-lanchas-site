@@ -63,7 +63,7 @@ returns boolean language sql immutable set search_path to 'public' as $$
       or (extract(month from d) = 12 and extract(day from d) >= 27) or (extract(month from d) = 1 and extract(day from d) <= 5)
       or (hi::time >= time '09:00' and hf::time <= time '19:00' and hf::time > hi::time)
 $$;
-create or replace function public.tg_hora_extra_janela() returns trigger language plpgsql set search_path to 'public' as $$
+create or replace function public.tg_hora_extra_janela() returns trigger language plpgsql security definer set search_path to 'public' as $$
 declare d date; h text;
 begin
   if tg_op = 'UPDATE' and new.hora_ini is not distinct from old.hora_ini and new.hora_fim is not distinct from old.hora_fim then return new; end if;
