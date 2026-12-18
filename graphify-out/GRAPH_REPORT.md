@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fdb6f0ea`
+- Built from commit: `f14f1cac`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -780,15 +780,15 @@ Nodes (10): public.mb_libera_sinal_sozinho(), passeio_sem_manutencao, public._pa
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.clientes`, `public.pedidos`, `public.consultas`, `vendedores`, `public.registrar_ref_vendedor`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.consultas`, `public.clientes`, `vendedores`, `public.pedidos`, `public.registrar_ref_vendedor`?**
   _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `public.creditos`, `2026-12-09_fotografo-urgente.sql`, `public.manutencoes`, `public.minhas_conversas_v4`, `public.juntar_contas_vazias`, `public.pagamentos_asaas`, `public.pedidos`, `public`, `public.bloqueios`?**
+- **Why does `public._convite_pagar()` connect `public.clientes` to `public.cupons`, `2026-12-09_fotografo-urgente.sql`, `public.juntar_contas_vazias`, `public.bloqueios`, `public`, `public.minhas_conversas_v4`, `public.pagamentos_asaas`, `public.pedidos`, `public.creditos`, `public.manutencoes`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `public.pedidos`, `public.bloqueios`?**
+- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `public.bloqueios`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `public.pedidos`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._

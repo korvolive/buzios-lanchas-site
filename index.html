@@ -74,7 +74,7 @@ if(window.fbq){if(window.rastreioNegado&&rastreioNegado())fbq('consent','revoke'
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- fontes sem travar a primeira pintura no celular: o texto aparece na fonte do aparelho e troca quando a fonte chega -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Urbanist:wght@500;600;700;800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Urbanist:wght@500;600;700;800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
-<script>/* foto do topo da página inicial: pede logo no começo, antes de o navegador achar o fundo no CSS */if(/^(\/buzios)?\/((en|es)\/)?$/.test(location.pathname)&&!document.querySelector('link[rel="preload"][imagesrcset*="capa-festa-cel"]')){var hl=document.createElement("link");hl.rel="preload";hl.as="image";hl.href="/img/capa-festa-cel.webp";hl.setAttribute("imagesrcset","/img/capa-festa-cel-m.webp 800w, /img/capa-festa-cel.webp 1600w");hl.setAttribute("imagesizes","100vw");hl.setAttribute("fetchpriority","high");document.head.appendChild(hl);}</script>
+<script>/* foto do topo da página inicial: pede logo no começo, antes de o navegador achar o fundo no CSS */if(/^(\/buzios)?\/((en|es)\/)?$/.test(location.pathname)&&!document.querySelector('link[rel="preload"][imagesrcset*="capa-festa-cel"]')){var hl=document.createElement("link");hl.rel="preload";hl.as="image";hl.href="/img/capa-festa-cel.webp";hl.setAttribute("imagesrcset","/img/capa-festa-cel-m.webp 800w, /img/capa-festa-cel-l.webp 1200w, /img/capa-festa-cel.webp 1600w");hl.setAttribute("imagesizes","100vw");hl.media="(max-width:760px)";/* no computador a foto do celular fica escondida: não baixa antes (2026-12-18) */hl.setAttribute("fetchpriority","high");document.head.appendChild(hl);}</script>
 <style>
 /* Layout: faixa de cabeçalho fixa, vitrine em grade de cartões, página da lancha em duas colunas (fotos + ficha/preços) */
 :root{
@@ -3722,7 +3722,7 @@ function home(){
       <div class="ctas">${noWaBtns()?"":`<a class="btn wa-btn" href="${greenWa()}" target="_blank" rel="noopener">${WA_SVG}${t("waCtaB")}</a>`}${HERO_MEET?`<a class="btn" href="${pathFor(lang,"miss-bardot")}">${t("heroMeet")}</a>`:""}<a class="btn${HERO_MEET?" ghost":""}" href="${pathFor(lang)}#frota" data-scroll="frota">${t("heroAll")}</a></div>
       ${guarHTML(false)}
     </div>
-    ${CID?"":`<figure class="hero-ph"><img src="/img/capa-festa-cel.webp" srcset="/img/capa-festa-cel-m.webp 800w, /img/capa-festa-cel.webp 1600w" sizes="100vw" width="1600" height="1280" alt="${t("heroPhotoAlt")}" fetchpriority="high" decoding="async"></figure>`}
+    ${CID?"":`<figure class="hero-ph"><img src="/img/capa-festa-cel.webp" srcset="/img/capa-festa-cel-m.webp 800w, /img/capa-festa-cel-l.webp 1200w, /img/capa-festa-cel.webp 1600w" sizes="(min-width:761px) 1px, 100vw" width="1600" height="1280" alt="${t("heroPhotoAlt")}" fetchpriority="high" decoding="async"></figure>`}
     ${CID?trustH:""}
     </div>
     <canvas id="waves" aria-hidden="true"></canvas>
