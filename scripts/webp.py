@@ -7,6 +7,8 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "img")
 MED = 800
+# foto do topo no celular (2026-12-18): iPhone de tela 3x pedia a de 1600 px (255 KB); a de 1200 px tem 140 KB e fica igual na tela
+GRANDE_CEL = {"capa-festa-cel.jpg"}
 
 def salva(src, dst, largura=None, q=78):
     if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
@@ -27,4 +29,6 @@ for nome in sorted(os.listdir(ROOT)):
     n += salva(src, base + ".webp")
     if not nome.endswith("-t.jpg"):
         n += salva(src, base + "-m.webp", MED, 75)
+    if nome in GRANDE_CEL:
+        n += salva(src, base + "-l.webp", 1200, 72)
 print(f"webp: {n} arquivos gerados")
