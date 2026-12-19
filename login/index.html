@@ -4961,7 +4961,7 @@ function mpCalHTML(){ const fe=new Set(S.mercFe||[]), ent=new Set((S.mercEnt||[]
   return `<h3 style="margin:18px 0 8px">${t("mpCalT")}</h3><div class="jetcal"><div class="jetmh"><button type="button" data-mpmes="-1" aria-label="‹">‹</button><span>${m.toLocaleDateString(t("locale"),{month:"long",year:"numeric"})}</span><button type="button" data-mpmes="1" aria-label="›">›</button></div>
     <div class="jetgrid">${["S","T","Q","Q","S","S","D"].map(x=>`<i>${x}</i>`).join("")}${cells.join("")}</div>
     <p class="muted" style="font-size:13px"><span class="fleg has"></span> ${t("mpCalEnt")} · <b style="color:#b42318">✕</b> ${t("mpCalFech")}</p><p class="muted" style="font-size:13px;margin-top:0">${t("mpCalHelp")}</p></div>`; }
-function mercHTML(){ const m=S.merc; if(!m) return "";
+function mercPainelHTML(){ const m=S.merc; if(!m) return "";
   return `<div class="card foto-card mp-card"><h2>${t("mpT")}</h2><p class="muted" style="margin-top:0">${t("mpSub")}</p>
     <p class="msg ${m.oculto?"":"ok"}" style="margin:0 0 8px">${t(m.oculto?"mpOculto":"mpVisivel")}</p><p class="muted" style="margin:0 0 4px;font-size:13px">${t("mpRegras",{m:brl(+m.minimo||0), h:+m.antecedencia_h||4})}</p>
     ${mpEntHTML()}${mpCatHTML()}${mpCalHTML()}
@@ -4974,7 +4974,7 @@ function mercHTML(){ const m=S.merc; if(!m) return "";
     <label class="f"><span>${t("mpIg")}</span><input class="in" id="mp-ig" maxlength="60" placeholder="@" value="${esc(m.instagram||"")}"></label>
     <button type="button" class="btn" id="mp-save" style="margin-top:12px">${t("mpSalvar")}</button></details>
     ${S.mercId?"":`<p class="muted" style="font-size:13px;margin-top:12px">${t("mpAsaas")}</p>`}</div>`; }
-function mpSheet(){ if(!S.merc) return; sheet.innerHTML=`<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button>${mercHTML()}`;
+function mpSheet(){ if(!S.merc) return; sheet.innerHTML=`<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button>${mercPainelHTML()}`;
   sheet.querySelector(".shx").onclick=()=>{ S.mercId=null; S.mercSheet=false; S.merc=S.mercMeu||null; closeDay(); }; }
 const mpErr = e => { const m=String(e?.message||""); return /INSTAGRAM/.test(m)?t("mpErrIg"):/SEM_WHATSAPP/.test(m)?t("mpErrWa"):/SEM_FOTO/.test(m)?t("mpErrFoto"):/NOME|PRECO|PACOTE|CATEGORIA/.test(m)?t("mpCatErr"):/TEM_ENTREGA/.test(m)?t("mpTemEnt"):/CEDO/.test(m)?t("mpCedo"):t("saveErr"); };
 document.addEventListener("change", async e=>{ const x=e.target; if(!S.merc) return;
@@ -7809,11 +7809,11 @@ function mainView(){
   document.getElementById("out").onclick = logout;
   if(S.needProf) return profView();
   if(!S.boats.length && S.jetOnly){ /* dono só de jet ski (Rodrigo 2026-11-17): o jet ski dele (fotos, valores, aluguéis, calendário) e a conta para receber */
-    app.innerHTML = installHTML() + pushHTML() + asAvisoHTML(false) + (S.vend ? vendHTML() : "") + jetHTML() + fotoHTML() + barHTML() + mercHTML() + asContaHTML(false) + PW_LINK();
+    app.innerHTML = installHTML() + pushHTML() + asAvisoHTML(false) + (S.vend ? vendHTML() : "") + jetHTML() + fotoHTML() + barHTML() + mercPainelHTML() + asContaHTML(false) + PW_LINK();
     return bindMain();
   }
   if(!S.boats.length && (S.foto || S.bar || S.merc) && !S.isAjud && !S.sailorOf.length && !S.isFree){ /* fotógrafo (Rodrigo 2026-12-09): perfil, agenda, passeios e a conta para receber */
-    app.innerHTML = installHTML() + pushHTML() + asAvisoHTML(false) + (S.vend ? vendHTML() : "") + fotoHTML() + barHTML() + mercHTML() + asContaHTML(false) + PW_LINK();
+    app.innerHTML = installHTML() + pushHTML() + asAvisoHTML(false) + (S.vend ? vendHTML() : "") + fotoHTML() + barHTML() + mercPainelHTML() + asContaHTML(false) + PW_LINK();
     return bindMain();
   }
   if(!S.boats.length && S.isAjud && !S.sailorOf.length && !S.isFree){ /* só ajudante: só os passeios dele */
@@ -7822,7 +7822,7 @@ function mainView(){
     return bindMain();
   }
   if(!S.boats.length && (S.sailorOf.length || S.isFree)){
-    app.innerHTML = installHTML() + pushHTML() + (S.vend ? asAvisoHTML(true) : "") + teamVerHTML() + eqCardHTML() + (S.vend ? vendHTML() + asContaHTML(true) : "") + diariaHTML() + sailorHTML() + (S.isAjud ? ajudHTML() : "") + fotoHTML() + barHTML() + mercHTML() + ((S.foto || S.bar || S.merc) && !S.vend ? asContaHTML(false) : "") + vendAskHTML() + PW_LINK();
+    app.innerHTML = installHTML() + pushHTML() + (S.vend ? asAvisoHTML(true) : "") + teamVerHTML() + eqCardHTML() + (S.vend ? vendHTML() + asContaHTML(true) : "") + diariaHTML() + sailorHTML() + (S.isAjud ? ajudHTML() : "") + fotoHTML() + barHTML() + mercPainelHTML() + ((S.foto || S.bar || S.merc) && !S.vend ? asContaHTML(false) : "") + vendAskHTML() + PW_LINK();
     return bindMain();
   }
   if(!S.boats.length){
