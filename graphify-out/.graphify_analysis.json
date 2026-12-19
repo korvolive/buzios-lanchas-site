@@ -3662,6 +3662,9 @@
       "supabase_sql_2026_11_15_passeio_bloqueado_em_manutencao_passeio_sem_manutencao",
       "supabase_sql_2026_11_15_passeio_bloqueado_em_manutencao_public_passeio_sem_manutencao"
     ],
+    "277": [
+      "supabase_sql_2026_12_19_wa_modelos_recriar"
+    ],
     "278": [
       "supabase_sql_2026_12_18_storage_mercado_reais_fecha"
     ],
@@ -3947,6 +3950,7 @@
     "274": 0.7,
     "275": 1.0,
     "276": 1.0,
+    "277": 1.0,
     "278": 1.0,
     "279": 1.0
   },
@@ -4062,8 +4066,8 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.donos`, `public.creditos`, `vendedores`, `public.consultas`, `public._ligar_passeio`, `public.pedidos`?",
-      "why": "High betweenness centrality (0.023) - this node is a cross-community bridge."
+      "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.pedidos`, `public.donos`, `public._ligar_passeio`, `public.creditos`, `public.consultas`, `vendedores`?",
+      "why": "High betweenness centrality (0.024) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -4072,8 +4076,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public`, `anon`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `2026-11-16_bordazul-cadastro-dono.sql`, `public.pedidos`, `public.anotacoes`?",
-      "why": "High betweenness centrality (0.011) - this node is a cross-community bridge."
+      "question": "Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `2026-11-16_bordazul-cadastro-dono.sql`, `anon`, `public.anotacoes`, `public`?",
+      "why": "High betweenness centrality (0.010) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -4082,7 +4086,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.origem_reserva()` connect `public.donos` to `public`, `anon`, `public.pedidos`, `b`, `public.pedidos`, `public.pedidos`, `public.anotacoes`?",
+      "question": "Why does `public.creditos` connect `public.creditos` to `public.pedidos`, `auth.users`, `public.marinheiros`?",
       "why": "High betweenness centrality (0.010) - this node is a cross-community bridge."
     },
     {
