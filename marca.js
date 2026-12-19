@@ -3,26 +3,61 @@
    Fora do bordazul.com.br este arquivo não faz nada. Carregado cedo, no <head>, por index.html, login/ e pagar/. */
 (function(){
   var h = location.hostname;
-  if(!/(^|\.)bordazul\.com\.br$/.test(h) && !/^bordazul\.(test|localhost)$/.test(h)) return;
-  window.MARCA = "bordazul";
-  window.MARCA_BASE = "/buzios";
   var d = document, de = d.documentElement;
-  de.setAttribute("data-marca", "bordazul");
+  var BZ = /(^|\.)bordazul\.com\.br$/.test(h) || /^bordazul\.(test|localhost)$/.test(h);
+  var LOGO = '<svg class="bz-logo" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0a63e8"/><path d="M5 18c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8 23c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6" fill="none" stroke="#f5b82e" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
-  /* cores e fonte do Bordazul por cima das variáveis do site de Búzios */
+  /* cores e fonte do Bordazul por cima das variáveis do site de Búzios.
+     Desde 2026-12-19 (Etapa 1 da troca de marca, pedido do Rodrigo) valem também no lanchaembuzios.com.br:
+     lá o nome continua Búzios Lanchas, com o símbolo das ondas e "por Bordazul" no logo. */
+  de.setAttribute("data-cores", "bordazul");
   var f = d.createElement("link"); f.rel = "stylesheet";
   f.href = "https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap";
   d.head.appendChild(f);
+  var C = ':root[data-cores="bordazul"]', SEC = 'html[data-cores="bordazul"]:not([data-cid])';
   var st = d.createElement("style");
   st.textContent =
-    ':root[data-marca="bordazul"]{--sea:#0a63e8;--sea-deep:#071c35;--brass:#f5b82e;--brass-ink:#2a1d00;--chip:#e6effd;--bg:#f4f7fb;--line:#dbe4f0;--ink:#0d1b2e;--muted:#56657a;--full:#071c35;' +
+    C + '{--sea:#0a63e8;--sea-deep:#071c35;--brass:#f5b82e;--brass-ink:#2a1d00;--chip:#e6effd;--bg:#f4f7fb;--line:#dbe4f0;--ink:#0d1b2e;--muted:#56657a;--full:#071c35;' +
       '--display:"Urbanist",ui-sans-serif,system-ui,sans-serif;--body:"Urbanist",ui-sans-serif,system-ui,sans-serif}' +
-    '@media (prefers-color-scheme:dark){:root[data-marca="bordazul"]:not([data-theme="light"]){--sea:#6fa8ff;--sea-deep:#06142a;--brass:#ffc94d;--chip:#14284a;--bg:#071223;--line:#1b2c47;--full:#6fa8ff}}' +
-    ':root[data-marca="bordazul"][data-theme="dark"]{--sea:#6fa8ff;--sea-deep:#06142a;--brass:#ffc94d;--chip:#14284a;--bg:#071223;--line:#1b2c47;--full:#6fa8ff}' +
+    '@media (prefers-color-scheme:dark){' + C + ':not([data-theme="light"]){--sea:#6fa8ff;--sea-deep:#06142a;--brass:#ffc94d;--chip:#14284a;--bg:#071223;--line:#1b2c47;--full:#6fa8ff}}' +
+    C + '[data-theme="dark"]{--sea:#6fa8ff;--sea-deep:#06142a;--brass:#ffc94d;--chip:#14284a;--bg:#071223;--line:#1b2c47;--full:#6fa8ff}' +
+    /* seções escuras e botões que tinham o azul-petróleo da Búzios Lanchas escrito direto (cidades com cor própria, como Angra, ficam como estão) */
+    SEC + ' #roteiro{background:#071c35;--ink:#eef3fa;--muted:#b3c3da;--surface:#0d2a4d;--line:#23406a;--sea:#8fb8ff;--sea-deep:#06142a;--chip:#12305a}' +
+    SEC + ' #duvidas{background:#0b3f91;--ink:#eef3fa;--muted:#c9d7ee;--surface:#114aa3;--line:#3a67b3;--sea:#cfe0ff;--sea-deep:#071c35;--chip:#1553b3}' +
+    SEC + ' .car-track i,' + SEC + ' .car-btn{background:#071c35}' +
+    SEC + ' .hero.hero-foto,' + SEC + ' .card.feat{background:#071c35;border-color:#071c35}' + SEC + ' .hero-ph{background:#0b2a4f}' +
+    SEC + ' .hero-foto .trust{background:rgba(7,28,53,.5)}' + SEC + ' .hero-text .guar{background:rgba(7,28,53,.66)}' +
+    '@media (max-width:760px){' + SEC + ' .hero-ph::after{background:linear-gradient(180deg,rgba(7,28,53,0),#071c35)}}' +
+    '[data-cores="bordazul"] .logo .bz-logo{flex:none}' +
+    /* "por Bordazul" debaixo do nome (só no lanchaembuzios; no bordazul.com.br o nome já é Bordazul) */
+    '.logo .bz-por{display:block;font:700 11px/1 var(--display);letter-spacing:.01em;color:var(--muted);margin-top:4px;text-transform:none}' +
+    '.logo .bz-por b{color:#0a63e8;font-weight:800}' +
+    'html.on-boat header.top .logo .bz-por{color:rgba(255,255,255,.72)}html.on-boat header.top .logo .bz-por b{color:#8fb8ff}' +
+    '.logo .bz-por::before{content:"por "}html[lang^="en"] .logo .bz-por::before{content:"by "}' +
+    '[data-endosso="bordazul"] .logo small{display:none!important}' +
     /* o app da Búzios Lanchas não é oferecido no Bordazul */
-    '[data-marca="bordazul"] #gapill,[data-marca="bordazul"] #gamodal,[data-marca="bordazul"] .get-app,[data-marca="bordazul"] footer div:has(> h3[data-t="footApp"]){display:none!important}' +
-    '[data-marca="bordazul"] .logo .bz-logo{flex:none}';
+    '[data-marca="bordazul"] #gapill,[data-marca="bordazul"] #gamodal,[data-marca="bordazul"] .get-app,[data-marca="bordazul"] footer div:has(> h3[data-t="footApp"]){display:none!important}';
   d.head.appendChild(st);
+  var mt0 = d.querySelector('meta[name="theme-color"]'); if(mt0) mt0.setAttribute("content", "#071c35");
+
+  if(!BZ){
+    /* lanchaembuzios.com.br: troca só o símbolo do logo e põe "por Bordazul"; textos, endereços e SEO ficam da Búzios Lanchas */
+    de.setAttribute("data-endosso", "bordazul");
+    var poe = function(){
+      var a = d.querySelectorAll("a.logo");
+      for(var i = 0; i < a.length; i++){
+        var lg = a[i], sv = lg.querySelector("svg:not(.bz-logo)");
+        if(sv){ sv.insertAdjacentHTML("afterend", LOGO); sv.remove(); }
+        var nm = lg.querySelector(":scope > span");
+        if(nm && !nm.querySelector(".bz-por")) nm.insertAdjacentHTML("beforeend", '<span class="bz-por"><b>Bordazul</b></span>');
+      }
+    };
+    if(d.readyState === "loading") d.addEventListener("DOMContentLoaded", poe); else poe();
+    return;
+  }
+  window.MARCA = "bordazul";
+  window.MARCA_BASE = "/buzios";
+  de.setAttribute("data-marca", "bordazul");
 
   /* nome: "a Búzios Lanchas" vira "o Bordazul" (Bordazul é masculino) */
   var R = [
@@ -57,7 +92,6 @@
     if(!v || v.charAt(0) !== "/" || v.indexOf(B + "/") === 0 || v === B) return;
     if(/^\/(#|\?|$|lancha\/|en(\/|$)|es(\/|$))/.test(v)) a.setAttribute("href", B + v);
   }
-  var LOGO = '<svg class="bz-logo" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0a63e8"/><path d="M5 18c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8 23c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6" fill="none" stroke="#f5b82e" stroke-width="2.4" stroke-linecap="round"/></svg>';
   function no(n){
     if(n.nodeType === 3){ var t = troca(n.nodeValue); if(t !== n.nodeValue) n.nodeValue = t; return; }
     if(n.nodeType !== 1) return;
