@@ -241,6 +241,16 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     en: p => ({ title: "Drinks not marked delivered ⚠️", body: `${p.merc} hasn't marked the delivery on ${p.lancha} (${dataBR(p.data)}).` }),
     es: p => ({ title: "Bebidas sin entrega marcada ⚠️", body: `${p.merc} todavía no marcó la entrega en ${p.lancha} (${dataBR(p.data)}).` }),
   },
+  merc_cli_amanha: {
+    pt: p => ({ title: `Amanhã: seu pedido no ${p.merc}`, body: `Entrega no embarque${p.embarque ? ` (${p.embarque})` : ""}. Chegue até ${p.ate}, 15 min antes do passeio.` }),
+    en: p => ({ title: `Tomorrow: your ${p.merc} order`, body: `Handed to you at boarding${p.embarque ? ` (${p.embarque})` : ""}. Arrive by ${p.ate}, 15 min before the tour.` }),
+    es: p => ({ title: `Mañana: tu pedido de ${p.merc}`, body: `Entrega en el embarque${p.embarque ? ` (${p.embarque})` : ""}. Llega antes de las ${p.ate}, 15 min antes del paseo.` }),
+  },
+  merc_cli_hoje: {
+    pt: p => ({ title: `Hoje: seu pedido no ${p.merc}`, body: `Chegue ao embarque até ${p.ate} para receber. Não se atrase: o marinheiro te aguarda na lancha.` }),
+    en: p => ({ title: `Today: your ${p.merc} order`, body: `Be at boarding by ${p.ate} to receive it. Don't be late: the skipper waits for you on the boat.` }),
+    es: p => ({ title: `Hoy: tu pedido de ${p.merc}`, body: `Llega al embarque antes de las ${p.ate} para recibirlo. No te atrases: el marinero te espera en la lancha.` }),
+  },
   merc_cli: {
     pt: p => ({ title: `Seu pedido no ${p.merc}`, body: `Chegue ao embarque 15 min antes para receber.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
     en: p => ({ title: `Your order with ${p.merc}`, body: `Arrive at boarding 15 min early to receive it.${p.wa ? ` WhatsApp: ${p.wa}` : ""}` }),
@@ -1134,6 +1144,18 @@ async function mercAvisos() {
         await zap.enviar(to, "merc_contato_cliente4", lg, [ola, mNome, lancha, dataBR(p.data), embarque || ({ pt: "a confirmar", en: "to be confirmed", es: "a confirmar" } as Record<string, string>)[lg] || "-", wa || "-"]).then(waLog("cli")).catch(e => console.error("wa_merc", e));
       }
     }
+    // cliente (Rodrigo 19/12: "os clientes são meio esquecidos"): véspera à noite e ~2 h antes, lembra de chegar 15 min antes para receber o pedido
+    const cliLembra = async (tipo: "amanha" | "hoje") => {
+      n += await enviar([p.cliente], tipo === "amanha" ? "merc_cli_amanha" : "merc_cli_hoje", { id: `merccli${tipo}-${p.id}`, merc: mNome, embarque, ate }, "/login/").catch(e => (console.error("merc push cli", e), 0));
+      const to = waNum(tel); if (!to) return;
+      const lg = langCli((await db.auth.admin.getUserById(p.cliente)).data?.user?.user_metadata?.lang, to);
+      const ola = primeiroNome(cliente) || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[lg];
+      const emb = embarque || ({ pt: "a confirmar", en: "to be confirmed", es: "a confirmar" } as Record<string, string>)[lg] || "-";
+      const pars = tipo === "amanha" ? [ola, lancha, mNome, emb, ate] : [ola, mNome, emb, ate];
+      await zap.enviar(to, tipo === "amanha" ? "merc_cliente_amanha" : "merc_cliente_hoje", lg, pars).then(waLog("cli")).catch(e => console.error("wa_merc", e));
+    };
+    if (acordado && p.cliente && p.data === amanha && hora >= 18 && hora < 21.5 && !feito.has(k("c", "vespera")) && await marca("c", "vespera", null)) await cliLembra("amanha");
+    if (acordado && p.cliente && p.data === hoje && hora >= hIni - 2.5 && hora < hIni - 0.25 && !feito.has(k("c", "hoje")) && await marca("c", "hoje", null)) await cliLembra("hoje");
   }
   return n;
 }
