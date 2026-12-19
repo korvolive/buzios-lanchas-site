@@ -1,4 +1,4 @@
-# Graph Report - buzios-lanchas-site  (2026-12-18)
+# Graph Report - buzios-lanchas-site  (2026-12-19)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
@@ -785,11 +785,11 @@ Nodes (4): public.funil_vendedor(), public.funil_vendedor_resumo(), public.vende
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.pedidos` to `public.clientes`, `public._ligar_passeio`, `public._pre_reserva_volta`, `vendedores`, `public.pedidos`?**
+- **Why does `public.vendas_manuais` connect `public.pedidos` to `public.clientes`, `vendedores`, `public._pre_reserva_volta`, `public.pedidos`, `public._ligar_passeio`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `public.pp_vaga_h`, `anon`, `public.anotacoes`, `public`?**
+- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public`, `anon`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pp_vaga_h`, `public.pedidos`, `public.anotacoes`?**
   _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
