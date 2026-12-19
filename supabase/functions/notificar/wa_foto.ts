@@ -134,6 +134,23 @@ export const MODELOS: Record<string, Modelo> = {
     },
     ex: { pt_BR: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "Porto Veleiro", "(22) 99999-0000"], en: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "Porto Veleiro", "+55 22 99999-0000"], es: ["Ana", "Duo Market", "Miss Bardot", "20/12/2026", "Porto Veleiro", "+55 22 99999-0000"] },
   },
+  // Rodrigo 19/12 ("os clientes são meio esquecidos"): lembrete ao cliente na véspera à noite e ~2 h antes, só quando pediu no mercado
+  merc_cliente_amanha: {
+    txt: {
+      pt_BR: "Olá, {{1}}! Lembrete do seu passeio de amanhã na {{2}}: o seu pedido do {{3}} será entregue a você no local de embarque ({{4}}). Chegue até {{5}}, 15 minutos antes do passeio, para receber com calma. O marinheiro te aguarda na lancha.",
+      en: "Hi {{1}}! Reminder for your tour tomorrow on {{2}}: your {{3}} order will be handed to you at the boarding point ({{4}}). Please arrive by {{5}}, 15 minutes before the tour, to receive it calmly. The skipper waits for you on the boat.",
+      es: "¡Hola, {{1}}! Recordatorio de tu paseo de mañana en {{2}}: tu pedido de {{3}} se te entrega en el lugar de embarque ({{4}}). Llega antes de las {{5}}, 15 minutos antes del paseo, para recibirlo con calma. El marinero te espera en la lancha.",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "Duo Market", "Porto Veleiro", "9h45"], en: ["Ana", "Miss Bardot", "Duo Market", "Porto Veleiro", "9:45 am"], es: ["Ana", "Miss Bardot", "Duo Market", "Porto Veleiro", "9:45"] },
+  },
+  merc_cliente_hoje: {
+    txt: {
+      pt_BR: "Olá, {{1}}! Hoje tem passeio com o seu pedido do {{2}}. Chegue ao local de embarque ({{3}}) até {{4}} para receber: não se atrase, o marinheiro te aguarda na lancha.",
+      en: "Hi {{1}}! Tour day today, with your {{2}} order. Please be at the boarding point ({{3}}) by {{4}} to receive it: don't be late, the skipper waits for you on the boat.",
+      es: "¡Hola, {{1}}! Hoy hay paseo con tu pedido de {{2}}. Llega al lugar de embarque ({{3}}) antes de las {{4}} para recibirlo: no te atrases, el marinero te espera en la lancha.",
+    },
+    ex: { pt_BR: ["Ana", "Duo Market", "Porto Veleiro", "9h45"], en: ["Ana", "Duo Market", "Porto Veleiro", "9:45 am"], es: ["Ana", "Duo Market", "Porto Veleiro", "9:45"] },
+  },
   foto_urgente_aceito: {
     txt: {
       pt_BR: "Olá, {{1}}! {{2}} pode ir no seu passeio na {{3}} hoje. Para garantir, pague {{4}} por Pix até {{5}} pelo link abaixo.",
