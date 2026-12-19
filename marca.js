@@ -12,10 +12,11 @@
      lá o nome continua Búzios Lanchas, com o símbolo das ondas e "por Bordazul" no logo. */
   de.setAttribute("data-cores", "bordazul");
   var f = d.createElement("link"); f.rel = "stylesheet";
-  f.href = "https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap";
-  d.head.appendChild(f);
+  f.href = "https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap"; f.id = "marca-fonte";
+  if(!d.getElementById("marca-fonte")) d.head.appendChild(f);
   var C = ':root[data-cores="bordazul"]', SEC = 'html[data-cores="bordazul"]:not([data-cid])';
-  var st = d.createElement("style");
+  var velho = d.getElementById("marca-css"); if(velho) velho.remove(); /* páginas geradas antes de 2026-12-19 podem trazer uma cópia antiga */
+  var st = d.createElement("style"); st.id = "marca-css";
   st.textContent =
     C + '{--sea:#0a63e8;--sea-deep:#071c35;--brass:#f5b82e;--brass-ink:#2a1d00;--chip:#e6effd;--bg:#f4f7fb;--line:#dbe4f0;--ink:#0d1b2e;--muted:#56657a;--full:#071c35;' +
       '--display:"Urbanist",ui-sans-serif,system-ui,sans-serif;--body:"Urbanist",ui-sans-serif,system-ui,sans-serif}' +
@@ -30,7 +31,7 @@
     '@media (max-width:760px){' + SEC + ' .hero-ph::after{background:linear-gradient(180deg,rgba(7,28,53,0),#071c35)}}' +
     '[data-cores="bordazul"] .logo .bz-logo{flex:none}' +
     /* "por Bordazul" debaixo do nome (só no lanchaembuzios; no bordazul.com.br o nome já é Bordazul) */
-    '.logo .bz-por{display:block;font:700 11px/1 var(--display);letter-spacing:.01em;color:var(--muted);margin-top:4px;text-transform:none}' +
+    '[data-marca="bordazul"] .bz-por{display:none!important}.logo .bz-por{display:block;font:700 11px/1 var(--display);letter-spacing:.01em;color:var(--muted);margin-top:4px;text-transform:none}' +
     '.logo .bz-por b{color:#0a63e8;font-weight:800}' +
     'html.on-boat header.top .logo .bz-por{color:rgba(255,255,255,.72)}html.on-boat header.top .logo .bz-por b{color:#8fb8ff}' +
     '.logo .bz-por::before{content:"por "}html[lang^="en"] .logo .bz-por::before{content:"by "}' +
@@ -58,6 +59,10 @@
   window.MARCA = "bordazul";
   window.MARCA_BASE = "/buzios";
   de.setAttribute("data-marca", "bordazul");
+  /* no bordazul.com.br o nome já é Bordazul: nada de "por Bordazul" (2026-12-19: páginas geradas traziam a linha do lanchaembuzios) */
+  de.removeAttribute("data-endosso");
+  var tiraPor = function(){ var q = d.querySelectorAll(".bz-por"); for(var i = 0; i < q.length; i++) q[i].remove(); };
+  if(d.readyState === "loading") d.addEventListener("DOMContentLoaded", tiraPor); else tiraPor();
 
   /* nome: "a Búzios Lanchas" vira "o Bordazul" (Bordazul é masculino) */
   var R = [

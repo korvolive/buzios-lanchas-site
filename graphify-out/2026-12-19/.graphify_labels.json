@@ -278,5 +278,6 @@
   "276": "passeio_sem_manutencao",
   "277": "2026-12-19_wa-modelos-recriar.sql",
   "278": "2026-12-18_storage-mercado-reais-fecha.sql",
-  "279": "2026-12-18_hora-extra-janela-permissao.sql"
+  "279": "2026-12-18_hora-extra-janela-permissao.sql",
+  "280": "2026-12-19_cancelar-pedido-359-data-errada.sql"
 }
