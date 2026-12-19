@@ -2362,7 +2362,7 @@ Deno.serve(async req => {
       // Asaas já sai buscando, e a conferência dos cartões no Asaas espera no máximo 1,5 s (o resto termina por trás e
       // aparece na próxima vez que abrir).
       const saldoP = asaas("/finance/balance").catch((e) => (console.error("planilha saldo", e?.message), null));
-      const [{ data: pgs }, { data: pps }, { data: lns }, { data: dns }, { data: cts }, { data: trs }, ffp] = await Promise.all([
+      const [{ data: pgs }, { data: pps }, { data: lns }, { data: dns }, { data: cts }, { data: trs }, ffp, cancQ] = await Promise.all([
         db.from("pagamentos_asaas").select(COLS_PG + ", antecipacao").not("pago_em", "is", null).order("pago_em", { ascending: false }).limit(1000),
         db.from("pagamentos_pp").select("pedido, moeda, valor, pago_em, pago_valor").not("pago_em", "is", null).not("captura", "is", null).limit(500),
         db.from("lanchas").select("slug, nome"),
@@ -2370,11 +2370,16 @@ Deno.serve(async req => {
         db.from("asaas_contas").select("user_id, wallet_id, nome, aprovada_em"),
         db.from("transferencias_saldo").select("id, user_id, valor, motivo, comprovante, status, criado_em").order("criado_em", { ascending: false }).limit(500),
         filaPaypalCfg(),
+        db.from("pedidos").select("id").eq("status", "cancelado").gte("atualizado_em", new Date(Date.now() - 30 * 864e5).toISOString()).limit(500),
       ]);
+      // estorno feito depois (19/12, Giovanna pedido 359: Pix estornado só após a autorização no app do Asaas, a linha ficou RECEIVED
+      // e não aparecia em Estornados): pedido cancelado nos últimos 30 dias cujo pagamento ainda não está estornado confere a cada 2 min
+      const cancP = new Set((cancQ?.data || []).map((x: any) => +x.id));
+      const aEstornar = (r: any) => cancP.has(+r.pedido) && situacaoCredito(r) !== "estornado";
       // confere no Asaas só o que ainda pode mudar (no máximo 25 por vez, cada um no máximo a cada 5 minutos)
       // 16/12: antecipação em análise que pode cair hoje confere a cada 1 min e o card espera até 6 s por ela (antes mostrava o valor velho até a próxima abertura)
       const hj = hojeBRT(), antHoje = (r: any) => r.antecipacao?.status === "pedida" && (!r.antecipacao?.ate || r.antecipacao.ate <= diaUtilDepois(hj, 1));
-      const muda = (pgs || []).filter((r: any) => !creditoFinal(r) && (!r.conferido_em || Date.now() - new Date(r.conferido_em).getTime() > (antHoje(r) ? 60e3 : 5 * 60e3))).slice(0, 25);
+      const muda = (pgs || []).filter((r: any) => (!creditoFinal(r) || aEstornar(r)) && (!r.conferido_em || Date.now() - new Date(r.conferido_em).getTime() > (antHoje(r) ? 60e3 : aEstornar(r) ? 2 * 60e3 : 5 * 60e3))).slice(0, 25);
       if (muda.length) {
         const conf = Promise.all(muda.map((r: any) => atualizarCredito(r).then((n: any) => n && Object.assign(r, n)).catch(e => console.error("planilha credito", r.pedido, e?.message))));
         const er = (globalThis as any).EdgeRuntime;
