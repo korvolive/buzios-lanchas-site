@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797709267.2562537,
-    "seen": 1797709903.794855,
-    "ast_hash": "123ba5aa8a1fafa2472d840bd8a1b438",
+    "mtime": 1797710577.0212922,
+    "seen": 1797710595.9639223,
+    "ast_hash": "22d57ff42a925e9652bbdf3933e7ee8d",
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1797709267.3082538,
-    "seen": 1797709903.7948575,
-    "ast_hash": "d3b16e678ccde376d510f1ca9d36ed6c",
+    "mtime": 1797710577.0243006,
+    "seen": 1797710595.9639232,
+    "ast_hash": "261257290e430610e8ada3053f715ed1",
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1797706199.0084014,
-    "seen": 1797709903.79486,
-    "ast_hash": "e1d47ae320d04b0fe1c5449004139771",
+    "mtime": 1797710577.0289915,
+    "seen": 1797710595.963924,
+    "ast_hash": "0dc327610bc2281e4a1be0e3bb8df9ac",
     "semantic_hash": ""
   },
   "privacidade/index.html": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "scripts/htaccess.sh": {
-    "mtime": 1797706199.01549,
-    "seen": 1797709903.7936494,
-    "ast_hash": "95a20ffd2713e831ba3162a4b95b569a",
+    "mtime": 1797710577.0183191,
+    "seen": 1797710595.96337,
+    "ast_hash": "6629fcc9d0ff735f0c03c31a253725a6",
     "semantic_hash": ""
   },
   "scripts/ios/appdelegate.py": {

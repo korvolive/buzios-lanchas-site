@@ -43,8 +43,8 @@ Header always set X-Frame-Options "SAMEORIGIN"
 Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
 Header always set X-Content-Type-Options "nosniff"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
-# HTML sempre conferido no servidor: o Safari guardava a página de pagamento antiga e o cliente não via mudança publicada (María, 2026-11-14)
-<FilesMatch "\.html?$">
+# HTML e JS sempre conferidos no servidor: o Safari guardava a página de pagamento antiga e o cliente não via mudança publicada (María, 2026-11-14) JS entrou em 2026-12-19 (marca.js antigo ficava no cache do navegador)
+<FilesMatch "\.(html?|js)$">
 Header set Cache-Control "no-cache, must-revalidate"
 </FilesMatch>
 </IfModule>
