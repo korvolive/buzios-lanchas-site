@@ -1141,7 +1141,7 @@ async function mercAvisos() {
       if (to) {
         const lg = langCli((await db.auth.admin.getUserById(p.cliente)).data?.user?.user_metadata?.lang, to);
         const ola = primeiroNome(cliente) || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[lg];
-        await zap.enviar(to, "merc_contato_cliente4", lg, [ola, mNome, lancha, dataBR(p.data), embarque || ({ pt: "a confirmar", en: "to be confirmed", es: "a confirmar" } as Record<string, string>)[lg] || "-", wa || "-"]).then(waLog("cli")).catch(e => console.error("wa_merc", e));
+        await zap.enviar(to, "merc_contato_cliente5", lg, [ola, mNome, lancha, dataBR(p.data), embarque || ({ pt: "a confirmar", en: "to be confirmed", es: "a confirmar" } as Record<string, string>)[lg] || "-", wa || "-"]).then(waLog("cli")).catch(e => console.error("wa_merc", e));
       }
     }
     // cliente (Rodrigo 19/12: "os clientes são meio esquecidos"): véspera à noite e ~2 h antes, lembra de chegar 15 min antes para receber o pedido
