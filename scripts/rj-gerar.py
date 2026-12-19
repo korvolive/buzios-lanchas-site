@@ -14,6 +14,8 @@ import json, os, html
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rj")
 DOM = "https://www.rjlanchas.com.br"
 BZ = "https://www.lanchaembuzios.com.br"
+# cidades sem domínio próprio abrem dentro do Bordazul (2026-12-19: toda cidade liberada no Bordazul aparece aqui sozinha)
+BDZ = "https://www.bordazul.com.br/buzios"
 WA = "5521999272550"
 PATH = {"pt": "/", "en": "/en/", "es": "/es/"}
 HL = {"pt": "pt-BR", "en": "en", "es": "es"}
@@ -26,16 +28,16 @@ DEST = [
          hue=["#06607a", "#29b3c2", "#e9f4f0"]),
     dict(k="cabo-frio", nome="Cabo Frio", coord="22°53′S · 42°01′O", url="https://www.cabofriolanchas.com.br",
          hue=["#0e7c93", "#4fb3c4", "#f2d99a"]),
-    dict(k="rio", nome="Rio de Janeiro", coord="22°54′S · 43°10′O", hue=["#0a4a66", "#3a8fb0", "#f4dcb0"]),
-    dict(k="angra", nome="Angra dos Reis e Ilha Grande", coord="23°00′S · 44°18′O", hue=["#0b5a4f", "#2fa391", "#e6f2da"]),
-    dict(k="paraty", nome="Paraty", coord="23°13′S · 44°43′O", hue=["#11506b", "#4f9fae", "#f1e2c4"]),
+    dict(k="rio", nome="Rio de Janeiro", coord="22°54′S · 43°10′O", url=BDZ, q="?cidade=rio", hue=["#0a4a66", "#3a8fb0", "#f4dcb0"]),
+    dict(k="angra", nome="Angra dos Reis e Ilha Grande", coord="23°00′S · 44°18′O", url=BDZ, q="?cidade=angra", hue=["#0b5a4f", "#2fa391", "#e6f2da"]),
+    dict(k="paraty", nome="Paraty", coord="23°13′S · 44°43′O", url=BDZ, q="?cidade=paraty", hue=["#11506b", "#4f9fae", "#f1e2c4"]),
 ]
 
 T = {
  "pt": dict(
   title="RJ Lanchas | Aluguel de lancha no Rio de Janeiro",
   desc="Aluguel de lancha privativa com marinheiro no estado do Rio de Janeiro. Comece por Búzios, com passeios de 4 ou 7 horas. Em breve Arraial do Cabo, Cabo Frio, Rio, Angra e Paraty.",
-  by="uma marca da Búzios Lanchas", nav="Idioma",
+  by="por <b>Bordazul</b>", nav="Idioma",
   eyebrow="Estado do Rio de Janeiro · Passeios de lancha",
   h1="Aluguel de lancha no <em>Rio de Janeiro</em>.",
   lead="Lanchas privativas com marinheiro, só para o seu grupo. Começamos por Búzios, um dos mares mais bonitos do estado, e vamos chegar aos outros destinos do Rio aos poucos.",
@@ -65,7 +67,7 @@ T = {
  "en": dict(
   title="RJ Lanchas | Boat rental in Rio de Janeiro",
   desc="Private boat rental with a skipper in the state of Rio de Janeiro. Start with Búzios, with 4 or 7 hour tours. Coming soon: Arraial do Cabo, Cabo Frio, Rio, Angra and Paraty.",
-  by="a Búzios Lanchas brand", nav="Language",
+  by="by <b>Bordazul</b>", nav="Language",
   eyebrow="State of Rio de Janeiro · Boat tours",
   h1="Boat rental in <em>Rio de Janeiro</em>.",
   lead="Private boats with a skipper, just for your group. We start in Búzios, home to some of the most beautiful waters in the state, and will reach the other destinations of Rio step by step.",
@@ -95,7 +97,7 @@ T = {
  "es": dict(
   title="RJ Lanchas | Alquiler de lancha en Río de Janeiro",
   desc="Alquiler de lancha privada con marinero en el estado de Río de Janeiro. Empieza por Búzios, con paseos de 4 o 7 horas. Muy pronto Arraial do Cabo, Cabo Frio, Río, Angra y Paraty.",
-  by="una marca de Búzios Lanchas", nav="Idioma",
+  by="por <b>Bordazul</b>", nav="Idioma",
   eyebrow="Estado de Río de Janeiro · Paseos en lancha",
   h1="Alquiler de lancha en <em>Río de Janeiro</em>.",
   lead="Lanchas privadas con marinero, solo para tu grupo. Empezamos por Búzios, uno de los mares más lindos del estado, y llegaremos a los otros destinos de Río poco a poco.",
@@ -194,7 +196,8 @@ footer a{color:#e9d7a9;text-decoration:none}
 .body{padding:12px 14px}.body h3{font-size:18.5px}.body p{font-size:13.5px;margin:4px 0 10px}.cta{font-size:13.5px;padding:7px 13px}
 .logo small{display:none}.logo b{font-size:17px}.lang a{padding:6px 9px;font-size:12.5px}.panel{padding:18px 16px}
 .btn{flex:1;justify-content:center}.wa-fab{right:14px;padding:13px}.wa-fab span{display:none}footer{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}""".replace("%BZ%", BZ)
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* cara do Bordazul (Rodrigo 2026-12-19): mesmas cores, fonte e símbolo; nome e textos do site continuam */:root{--bg:#f4f7fb;--ink:#0d1b2e;--muted:#56657a;--line:#dbe4f0;--sea:#0a63e8;--sea-deep:#071c35;--brass:#f5b82e;--brass-ink:#2a1d00;--display:"Urbanist",ui-sans-serif,system-ui,sans-serif;--body:"Urbanist",ui-sans-serif,system-ui,sans-serif;--mono:"Urbanist",ui-sans-serif,system-ui,sans-serif}header{color:#eef3fa}header .logo small{display:block;font:700 12px/1.2 var(--body);letter-spacing:0;text-transform:none;color:#b3c3da;margin-top:3px}header .logo small b{display:inline;font:inherit;color:#8fb8ff}.lang{border-color:rgba(245,184,46,.7)}.lang a,.lang button{color:#ffd57a}.hero{color:#eef3fa;background:radial-gradient(1200px 500px at 85% -10%,rgba(245,184,46,.16),transparent 60%),linear-gradient(170deg,#071c35 0%,#0b3f91 70%,#0a63e8 100%)}.eyebrow{color:#b3c3da;letter-spacing:.02em;font-weight:600}.lead{color:#d6e2f3}.soon{background:rgba(7,28,53,.78);color:#ffe3a3;border-color:rgba(245,184,46,.7)}footer{color:#b3c3da}footer a{color:#ffd57a}""".replace("%BZ%", BZ)
 
 
 def art(d):
@@ -215,7 +218,7 @@ def card(d, t, lang):
     body = (f'<div class="body"><h3>{d["nome"]}</h3><p>{t["d_" + d["k"]]}</p>'
             f'<span class="cta">{t["go"] + " →" if live else t["soon"]}</span></div>')
     inner = f'<div class="pic">{pic}{soon}<span class="coord">{coord}</span></div>{body}'
-    extra = f' data-k="{d["k"]}" data-url="{d["url"]}"' if (not live and d.get("url")) else ""
+    extra = (f' data-k="{d["k"]}" data-url="{d["url"]}"' + (f' data-q="{d["q"]}"' if d.get("q") else "")) if (not live and d.get("url")) else ""
     if live:
         return f'<a class="city" href="{d["url"]}{PATH[lang]}" target="_blank" rel="noopener">{inner}</a>'
     return f'<div class="city off"{extra}>{inner}</div>'
@@ -250,18 +253,18 @@ def pagina(lang):
 <title>{t["title"]}</title>
 <meta name="description" content="{html.escape(t["desc"])}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06394a">
+<meta name="theme-color" content="#071c35">
 <link rel="canonical" href="{url}">{alt}
 <meta property="og:title" content="{html.escape(t["title"])}"><meta property="og:description" content="{html.escape(t["desc"])}">
 <meta property="og:image" content="{DOM}/img/buzios.jpg"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="RJ Lanchas">
 <link rel="icon" href="{BZ}/apple-touch-icon.png"><link rel="apple-touch-icon" href="{BZ}/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <style>html{{touch-action:manipulation}}{CSS}</style></head><body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NVP9L5DF" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header><div class="wrap">
-<a class="logo" href="{PATH[lang]}" aria-label="RJ Lanchas"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 20h22l-4 5H10z" fill="currentColor"/><path d="M14 19V9l7 10z" fill="#c99a2e"/></svg><span><b>RJ Lanchas</b><small>{t["by"]}</small></span></a>
+<a class="logo" href="{PATH[lang]}" aria-label="RJ Lanchas"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0a63e8"/><path d="M5 18c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8 23c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6" fill="none" stroke="#f5b82e" stroke-width="2.4" stroke-linecap="round"/></svg><span><b>RJ Lanchas</b><small>{t["by"]}</small></span></a>
 <nav class="lang" aria-label="{t["nav"]}">{langs}</nav>
 </div></header>
 <section class="hero"><div class="wrap">
@@ -276,10 +279,10 @@ def pagina(lang):
 <footer><div class="wrap"><span>{t["foot"]}</span><span><a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp (21) 99927-2550</a> · <a href="https://www.instagram.com/missbardotbuzios/" target="_blank" rel="noopener">@missbardotbuzios</a> · <a href="{BZ}{PATH[lang]}" target="_blank" rel="noopener">lanchaembuzios.com.br</a></span></div></footer>
 <a class="wa-fab" href="{wa}" target="_blank" rel="noopener" aria-label="{t["waB"]}">{WA_SVG}<span>{t["waB"]}</span></a>
 <script>
-/* Arraial e Cabo Frio entram no ar sozinhos quando tiverem lancha publicada no app (ativa, não oculta) */
+/* cada cidade do estado do Rio entra no ar sozinha quando tiverem lancha publicada no app (ativa, não oculta) */
 (function(){{var API="https://sqoperylsqcbcjpcrlnp.supabase.co/rest/v1/lanchas",KEY="sb_publishable_Dvz6L37Nn7kTKyPmh0_CHw_5CJnQIuJ",GO={json.dumps(t["go"] + " →", ensure_ascii=False)},P={json.dumps(PATH[lang])};
 document.querySelectorAll(".city.off[data-k]").forEach(function(el){{fetch(API+"?select=slug&dados->>cidade=eq."+el.dataset.k+"&ativa=is.true&oculta=is.false&limit=1",{{headers:{{apikey:KEY}}}}).then(function(r){{return r.ok?r.json():[]}}).then(function(r){{if(!r.length)return;
-var a=document.createElement("a");a.className="city";a.href=el.dataset.url+P;a.innerHTML=el.innerHTML;var s=a.querySelector(".soon");if(s)s.remove();a.querySelector(".cta").textContent=GO;el.replaceWith(a);}}).catch(function(){{}});}});}})();
+var a=document.createElement("a");a.className="city";a.href=el.dataset.url+P+(el.dataset.q||"");a.innerHTML=el.innerHTML;var s=a.querySelector(".soon");if(s)s.remove();a.querySelector(".cta").textContent=GO;el.replaceWith(a);}}).catch(function(){{}});}});}})();
 </script>
 </body></html>
 """

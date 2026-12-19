@@ -35,7 +35,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     try{ if(w.fbq) w.fbq("consent", sim ? "grant" : "revoke"); }catch(e){}
   };
   if(negado()) gtag("consent", "default", {ad_storage: "denied", analytics_storage: "denied", ad_user_data: "denied", ad_personalization: "denied"});
-  if(!ios && !w.google_tag_manager && !d.querySelector('script[src*="googletagmanager.com/gtm.js"]')){
+  /* a página pode pedir para carregar o GTM só depois de aparecer (window.depoisDaPagina, peso 15/12/2026); se ela já agendou, não carrega aqui */
+  if(!ios && !w.google_tag_manager && !d.querySelector('script[src*="googletagmanager.com/gtm.js"]') && !(w.depoisDaPagina && w.dataLayer.some(function(x){ return x && x.event === "gtm.js"; }))){
     w.dataLayer.push({"gtm.start": new Date().getTime(), event: "gtm.js"});
     var s = d.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM;
     (d.head || d.documentElement).appendChild(s);
@@ -157,14 +158,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <title>Boat Rental in the Lakes Region, Brazil | Búzios, Cabo Frio and Arraial do Cabo</title>
 <meta name="description" content="Private boat tours in the Lakes Region (Rio de Janeiro, Brazil): choose your city, Búzios, Cabo Frio or Arraial do Cabo. A Búzios Lanchas service.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06394a">
+<meta name="theme-color" content="#071c35">
 <link rel="canonical" href="https://www.lanchasregiaodoslagos.com.br/en/">
 <link rel="alternate" hreflang="pt-BR" href="https://www.lanchasregiaodoslagos.com.br/"><link rel="alternate" hreflang="en" href="https://www.lanchasregiaodoslagos.com.br/en/"><link rel="alternate" hreflang="es" href="https://www.lanchasregiaodoslagos.com.br/es/"><link rel="alternate" hreflang="x-default" href="https://www.lanchasregiaodoslagos.com.br/">
 <meta property="og:title" content="Lanchas Região dos Lagos"><meta property="og:description" content="Búzios, Cabo Frio and Arraial do Cabo: choose the city for your boat tour.">
 <meta property="og:image" content="https://www.lanchaembuzios.com.br/img/rt-08.jpg"><meta property="og:type" content="website">
 <link rel="icon" href="https://www.lanchaembuzios.com.br/apple-touch-icon.png"><link rel="apple-touch-icon" href="https://www.lanchaembuzios.com.br/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap">
 <style>html{touch-action:manipulation}
 :root{
   --bg:#f3f7f8; --surface:#fff; --ink:#0c2430; --muted:#55707b; --line:#d6e2e6;
@@ -228,11 +229,12 @@ footer a{color:#e9d7a9;text-decoration:none}
 .wa-fab:hover{transform:translateY(-2px)}.wa-fab svg{width:24px;height:24px}
 @media (max-width:600px){.wa-fab{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:13px}.wa-fab span{display:none}footer{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* cara do Bordazul (Rodrigo 2026-12-19): mesmas cores, fonte e símbolo; nome e textos do site continuam */:root{--bg:#f4f7fb;--ink:#0d1b2e;--muted:#56657a;--line:#dbe4f0;--sea:#0a63e8;--sea-deep:#071c35;--brass:#f5b82e;--brass-ink:#2a1d00;--display:"Urbanist",ui-sans-serif,system-ui,sans-serif;--body:"Urbanist",ui-sans-serif,system-ui,sans-serif;--mono:"Urbanist",ui-sans-serif,system-ui,sans-serif}header{color:#eef3fa}header .logo small{display:block;font:700 12px/1.2 var(--body);letter-spacing:0;text-transform:none;color:#b3c3da;margin-top:3px}header .logo small b{display:inline;font:inherit;color:#8fb8ff}.lang{border-color:rgba(245,184,46,.7)}.lang a,.lang button{color:#ffd57a}.hero{color:#eef3fa;background:radial-gradient(1200px 500px at 85% -10%,rgba(245,184,46,.16),transparent 60%),linear-gradient(170deg,#071c35 0%,#0b3f91 70%,#0a63e8 100%)}.eyebrow{color:#b3c3da;letter-spacing:.02em;font-weight:600}.lead{color:#d6e2f3}.soon{background:rgba(7,28,53,.78);color:#ffe3a3;border-color:rgba(245,184,46,.7)}footer{color:#b3c3da}footer a{color:#ffd57a}
 </style></head><body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NVP9L5DF" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header><div class="wrap">
   <a class="logo" href="/" aria-label="Lanchas Região dos Lagos">
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 20h22l-4 5H10z" fill="currentColor"/><path d="M14 19V9l7 10z" fill="#c99a2e"/></svg>
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0a63e8"/><path d="M5 18c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2 2.2-2 4.4-2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8 23c2 0 2-1.6 4-1.6s2 1.6 4 1.6 2-1.6 4-1.6 2 1.6 4 1.6" fill="none" stroke="#f5b82e" stroke-width="2.4" stroke-linecap="round"/></svg>
     <span><b>Lanchas Região dos Lagos</b><small data-t="by"></small></span></a>
   <div class="lang" role="group" aria-label="Idioma"><button type="button" data-l="pt">PT</button><button type="button" data-l="en">EN</button><button type="button" data-l="es">ES</button></div>
 </div></header>
@@ -259,7 +261,7 @@ footer a{color:#e9d7a9;text-decoration:none}
 <script>
 /* textos nas 3 línguas (regra do Rodrigo: tudo em PT, EN e ES) */
 const T = {
-  pt:{waB:"Fale conosco", waM:"Olá! Vim pelo site Lanchas Região dos Lagos e quero saber sobre passeio de lancha.", by:"uma marca da Búzios Lanchas", eyebrow:"Região dos Lagos · Rio de Janeiro", h1:"Passeios de lancha na <em>Região dos Lagos</em>.", lead:"Lanchas privativas com marinheiro, só para o seu grupo. Escolha a cidade do seu passeio.",
+  pt:{waB:"Fale conosco", waM:"Olá! Vim pelo site Lanchas Região dos Lagos e quero saber sobre passeio de lancha.", by:"por <b>Bordazul</b>", eyebrow:"Região dos Lagos · Rio de Janeiro", h1:"Passeios de lancha na <em>Região dos Lagos</em>.", lead:"Lanchas privativas com marinheiro, só para o seu grupo. Escolha a cidade do seu passeio.",
     go:"Ver lanchas", soon:"Em breve", soonCta:"Em breve",
     d_buzios:"Azeda, João Fernandes, Ilha Feia e Tartaruga: as praias e ilhas mais bonitas de Búzios.",
     "d_cabo-frio":"Ilha do Japonês, Praia do Forte e Ilha do Papagaio, com o mar azul de Cabo Frio.",
@@ -268,7 +270,7 @@ const T = {
     t2:"Passeios de 4 ou 7 horas", t2s:"Com combustível, gelo, carvão e água mineral inclusos.",
     t3:"Atendimento na hora", t3s:"Você fala direto com a gente pelo WhatsApp, do primeiro contato ao fim do passeio.",
     foot:"© 2026 Búzios Lanchas · CNPJ 32.154.099/0001-72"},
-  en:{waB:"Chat with us", waM:"Hi! I found you on the Lanchas Região dos Lagos website and I would like to know about boat tours.", by:"a Búzios Lanchas brand", eyebrow:"Região dos Lagos · Rio de Janeiro", h1:"Boat tours in the <em>Lakes Region</em>.", lead:"Private boats with a skipper, just for your group. Choose the city of your tour.",
+  en:{waB:"Chat with us", waM:"Hi! I found you on the Lanchas Região dos Lagos website and I would like to know about boat tours.", by:"by <b>Bordazul</b>", eyebrow:"Região dos Lagos · Rio de Janeiro", h1:"Boat tours in the <em>Lakes Region</em>.", lead:"Private boats with a skipper, just for your group. Choose the city of your tour.",
     go:"See boats", soon:"Coming soon", soonCta:"Coming soon",
     d_buzios:"Azeda, João Fernandes, Ilha Feia and Tartaruga: the most beautiful beaches and islands of Búzios.",
     "d_cabo-frio":"Ilha do Japonês, Praia do Forte and Ilha do Papagaio, on the blue waters of Cabo Frio.",
@@ -277,7 +279,7 @@ const T = {
     t2:"4 or 7 hour tours", t2s:"Fuel, ice, charcoal and mineral water included.",
     t3:"Instant support", t3s:"Talk to us directly on WhatsApp, from the first message to the end of your tour.",
     foot:"© 2026 Búzios Lanchas · CNPJ 32.154.099/0001-72"},
-  es:{waB:"Habla con nosotros", waM:"¡Hola! Vengo del sitio Lanchas Região dos Lagos y quiero saber sobre paseos en lancha.", by:"una marca de Búzios Lanchas", eyebrow:"Región de los Lagos · Río de Janeiro", h1:"Paseos en lancha en la <em>Región de los Lagos</em>.", lead:"Lanchas privadas con marinero, solo para tu grupo. Elige la ciudad de tu paseo.",
+  es:{waB:"Habla con nosotros", waM:"¡Hola! Vengo del sitio Lanchas Região dos Lagos y quiero saber sobre paseos en lancha.", by:"por <b>Bordazul</b>", eyebrow:"Región de los Lagos · Río de Janeiro", h1:"Paseos en lancha en la <em>Región de los Lagos</em>.", lead:"Lanchas privadas con marinero, solo para tu grupo. Elige la ciudad de tu paseo.",
     go:"Ver lanchas", soon:"Muy pronto", soonCta:"Muy pronto",
     d_buzios:"Azeda, João Fernandes, Ilha Feia y Tartaruga: las playas e islas más lindas de Búzios.",
     "d_cabo-frio":"Ilha do Japonês, Praia do Forte y Ilha do Papagaio, con el mar azul de Cabo Frio.",
