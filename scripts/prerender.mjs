@@ -71,6 +71,9 @@ async function snap1(l, slug) {
     js.textContent = JSON.stringify(snapDB).replace(/</g, "\\u003c"); document.head.appendChild(js);
     if (route.slug && HIDE_LIST.includes(route.slug)) document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
     document.querySelectorAll('script[src*="googletagmanager.com"],script[src*="connect.facebook.net"]').forEach(s => s.remove());
+    /* o que o marca.js põe na visita (logo "por Bordazul", cores) não vai no HTML: a mesma página é copiada para o bordazul.com.br (2026-12-19) */
+    document.querySelectorAll("#marca-css,#marca-fonte,.bz-por").forEach(s => s.remove());
+    document.documentElement.removeAttribute("data-endosso");
     return document.documentElement.outerHTML;
   }));
   if (!html.includes(`rel="canonical" href="${SITE}${url}"`)) throw new Error(`${url} sem canonical`);
