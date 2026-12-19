@@ -4356,8 +4356,12 @@ function rlMsg(L, o){ L=["pt","en","es"].includes(L)?L:"pt"; const tt=(k,x={})=>
 const rlNum = num => { let d=String(num||"").replace(/\D/g,""); if(!/^\s*\+/.test(num||"") && (d.length===10||d.length===11)) d="55"+d; return d.length>=10 && d.length<=15 ? d : ""; };
 const rlWa = (num, msg) => { let d=String(num||"").replace(/\D/g,""); if(!/^\s*\+/.test(num||"") && (d.length===10||d.length===11)) d="55"+d; /* sem +DDI: número do Brasil */ return "https://wa.me/"+(d.length>=10?d:"")+"?text="+encodeURIComponent(msg); };
 /* horas de 30 em 30 min, como lista igual aos outros campos (o relógio do navegador ficava cinza/marrom) */
-const rlHrOpts = (cur, st=30, empty=false) => { const L=[]; for(let m=6*60; m<24*60; m+=st) L.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
-  cur=String(cur||"").slice(0,5); if(cur && !L.includes(cur)) L.push(cur); return (empty?`<option value="">—</option>`:"")+L.sort().map(h=>`<option value="${h}"${h===cur?" selected":""}>${h}</option>`).join(""); };
+/* depois das 23h45 vem a madrugada (0h às 5h45): Réveillon noturno sai à noite e volta de madrugada, ex.: 22h às 5h, 23h às 6h (Rodrigo 2026-12-19) */
+const hrOrd = h => h<"06:00" ? "~"+h : h;
+const rlHrOpts = (cur, st=30, empty=false) => { const L=[]; for(let m=0; m<24*60; m+=st) L.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
+  cur=String(cur||"").slice(0,5); if(cur && !L.includes(cur)) L.push(cur); return (empty?`<option value="">—</option>`:"")+L.sort((a,b)=>hrOrd(a)<hrOrd(b)?-1:1).map(h=>`<option value="${h}"${h===cur?" selected":""}>${h}</option>`).join(""); };
+/* saída depois da entrada; no noturno a saída pode ser de madrugada, no dia seguinte (22h às 5h) */
+const hrsOk = (hi, hf, h) => !!(hi && hf) && (hf>hi || (h==="noite" && hf<hi && hf<="12:00"));
 /* painel do link na busca "Lancha livre em" (só administrador) */
 function rlPanel(b, slot, nt){
   const f=S.rlF||{}, slots=slot ? [slot] : ["dia","manha","tarde", ...(nt?["noite"]:[])], cap=capOf(b)||16;
@@ -9913,7 +9917,7 @@ function renderTrip(){
   const bindSlots=()=>sheet.querySelectorAll("[data-ns]").forEach(x=>x.onclick=()=>{ nslot=x.dataset.ns; sheet.querySelectorAll("[data-ns]").forEach(y=>y.setAttribute("aria-checked",y.dataset.ns===nslot)); syncHrs(); reEmb(); const box=document.getElementById("marbox"); if(box){ const v=document.getElementById("n-mar")?.value; if(v) pick=v; box.innerHTML=marField(); } });
   const paintSlots=()=>{ const box=document.getElementById("nslots"); if(!box) return; if(nslot && slotOff(nslot)) nslot=""; box.innerHTML=slotBtns(); bindSlots(); syncHrs(); };
   /* entrada e saída preenchidas: o período escolhido mostra esse horário no lugar do padrão */
-  const syncHrs=()=>{ const hi=document.getElementById("n-hi")?.value, hf=document.getElementById("n-hf")?.value, ok=hi && hf && hf>hi;
+  const syncHrs=()=>{ const hi=document.getElementById("n-hi")?.value, hf=document.getElementById("n-hf")?.value, ok=hrsOk(hi,hf,nslot);
     /* entrada e saída escolhidas sem período: marca sozinho o período que elas ocupam (2026-10-28) */
     if(ok && !nslot && nslot!=="noite"){ const b=rlBase(hi,hf); if(!slotOff(b) && sheet.querySelector(`[data-ns="${b}"]`)){ nslot=b; sheet.querySelectorAll("[data-ns]").forEach(y=>y.setAttribute("aria-checked",y.dataset.ns===nslot)); } }
     sheet.querySelectorAll("[data-ns]").forEach(x=>{ const sm=x.querySelector("small"); if(sm && !x.disabled) sm.textContent = ok && x.dataset.ns===nslot ? t("hoursCustom",{a:hhmm(hi), b:hhmm(hf)}) : t("hours_"+x.dataset.ns); }); };
@@ -10091,7 +10095,7 @@ function renderTrip(){
       if(showWhen && !nslot) miss.push(document.getElementById("nslots").closest("fieldset"));
       if(!origem) miss.push(sheet.querySelector("[data-o]").closest("fieldset"));
       if(sheet.querySelector("[data-emb]") && !emb) miss.push(sheet.querySelector("[data-emb]").closest("fieldset"));
-      if(nota.hora_ini || nota.hora_fim){ if(!nota.hora_ini) miss.push(document.getElementById("n-hi")); if(!nota.hora_fim || (nota.hora_ini && nota.hora_fim<=nota.hora_ini)) miss.push(document.getElementById("n-hf")); }
+      if(nota.hora_ini || nota.hora_fim){ if(!nota.hora_ini) miss.push(document.getElementById("n-hi")); if(!nota.hora_fim || (nota.hora_ini && !hrsOk(nota.hora_ini, nota.hora_fim, nslot))) miss.push(document.getElementById("n-hf")); }
       const fora = origem==="fora";
       if(!nota.cliente && !fora) miss.push(document.getElementById("n-cliente"));
       const telOk = ((fora || S.admin) && !tel) || okPhone(g("ddi"), tel); if(!telOk) miss.push(document.getElementById("n-telefone"));
