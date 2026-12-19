@@ -452,6 +452,15 @@ document.querySelectorAll("[data-pick]").forEach(function(a){a.addEventListener(
 f.addEventListener("submit",function(ev){var o=s.options[s.selectedIndex];ev.preventDefault();if(!o.dataset.url){show();var a=out.querySelector("a");a&&a.focus();return;}
  var q=[];if(d.value&&d.value>=iso)q.push("data="+d.value);var n=+p.value;if(n>=1&&n<=99)q.push("pessoas="+n);
  location.href=o.dataset.url+(q.length?"?"+q.join("&"):"");});
+/* cidade liberada = tem lancha publicada no app (ativa, não oculta): abre sozinha aqui, no RJ Lanchas e no Região dos Lagos (Rodrigo 2026-12-19) */
+(function(){var API="https://sqoperylsqcbcjpcrlnp.supabase.co/rest/v1/lanchas",KEY="sb_publishable_Dvz6L37Nn7kTKyPmh0_CHw_5CJnQIuJ";
+ [].slice.call(s.options).forEach(function(o){if(o.dataset.url||!o.value)return;var k=o.value;
+  fetch(API+"?select=slug&dados->>cidade=eq."+encodeURIComponent(k)+"&ativa=is.true&oculta=is.false&limit=1",{headers:{apikey:KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(r){if(!r.length)return;
+   var u="/buzios"+f.dataset.path+"?cidade="+k;if(!/(^|\.)bordazul\.com\.br$/.test(location.hostname))u="https://www.lanchaembuzios.com.br"+u.slice(7);
+   o.dataset.url=u;if(s.value===k)show();
+   var c=document.querySelector('.dest[data-pick="'+k+'"]');if(c){var n=c.cloneNode(true);n.removeAttribute("data-pick");n.href=u;n.classList.add("in");var ch=n.querySelector(".chip");if(ch){ch.textContent=f.dataset.chip;ch.style.background="var(--coral)";ch.style.color="var(--navy)";}var g=document.createElement("span");g.className="go";g.textContent=f.dataset.ver+" \u2192";n.appendChild(g);c.replaceWith(n);}
+   var li=document.querySelector('li[data-k="'+k+'"] .tag');if(li){var a=document.createElement("a");a.className="tag";a.href=u;a.textContent=f.dataset.chip;li.replaceWith(a);}
+  }).catch(function(){});});})();
 var imgs=[].slice.call(document.querySelectorAll(".hero .ph .sl")),i=0,red=matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(imgs.length>1&&!red){setInterval(function(){if(document.hidden)return;imgs[i].classList.remove("on");i=(i+1)%imgs.length;imgs[i].classList.add("on");},5600);}
 var io="IntersectionObserver" in window?new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}});},{threshold:.12}):null;
@@ -499,7 +508,7 @@ def pagina(lang):
     total = sum(len(c) for _, c in DEST)
     for i, (reg, cidades) in enumerate(DEST):
         lis = "".join(
-            f'<li><span>{e(nome)}<span class="uf">{uf}</span></span>'
+            f'<li data-k="{k}"><span>{e(nome)}<span class="uf">{uf}</span></span>'
             + (f'<a class="tag" href="{e(u + PATH[lang])}">{e(t["aberto"])}</a>' if u else f'<span class="tag">{e(t["breve"])}</span>')
             + "</li>" for k, nome, uf, u in cidades)
         regs.append(f'<details{" open" if i == 0 else ""}><summary>{e(t["reg"][reg])}<small>{len(cidades)}</small><span class="plus" aria-hidden="true">+</span></summary><ul>{lis}</ul></details>')
@@ -542,7 +551,7 @@ def pagina(lang):
 <div class="hero-txt"><h1>{t["h1"]}</h1><p class="lead">{e(t["lead"])}</p></div>
 </section>
 <div class="search" id="busca">
-<form class="sbar" id="bilhete" action="{e(bz)}" method="get" data-aberto="{e(t["r_aberto"])}" data-breve="{e(t["r_breve"])}" data-btn="{e(t["r_breve_btn"])}" data-wa="{e(t["wa_breve"])}" data-num="{WA}">
+<form class="sbar" id="bilhete" action="{e(bz)}" method="get" data-aberto="{e(t["r_aberto"])}" data-breve="{e(t["r_breve"])}" data-btn="{e(t["r_breve_btn"])}" data-wa="{e(t["wa_breve"])}" data-num="{WA}" data-chip="{e(t["aberto"])}" data-ver="{e(t["ver"])}" data-path="{PATH[lang]}">
 <div class="sf"><label for="f-dest">{e(t["f_dest"])}</label><select id="f-dest" name="destino">{destino_options(t, lang)}</select></div>
 <div class="sf"><label for="f-data">{e(t["f_data"])}</label><input id="f-data" name="data" type="date"></div>
 <div class="sf"><label for="f-pes">{e(t["f_pes"])}</label><div class="step"><button type="button" data-step="-1" aria-label="{e(t["menos"])}">−</button><input id="f-pes" name="pessoas" type="number" inputmode="numeric" min="1" max="60" value="2"><button type="button" data-step="1" aria-label="{e(t["mais"])}">+</button></div></div>

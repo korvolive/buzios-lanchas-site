@@ -264,21 +264,21 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797709267.2562537,
-    "seen": 1797709903.794855,
-    "ast_hash": "123ba5aa8a1fafa2472d840bd8a1b438",
+    "mtime": 1797710577.0212922,
+    "seen": 1797710595.9639223,
+    "ast_hash": "22d57ff42a925e9652bbdf3933e7ee8d",
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1797709267.3082538,
-    "seen": 1797709903.7948575,
-    "ast_hash": "d3b16e678ccde376d510f1ca9d36ed6c",
+    "mtime": 1797710577.0243006,
+    "seen": 1797710595.9639232,
+    "ast_hash": "261257290e430610e8ada3053f715ed1",
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1797706199.0084014,
-    "seen": 1797709903.79486,
-    "ast_hash": "e1d47ae320d04b0fe1c5449004139771",
+    "mtime": 1797710577.0289915,
+    "seen": 1797710595.963924,
+    "ast_hash": "0dc327610bc2281e4a1be0e3bb8df9ac",
     "semantic_hash": ""
   },
   "privacidade/index.html": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "regiao/index.html": {
-    "mtime": 1797706199.0145428,
-    "seen": 1797709903.7948792,
-    "ast_hash": "9ecc5fa56c6a88c7f5adec3b531b50be",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7067246,
+    "ast_hash": "3c5ed05ec709954bd25ab8917371a8d0",
     "semantic_hash": ""
   },
   "robots.txt": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "scripts/htaccess.sh": {
-    "mtime": 1797706199.01549,
-    "seen": 1797709903.7936494,
-    "ast_hash": "95a20ffd2713e831ba3162a4b95b569a",
+    "mtime": 1797710577.0183191,
+    "seen": 1797710595.96337,
+    "ast_hash": "6629fcc9d0ff735f0c03c31a253725a6",
     "semantic_hash": ""
   },
   "scripts/ios/appdelegate.py": {
@@ -1434,32 +1434,32 @@
     "semantic_hash": ""
   },
   "scripts/rj-gerar.py": {
-    "mtime": 1797706199.0160658,
-    "seen": 1797709903.7936754,
-    "ast_hash": "0d54dd64941110a9c7d23e5d5e9066e3",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7061305,
+    "ast_hash": "d073c0b73f3d0d6d34638788acc7eff1",
     "semantic_hash": ""
   },
   "rj/en/index.html": {
-    "mtime": 1797706199.0149593,
-    "seen": 1797709903.7948852,
-    "ast_hash": "a3af3b1bd960608714353425c9fffd19",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7067266,
+    "ast_hash": "5fe0ff4421c5b94787d5a61f042ed4b0",
     "semantic_hash": ""
   },
   "rj/es/index.html": {
-    "mtime": 1797706199.0149593,
-    "seen": 1797709903.7948883,
-    "ast_hash": "5f695cb4420e9f846b0b2e5f6a1ed1e2",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7067275,
+    "ast_hash": "335657cf77087743199f894b238b7254",
     "semantic_hash": ""
   },
   "rj/index.html": {
-    "mtime": 1797706199.0149593,
-    "seen": 1797709903.7948954,
-    "ast_hash": "a36a36e373b16dab2c18da287c631515",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7067297,
+    "ast_hash": "374666d185ea0de06a9d6bd02a6483b0",
     "semantic_hash": ""
   },
   "rj/robots.txt": {
-    "mtime": 1797706199.0149593,
-    "seen": 1797709903.7948973,
+    "mtime": 1797711034.1648743,
+    "seen": 1797711121.7067308,
     "ast_hash": "2219840a6805d09d2d33ca433ca9f829",
     "semantic_hash": ""
   },
@@ -1968,38 +1968,38 @@
     "semantic_hash": ""
   },
   "scripts/bordazul-gerar.py": {
-    "mtime": 1797706199.01549,
-    "seen": 1797709903.79363,
-    "ast_hash": "a7a5125ded2b20de260d5e5772bd2768",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7061079,
+    "ast_hash": "002a1e0249a4c60b1cf7490c993903e7",
     "semantic_hash": ""
   },
   "bordazul/en/index.html": {
-    "mtime": 1797706198.7231424,
-    "seen": 1797709903.794831,
-    "ast_hash": "5bb869506de5da32de9f6ea5ce61f5b0",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7067065,
+    "ast_hash": "bbf5dc26b1cdeffe9e527cfc5a482e07",
     "semantic_hash": ""
   },
   "bordazul/es/index.html": {
-    "mtime": 1797706198.7231424,
-    "seen": 1797709903.7948334,
-    "ast_hash": "8b27450c4453221abae03f17ba784892",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7067075,
+    "ast_hash": "83a5a29e69203bd734ed133fbffc5273",
     "semantic_hash": ""
   },
   "bordazul/index.html": {
-    "mtime": 1797706198.7244015,
-    "seen": 1797709903.7948384,
-    "ast_hash": "f64eb34702cbcef546b6d919eec2e4a5",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7067099,
+    "ast_hash": "3836f930b86aebfd68e498c6eccdc128",
     "semantic_hash": ""
   },
   "bordazul/robots.txt": {
-    "mtime": 1797706198.7244015,
-    "seen": 1797709903.7948406,
+    "mtime": 1797711051.0009916,
+    "seen": 1797711121.7067108,
     "ast_hash": "efde3b9dd1c76e3a39a99db9ed1898f6",
     "semantic_hash": ""
   },
   "bordazul/favicon.svg": {
-    "mtime": 1797706198.7231424,
-    "seen": 1797709903.7949328,
+    "mtime": 1797711051.000896,
+    "seen": 1797711121.7067437,
     "ast_hash": "5ba0fe7c4600120b6238c5e66c7e0c5a",
     "semantic_hash": ""
   },
@@ -2082,20 +2082,20 @@
     "semantic_hash": ""
   },
   "regiao/en/index.html": {
-    "mtime": 1797706199.0145428,
-    "seen": 1797709903.79487,
-    "ast_hash": "55768ffdd60c9418e52344a6e7a02c67",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.706722,
+    "ast_hash": "08b404df706975825804da60d38d4f37",
     "semantic_hash": ""
   },
   "regiao/es/index.html": {
-    "mtime": 1797706199.0145428,
-    "seen": 1797709903.7948737,
-    "ast_hash": "6aea4312b87536ce4582e1b2db20362c",
+    "mtime": 1797711119.825247,
+    "seen": 1797711121.7067227,
+    "ast_hash": "d26f874ee905f35bc0be92f3e234ae84",
     "semantic_hash": ""
   },
   "regiao/robots.txt": {
-    "mtime": 1797706199.0145428,
-    "seen": 1797709903.794882,
+    "mtime": 1797711034.1890347,
+    "seen": 1797711121.7067256,
     "ast_hash": "efed5ae4a9255a8a81bacc4f9e788787",
     "semantic_hash": ""
   },
