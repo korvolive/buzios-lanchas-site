@@ -3673,6 +3673,9 @@
     ],
     "280": [
       "supabase_sql_2026_12_19_cancelar_pedido_359_data_errada"
+    ],
+    "281": [
+      "supabase_sql_2026_12_20_vendedor_reveillon_noturno"
     ]
   },
   "cohesion": {
@@ -3956,7 +3959,8 @@
     "277": 1.0,
     "278": 1.0,
     "279": 1.0,
-    "280": 1.0
+    "280": 1.0,
+    "281": 1.0
   },
   "gods": [
     {
@@ -4070,8 +4074,8 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.donos`, `public.creditos`, `vendedores`, `public.consultas`, `public._ligar_passeio`, `public.pedidos`?",
-      "why": "High betweenness centrality (0.022) - this node is a cross-community bridge."
+      "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.pedidos`, `public.donos`, `public._ligar_passeio`, `public.creditos`, `public.consultas`, `vendedores`?",
+      "why": "High betweenness centrality (0.024) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -4080,7 +4084,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public`, `anon`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `2026-11-16_bordazul-cadastro-dono.sql`, `public.pedidos`, `public.anotacoes`?",
+      "question": "Why does `public.creditos` connect `public.creditos` to `public.pedidos`, `auth.users`, `public.marinheiros`?",
       "why": "High betweenness centrality (0.011) - this node is a cross-community bridge."
     },
     {
@@ -4090,8 +4094,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.prazo_curto` connect `2026-11-13_auditoria-e-registro-de-acessos.sql` to `public._ligar_passeio`?",
-      "why": "High betweenness centrality (0.010) - this node is a cross-community bridge."
+      "question": "Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `2026-11-16_bordazul-cadastro-dono.sql`, `anon`, `public.anotacoes`, `public`?",
+      "why": "High betweenness centrality (0.011) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
