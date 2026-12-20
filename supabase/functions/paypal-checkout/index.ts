@@ -429,6 +429,23 @@ const WA_MODELO = Deno.env.get("WA_MODELO_PAGAMENTO") || "pagamento_liberado";
 const WA_LANG: Record<string, string> = { pt: "pt_BR", en: "en", es: "es" };
 const ES_DDI = ["34", "51", "52", "53", "54", "56", "57", "58", "502", "503", "504", "505", "506", "507", "591", "593", "595", "598"];
 const PT_DDI = ["351", "244", "258", "238", "245", "239", "670"]; /* países de língua portuguesa: mensagem em português (caso Afonso +351, 2026-12-01) */
+// DDI do número: "+55 27..." (formato do cadastro) pelo espaço; sem espaço (número da conversa), pelos DDIs de 3 dígitos conhecidos
+const ddiDe = (raw: string) => {
+  const s = String(raw || "").trim(), m = s.match(/^\+(\d{1,3})\s/);
+  if (m) return m[1];
+  const d = dig(s), d3 = d.slice(0, 3);
+  return [...ES_DDI, ...PT_DDI].includes(d3) && d3.length === 3 ? d3 : d.slice(0, 2);
+};
+// telefone do passeio (anotação da pré-reserva = número em que a equipe/Lucas fala com o cliente). Vazio se não houver,
+// se o passeio é do próprio dono (origem fora), ou se é número interno de cliente sem número (BSUID, começa com 000).
+async function telPasseio(pid: number): Promise<string> {
+  const bid = (await db.from("pedidos").select("bloqueio_id").eq("id", pid).maybeSingle()).data?.bloqueio_id;
+  if (!bid) return "";
+  const { data: a } = await db.from("anotacoes").select("telefone, origem").eq("bloqueio_id", bid).maybeSingle();
+  const t = String(a?.telefone || "").trim(), d = dig(t);
+  if (!a || a.origem === "fora" || d.length < 10 || d.length > 15 || d.startsWith("000")) return "";
+  return t;
+}
 const dig = (x: unknown) => String(x || "").replace(/\D/g, "");
 const MES: Record<string, string[]> = {
   pt: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
@@ -499,10 +516,15 @@ async function waPagamento(p:{ id: number; cliente: string; data: string; horari
   const KEY360 = await d360Key().catch(() => "");
   if (!WA_ON || (!KEY360 && (!WA_TOKEN || !WA_PHONE))) return false;
   const { data: cl } = await db.from("clientes").select("nome, whatsapp").eq("user_id", p.cliente).maybeSingle();
-  const to = dig(cl?.whatsapp);
+  // número da conversa primeiro (Rodrigo 2026-12-20, pedido 361): o Lucas lançou pelo número em que o cliente conversava, o e-mail
+  // ligou o passeio a uma conta antiga com outro WhatsApp e o link caiu no "outro número". Igual aos avisos do notificar.
+  // Mesma linha com/sem o 9 (mesmos 8 últimos dígitos) continua no da conta, que já recebia: o 9 em BR é decidido pela VPS (waDestino).
+  const tPas = await telPasseio(p.id), tCta = String(cl?.whatsapp || "");
+  const wTel = tPas && dig(tPas).slice(-8) !== dig(tCta).slice(-8) ? tPas : (tCta || tPas);
+  const to = dig(wTel);
   if (to.length < 10 || to.length > 15) return false;
   const lg = String((await db.auth.admin.getUserById(p.cliente)).data?.user?.user_metadata?.lang || "");
-  const cc = (String(cl?.whatsapp || "").trim().match(/^\+(\d{1,3})\s/) || [])[1] || to.slice(0, 2);
+  const cc = ddiDe(wTel);
   const l = WA_LANG[lg] ? lg : (cc === "55" || PT_DDI.includes(cc)) ? "pt" : ES_DDI.includes(cc) ? "es" : "en";
   const { data: pv, error: pe } = await db.from("wa_provas").insert({ tel_dig: to, origem: "pagamento" }).select("token").single();
   if (pe || !pv) { console.error("prova", pe?.message); return false; }
