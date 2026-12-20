@@ -2395,7 +2395,8 @@ Object.assign(UI.es, {barAdd:"Agregar barman", barIsca:"Tragos preparados a bord
   barMenos:"Uno menos", barMais:"Uno más", barWa:" También quiero el barman de {n} ({v}).", barWaIt:" Ítems: {i}.",
   barErr:"El barman no pudo entrar en esta reserva (sin cupo en la fecha, lancha llena o con menos de 24 horas). Envía la solicitud sin él.", barNone:"Sin barman"});
 const BAR_C = new Map(); let BAR_L = [];
-const loadBars = d => { if(!BAR_C.has(d)) BAR_C.set(d, fetch(SB_URL+"/rest/v1/rpc/barmans_site",{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:JSON.stringify({p_data:d})}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(L=>Array.isArray(L)?L:[])); return BAR_C.get(d); };
+/* barman só nas lanchas liberadas (lanchas.barman_ok; Rodrigo 2026-12-20: só a Miss Bardot) */
+const loadBars = (d, l) => { const k=d+"|"+(l||""); if(!BAR_C.has(k)) BAR_C.set(k, fetch(SB_URL+"/rest/v1/rpc/barmans_site",{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:JSON.stringify({p_data:d, p_lancha:l||null})}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(L=>Array.isArray(L)?L:[])); return BAR_C.get(k); };
 /* início do passeio de dia inteiro: 10h (o banco usa a mesma regra); contratação só com 24 h de antecedência */
 const barCedo = () => !!pick.date && new Date(`${pick.date}T10:00:00-03:00`).getTime() - Date.now() > 24*3600e3;
 const barSel = () => pick.bar && BAR_L.find(x=>x.id===pick.bar.id && x.livre);
@@ -2404,7 +2405,7 @@ const barValor = (e, it) => e ? +e.valor + barItensSel(e, it).reduce((a,i)=>a+i.
 const barItensTxt = L => L.map(i=>`${i.qtd}x ${i.nome}`).join(", ");
 async function barRender(b){
   const box=document.getElementById("bar-box"); if(!box) return;
-  const d=pick.date, L=d && barCedo() ? await loadBars(d) : [];
+  const d=pick.date, L=d && barCedo() ? await loadBars(d, b.slug) : [];
   if(d!==pick.date || !box.isConnected) return;
   BAR_L=L; const livres=L.filter(x=>x.livre);
   const some=()=>{ box.hidden=true; box.innerHTML=""; if(pick.bar){ pick.bar=null; jetTouch(b); } };
