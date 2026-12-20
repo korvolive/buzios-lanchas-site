@@ -1,6 +1,6 @@
 // Búzios Lanchas: entrar com o celular (WhatsApp) e a senha.
 // Toda conta tem e-mail no Supabase; quem se cadastrou só com o WhatsApp tem um e-mail que não existe (@sem-email...), que nunca recebe nada.
-// POST { tel, senha }        -> a sessão (igual ao login por e-mail), { erro: "sem_conta" }, { erro: "senha" } ou { erro: "confirmar", email }
+// POST { tel, senha }        -> a sessão (igual ao login por e-mail), { erro: "sem_conta" }, { erro: "senha" }, { erro: "google" } ou { erro: "confirmar", email }
 // POST { tel, recuperar: 1 } -> manda o e-mail de nova senha para a conta desse celular (devolve o e-mail só mascarado), ou { erro: "sem_email" } (troca pelo WhatsApp)
 // O e-mail da conta nunca volta para quem só sabe o celular.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -15,7 +15,7 @@ const mascara = (e: string) => { const [u, d] = e.split("@"); return `${u.slice(
 const SEM = "@sem-email.lanchaembuzios.com.br";
 
 // contas com esse celular: clientes (WhatsApp do cadastro) e equipe (perfis, marinheiros, freelancers)
-async function contas(d: string, equipe = true, semSenha = new Set<string>()) {
+async function contas(d: string, equipe = true, semSenha = new Set<string>(), soGoogle = new Set<string>()) {
   const ids = new Set<string>();
   const { data: cs } = await db.from("clientes").select("user_id, whatsapp");
   (cs || []).forEach(c => { if (dig(c.whatsapp) === d) ids.add(c.user_id); });
@@ -41,6 +41,8 @@ async function contas(d: string, equipe = true, semSenha = new Set<string>()) {
       }
     }
     if (u.user_metadata?.sem_senha) semSenha.add(u.email);
+    // criada pelo botão do Google e ainda sem senha (caso Paula 20/12/2026)
+    if ((u.identities || []).some(i => i.provider === "google") && (await db.rpc("_conta_so_google", { e: u.email })).data === true) soGoogle.add(u.email);
     emails.push(u.email);
   }
   return emails;
@@ -52,8 +54,8 @@ Deno.serve(async req => {
     const { tel, senha, recuperar, volta } = await req.json().catch(() => ({}));
     const d = dig(tel);
     if (d.length < 10 || d.length > 15) return json({ erro: "tel" }, 400);
-    const semSenha = new Set<string>();
-    const emails = await contas(d, !recuperar, semSenha);
+    const semSenha = new Set<string>(), soGoogle = new Set<string>();
+    const emails = await contas(d, !recuperar, semSenha, soGoogle);
     if (!emails.length) return json({ erro: "sem_conta" });
     if (recuperar) {
       const reais = emails.filter(e => !e.endsWith(SEM));
@@ -80,6 +82,8 @@ Deno.serve(async req => {
     // conta criada pelo link da pré-reserva que ainda não escolheu senha (Rodrigo 2026-12-01): o app manda o código no WhatsApp
     // para criar a senha, em vez de dizer "senha incorreta" para quem nunca criou uma
     if (emails.length === 1 && semSenha.has(emails[0])) return json({ erro: "sem_senha" });
+    // conta do Google: o app mostra "Toque em Entrar com Google" (ou criar a senha pelo WhatsApp), não "senha incorreta"
+    if (emails.every(e => soGoogle.has(e))) return json({ erro: "google" });
     return json({ erro: "senha" });
   } catch (e) {
     console.error(e);

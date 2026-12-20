@@ -1,7 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-20)
 
 ## Corpus Check
-- 477 files · ~765,692 words
+- 478 files · ~766,964 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2b54b23d`
+- Built from commit: `76c0ac00`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -773,7 +773,7 @@ Nodes (12): public.liberar_sinal(), public.mb_libera_sinal_sozinho(), public.jet
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.donos`, `public.pedidos`, `public.origem_reserva`, `public._convite_pagar`, `vendedores`, `public._pre_reserva_volta`, `public.pedidos`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public._prazo_curto_grupo()` connect `public.pedidos` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public._convite_pagar`, `public.anotacoes`?**

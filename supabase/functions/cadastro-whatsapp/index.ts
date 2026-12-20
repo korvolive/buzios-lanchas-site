@@ -6,6 +6,7 @@
 // POST { acao: "criar", tel, codigo, senha, nome, cpf?, whatsapp, nascimento?, lang } -> a sessão | { erro: "codigo" | "tentativas" | "ja_tem" | "tel_ja" | "cpf_ja" | "cpf" | "dados" | "senha_fraca" }
 // POST { acao: "trocar", tel, codigo, senha }               -> a sessão | { erro: "codigo" | "tentativas" | "sem_conta" | "dados" | "senha_fraca" }
 // POST { acao: "email", novo } (logado, conta sem e-mail)   -> { ok } (manda o código de confirmação para o e-mail novo) | { erro: "email" | "usado" | "tem_email" }
+// POST { acao: "conta_google", email }                     -> { google } (o e-mail é de conta que só entra pelo Google: o app avisa)
 // POST { acao: "email_cancelar" } (logado)                  -> { ok } (volta a conta para sem e-mail, se o novo não foi confirmado)
 // POST { acao: "juntar_enviar", tel, lang } (logado, conta sem cadastro de cliente) -> { ok } manda o código para o WhatsApp de outra conta
 // POST { acao: "juntar", tel, codigo }   (logado) -> a sessão da conta do WhatsApp, agora com o e-mail desta (a conta vazia é apagada)
@@ -198,6 +199,16 @@ Deno.serve(async req => {
 
     // ----- entrar com o e-mail que o Lucas anotou numa conta criada pelo link (ainda sem e-mail confirmado): confere a senha,
     // põe o e-mail na conta como pendente e manda o código de confirmação. A tela de código do login termina a confirmação.
+    // ----- senha errada no login por e-mail (20/12/2026, caso Paula): a conta foi criada pelo botão do Google e nunca teve senha.
+    // Só responde se é conta "só Google"; o app então mostra "Toque em Entrar com Google" em vez de "senha incorreta".
+    if (b.acao === "conta_google") {
+      const e = String(b.email || "").trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || e.length > 200) return json({ google: false });
+      await new Promise(r => setTimeout(r, 400)); // segura um pouco: não serve para varrer e-mails em sequência
+      const { data } = await db.rpc("_conta_so_google", { e });
+      return json({ google: data === true });
+    }
+
     if (b.acao === "email_login") {
       const e = String(b.email || "").trim().toLowerCase(), senha = String(b.senha || "");
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || !senha) return json({ erro: "senha" }, 400);
