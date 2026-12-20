@@ -3108,14 +3108,14 @@ top_.addEventListener("click", e => { if(e.target.closest("#me")) openFace(); })
 document.addEventListener("input", e => {
   const q = fold(e.target.value).trim();
   if(e.target.classList.contains("frq")){ const box=e.target.parentNode; let n=0;
-    box.querySelectorAll(".frees li").forEach(li=>{ const on=li.dataset.q.includes(q); li.hidden=!on; n+=on; });
+    box.querySelectorAll(".frees li").forEach(li=>{ const on=bate(q, li.dataset.q); li.hidden=!on; n+=on; });
     const z=box.querySelector(".frq0"); if(z) z.hidden=n>0; }
   if(e.target.id==="vm-q"){ const sel=document.getElementById("vm-v"); if(!sel) return; /* busca do vendedor na reserva (2026-10-31) */
-    sel._all ||= [...sel.options].slice(1); const hit=sel._all.filter(o=>o.dataset.q.includes(q)), keep=sel.value;
+    sel._all ||= [...sel.options].slice(1); const hit=sel._all.filter(o=>bate(q, o.dataset.q)), keep=sel.value;
     sel.replaceChildren(sel.options[0], ...hit);
     if(q && hit.length && !hit.some(o=>o.value===keep)) sel.value = hit[0].value; else if(!hit.some(o=>o.value===keep)) sel.value = ""; }
   if(e.target.id==="n-marq"){ const g=document.getElementById("frg"), sel=document.getElementById("n-mar"); if(!g) return;
-    g._all ||= [...g.children]; const hit=g._all.filter(o=>o.dataset.q.includes(q)), keep=sel.value;
+    g._all ||= [...g.children]; const hit=g._all.filter(o=>bate(q, o.dataset.q)), keep=sel.value;
     g.replaceChildren(...hit); if(!hit.length) g.label = t("marQNone");
     else g.label = t("freeGroup");
     if(q && hit.length && !hit.some(o=>o.value===keep) && !hit[0].disabled) sel.value = hit[0].value;
@@ -5612,6 +5612,18 @@ function installHTML(){
 const waOf = tel => { const ph=splitPhone(tel), d=ph.num.replace(/\D/g,""); return d ? ph.cc+d : ""; };
 /* lista de freelancers com botão de WhatsApp, para o dono chamar quem estiver livre */
 const fold = x => String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+/* busca de pessoas mais esperta (Rodrigo 20/12: escreveu "Tom" e não achou o Wellington). Compara pelo som (w=u, y=i, k=c, z=s, ph=f, th=t, h mudo, letra dobrada,
+   m/n no fim valem igual, "ngt" = "nt"), cada palavra em qualquer ordem, 1-2 letras = começo de palavra, telefone só pelos números, e aceita 1 letra errada a partir de 5 letras (2 a partir de 8) */
+const fon = x => fold(x).replace(/[^a-z0-9@.]+/g," ").replace(/ph/g,"f").replace(/th/g,"t").replace(/w/g,"u").replace(/y/g,"i").replace(/k/g,"c").replace(/z/g,"s")
+  .replace(/(^|[^cln])h+/g,"$1").replace(/m(?=[^aeiou ])/g,"n").replace(/([a-z])\1+/g,"$1").replace(/ngt/g,"nt");
+const quase = (p, tx, k) => { const m=p.length; let pr=Array.from({length:m+1},(_,i)=>i); /* p cabe em algum pedaço de tx com até k erros */
+  for(const c of tx){ const cu=[0]; for(let i=1;i<=m;i++) cu[i]=Math.min(pr[i]+1, cu[i-1]+1, pr[i-1]+(p[i-1]===c?0:1)); if(cu[m]<=k) return true; pr=cu; } return false; };
+const _fonC = new Map();
+const bate = (q, hay) => { const Q=fon(q).trim(); if(!Q) return true;
+  let h=_fonC.get(hay); if(!h){ h={f:" "+fon(hay)+" ", d:String(hay||"").replace(/\D/g,"")}; if(_fonC.size>5000) _fonC.clear(); _fonC.set(hay,h); }
+  const tem = w => w.length<3 ? h.f.includes(" "+w) : h.f.includes(w) || (/[mn]$/.test(w) && h.f.includes(w.slice(0,-1)+(w.endsWith("m")?"n":"m"))); /* Tom acha Tomás e Wellington */
+  return Q.split(" ").every(w => /^\d{3,}$/.test(w) ? h.d.includes(w) || h.f.includes(w)
+    : tem(w) || (w.length>=5 && h.f.split(" ").some(x=>x.length>=w.length-2 && quase(w, x, w.length>=8?2:1)))); };
 /* escolha da lancha: botão com a lancha atual que abre a lista de todas (com busca quando são muitas) */
 function boatPicker(chips){
   const jsel=S.jetSel && jetCur(), jpic = j => j.fotos?.[0] ? `<img class="bav" src="${esc(j.fotos[0])}" alt="" loading="lazy">` : `<span class="ball">🚤</span>`;
@@ -6514,7 +6526,7 @@ function openClients(){
   document.getElementById("clord").onchange=e=>{ store.set("ord-clis",e.target.value); openClients(); };
   sheet.querySelectorAll("[data-cu]").forEach(x=>x.onclick=()=>openFicha(x.dataset.cu));
   document.getElementById("clicsv").onclick=()=>cliCsv(cl);
-  const q=document.getElementById("cliq"); if(q) q.oninput=()=>{ const v=fold(q.value.trim()); sheet.querySelectorAll(".cli").forEach(x=>x.hidden=!!v && !x.dataset.q.includes(v)); };
+  const q=document.getElementById("cliq"); if(q) q.oninput=()=>{ const v=fold(q.value.trim()); sheet.querySelectorAll(".cli").forEach(x=>x.hidden=!bate(v, x.dataset.q)); };
 }
 /* planilha (abre no Excel/Google Planilhas) com os clientes do filtro: para os disparos de aniversário e de "faz 1 ano" */
 function cliCsv(L){
@@ -7373,7 +7385,7 @@ function usuariosHTML(){
     ${S.userF==="cli" ? clisCardHTML() : ""}${S.userF==="vend" ? rsvHTML() : ""}
     ${(S.userF==="mar" ? [["mar_fixo",u=>u.fixo.length>0],["mar_free",u=>u.freelancer]] : [[null,()=>true]]).map(([g,gf])=>`<div class="ugrp">${g?`<h3 class="ugt">${t("ug_"+g)}</h3>`:""}<div class="ulist">${L.filter(gf).map(u=>{ const R=roleList(u);
       const wa=waOf(u.telefone||u.convTel||"");
-      return `<div class="uline" data-q="${esc(fold([u.nome||u.convNome,u.email,u.email_inf,u.telefone||u.convTel].join(" ")))}" data-lid="${u.user_id}"><button type="button" class="urow" data-uid="${u.user_id}">${face(u.user_id,u.nome||u.convNome||u.email,"face lg")}
+      return `<div class="uline" data-q="${esc(fold([u.nome||u.convNome,u.email,u.email_inf,u.telefone||u.convTel,...R.map(r=>r.l?boatName(r.l):r.e||"")].join(" ")))}" data-lid="${u.user_id}"><button type="button" class="urow" data-uid="${u.user_id}">${face(u.user_id,u.nome||u.convNome||u.email,"face lg")}
         <span class="ubody"><strong>${u.nome?esc(u.nome):u.convNome?`${esc(u.convNome)} <small class="muted">· ${t("convSent")}</small>`:`<em class="muted">${t("noName")}</em>`}${S.verIds?.has(u.user_id)?" "+vbadge(t("verUser")):""}${u.user_id===ses.user.id?` <small class="muted">(${t("you")})</small>`:""}</strong>
         <small class="muted">${esc(uContato(u))}</small>
         <span class="rtags">${S.bloq?.has(u.user_id)?`<span class="rtag r-bloq">${t("ubTag")}</span>`:""}${R.length ? R.map(roleTag).join("") : `<span class="rtag r-sem">${t("role_sem")}</span>`}</span></span><span class="car" aria-hidden="true">›</span></button>${wa?`<a class="uwa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="${t("userWa",{name:esc(u.nome||u.email)})}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${WA_PATH}"/></svg></a>`:""}</div>`; }).join("")}</div></div>`).join("")}
@@ -7398,7 +7410,7 @@ function bindUsers(){
   bindRsv();
   const uq=document.getElementById("uq"); if(!uq) return;
   const apply = () => { S.userQ=uq.value; const q=fold(uq.value.trim()), fn=(USER_F.find(x=>x[0]===S.userF)||USER_F[0])[1]; let n=0;
-    app.querySelectorAll(".uline").forEach(x=>{ const u=S.users.find(v=>v.user_id===x.dataset.lid), ok=!!u && fn(u) && (!q || x.dataset.q.includes(q)); x.hidden=!ok; if(ok) n++; });
+    app.querySelectorAll(".uline").forEach(x=>{ const u=S.users.find(v=>v.user_id===x.dataset.lid), ok=!!u && fn(u) && bate(q, x.dataset.q); x.hidden=!ok; if(ok) n++; });
     app.querySelectorAll(".ugrp").forEach(g=>g.hidden=!g.querySelector(".uline:not([hidden])"));
     const z=app.querySelector(".uq0"); if(z) z.hidden = n>0; };
   uq.oninput = apply; apply();
@@ -7511,7 +7523,7 @@ function openUser(uid, msg=""){
           <p class="muted" id="uvinc0" style="margin:6px 0 0;font-size:14px"${L.length?" hidden":""}>${t("vincNone")}</p>`;
         box.hidden=false;
         box.querySelectorAll("[data-vu]").forEach(b=>b.onclick=()=>sel(b.dataset.vu, b.textContent.trim()));
-        const q=document.getElementById("uvincq"); q.oninput=()=>{ const s2=fold(q.value.trim()); let n=0; box.querySelectorAll(".vpick").forEach(b=>{ b.hidden=!!s2 && !b.dataset.q.includes(s2); if(!b.hidden) n++; }); document.getElementById("uvinc0").hidden=n>0; };
+        const q=document.getElementById("uvincq"); q.oninput=()=>{ const s2=fold(q.value.trim()); let n=0; box.querySelectorAll(".vpick").forEach(b=>{ b.hidden=!bate(s2, b.dataset.q); if(!b.hidden) n++; }); document.getElementById("uvinc0").hidden=n>0; };
         q.focus(); };
     };
     paint(); }, ()=>{});
@@ -9578,7 +9590,7 @@ function planFree(el){
   const close=()=>w.remove(), q=w.querySelector("#ppf-q");
   w.onclick=e=>{ if(e.target===w) close(); };
   w.querySelector("#ppf-c").onclick=close;
-  q.oninput=()=>{ const v=fold(q.value.trim()); let n=0; w.querySelectorAll("[data-ppf]").forEach(b=>{ const on=b.dataset.q.includes(v); b.hidden=!on; n+=on; }); w.querySelector(".ppf0").hidden=n>0; };
+  q.oninput=()=>{ const v=fold(q.value.trim()); let n=0; w.querySelectorAll("[data-ppf]").forEach(b=>{ const on=bate(v, b.dataset.q); b.hidden=!on; n+=on; }); w.querySelector(".ppf0").hidden=n>0; };
   w.querySelectorAll("[data-ppf]").forEach(b=>b.onclick=()=>{ const id=b.dataset.ppf; close();
     if(![...el.options].some(o=>o.value===id)){ const o=document.createElement("option"); o.value=id; o.textContent=b.querySelector("b").textContent; el.querySelector(`option[value="${PL_FREE}"]`).before(o); }
     el.value=id; el.dispatchEvent(new Event("change")); });
