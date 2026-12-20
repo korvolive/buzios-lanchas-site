@@ -7417,7 +7417,7 @@ function openUser(uid, msg=""){
     ${!me && S.admin && fotoDe(uid) ? fotoUserHTML(fotoDe(uid)) : ""}
     ${!me && S.admin && barDe(uid) ? barUserHTML(barDe(uid)) : ""}
     ${!me && S.admin && mercDe(uid) ? mercUserHTML(mercDe(uid)) : ""}
-    ${(()=>{ const c=[!(me || u.admin || u.vendedor) ? `<button type="button" class="ufc" id="uvend"><span aria-hidden="true">💼</span>${t("ufcVend")}</button>` : ""].filter(Boolean); return c.length ? `<div class="ufw"><small>${t("ufcT")}</small><div class="ufg">${c.join("")}</div></div>` : ""; })()}
+    ${me || u.admin || u.vendedor ? "" : `<button type="button" class="btn sec" id="uvend" style="margin:0 0 10px">💼 ${t("userVendOn")}</button>`}${"" /* botão normal "Tornar vendedor", sem o cartão branco "Tornar parceiro" (Rodrigo 2026-12-20) */}
     ${me || u.admin ? "" : `<div id="umodb"><button type="button" class="btn sec" disabled style="margin:0 0 10px;visibility:hidden">${t("eqMakeMod")}</button></div>`} <!-- espaço do botão já reservado: ele aparecia depois e o toque caía nele (2026-11-04) -->
     ${me ? "" : `<form id="uadd" class="uadd" novalidate><select class="in" id="uat" aria-label="${t("userWhat")}">${roleOpts(u.freelancer)}</select><select class="in" id="ual" aria-label="${t("boat")}">${boatOpts()}</select><button class="btn sec" id="uago">+ ${t("userGive")}</button></form>`}
     <h3 class="uh">${t("userData")}</h3>
