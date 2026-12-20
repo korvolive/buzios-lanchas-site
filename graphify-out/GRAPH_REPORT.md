@@ -778,15 +778,15 @@ Nodes (4): public.funil_vendedor(), public.funil_vendedor_resumo(), public.vende
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.clientes`, `public._ligar_passeio`, `public.consultas`, `public._aprovar_consulta`, `vendedores`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.clientes`, `public._ligar_passeio`, `vendedores`, `public.consultas`, `public._aprovar_consulta`?**
   _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.creditos` connect `public.creditos` to `public.clientes`, `public._ligar_passeio`, `public.anotacoes`, `public.consultas`, `public.bloqueios`?**
+- **Why does `public.creditos` connect `public.creditos` to `public.clientes`, `public._ligar_passeio`, `public.bloqueios`, `public.consultas`, `public.anotacoes`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `public.pedidos`, `public.anotacoes`, `public`?**
+- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `public`, `public.anotacoes`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._
