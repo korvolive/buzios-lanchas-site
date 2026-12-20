@@ -7472,7 +7472,7 @@ function openUser(uid, msg=""){
     ${!me && S.admin && fotoDe(uid) ? fotoUserHTML(fotoDe(uid)) : ""}
     ${!me && S.admin && barDe(uid) ? barUserHTML(barDe(uid)) : ""}
     ${!me && S.admin && mercDe(uid) ? mercUserHTML(mercDe(uid)) : ""}
-    ${me || u.admin ? "" : `<div class="ubt2">${u.vendedor ? "" : `<button type="button" class="btn sec" id="uvend">💼 ${t("userVendOn")}</button>`}<div id="umodb"><button type="button" class="btn sec" disabled style="visibility:hidden">${t("eqModBtn")}</button></div></div>`}${"" /* "Tornar vendedor" e "Tornar moderador" pequenos, lado a lado (Rodrigo 2026-12-20) */} <!-- espaço do botão já reservado: ele aparecia depois e o toque caía nele (2026-11-04) -->
+    ${me || u.admin ? "" : `<div class="ubt2">${u.vendedor ? "" : `<button type="button" class="btn sec" id="uvend">💼 ${t("userVendOn")}</button>`}<div id="umodb"><button type="button" class="btn sec" disabled>${t("eqModBtn")}</button></div></div>`}${"" /* "Tornar vendedor" e "Tornar moderador" pequenos, lado a lado (Rodrigo 2026-12-20) */} <!-- espaço do botão já reservado: ele aparecia depois e o toque caía nele (2026-11-04) -->
     ${me ? "" : `<form id="uadd" class="uadd" novalidate><select class="in" id="uat" aria-label="${t("userWhat")}">${roleOpts(u.freelancer)}</select><select class="in" id="ual" aria-label="${t("boat")}">${boatOpts()}</select><button class="btn sec" id="uago">+ ${t("userGive")}</button></form>`}
     <h3 class="uh">${t("userData")}</h3>
     <form id="uef" class="nform" novalidate>
@@ -7540,7 +7540,8 @@ function openUser(uid, msg=""){
     load(); }
   /* moderador do chat da equipe (2026-10-23) */
   const mb=document.getElementById("umodb");
-  if(mb) RPC("moderadores_ids",{}).then(ids=>{ if(!document.body.contains(mb)) return; const on=(ids||[]).map(x=>typeof x==="string"?x:x.moderadores_ids||Object.values(x)[0]).includes(uid);
+  /* o botão já aparece desativado e liga quando a lista chega; se a lista falhar, tenta de novo e, se falhar outra vez, liga assim mesmo (Rodrigo 2026-12-20: "o tornar moderador sumiu") */
+  if(mb) RPC("moderadores_ids",{}).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>RPC("moderadores_ids",{}))).catch(()=>[]).then(ids=>{ if(!document.body.contains(mb)) return; const on=(ids||[]).map(x=>typeof x==="string"?x:x.moderadores_ids||Object.values(x)[0]).includes(uid);
     /* moderador: mesma lista de papéis, com Remover do lado, igual ao Vendedor (2026-10-24) */
     const ul=sheet.querySelector(".uroles");
     if(on && ul){ ul.querySelector("li.muted")?.remove(); ul.insertAdjacentHTML("beforeend",`<li><span><span class="rtag r-mod">🛡️ ${t("eqModTag")}</span></span><button type="button" class="rm" id="umod">${t("remove")}</button></li>`); mb.innerHTML=""; }
