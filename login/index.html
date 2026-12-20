@@ -6421,7 +6421,7 @@ function editReq(p, cons){ /* cons = consulta pelo WhatsApp (tabela consultas): 
       const cvr=String(sheet.querySelector("#ed-cv").value).replace(",","."), nn=pedCalc({...tmp(), comissao_pct:cp}).net; /* R$ acima de 20%: não salva o % antigo calado (revisão 2026-10-27) */
       if(cv==="" || !(+cv>=0 && +cv<=mx+0.005) || (cvr!=="" && nn>0 && !(+cvr>=0 && +cvr<=nn*mx/100+0.5))){ sheet.querySelector("#ed-m").innerHTML=`<p class="msg err">${t("edComBad",{m:+mx.toFixed(2)})}</p>`; return; } if(+cv!==+cp.toFixed(2)) cp=+cv; /* veio do R$: mantém o valor exato */
       if(!d || d<todayISO() || !h){ sheet.querySelector("#ed-m").innerHTML=`<p class="msg err">${t("needDateSlot")}</p>`; return; }
-      if((hi||hf) && !(hi && hf && hf>hi)){ sheet.querySelector("#ed-m").innerHTML=`<p class="msg err">${t("edHrBad")}</p>`; return; }
+      if((hi||hf) && !hrsOk(hi, hf, h)){ sheet.querySelector("#ed-m").innerHTML=`<p class="msg err">${t("edHrBad")}</p>`; return; }
       const irm = cons && p.grupo ? (S.cons||[]).filter(q=>q.grupo===p.grupo && q.id!==p.id) : [];
       if(irm.some(q=>q.lancha===lb)){ sheet.querySelector("#ed-m").innerHTML=`<p class="msg err">${t("grpDup")}</p>`; return; }
       const vn=+String(vv).replace(",","."); if(cons && String(vv).trim()!=="" && !(vn>0 && vn<=VMAX)){ sheet.querySelector("#ed-m").innerHTML=`<p class="msg err">${t(vn>VMAX?"valMax":"prBad")}</p>`; return; }
