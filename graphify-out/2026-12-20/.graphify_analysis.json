@@ -3729,6 +3729,9 @@
       "supabase_sql_2026_10_31_seguranca_travas",
       "supabase_sql_2026_10_31_seguranca_travas_public_trava_campos_buzios",
       "supabase_sql_2026_10_31_seguranca_travas_trava_campos_buzios"
+    ],
+    "293": [
+      "supabase_sql_2026_12_20_virada_sem_buzios_a_mais"
     ]
   },
   "cohesion": {
@@ -4024,7 +4027,8 @@
     "289": 0.5,
     "290": 0.6666666666666666,
     "291": 0.6666666666666666,
-    "292": 1.0
+    "292": 1.0,
+    "293": 1.0
   },
   "gods": [
     {
@@ -4139,7 +4143,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public`, `public.consultas`, `public._ligar_passeio`, `vendedores`, `public.aprovacoes_dono`, `public._pre_reserva_volta`?",
-      "why": "High betweenness centrality (0.017) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.016) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
