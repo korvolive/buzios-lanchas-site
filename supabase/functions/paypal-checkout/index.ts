@@ -307,7 +307,7 @@ async function barmanInfo(p: any, c: any, g: any[]) {
   // só diária completa e até 24 h antes (o banco confere de novo ao pôr)
   const ini = Date.parse(`${p.data}T${/^\d{1,2}:\d{2}/.test(String(p.hora_ini || "")) ? String(p.hora_ini).slice(0, 5).padStart(5, "0") : "10:00"}:00-03:00`);
   if (aberto && p.horario === "dia" && ini - Date.now() > 24 * 36e5) {
-    const { data: L, error } = await db.rpc("barmans_site", { p_data: p.data });
+    const { data: L, error } = await db.rpc("barmans_site", { p_data: p.data, p_lancha: p.lancha }); // só lanchas com barman_ok (2026-12-20: Miss Bardot)
     if (error) console.error("barmans_site", error.message);
     barmans = (Array.isArray(L) ? L : []).filter((x: any) => x.livre || x.id === p.barman);
     const { data: cap } = await db.rpc("lancha_capacidade", { p_lancha: p.lancha });
