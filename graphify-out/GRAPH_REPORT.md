@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 3144 nodes · 6217 edges · 293 communities (149 shown, 144 thin omitted)
+- 3145 nodes · 6217 edges · 294 communities (149 shown, 145 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0adbd73d`
+- Built from commit: `0c0bd47a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -224,7 +224,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (293 total, 144 thin omitted)
+## Communities (294 total, 145 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -823,13 +823,13 @@ Cohesion: 0.50
 Nodes (3): public.asaas_dispensados(), public.vend_pede_asaas(), public._vend_recebe()
 
 ## Knowledge Gaps
-- **144 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **145 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `public.vendas_manuais` connect `public.bloqueios` to `public`, `public.consultas`, `public._ligar_passeio`, `vendedores`, `public.aprovacoes_dono`, `public._pre_reserva_volta`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `public.creditos` connect `public.creditos` to `public.marinheiros`, `public.bloqueios`, `public._pre_reserva_volta`, `public.clientes`?**
