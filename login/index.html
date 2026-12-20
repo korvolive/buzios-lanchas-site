@@ -3108,14 +3108,14 @@ top_.addEventListener("click", e => { if(e.target.closest("#me")) openFace(); })
 document.addEventListener("input", e => {
   const q = fold(e.target.value).trim();
   if(e.target.classList.contains("frq")){ const box=e.target.parentNode; let n=0;
-    box.querySelectorAll(".frees li").forEach(li=>{ const on=bate(q, li.dataset.q); li.hidden=!on; n+=on; });
+    const LI=[...box.querySelectorAll(".frees li")], ok=bateLista(q, LI.map(li=>li.dataset.q)); LI.forEach((li,i)=>{ li.hidden=!ok[i]; n+=ok[i]; });
     const z=box.querySelector(".frq0"); if(z) z.hidden=n>0; }
   if(e.target.id==="vm-q"){ const sel=document.getElementById("vm-v"); if(!sel) return; /* busca do vendedor na reserva (2026-10-31) */
-    sel._all ||= [...sel.options].slice(1); const hit=sel._all.filter(o=>bate(q, o.dataset.q)), keep=sel.value;
+    sel._all ||= [...sel.options].slice(1); const ok=bateLista(q, sel._all.map(o=>o.dataset.q)), hit=sel._all.filter((o,i)=>ok[i]), keep=sel.value;
     sel.replaceChildren(sel.options[0], ...hit);
     if(q && hit.length && !hit.some(o=>o.value===keep)) sel.value = hit[0].value; else if(!hit.some(o=>o.value===keep)) sel.value = ""; }
   if(e.target.id==="n-marq"){ const g=document.getElementById("frg"), sel=document.getElementById("n-mar"); if(!g) return;
-    g._all ||= [...g.children]; const hit=g._all.filter(o=>bate(q, o.dataset.q)), keep=sel.value;
+    g._all ||= [...g.children]; const ok=bateLista(q, g._all.map(o=>o.dataset.q)), hit=g._all.filter((o,i)=>ok[i]), keep=sel.value;
     g.replaceChildren(...hit); if(!hit.length) g.label = t("marQNone");
     else g.label = t("freeGroup");
     if(q && hit.length && !hit.some(o=>o.value===keep) && !hit[0].disabled) sel.value = hit[0].value;
@@ -5611,18 +5611,20 @@ function installHTML(){
 const waOf = tel => { const ph=splitPhone(tel), d=ph.num.replace(/\D/g,""); return d ? ph.cc+d : ""; };
 /* lista de freelancers com botão de WhatsApp, para o dono chamar quem estiver livre */
 const fold = x => String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-/* busca de pessoas mais esperta (Rodrigo 20/12: escreveu "Tom" e não achou o Wellington). Compara pelo som (w=u, y=i, k=c, z=s, ph=f, th=t, h mudo, letra dobrada,
-   m/n no fim valem igual, "ngt" = "nt"), cada palavra em qualquer ordem, 1-2 letras = começo de palavra, telefone só pelos números, e aceita 1 letra errada a partir de 5 letras (2 a partir de 8) */
-const fon = x => fold(x).replace(/[^a-z0-9@.]+/g," ").replace(/ph/g,"f").replace(/th/g,"t").replace(/w/g,"u").replace(/y/g,"i").replace(/k/g,"c").replace(/z/g,"s")
-  .replace(/(^|[^cln])h+/g,"$1").replace(/m(?=[^aeiou ])/g,"n").replace(/([a-z])\1+/g,"$1").replace(/ngt/g,"nt");
-const quase = (p, tx, k) => { const m=p.length; let pr=Array.from({length:m+1},(_,i)=>i); /* p cabe em algum pedaço de tx com até k erros */
-  for(const c of tx){ const cu=[0]; for(let i=1;i<=m;i++) cu[i]=Math.min(pr[i]+1, cu[i-1]+1, pr[i-1]+(p[i-1]===c?0:1)); if(cu[m]<=k) return true; pr=cu; } return false; };
+/* busca de pessoas mais esperta (Rodrigo 20/12: escreveu "Tom" e não achou o Wellington). Compara pelo som (y=i, k=c, z=s, ph=f, th=t, h mudo, letra dobrada,
+   m/n no fim valem igual, "ngt" = "nt"), cada palavra em qualquer ordem, 1-2 letras = começo de palavra, telefone só pelos números.
+   Letra errada (1 a partir de 5 letras, 2 a partir de 8) só no começo da palavra e só quando nada bate certinho (Rodrigo 20/12: "Welling" trazia Jaqueline) */
+const fon = x => fold(x).replace(/[^a-z0-9@.]+/g," ").replace(/ph/g,"f").replace(/th/g,"t").replace(/y/g,"i").replace(/k/g,"c").replace(/cq/g,"q").replace(/z/g,"s")
+  .replace(/(^|[^cln])h+/g,"$1").replace(/m(?=[^aeiou ])/g,"n").replace(/([a-z])\1+/g,"$1");
+const lev = (a, b) => { let pr=Array.from({length:b.length+1},(_,i)=>i); for(let i=1;i<=a.length;i++){ const cu=[i]; for(let j=1;j<=b.length;j++) cu[j]=Math.min(pr[j]+1, cu[j-1]+1, pr[j-1]+(a[i-1]===b[j-1]?0:1)); pr=cu; } return pr[b.length]; };
 const _fonC = new Map();
-const bate = (q, hay) => { const Q=fon(q).trim(); if(!Q) return true;
-  let h=_fonC.get(hay); if(!h){ h={f:" "+fon(hay)+" ", d:String(hay||"").replace(/\D/g,"")}; if(_fonC.size>5000) _fonC.clear(); _fonC.set(hay,h); }
+const bate = (q, hay, solto=false) => { if(hay==null) return false; const Q=fon(q).trim(); if(!Q) return true;
+  let h=_fonC.get(hay); if(!h){ const a=fon(hay); h={f:" "+a+" "+(a.includes("ngt")?a.replace(/ngt/g,"nt")+" ":""), d:String(hay||"").replace(/\D/g,"")}; h.w=h.f.trim().split(" "); if(_fonC.size>5000) _fonC.clear(); _fonC.set(hay,h); }
   const tem = w => w.length<3 ? h.f.includes(" "+w) : h.f.includes(w) || (/[mn]$/.test(w) && h.f.includes(w.slice(0,-1)+(w.endsWith("m")?"n":"m"))); /* Tom acha Tomás e Wellington */
-  return Q.split(" ").every(w => /^\d{3,}$/.test(w) ? h.d.includes(w) || h.f.includes(w)
-    : tem(w) || (w.length>=5 && h.f.split(" ").some(x=>x.length>=w.length-2 && quase(w, x, w.length>=8?2:1)))); };
+  const perto = w => { const k=w.length>=8?2:1; return w.length>=5 && h.w.some(x=>{ for(let L=w.length-k;L<=w.length+k;L++) if(L<=x.length && lev(w, x.slice(0,L))<=k) return true; return false; }); };
+  return Q.split(" ").every(w => /^\d{3,}$/.test(w) ? h.d.includes(w) || h.f.includes(w) : tem(w) || (solto && perto(w))); };
+/* lista inteira: primeiro só o que bate certinho; com letra errada só se nada bateu */
+const bateLista = (q, hays) => { const ok=hays.map(x=>bate(q, x)); return ok.some(Boolean) || !fon(q).trim() ? ok : hays.map(x=>bate(q, x, true)); };
 /* escolha da lancha: botão com a lancha atual que abre a lista de todas (com busca quando são muitas) */
 function boatPicker(chips){
   const jsel=S.jetSel && jetCur(), jpic = j => j.fotos?.[0] ? `<img class="bav" src="${esc(j.fotos[0])}" alt="" loading="lazy">` : `<span class="ball">🚤</span>`;
@@ -6525,7 +6527,7 @@ function openClients(){
   document.getElementById("clord").onchange=e=>{ store.set("ord-clis",e.target.value); openClients(); };
   sheet.querySelectorAll("[data-cu]").forEach(x=>x.onclick=()=>openFicha(x.dataset.cu));
   document.getElementById("clicsv").onclick=()=>cliCsv(cl);
-  const q=document.getElementById("cliq"); if(q) q.oninput=()=>{ const v=fold(q.value.trim()); sheet.querySelectorAll(".cli").forEach(x=>x.hidden=!bate(v, x.dataset.q)); };
+  const q=document.getElementById("cliq"); if(q) q.oninput=()=>{ const v=fold(q.value.trim()); const L=[...sheet.querySelectorAll(".cli")], ok=bateLista(v, L.map(x=>x.dataset.q)); L.forEach((x,i)=>x.hidden=!ok[i]); };
 }
 /* planilha (abre no Excel/Google Planilhas) com os clientes do filtro: para os disparos de aniversário e de "faz 1 ano" */
 function cliCsv(L){
@@ -7409,7 +7411,8 @@ function bindUsers(){
   bindRsv();
   const uq=document.getElementById("uq"); if(!uq) return;
   const apply = () => { S.userQ=uq.value; const q=fold(uq.value.trim()), fn=(USER_F.find(x=>x[0]===S.userF)||USER_F[0])[1]; let n=0;
-    app.querySelectorAll(".uline").forEach(x=>{ const u=S.users.find(v=>v.user_id===x.dataset.lid), ok=!!u && fn(u) && bate(q, x.dataset.q); x.hidden=!ok; if(ok) n++; });
+    const UL=[...app.querySelectorAll(".uline")], ok=bateLista(q, UL.map(x=>{ const u=S.users.find(v=>v.user_id===x.dataset.lid); return u && fn(u) ? x.dataset.q : null; }));
+    UL.forEach((x,i)=>{ x.hidden=!ok[i]; if(ok[i]) n++; });
     app.querySelectorAll(".ugrp").forEach(g=>g.hidden=!g.querySelector(".uline:not([hidden])"));
     const z=app.querySelector(".uq0"); if(z) z.hidden = n>0; };
   uq.oninput = apply; apply();
@@ -7522,7 +7525,7 @@ function openUser(uid, msg=""){
           <p class="muted" id="uvinc0" style="margin:6px 0 0;font-size:14px"${L.length?" hidden":""}>${t("vincNone")}</p>`;
         box.hidden=false;
         box.querySelectorAll("[data-vu]").forEach(b=>b.onclick=()=>sel(b.dataset.vu, b.textContent.trim()));
-        const q=document.getElementById("uvincq"); q.oninput=()=>{ const s2=fold(q.value.trim()); let n=0; box.querySelectorAll(".vpick").forEach(b=>{ b.hidden=!bate(s2, b.dataset.q); if(!b.hidden) n++; }); document.getElementById("uvinc0").hidden=n>0; };
+        const q=document.getElementById("uvincq"); q.oninput=()=>{ const s2=fold(q.value.trim()); let n=0; const VP=[...box.querySelectorAll(".vpick")], ok=bateLista(s2, VP.map(b=>b.dataset.q)); VP.forEach((b,i)=>{ b.hidden=!ok[i]; if(ok[i]) n++; }); document.getElementById("uvinc0").hidden=n>0; };
         q.focus(); };
     };
     paint(); }, ()=>{});
@@ -9588,7 +9591,7 @@ function planFree(el){
   const close=()=>w.remove(), q=w.querySelector("#ppf-q");
   w.onclick=e=>{ if(e.target===w) close(); };
   w.querySelector("#ppf-c").onclick=close;
-  q.oninput=()=>{ const v=fold(q.value.trim()); let n=0; w.querySelectorAll("[data-ppf]").forEach(b=>{ const on=bate(v, b.dataset.q); b.hidden=!on; n+=on; }); w.querySelector(".ppf0").hidden=n>0; };
+  q.oninput=()=>{ const v=fold(q.value.trim()); let n=0; const PF=[...w.querySelectorAll("[data-ppf]")], ok=bateLista(v, PF.map(b=>b.dataset.q)); PF.forEach((b,i)=>{ b.hidden=!ok[i]; n+=ok[i]; }); w.querySelector(".ppf0").hidden=n>0; };
   w.querySelectorAll("[data-ppf]").forEach(b=>b.onclick=()=>{ const id=b.dataset.ppf; close();
     if(![...el.options].some(o=>o.value===id)){ const o=document.createElement("option"); o.value=id; o.textContent=b.querySelector("b").textContent; el.querySelector(`option[value="${PL_FREE}"]`).before(o); }
     el.value=id; el.dispatchEvent(new Event("change")); });
