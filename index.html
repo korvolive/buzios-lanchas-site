@@ -2101,9 +2101,11 @@ const slotLabel = k => ofMatch(route.slug, pick.date, k) && OFERTA.hora_ini && O
 /* valor "a partir de" da lancha para a data e o horário escolhidos */
 const price4 = (b,iso) => valorNaData(b.prices, iso, false, valOpts(b));
 const price7 = (b,iso) => valorNaData(b.prices7, iso, false, {...valOpts(b), h7:true}); /* 7 horas por temporada; vazio = sob consulta */
-/* Réveillon noturno, 31/12, 22h às 5h (2026-11-04): em todas as lanchas, valor de 7 horas do Réveillon + R$ 1.000 */
+/* Réveillon noturno, 31/12, 22h às 5h (2026-11-04): valor de 7 horas do Réveillon + R$ 1.000.
+   Virada com valor próprio por lancha (Rodrigo 2026-12-20): b.vir = neto + comissão (precos.virada) + Búzios a mais (b.vx); o dono pode desligar (b.virOff), aí a lancha não faz a noite */
 const NOITE_EXTRA = 1000;
-const priceNight = (b,iso) => { const v=price7(b,iso); return v ? v+NOITE_EXTRA : null; };
+const priceNight = (b,iso) => { if(b.virOff) return null; if(+b.vir>0) return +b.vir + (+b.vx||0); const v=price7(b,iso); return v ? v+NOITE_EXTRA : null; };
+const nightFor = (b,iso) => hasNight(iso) && !b?.virOff;
 const priceFor = (b,iso,slot) => ofMatch(b.slug,iso,slot) && +OFERTA.valor>0 ? +OFERTA.valor : slotOf(slot).night ? priceNight(b,iso) : slotOf(slot).hours===7 ? price7(b,iso) : price4(b,iso);
 const dm = d => lang==="en" ? d.slice(5,7)+"/"+d.slice(8,10) : d.slice(8,10)+"/"+d.slice(5,7); /* data curta do filtro de período (cabe numa linha) */
 const peopleLabel = n => +n===1 ? t("person1") : t("peopleN",{n});
@@ -2875,7 +2877,7 @@ function boatItems(b){
 /* reserva só até 1 hora antes do início (2026-10-25): hoje, pelo horário de Brasília, manhã e dia inteiro fecham às 9h, tarde às 13h, noite às 19h */
 const lateSlots = iso => { const n=new Date(Date.now()-3*36e5); if(iso!==n.toISOString().slice(0,10)) return null;
   const h=n.getUTCHours()+n.getUTCMinutes()/60, L=[]; if(h>=9) L.push("manha","dia"); if(h>=13) L.push("tarde"); if(h>=19) L.push("noite"); return L.length?L:null; };
-const busyOn = (busy,b,iso) => { const s=busy && busy.get(b.slug+"|"+iso), l=lateSlots(iso); return l ? new Set([...(s||[]), ...l]) : s; };
+const busyOn = (busy,b,iso) => { const s=busy && busy.get(b.slug+"|"+iso), l=[...(lateSlots(iso)||[]), ...(b.virOff && hasNight(iso) ? ["noite"] : [])]; return l.length ? new Set([...(s||[]), ...l]) : s; }; /* virada desligada pelo dono: a noite conta como ocupada (2026-12-20) */
 /* dia todo ocupa tudo; manhã ou tarde ocupam o dia todo; sem horário escolhido, só conta se não sobrar nenhum */
 function isBusy(s,slot,iso){
   if(!s || !s.size) return false;
@@ -2891,7 +2893,7 @@ const pickerHTML = b => `
     <div class="pk-date${pick.date?"":" empty"}"><button type="button" id="pk-date" class="pk-dbtn" aria-expanded="false" aria-controls="pk-cal">${pick.date?fmtDate(pick.date):t("pickDate")}</button><div class="cal" id="pk-cal" hidden></div></div>
     <div class="wx" id="pk-clima" role="group" hidden></div>
     <div class="pk-slots" role="radiogroup" aria-label="${t("pickSlot")}">
-      ${SLOTS.map(s=>`<button type="button" role="radio" data-slot="${s.key}" aria-checked="${pick.slot===s.key}"${s.night?` class="night"${hasNight(pick.date)?"":" hidden"}`:""}><strong>${slotLabel(s.key)}</strong><small>${t("hoursN",{h:s.hours})}</small></button>`).join("")}
+      ${SLOTS.map(s=>`<button type="button" role="radio" data-slot="${s.key}" aria-checked="${pick.slot===s.key}"${s.night?` class="night"${nightFor(b,pick.date)?"":" hidden"}`:""}><strong>${slotLabel(s.key)}</strong><small>${t("hoursN",{h:s.hours})}</small></button>`).join("")}
     </div>
     <p class="pk-other">${t("otherTime")}</p>
     <label class="pk-people"><span>${t("pickPeople")}</span><select id="pk-people"><option value="">${t("peoplePh")}</option>${Array.from({length:b.capacity},(_,i)=>`<option value="${i+1}"${+pick.people===i+1?" selected":""}>${peopleLabel(i+1)}</option>`).join("")}</select></label>
@@ -3645,7 +3647,7 @@ async function showBoatStatus(b){
   if(!IS_BOT) pescaKitsRender(b); /* kits de pesca (2026-12-10) */
   if(!IS_BOT) loadCdSet().then(M=>{ const el=document.getElementById("cd-tag"); if(!el || !M.has(b.slug)) return; /* sem o valor: o cliente só vê quanto é depois de ganhar (2026-10-30) */ el.hidden=false; });
   /* o noturno só aparece no Réveillon; trocou a data, some e desmarca */
-  const nb=app.querySelector("[data-slot=noite]"); if(nb){ nb.hidden=!hasNight(pick.date); if(nb.hidden && pick.slot==="noite"){ pick.slot=""; nb.setAttribute("aria-checked","false"); } }
+  const nb=app.querySelector("[data-slot=noite]"); if(nb){ nb.hidden=!nightFor(b,pick.date); if(nb.hidden && pick.slot==="noite"){ pick.slot=""; nb.setAttribute("aria-checked","false"); } }
   markSlots(b); showPrices(b);
   const out=document.getElementById("pk-out"), btn=document.getElementById("book-btn"); if(!out||!btn) return;
   const bkOn=document.getElementById("bk-on"), soBv=()=>!RECORRENTE && (CUPS||[]).length>0 && CUPS.every(cupBvSite); /* só tem o cupom de boas-vindas do site: o WhatsApp continua aparecendo (2026-11-20) */
@@ -4403,6 +4405,9 @@ Promise.all([fetch(precosURL(",baixa7,media7,alta7,pico7,reveillon7,sem_feriados
     if(mudou){ const y=scrollY; render(false); scrollTo(0,y); } })
   .then(()=>fetch(precosURL(",bz_reveillon,bz_reveillon7"), {headers:{apikey:AGENDA_KEY}}).then(r=>r.ok ? r.json() : []).then(rows=>{ let mudou=false; /* Búzios a mais no Réveillon e Carnaval: busca à parte, para não derrubar os valores se a coluna ainda não existir */
     rows.forEach(r=>{ const b=BOATS.find(x=>x.slug===r.lancha); if(!b) return; const a=+r.bz_reveillon||0, c=+r.bz_reveillon7||0; if(a!==(b.rx||0) || c!==(b.rx7||0)){ b.rx=a; b.rx7=c; mudou=true; } });
+    if(mudou){ const y=scrollY; render(false); scrollTo(0,y); } }))
+  .then(()=>fetch(precosURL(",virada,bz_virada,virada_on"), {headers:{apikey:AGENDA_KEY}}).then(r=>r.ok ? r.json() : []).then(rows=>{ let mudou=false; /* virada (31/12, 22h às 5h) com valor próprio e liga/desliga do dono (2026-12-20): busca à parte; sem as colunas, a noite segue 7h do Réveillon + R$ 1.000 */
+    rows.forEach(r=>{ const b=BOATS.find(x=>x.slug===r.lancha); if(!b) return; const v=+r.virada||0, x=+r.bz_virada||0, off=r.virada_on===false; if(v!==(b.vir||0) || x!==(b.vx||0) || off!==!!b.virOff){ b.vir=v; b.vx=x; b.virOff=off; mudou=true; } });
     if(mudou){ const y=scrollY; render(false); scrollTo(0,y); } }))
   .then(()=>fetch(precosURL(",bz_carnaval,bz_carnaval7"), {headers:{apikey:AGENDA_KEY}}).then(r=>r.ok ? r.json() : []).then(rows=>{ let mudou=false; /* Búzios a mais do Carnaval (2026-11-14): busca à parte; sem a coluna, o Carnaval usa o do Réveillon */
     rows.forEach(r=>{ const b=BOATS.find(x=>x.slug===r.lancha); if(!b) return; const a=+r.bz_carnaval||0, c=+r.bz_carnaval7||0; if(a!==b.cx || c!==b.cx7){ b.cx=a; b.cx7=c; mudou=true; } });
