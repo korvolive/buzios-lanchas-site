@@ -110,8 +110,8 @@ async function restoPedido(pid: number): Promise<number | null> {
   } catch (e) { console.error("restoPedido", e); return null; }
 }
 // pagamento só até 40 minutos antes do início combinado do passeio (Rodrigo 2026-11-11; era 1 hora antes do horário fixo)
-// sem horário combinado: manhã e dia 10h, tarde 14h, noite 20h (Brasília, UTC-3); com horário: rpc inicio_combinado (pedido.hora_ini ou anotacoes.hora_ini)
-const INICIO: Record<string, number> = { manha: 10, dia: 10, tarde: 14, noite: 20 };
+// sem horário combinado: manhã e dia 10h, tarde 14h, noite 22h (virada, 2026-12-20; Brasília, UTC-3); com horário: rpc inicio_combinado (pedido.hora_ini ou anotacoes.hora_ini)
+const INICIO: Record<string, number> = { manha: 10, dia: 10, tarde: 14, noite: 22 };
 const ANTES_MS = 40 * 6e4;
 const tarde = (d: string, h: string) => Date.parse(`${d}T${String(INICIO[h] ?? 10).padStart(2, "0")}:00:00-03:00`) - ANTES_MS <= Date.now();
 // PayPal (Rodrigo 2026-11-14; 3 dias desde 2026-11-17): na Miss Bardot sempre; nas outras lanchas só com 3 dias ou mais (os donos querem receber antes do passeio),
@@ -460,7 +460,7 @@ const nomeOk = (v: unknown) => { const n = String(v || "").trim().split(/\s+/)[0
 // pagamento_liberado chegava quebrado (a Meta codificava o "?" e o site dava 404). Sem a chave, usa o caminho antigo (0203).
 const D360 = Deno.env.get("D360_API_KEY") || "", D360_MODELO = Deno.env.get("D360_MODELO_PAGAMENTO") || "pre_reserva_v3";
 const D360_MODELO_CONTA = Deno.env.get("D360_MODELO_CONTA") || "pagamento_sinal";
-const SLOT_H: Record<string, [string, string]> = { manha: ["10", "14"], tarde: ["14", "18"], dia: ["10", "17"], noite: ["20", ""] };
+const SLOT_H: Record<string, [string, string]> = { manha: ["10", "14"], tarde: ["14", "18"], dia: ["10", "17"], noite: ["22", "5"] }; // virada sem horário = 22h às 5h (2026-12-20)
 const hh = (x: unknown) => { const m = String(x || "").match(/^(\d{1,2}):(\d{2})/); return m ? (m[2] === "00" ? `${+m[1]}h` : `${+m[1]}h${m[2]}`) : ""; };
 function horaTxt(p: { horario?: string; hora_ini?: string | null; hora_fim?: string | null }, l: string) {
   let a = hh(p.hora_ini), b = hh(p.hora_fim);
