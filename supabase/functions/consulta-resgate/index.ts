@@ -161,7 +161,7 @@ const MODELO_TXT: Record<string, string> = {
   es: "Hola, {{1}}. Tu consulta de paseo en la lancha {{2}} para el {{3}} fue cerrada porque el horario ya pasó. Si quieres elegir otra fecha, solo responde este mensaje.",
 };
 const MODELO_EX: Record<string, string[]> = { pt_BR: ["Ana", "Miss Bardot", "16 de novembro"], en: ["Ana", "Miss Bardot", "November 16"], es: ["Ana", "Miss Bardot", "16 de noviembre"] };
-const INI_H: Record<string, number> = { manha: 10, dia: 10, tarde: 14, noite: 20 };
+const INI_H: Record<string, number> = { manha: 10, dia: 10, tarde: 14, noite: 22 }; // virada sem horário = 22h (2026-12-20)
 async function d360Key() {
   const env = Deno.env.get("D360_API_KEY") || "";
   if (env) return env;

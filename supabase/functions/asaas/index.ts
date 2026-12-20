@@ -74,8 +74,8 @@ const up2 = (v: number) => Math.ceil(Math.round(v * 10000) / 100) / 100; // arre
 const dataBR = (d: string) => d.split("-").reverse().join("/");
 const dig = (s: unknown) => String(s ?? "").replace(/\D/g, "");
 const SEGURA_MS = 2 * 36e5; // a data fica segurada por 2 horas depois de gerar o pagamento (Rodrigo, 2026-10-25)
-// pagamento só até 1 hora antes do início do passeio (Rodrigo, 2026-10-25): manhã e dia 10h, tarde 14h, noite 20h (Brasília, UTC-3)
-const INICIO: Record<string, number> = { manha: 10, dia: 10, tarde: 14, noite: 20 };
+// pagamento só até 1 hora antes do início do passeio (Rodrigo, 2026-10-25): manhã e dia 10h, tarde 14h, noite 22h (virada sem horário = 22h às 5h, 2026-12-20; Brasília, UTC-3)
+const INICIO: Record<string, number> = { manha: 10, dia: 10, tarde: 14, noite: 22 };
 const ANTES_MS = 40 * 6e4; // pagamento até 40 minutos antes do início (Rodrigo 2026-11-11; era 1 hora)
 const tarde = (d: string, h: string) => Date.parse(`${d}T${String(INICIO[h] ?? 10).padStart(2, "0")}:00:00-03:00`) - ANTES_MS <= Date.now();
 // horário combinado do passeio (Rodrigo 2026-11-11): usa a hora de entrada do pedido ou do passeio na agenda (rpc inicio_combinado); sem ela, o horário padrão acima
@@ -87,11 +87,11 @@ async function tardeCombinado(p: any) {
   if (p.bloqueio_id) { const { data: ordem } = await db.rpc("ordem_rodrigo_bloqueio", { bid: p.bloqueio_id }); if (ordem === true) antes = 0; }
   return Date.parse(String(data).slice(0, 19) + "-03:00") - antes <= Date.now();
 }
-// fim do passeio (Brasília): manhã 14h, dia 17h, tarde 18h, noite no dia seguinte
-const FIM: Record<string, number> = { manha: 14, dia: 17, tarde: 18, noite: 24 };
+// fim do passeio (Brasília): manhã 14h, dia 17h, tarde 18h, noite 5h do dia seguinte
+const FIM: Record<string, number> = { manha: 14, dia: 17, tarde: 18, noite: 29 };
 // hora_fim do passeio na agenda ('HH:MM'), quando o dono anotou, vale no lugar do fim do horário
 const acabou = (d: string, h: string, fim?: string | null) => { const [fh, fm] = String(fim || "").split(":").map(Number);
-  return Date.parse(`${d}T00:00:00-03:00`) + (fim && !isNaN(fh) ? fh + (fm || 0) / 60 : FIM[h] ?? 24) * 36e5 <= Date.now(); };
+  return Date.parse(`${d}T00:00:00-03:00`) + (fim && !isNaN(fh) ? fh + (fm || 0) / 60 + (h === "noite" && fh < 12 ? 24 : 0) : FIM[h] ?? 24) * 36e5 <= Date.now(); }; // noite volta de madrugada: 05:00 é do dia seguinte
 // repasse do jetski (Rodrigo 2026-11-17): libera 2 h antes da saída combinada da lancha (rpc inicio_combinado; sem ela, o horário padrão)
 const JETSKI_ANTES_MS = 2 * 36e5;
 async function jetskiLibera(p: any) {

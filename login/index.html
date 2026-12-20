@@ -4379,7 +4379,7 @@ Object.assign(T.en, {rlOther:"Other time…", rlIn:"Start", rlOut:"End", rlVal:"
 Object.assign(T.es, {rlOther:"Otro horario…", rlIn:"Entrada", rlOut:"Salida", rlVal:"Valor del paseo (opcional)", rlValH:"Vacío = valor normal de la tabla. Completo, el cliente lo ve y el pedido llega con ese valor.", rlValLine:"\n💰 {v}", rlNeedHrs:"Elige la entrada y la salida (la salida después de la entrada).", rlBusy:"Ese horario toma un período que ya está ocupado en esta embarcación.", rlOfErr:"No se pudo guardar el horario y el valor del link. Revisa la conexión e inténtalo de nuevo.", rlNeedSql:"Para elegir otro horario o valor, falta correr en Supabase el archivo 2026-10-27_supabase-horario-valor-link.sql.", rlHrsNote:"En el sitio queda bloqueado: {p}."});
 /* horário e valor combinados no link (2026-10-27): ficam na tabela ofertas e o link leva só o código (?o=), então o cliente não muda o valor.
    O período bloqueado no site sai do horário: começa antes do meio-dia e termina até 14h30 = manhã; começa às 13h ou depois = tarde; senão, dia todo */
-const SLOT_INI = {dia:"10:00", manha:"10:00", tarde:"14:00", noite:"20:00"}; /* começo padrão de cada período */
+const SLOT_INI = {dia:"10:00", manha:"10:00", tarde:"14:00", noite:"22:00"}; /* começo padrão de cada período (virada sem horário = 22h às 5h, 2026-12-20) */
 const rlBase = (hi, hf) => hi<"12:00" && hf<="14:30" ? "manha" : hi>="13:00" ? "tarde" : "dia";
 const hmL = (L, x) => { const [h,m]=x.split(":").map(Number), mm=m?String(m).padStart(2,"0"):""; if(L==="en") return (h%12||12)+(m?":"+mm:"")+(h<12?"am":"pm"); return L==="es" ? h+(m?":"+mm:"")+" h" : h+"h"+mm; };
 const rlHrsOk = f => f.horario!=="outro" || (/^\d\d:\d\d$/.test(f.hi||"") && /^\d\d:\d\d$/.test(f.hf||"") && f.hf>f.hi);
@@ -6349,7 +6349,7 @@ function consRecHTML(){
   const card=c=>consHTML("card1",c);
   return `<details class="card cfm fold" data-fold="consr"${foldOpen("consr")?" open":""}>${foldSum(`${t("crT")} (${S.consRec.filter(c=>!c.grupo || !S.consRec.some(x=>x.grupo===c.grupo && x.id<c.id)).length})`)}<p class="how muted" style="margin-top:0">${t("crSub")}</p><div class="trips">${S.consRec.filter(c=>!c.grupo || !S.consRec.some(x=>x.grupo===c.grupo && x.id<c.id)).sort((a,b)=>a.data.localeCompare(b.data)).map(c=>card(c)).join("")}</div></details>`;
 }
-/* a consulta venceu: falta menos de 1 hora para o início do passeio (manhã e dia 10h, tarde 14h, noite 20h, horário de Brasília) */
+/* a consulta venceu: falta menos de 1 hora para o início do passeio (manhã e dia 10h, tarde 14h, noite 22h, horário de Brasília) */
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-csb]"); if(!b) return; S.csBoat=b.dataset.csb; mainView(); });
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-cso]"); if(!b) return; store.set("cs-ordem", b.dataset.cso); mainView(); });
 /* consulta lançada pelo suporte, aprovada como está num toque: o servidor confere horário, manutenção, valor e sinal (2026-10-30) */
@@ -6396,7 +6396,7 @@ const consFresca = c => !!c.criado_por || !c.criado_em || Date.now()-Math.max(Da
 const consTel = c => String(c.telefone||"").replace(/\D/g,"").slice(-8);
 const consPrazo = c => { const a=Math.max(Date.parse(c.wa_resposta_em||waAt("consulta",c.id)||"")||0, Date.parse(c.respondeu_em||"")||0); return a ? a+48*36e5 : 0; };
 const fmtDH = x => new Date(x).toLocaleString(t("locale"),{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-function consVenc(c){ const hi=/^\d{2}:\d{2}/.test(c.hora_ini||"") ? String(c.hora_ini).slice(0,5) : (({manha:"10",dia:"10",tarde:"14",noite:"20"})[c.horario]||"10")+":00"; /* usa o horário lançado (Compostela 22/11: lançada 11h-15h caiu em Vencidas às 9h); venda do Lucas/vendedor só vence 40 min antes, quando o pagamento fecha */ return Date.parse(`${c.data}T${hi}:00-03:00`)-(c.criado_por?24e5:36e5) <= Date.now(); }
+function consVenc(c){ const hi=/^\d{2}:\d{2}/.test(c.hora_ini||"") ? String(c.hora_ini).slice(0,5) : (({manha:"10",dia:"10",tarde:"14",noite:"22"})[c.horario]||"10")+":00"; /* usa o horário lançado (Compostela 22/11: lançada 11h-15h caiu em Vencidas às 9h); venda do Lucas/vendedor só vence 40 min antes, quando o pagamento fecha */ return Date.parse(`${c.data}T${hi}:00-03:00`)-(c.criado_por?24e5:36e5) <= Date.now(); }
 let consultaFor = null;
 function openCons(c){
   pedidoFor=null; consultaFor=c;
