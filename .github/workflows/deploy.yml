@@ -59,7 +59,9 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: bash scripts/htaccess.sh
       - name: Enviar arquivos por FTP
+        id: ftp
         if: (github.event_name != 'schedule' && inputs.auto != 'true') || steps.db.outputs.mudou == 'true'
+        continue-on-error: true # se o FTP da HostGator falhar (552 Disk full em 01/12 e 20/12), o passo seguinte envia pela API do cPanel
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -81,3 +83,10 @@ jobs:
             graphify-out/**
             CLAUDE.md
             SEGURANCA.md
+      # Plano B (2026-12-20): o FTP da HostGator recusou envios com a conta quase vazia; a API do cPanel grava normalmente.
+      # Usa o mesmo controle do FTP (só o que mudou). Sem o segredo CPANEL_TOKEN, falha e o envio fica vermelho como antes.
+      - name: Enviar pelo cPanel (só se o FTP falhou)
+        if: steps.ftp.outcome == 'failure'
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: node scripts/enviar-cpanel.mjs
