@@ -1346,7 +1346,9 @@ const spH = ms => +new Date(ms).toLocaleString("en-US",{timeZone:"America/Sao_Pa
 const holdEnd = (criado, d) => { const ini=Date.parse(criado), dl=new Date(ini-3*36e5).toISOString().slice(0,10), n=Math.round((Date.parse(d+"T12:00:00Z")-Date.parse(dl+"T12:00:00Z"))/864e5);
   const novo=ini>=PRAZO6, h=n>=7 && !novo ? 12 : n>=2 ? 6 : n===1 ? (["baixa","media"].includes(seasonKey(d)) ? 3 : 2) : 1, fim=ini+h*36e5; if(n<1) return fim;
   /* véspera (Rodrigo 2026-12-11): vence sempre no mesmo dia em que foi lançada (até 23h59), com pelo menos 2 h; de madrugada, não antes das 8h. Igual ao _prazo_pre_fim */
-  if(n===1 && ini>=VESP){ const d0=Date.parse(dl+"T03:00:00Z"); const f8=fim<d0+8*36e5 ? d0+8*36e5 : fim; return Math.max(Math.min(f8, d0+(23*60+59)*6e4), ini+2*36e5); }
+  if(n===1 && ini>=VESP){ const d0=Date.parse(dl+"T03:00:00Z"); const f8=fim<d0+8*36e5 ? d0+8*36e5 : fim; const r=Math.max(Math.min(f8, d0+(23*60+59)*6e4), ini+2*36e5);
+    /* lançada tarde da noite (Rodrigo 2026-12-21, caso Marina/JC Pescador): vencer às 23h ou depois vai para as 8h do dia do passeio */
+    return r>=d0+23*36e5 ? d0+32*36e5 : r; }
   const f22=Date.parse(dl+"T00:00:00Z")+25*36e5; if(n>=2 && novo && fim>=f22+36e5 && f22>=ini+3*36e5) return f22;
   /* véspera liberada à noite (pedido 77, 2026-11-19): vai para as 8h do dia do passeio; 2+ dias: 10h (Rodrigo 2026-12-10) */
   const ab=n===1?8:10, hr=spH(fim); if(hr>=ab && hr<23) return fim;
