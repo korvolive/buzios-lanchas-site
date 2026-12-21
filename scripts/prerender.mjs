@@ -183,7 +183,7 @@ fs.writeFileSync(path.join(ROOT, "llms.txt"), [
 
 /* marca do que foi publicado: a cada 10 minutos o GitHub compara com o banco e publica de novo se mudou (scripts/db-mudou.mjs) */
 const rows = await lanchasDB(DB, KEY);
-const ativas = rows ? JSON.parse(rows).filter(r => r.ativa && r.dados?.capacidade).map(r => r.slug).sort().join() : null;
+const ativas = rows ? JSON.parse(rows).filter(r => r.ativa && r.dados?.capacidade && (r.dados?.cidade || "buzios") === "buzios").map(r => r.slug).sort().join() : null;
 const ok = rows && ativas === [...dbSlugs].sort().join();
 fs.writeFileSync(path.join(ROOT, "lanchas-db.json"), JSON.stringify({ h: ok ? crypto.createHash("sha256").update(rows + (await precosDB(DB, KEY)) + (await fotosDB(DB, KEY)) + (await iaDB(DB, KEY))).digest("hex") : "erro", lanchas: dbSlugs }) + "\n");
 console.log(`${pages.length} páginas, sitemap.xml e llms.txt gerados; lanchas do app: ${dbSlugs.join(", ") || "nenhuma"}${ok ? "" : " (banco não conferiu: publica de novo na próxima verificação)"}`);

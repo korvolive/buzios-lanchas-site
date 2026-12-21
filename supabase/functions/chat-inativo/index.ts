@@ -55,7 +55,8 @@ Deno.serve(async req => {
     if (!rows?.length) return new Response(JSON.stringify({ chats: 0 }), { headers: { "content-type": "application/json" } });
     const { data: k } = await db.from("push_config").select("publica, privada").eq("id", 1).maybeSingle();
     let enviados = 0;
-    if (k) {
+    const hBR = new Date(Date.now() - 3 * 3600 * 1000).getUTCHours(); // de madrugada (23h às 7h) o chat fica inativo sem apitar no celular do cliente (revisão 2026-12-21)
+    if (k && hBR >= 7 && hBR < 23) {
       webpush.setVapidDetails("mailto:korvolive@gmail.com", k.publica, k.privada);
       const { data: subs } = await db.from("push_subs").select("endpoint, p256dh, auth, lang, user_id").in("user_id", rows.map((r: any) => r.cliente));
       await Promise.all((subs || []).map(async (s: any) => {

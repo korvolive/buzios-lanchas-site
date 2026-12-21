@@ -1308,7 +1308,8 @@ async function enviarSaldos() {
     const com = Math.round((bruto - parte) * 100) / 100;
     if (!(com > 0) || com > saldo) continue;
     // pago pelo Asaas: só quando o dinheiro deste pedido já caído cobre a parte do dono + a comissão (o dono vem primeiro)
-    const rows = doPedido(p.id);
+    // revisão 21/12: o Pix do fotógrafo de última hora não conta aqui; com o sinal pago por fora ele era a única linha e a comissão ficava esperando para sempre
+    const rows = doPedido(p.id).filter((r: any) => !r.foto);
     if (rows.length) {
       await refrescar(rows);
       const cx = caixaPedido(rows);
@@ -1352,9 +1353,10 @@ async function enviarSaldos() {
     await refrescar(rows);
     const cx = caixaPedido(rows);
     const split = rows.filter((r: any) => r.wallet_id && +r.repasse > 0).reduce((a: number, r: any) => a + +r.repasse, 0);
-    const dono = split > 0 ? split : SEM_REPASSE.includes(p.lancha) ? 0 : Math.max(+p.repasse_dono || 0, 0);
+    // revisão 21/12: sinal pago por fora do Asaas e só o Pix do fotógrafo aqui: a parte do dono não sai deste dinheiro (antes o repasse do fotógrafo esperava para sempre)
+    const dono = !rows.some((r: any) => !r.foto) ? 0 : split > 0 ? split : SEM_REPASSE.includes(p.lancha) ? 0 : Math.max(+p.repasse_dono || 0, 0);
     if (cx.estorno || quandoCobre(cx, dono + v) !== null) { esperando++; continue; }
-    const fu = (await db.from("fotografos").select("user_id").eq("id", p.fotografo).maybeSingle()).data?.user_id;
+    const fu =(await db.from("fotografos").select("user_id").eq("id", p.fotografo).maybeSingle()).data?.user_id;
     const w = ok.find((c: any) => c.user_id === fu)?.wallet_id; if (!w) continue; // fotógrafo sem conta aprovada: espera
     const { data: trava } = await db.from("pedidos").update({ fotografo_repasse: "asaas:enviando" }).eq("id", p.id).eq("status", "aprovado").eq("fotografo", p.fotografo).is("fotografo_repasse", null).select("id");
     if (!trava?.length) continue;
