@@ -701,6 +701,47 @@ async function pixEstatico(pid: number, valor: number, sinal = valor) {
   }
   return lin;
 }
+// Plano B do Pix (Rodrigo 21/12/2026, Asaas fora do ar das 12h30 às 13h50): quando o Asaas não responde, a /pagar não fica sem
+// pagamento. O próprio servidor monta o Pix copia e cola (BR Code, sem chamar ninguém) na chave CNPJ da Búzios, que é do Asaas
+// (Rodrigo: "pode ser a do próprio Asaas"), com o valor exato do Pix. Fica em pix_estatico com qr_id "local-…": quando o Asaas
+// voltar e avisar o Pix, ligarEstatico acha o pedido pelo valor (como quem digita a chave) e a reserva confirma sozinha.
+function brCode(valor: number, txid: string) {
+  const f = (id: string, v: string) => id + String(v.length).padStart(2, "0") + v;
+  const p = f("00", "01") + f("26", f("00", "br.gov.bcb.pix") + f("01", CNPJ_BUZIOS)) + f("52", "0000") + f("53", "986") + f("54", (+valor).toFixed(2))
+    + f("58", "BR") + f("59", "BUZIOS LANCHAS") + f("60", "BUZIOS") + f("62", f("05", txid.replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***")) + "6304";
+  let c = 0xFFFF;
+  for (let i = 0; i < p.length; i++) { c ^= p.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? (c << 1) ^ 0x1021 : c << 1; c &= 0xFFFF; }
+  return p + c.toString(16).toUpperCase().padStart(4, "0");
+}
+// erro de infraestrutura do Asaas (fora do ar, página de erro em vez do JSON deles, sem resposta), não recusa de negócio
+const asaasFora = (e: any) => !!e?.asaas && (e.status >= 500 || /^asaas (\d+|sem resposta)$/.test(String(e?.message || "")));
+async function pixLocal(pid: number, valor: number, sinal: number) {
+  const { data: ja } = await db.from("pix_estatico").select("*").eq("pedido", pid).maybeSingle();
+  if (ja && Math.abs(+ja.valor - valor) < 0.005 && !ja.pago_asaas) return ja;
+  const lin: any = { pedido: pid, valor, sinal, qr_id: `local-${pid}-${Date.now()}`, payload: brCode(valor, `PED${pid}`), img: null, chave: CNPJ_BUZIOS, pago_asaas: null, criado_em: new Date().toISOString() };
+  if (ja?.qr_id && !ja.pago_asaas) lin.qr_antigos = [...(Array.isArray(ja.qr_antigos) ? ja.qr_antigos : []), String(ja.qr_id)].slice(-20);
+  const { error } = await db.from("pix_estatico").upsert(lin, { onConflict: "pedido" });
+  if (error) throw new Error(`pix local: ${error.message}`);
+  return lin;
+}
+// /pagar com o Asaas fora: Pix local para lancha sozinha (grupo precisa da cobrança do Asaas com as partes de cada lancha)
+async function pagarLocal(b: any) {
+  if (b?.metodo === "cartao") return json({ erro: "asaas_fora" }, 503);
+  const x = await carregar(Number(b.p), b.k);
+  if (!x) return null;
+  const { p, c } = x;
+  if (c.pago_em) return json({ pago: true });
+  if (x.g.length > 1 || p.status !== "pendente" || !p.sinal_liberado_em || p.prazo_vencido_em || await tardeCombinado(p)) return null;
+  if (["ocupada", "pagando", "jetski", "fotografo", "barman", "mercado"].includes(await vaga(p.id, true))) return null; // a mesma trava da data do pagar normal
+  const s = onlineTotal(p, x.g);
+  if (!(s > 0)) return null;
+  const tot = (await totais(s)).pix;
+  const e = await pixLocal(p.id, tot, s);
+  const { data: l } = await db.from("pix_estatico").select("pedido, valor").is("pago_asaas", null).gte("criado_em", new Date(Date.now() - 3 * 864e5).toISOString());
+  const iguais = (l || []).filter((y: any) => Math.abs(+y.valor - tot) < 0.005).length;
+  await pushAdmins({ title: "Asaas fora: Pix direto na chave", body: `Pedido ${p.id}: o Asaas não respondeu e o cliente recebeu o Pix copia e cola de ${brl(tot)} na chave CNPJ. ${iguais > 1 ? "Tem outro pedido esperando o mesmo valor: confira à mão quando o Pix cair." : "Quando o Asaas voltar, a reserva confirma sozinha."}` }, `pix-local-${p.id}`).catch((x2) => console.error("push pix local", x2));
+  return json({ metodo: "pix", valor: tot, pix_payload: e.payload, pix_img: null, url: null, local: true });
+}
 async function ligarEstatico(asaasId: string) {
   if ((await db.from("pagamentos_asaas").select("id").eq("asaas_id", asaasId).maybeSingle()).data) return;
   const pg = await asaas(`/payments/${encodeURIComponent(asaasId)}`).catch(() => null);
@@ -2017,7 +2058,8 @@ Deno.serve(async req => {
         const ids = (v: any[]) => v.map((m: any) => +m.pedido || +m.id).sort((a, b) => a - b).join(",");
         if (!cob || !Array.isArray(cob.partes) || ids(cob.partes) !== ids(x.g) || Math.abs(+cob.valor - tot) > 0.005 || !vale(cob, p.pagar_ate)) return json({ erro: "gerar" }, 409);
       }
-      const e = await pixEstatico(p.id, tot, s);
+      // Asaas fora (21/12/2026): lancha sozinha recebe o Pix montado aqui mesmo, na mesma chave (grupo depende da cobrança do Asaas)
+      const e = await pixEstatico(p.id, tot, s).catch(async (er) => { if (x.g.length > 1 || !asaasFora(er)) throw er; return await pixLocal(p.id, tot, s); });
       return json({ payload: e.payload, img: e.img, chave: e.chave, valor: +e.valor });
     }
     if (b.acao === "pagar" || b.acao === "conferir") {
@@ -2029,14 +2071,15 @@ Deno.serve(async req => {
         let pago = !!c.pago_em;
         for (const r of cobs || []) if (!pago) pago = await conferir(r.asaas_id).catch(() => false);
         // Pix sem vencimento: se o aviso do Asaas se perdeu, procura o pagamento pelo QR
-        const { data: est } = pago ? { data: null } : await db.from("pix_estatico").select("qr_id").eq("pedido", p.id).maybeSingle();
-        if (est) for (const y of (await asaas(`/payments?pixQrCodeId=${encodeURIComponent(est.qr_id)}&limit=5`).catch(() => null))?.data || []) {
+        const { data: est } = pago ? { data: null } : await db.from("pix_estatico").select("qr_id, pago_asaas").eq("pedido", p.id).maybeSingle();
+        const local = !!est && String(est.qr_id).startsWith("local-");
+        if (est && !local) for (const y of (await asaas(`/payments?pixQrCodeId=${encodeURIComponent(est.qr_id)}&limit=5`).catch(() => null))?.data || []) {
           await ligarEstatico(String(y.id)).catch(e => console.error("conferir estatico", e?.message));
           if (!pago) pago = await conferir(String(y.id)).catch(() => false);
         }
         // pix: ainda existe cobrança Pix aberta deste pedido? A página tira da tela o QR que já foi cancelado (prazo vencido; revisão 21/12)
         const { data: abertaPix } = pago ? { data: null } : await db.from("pagamentos_asaas").select("id").eq("pedido", p.id).eq("metodo", "pix").limit(1);
-        return json(pago ? { pago } : { pago, pix: !!abertaPix?.length });
+        return json(pago ? { pago } : { pago, pix: !!abertaPix?.length || (local && !est?.pago_asaas) });
       }
       if (c.pago_em || (cobs || []).some((r: any) => r.pago_em)) return json({ pago: true });
       if (c.captura) return json({ erro: "pendente" }, 409); // PayPal em análise: não cobra de novo
@@ -2798,6 +2841,10 @@ Deno.serve(async req => {
     return json({ erro: "acao" }, 400);
   } catch (e) {
     console.error(e);
+    if (pedidoReq && asaasFora(e)) {
+      const r = await pagarLocal(pedidoReq).catch((x) => (console.error("pix local", x?.message), null));
+      if (r) return r;
+    }
     const m = String((e as Error)?.message || e);
     // o cliente está na página de pagamento e não conseguiu gerar o Pix/cartão: o administrador fica sabendo na hora, sem o cliente precisar reclamar
     if (pedidoReq) await pushAdmins({ title: "Cliente não conseguiu gerar o pagamento ⚠️", body: `Pedido ${Number(pedidoReq.p)} (${pedidoReq.metodo === "cartao" ? "cartão" : "Pix"}): ${m.slice(0, 120)}. O cliente está na página de pagamento agora.` }, `pagar-erro-${Number(pedidoReq.p)}`).catch(x => console.error("aviso erro pagar", x));
