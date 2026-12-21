@@ -2875,9 +2875,9 @@ function boatItems(b){
   if(gf>-1 && ge>-1){ l.splice(gf,1); l.splice(ge+1,0,"Gelo filtrado"); }
   return l;
 }
-/* reserva só até 1 hora antes do início (2026-10-25): hoje, pelo horário de Brasília, manhã e dia inteiro fecham às 9h, tarde às 13h, noite às 19h */
+/* reserva só até 1 hora antes do início (2026-10-25): hoje, pelo horário de Brasília, manhã e dia inteiro fecham às 9h, tarde às 13h, noite às 21h (a noite começa às 22h desde 2026-12-20) */
 const lateSlots = iso => { const n=new Date(Date.now()-3*36e5); if(iso!==n.toISOString().slice(0,10)) return null;
-  const h=n.getUTCHours()+n.getUTCMinutes()/60, L=[]; if(h>=9) L.push("manha","dia"); if(h>=13) L.push("tarde"); if(h>=19) L.push("noite"); return L.length?L:null; };
+  const h=n.getUTCHours()+n.getUTCMinutes()/60, L=[]; if(h>=9) L.push("manha","dia"); if(h>=13) L.push("tarde"); if(h>=21) L.push("noite"); return L.length?L:null; };
 const busyOn = (busy,b,iso) => { const s=busy && busy.get(b.slug+"|"+iso), l=[...(lateSlots(iso)||[]), ...(b.virOff && hasNight(iso) ? ["noite"] : [])]; return l.length ? new Set([...(s||[]), ...l]) : s; }; /* virada desligada pelo dono: a noite conta como ocupada (2026-12-20) */
 /* dia todo ocupa tudo; manhã ou tarde ocupam o dia todo; sem horário escolhido, só conta se não sobrar nenhum */
 function isBusy(s,slot,iso){
