@@ -1383,6 +1383,11 @@ const PHRASES = {
   "Gerador de energia":["Power generator","Generador eléctrico"],
   "Air fryer":["Air fryer","Freidora de aire"],
   "Cabine com cama":["Cabin with bed","Camarote con cama"],
+  "Cabine com cama de casal":["Cabin with double bed","Camarote con cama doble"],
+  "A Les Zuzu no mar de Búzios, vista de lado":["Les Zuzu on the sea in Búzios, side view","La Les Zuzu en el mar de Búzios, vista lateral"],
+  "Casco azul-marinho e branco e plataforma de popa":["Navy blue and white hull and stern platform","Casco azul marino y blanco y plataforma de popa"],
+  "Popa com solário e plataforma de banho":["Stern with sun deck and swim platform","Popa con solárium y plataforma de baño"],
+  "Lateral da lancha com toldo azul":["Side of the boat with blue canopy","Lateral de la lancha con toldo azul"],
   "Televisão":["Television","Televisión"],
   "Som Hertz Marine com Bluetooth":["Hertz Marine sound system with Bluetooth","Sonido Hertz Marine con Bluetooth"],
   "Som Bluetooth":["Bluetooth sound system","Sonido Bluetooth"],
@@ -3383,7 +3388,7 @@ function bindLeadLogin(dl,$,upd,later){
     try{
       if(by==="tel"){ const j=await fetch(SB_URL+"/functions/v1/entrar-celular",{method:"POST",headers:H,body:JSON.stringify({tel,senha:pw})}).then(r=>r.json());
         if(j.access_token) s=j;
-        else err.innerHTML = t(j.erro==="sem_conta"?"accNoAcc":j.erro==="senha"?"accBadTel":j.erro==="muitas"?"accMany":j.erro==="confirmar"?"accConfirm":"accNet"); }
+        else err.innerHTML = t(j.erro==="sem_conta"?"accNoAcc":j.erro==="senha"||j.erro==="google"||j.erro==="sem_senha"||j.erro==="bloqueado"||j.erro==="tel"?"accBadTel": /* não é falta de internet (revisão 2026-12-21) */j.erro==="muitas"?"accMany":j.erro==="confirmar"?"accConfirm":"accNet"); }
       else { const r=await fetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:H,body:JSON.stringify({email,password:pw})}), j=await r.json().catch(()=>({}));
         if(r.ok) s=j;
         else err.innerHTML = t(/confirm/i.test((j.error_code||"")+(j.msg||j.error_description||"")) ? "accConfirm" : r.status===429 ? "accMany" : "accBad"); }

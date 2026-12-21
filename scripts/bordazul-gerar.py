@@ -451,7 +451,7 @@ s.addEventListener("change",show);
 document.querySelectorAll("[data-pick]").forEach(function(a){a.addEventListener("click",function(ev){ev.preventDefault();s.value=a.dataset.pick;show();document.getElementById("busca").scrollIntoView({behavior:"smooth",block:"center"});});});
 f.addEventListener("submit",function(ev){var o=s.options[s.selectedIndex];ev.preventDefault();if(!o.dataset.url){show();var a=out.querySelector("a");a&&a.focus();return;}
  var q=[];if(d.value&&d.value>=iso)q.push("data="+d.value);var n=+p.value;if(n>=1&&n<=99)q.push("pessoas="+n);
- location.href=o.dataset.url+(q.length?"?"+q.join("&"):"");});
+ location.href=o.dataset.url+(q.length?(o.dataset.url.indexOf("?")<0?"?":"&")+q.join("&"):"");});
 /* cidade liberada = tem lancha publicada no app (ativa, não oculta): abre sozinha aqui, no RJ Lanchas e no Região dos Lagos (Rodrigo 2026-12-19) */
 (function(){var API="https://sqoperylsqcbcjpcrlnp.supabase.co/rest/v1/lanchas",KEY="sb_publishable_Dvz6L37Nn7kTKyPmh0_CHw_5CJnQIuJ";
  [].slice.call(s.options).forEach(function(o){if(o.dataset.url||!o.value)return;var k=o.value;

@@ -17,10 +17,16 @@ const SEM = "@sem-email.lanchaembuzios.com.br";
 // contas com esse celular: clientes (WhatsApp do cadastro) e equipe (perfis, marinheiros, freelancers)
 async function contas(d: string, equipe = true, semSenha = new Set<string>(), soGoogle = new Set<string>()) {
   const ids = new Set<string>();
-  const { data: cs } = await db.from("clientes").select("user_id, whatsapp");
-  (cs || []).forEach(c => { if (dig(c.whatsapp) === d) ids.add(c.user_id); });
-  const { data: ps } = await db.from("perfis").select("user_id, telefone");
-  (ps || []).forEach(p => { if (dig(p.telefone) === d) ids.add(p.user_id); });
+  // revisão 2026-12-21: a busca é feita no banco (a mesma função do cadastro-whatsapp); ler a tabela inteira parava em 1000 linhas
+  // e, passando disso, quem ficasse de fora receberia "sem conta". Se a função falhar, vale o jeito antigo
+  const { data: cc, error: ce } = await db.rpc("conta_do_celular", { t: d });
+  if (!ce && Array.isArray(cc)) cc.forEach((c: any) => { if (c.user_id) ids.add(c.user_id); });
+  else {
+    const { data: cs } = await db.from("clientes").select("user_id, whatsapp");
+    (cs || []).forEach(c => { if (dig(c.whatsapp) === d) ids.add(c.user_id); });
+    const { data: ps } = await db.from("perfis").select("user_id, telefone");
+    (ps || []).forEach(p => { if (dig(p.telefone) === d) ids.add(p.user_id); });
+  }
   // marinheiros fixos e freelancers: o celular que o dono cadastrou fica só nessas tabelas (2026-11-14)
   // só para entrar com senha: o e-mail de nova senha não sai pelo celular que o dono digitou (revisão de segurança 2026-11-15)
   if (equipe) for (const t of ["marinheiros", "freelancers"]) {
