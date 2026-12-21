@@ -155,7 +155,9 @@ async function asaas(path: string, body?: unknown, method = body === undefined ?
   // Passou do limite, vale como erro do Asaas (quem chama já trata) e o resto da tela carrega.
   const r = await fetch(API() + path, { method, headers: { access_token: KEY(), "content-type": "application/json", "user-agent": "buzios-lanchas" }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(method === "GET" ? 8000 : 30000) })
     .catch((x: any) => { console.error("asaas", method, path, "sem resposta", x?.name || x?.message); const e: any = new Error("asaas sem resposta"); e.asaas = true; e.status = 504; throw e; });
-  const t = await r.text(); let j: any = {}; try { j = JSON.parse(t); } catch (_) { /* vazio */ }
+  // o limite de tempo também corta a leitura do corpo: vale como "sem resposta" (mesmo tratamento)
+  const t = await r.text().catch((x: any) => { console.error("asaas", method, path, "corpo sem resposta", x?.name || x?.message); const e: any = new Error("asaas sem resposta"); e.asaas = true; e.status = 504; throw e; });
+  let j: any = {}; try { j = JSON.parse(t); } catch (_) { /* vazio */ }
   if (!r.ok) { console.error("asaas", method, path, r.status, t.slice(0, 800)); const e: any = new Error(j?.errors?.[0]?.description || `asaas ${r.status}`); e.asaas = true; e.status = r.status; throw e; }
   return j;
 }
@@ -691,7 +693,9 @@ async function pixEstatico(pid: number, valor: number, sinal = valor) {
   const q = await asaas("/pix/qrCodes/static", { addressKey: chave, description: `Reserva ${pid}`, value: valor, format: "ALL", allowsMultiplePayments: false });
   if (!q?.id || !q?.payload) throw new Error("QR estático sem resposta");
   const lin = { pedido: pid, valor, sinal, qr_id: String(q.id), payload: String(q.payload), img: q.encodedImage || null, chave, pago_asaas: null, criado_em: new Date().toISOString() };
-  await db.from("pix_estatico").upsert(lin, { onConflict: "pedido" });
+  // sem o registro, um Pix pago por este QR entraria sem ninguém saber de qual pedido é: não entrega o QR nem apaga o antigo
+  const { error: eu } = await db.from("pix_estatico").upsert(lin, { onConflict: "pedido" });
+  if (eu) { console.error("pix_estatico", pid, eu.message); await asaas(`/pix/qrCodes/static/${encodeURIComponent(lin.qr_id)}`, undefined, "DELETE").catch(() => null); throw new Error("não deu para registrar o Pix, tente de novo"); }
   // revisão 21/12: o valor mudou e este QR novo tomou o lugar do antigo. O antigo é apagado no Asaas (ninguém mais paga o valor velho)
   // e fica anotado; se mesmo assim entrar um Pix por ele (não deu para apagar), ligarEstatico avisa o administrador
   if (ja?.qr_id && !ja.pago_asaas && String(ja.qr_id) !== lin.qr_id) {
@@ -858,6 +862,12 @@ async function conferir(asaasId: string, status = false) {
     }
   }
   const ok = p ? await confirmarSozinho(p.id) : false;
+  // revisão 21/12: o cliente pagou um pedido que já estava cancelado ou recusado (Pix aberto pago antes de o robô cancelar a cobrança):
+  // o dinheiro entrou e nada foi reservado. Aviso próprio, além do aviso geral de pagamento
+  if (p && !ok) {
+    const { data: st } = await db.from("pedidos").select("status").eq("id", p.id).maybeSingle();
+    if (st?.status === "cancelado" || st?.status === "recusado") await pushAdmins({ title: "Pagou pedido cancelado: devolver ⚠️", body: `Pedido ${p.id}: entrou ${brl(+row.valor)} de um pedido que já estava ${st.status}. Nada foi reservado. Devolva o valor ou reabra o pedido com o cliente.` }, `pg-cancelado-${p.id}`).catch(e => console.error(e));
+  }
   if (fotoFora) await pushAdmins({ title: "Fotógrafo saiu do pedido ⚠️", body: `Pedido ${p.id}: o cliente pagou ${brl(+row.valor)}, valor da lancha sem o fotógrafo (pôs ${fotoFora} depois de gerar a cobrança). A lancha foi confirmada e o fotógrafo saiu do pedido. Combine com o cliente se ele ainda quer o fotógrafo.` }, `foto-fora-${p.id}`).catch(e => console.error(e));
   if (mercadoFora) await pushAdmins({ title: "Bebidas saíram do pedido ⚠️", body: `Pedido ${p.id}: o cliente pagou ${brl(+row.valor)}, valor sem as bebidas do ${mercadoFora} (pôs depois de gerar a cobrança). A lancha foi confirmada e as bebidas saíram do pedido. Combine com o cliente se ele ainda quer.` }, `mercado-fora-${p.id}`).catch(e => console.error(e));
   if (mercadoTarde) await pushAdmins({ title: "Bebidas pagas em cima da hora ⚠️", body: `Pedido ${p.id}: o cliente pagou as bebidas do ${mercadoTarde} depois do prazo de entrega. Confirme com o mercado se ainda dá para entregar.` }, `mercado-tarde-${p.id}`).catch(e => console.error(e));
@@ -1337,7 +1347,17 @@ async function estornoRevenda(r: any): Promise<RevEst> {
   const real = um ? (um.asaas_real || um.asaas_id) : null;
   const { data: irm } = real ? await db.from("pagamentos_asaas").select("pedido").eq("asaas_real", real).neq("pedido", pid) : { data: [] as any[] };
   const { data: cfg } = await db.from("asaas_config").select("revenda_estorno_auto").eq("id", 1).maybeSingle();
-  const d = decidirEstornoRevenda({ pedido: pid, pagos: rs || [], grupo: !!um?.asaas_real || !!irm?.length, paypal: !!pp?.length, auto: cfg?.revenda_estorno_auto !== false, credito: +r.valor });
+  // total que o primeiro cliente pagou pelo Asaas (para o aviso de "devolva à mão" não pedir menos que o prometido)
+  const pagoAsaas = Math.round((rs || []).reduce((t: number, x: any) => t + (+x.valor || 0), 0) * 100) / 100;
+  // revisão 21/12: o cliente novo precisa ter pagamento conferido (Asaas ou PayPal no pedido dele). Passeio digitado à mão na agenda
+  // com sinal (ou pago por fora) não devolve sozinho: o estorno não tem volta, então o administrador confere antes
+  const cp = r.comprador_pedido ? Number(r.comprador_pedido) : null;
+  const { data: ca } = cp ? await db.from("pagamentos_asaas").select("pedido").eq("pedido", cp).not("pago_em", "is", null).limit(1) : { data: [] as any[] };
+  const { data: cpp } = cp && !ca?.length ? await db.from("pagamentos_pp").select("pedido").eq("pedido", cp).or("pago_em.not.is.null,captura.not.is.null").limit(1) : { data: [] as any[] };
+  if (!ca?.length && !cpp?.length) return { estorno: "manual:conferir_comprador", valor: Math.max(pagoAsaas, +r.valor || 0) };
+  const d0 = decidirEstornoRevenda({ pedido: pid, pagos: rs || [], grupo: !!um?.asaas_real || !!irm?.length, paypal: !!pp?.length, auto: cfg?.revenda_estorno_auto !== false, credito: +r.valor });
+  // vários pagamentos (ou Asaas + PayPal): o aviso leva pelo menos o que entrou pelo Asaas, nunca menos que o crédito
+  const d = d0 && d0.valor == null && pagoAsaas > (+r.valor || 0) ? { ...d0, valor: pagoAsaas } : d0;
   if (d) return d;
   const pg = await asaas(`/payments/${encodeURIComponent(real)}`);
   const lista = pg.installment ? ((await asaas(`/payments?installment=${encodeURIComponent(pg.installment)}&limit=24`))?.data || []) : [pg];
@@ -1413,7 +1433,7 @@ async function revendasRodada() {
       ...(e.estorno === "feito" ? { estorno_em: new Date().toISOString() } : {}) }).eq("id", r.id);
     const base = `${cli} · ${lancha} ${dataBR(r.data)}`;
     if (e.estorno === "feito") { out.estornos++; await pushAdmins({ title: "Revenda vendida: estorno feito", body: `${base}. Outro cliente pagou a mesma data; devolvido ${brlR(e.valor ?? +r.valor)} pelo Asaas e o crédito foi encerrado.${avWa} ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
-    else if (e.estorno.startsWith("manual")) { out.manuais++; await pushAdmins({ title: "Revenda vendida: devolva à mão", body: `${base}. Outro cliente pagou a mesma data e o crédito foi encerrado. O pagamento dele não foi pelo Asaas (${e.estorno.slice(7)}): devolva ${brlR(e.valor ?? +r.valor)} ao cliente.${avWa} ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
+    else if (e.estorno.startsWith("manual")) { out.manuais++; await pushAdmins({ title: "Revenda vendida: devolva à mão", body: `${base}. Outro cliente pagou a mesma data e o crédito foi encerrado. ${e.estorno === "manual:conferir_comprador" ? `Não achei pagamento conferido do cliente novo (passeio lançado à mão ou pago por fora), então não devolvi sozinho: confira se ele pagou mesmo e devolva ${brlR(e.valor ?? +r.valor)} ao primeiro cliente` : `O pagamento dele não foi pelo Asaas (${e.estorno.slice(7)}): devolva ${brlR(e.valor ?? +r.valor)} ao cliente`}${e.estorno === "manual:varios_pagamentos" || e.estorno === "manual:paypal" ? " (confira o total pago, pode haver parte fora do Asaas)" : ""}.${avWa} ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
     else { out.erros++; if (primeiraFalha || (r.estorno_tentativas || 0) + 1 >= 30) await pushAdmins({ title: "Revenda vendida: estorno falhou", body: `${base}. O Asaas recusou o estorno de ${brlR(e.valor ?? +r.valor)} (${e.estorno.slice(5)}). ${(r.estorno_tentativas || 0) + 1 >= 30 ? "Parei de tentar: devolva à mão." : "Tento de novo a cada 10 minutos."}` }, `rv-err-${r.id}`); }
   }
   // não vendeu até 2 dias antes: o cliente fica com o crédito (política normal); avisa o Rodrigo uma vez
@@ -1424,6 +1444,19 @@ async function revendasRodada() {
     if (!semApp && !await avisar(r.credito_id, "revenda_fim")) console.error("revenda_fim aviso falhou", r.id);
     await pushAdmins({ title: "Revenda não vendeu", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: ninguém comprou a data até 2 dias antes. O cliente continua com o crédito de ${brlR(+r.valor)} (política normal)${semApp ? "; ele não tem conta no app, avise pelo WhatsApp" : " e foi avisado"}.` }, `rv-exp-${r.id}`);
   }
+  // revisão 21/12: o cliente novo saiu depois da venda (cancelou, estornou, passeio apagado): o primeiro já foi devolvido e o dono
+  // pode já ter recebido. Avisa o administrador uma vez (coluna comprador_saiu_em; passeio já realizado não entra)
+  try {
+    const hojeBR = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+    const { data: vd } = await db.from("revendas").select("*").eq("status", "vendida").is("comprador_saiu_em", null).gte("data", hojeBR).limit(30);
+    for (const r of vd || []) {
+      const { data: b } = r.comprador_bloqueio ? await db.from("bloqueios").select("id").eq("id", r.comprador_bloqueio).maybeSingle() : { data: null as any };
+      const { data: pc } = r.comprador_pedido ? await db.from("pedidos").select("status").eq("id", r.comprador_pedido).maybeSingle() : { data: null as any };
+      if (b && (!r.comprador_pedido || pc?.status === "aprovado")) continue;
+      if (!await pegar(r.id, "comprador_saiu_em")) continue;
+      await pushAdmins({ title: "Revenda: o cliente novo saiu ⚠️", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: a data foi revendida, mas o passeio do cliente novo${r.comprador_pedido ? ` (pedido ${r.comprador_pedido})` : ""} não está mais confirmado. O primeiro cliente já teve a devolução (${String(r.estorno || "pendente")}). Confira a devolução e o repasse do dono.` }, `rv-saiu-${r.id}`);
+    }
+  } catch (e: any) { console.error("revenda comprador saiu", e?.message); }
   // vendeu só parte do horário (ex.: revenda da diária, cliente novo pagou só a tarde): não devolve sozinho; avisa uma vez
   for (const m of (Array.isArray(mud) ? mud : []).filter((m: any) => m.mudou === "parcial")) {
     const { data: r } = await db.from("revendas").select("*").eq("id", m.id).is("parcial_avisado_em", null).maybeSingle();
@@ -1685,7 +1718,7 @@ async function enviarSaldos() {
     const pg2 = await pagoJet(p.id);
     let cx: any = null;
     if (pg2.asaas) { const rows = doPedido(p.id); await refrescar(rows); cx = caixaPedido(rows); }
-    const desistiu = p.status === "aprovado" || (p.status === "cancelado" && p.motivo === "credito");
+    const desistiu = p.status === "aprovado" || (p.status === "cancelado" && (p.motivo === "credito" || p.motivo === "revenda"));
     if (!desistiu || cx?.estorno) {
       const { data: tv } = await db.from("pedidos").update({ jetski_repasse2: "buzios", jetski_repasse2_em: new Date().toISOString() }).eq("id", p.id).is("jetski_repasse2", null).select("id");
       if (!tv?.length) continue;

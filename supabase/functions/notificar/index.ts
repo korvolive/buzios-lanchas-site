@@ -894,8 +894,8 @@ async function autoConfirma(b: any, a: any, lancha: string) {
   return true;
 }
 
-// aviso ao cliente 1 hora antes do início (hora_ini combinada, senão o início do horário padrão; noite só com hora combinada)
-const INI: Record<string, number> = { manha: 10, tarde: 14, dia: 10, noite: 99 };
+// aviso ao cliente 1 hora antes do início (hora_ini combinada, senão o início do horário padrão)
+const INI: Record<string, number> = { manha: 10, tarde: 14, dia: 10, noite: 22 }; // noite sem hora digitada = 22h, o padrão da virada desde 20/12 (antes ficava sem lembrete nenhum)
 async function inicios() {
   const agora = new Date(Date.now() - 3 * 3600 * 1000), hoje = agora.toISOString().slice(0, 10), hora = agora.getUTCHours() + agora.getUTCMinutes() / 60;
   const { data: bs, error } = await db.from("bloqueios").select("id, lancha, data, horario, anotacoes(origem, cliente, cliente_conta, telefone, embarque, hora_ini, hora_fim, valor, sinal), realizados(aconteceu), inicio_avisos(bloqueio_id)").eq("data", hoje);

@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7aae735d`
+- Built from commit: `90c1056c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -842,11 +842,11 @@ Nodes (3): pedido_barman_lancha, public.barman_lancha_ok(), public.tg_pedido_bar
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public`, `public._revenda_conferir`, `public.pedidos`, `anon`, `public.pedidos`?**
+- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `anon`, `public._revenda_conferir`, `public.pedidos`?**
   _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.clientes`, `public._ligar_passeio`, `public.bloqueios`, `public.creditos`, `public.pedidos`, `vendedores`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._ligar_passeio`, `public.clientes`, `public.bloqueios`, `public.creditos`, `public.pedidos`, `vendedores`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
