@@ -1946,6 +1946,7 @@ const curSym = c => CUR_SYM[c] || c;
 /* aviso + troca de moeda, só para quem não é detectado como brasileiro (ou já trocou) */
 const curSwitch = () => { if(IS_BOT) return ""; const other = cur==="BRL" ? (CUR_AUTO!=="BRL"?CUR_AUTO:"USD") : "BRL";
   if(cur==="BRL" && CUR_AUTO==="BRL") return "";
+  if(cur!=="BRL" && !fxRate) return ""; /* sem cotação os valores já saem em R$: o botão "Ver em R$" não faria nada (revisão 2026-12-21) */
   return `${cur!=="BRL"&&fxRate?`${t("curNote",{c:curSym(cur)})} `:""}<button type="button" data-cur="${other}">${t("curSee",{c:curSym(other)})}</button>`; };
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-cur]"); if(!b) return; cur=b.dataset.cur; fxRate=null;
   try{ localStorage.setItem("moeda",cur); }catch(x){} refreshMoney(); loadFx(); });
@@ -2039,10 +2040,10 @@ function takePending(b){
   let r=null; try{ r=JSON.parse(localStorage.getItem("reserva-pendente")); }catch(e){}
   if(!r || r.slug!==b.slug || Date.now()-r.t>7200000) return;
   try{ localStorage.removeItem("reserva-pendente"); }catch(e){}
-  Object.assign(pick,{date:r.date, slot:r.slot, people:r.people, board:r.board||"", foto:typeof r.foto==="string"?r.foto:null, fotoUso:typeof r.fotoUso==="boolean"?r.fotoUso:null, pesca:Math.max(0, Math.floor(+r.pesca||0))}); /* kits de pesca: o pescaKitsRender confere o máximo */ /* fotógrafo escolhido antes de criar a conta volta junto; o fotoRender confere se ainda está livre */ if(r.jet?.id && (r.jet.min || r.jet.c)) { pick.jet={id:String(r.jet.id), min:r.jet.min!=null&&r.jet.min!==""?+r.jet.min:null, c:+r.jet.c||0, ini:r.jet.ini==null?null:+r.jet.ini}; if(pick.jet.c) pick.jetC=true; } /* jetski escolhido antes de criar a conta volta junto (revisão 2026-11-15); o jetRender confere se ainda está livre */ autoBook = isClient();
+  Object.assign(pick,{date:r.date, slot:r.slot, people:r.people, board:r.board||"", foto:typeof r.foto==="string"?r.foto:null, fotoUso:typeof r.fotoUso==="boolean"?r.fotoUso:null, pesca:Math.max(0, Math.floor(+r.pesca||0))}); const itOk=o=>{ const m={}; if(o && typeof o==="object") Object.entries(o).forEach(([k,q])=>{ q=Math.floor(+q||0); if(q>0 && q<1000) m[String(k)]=q; }); return m; }; if(r.bar && typeof r.bar.id==="string") pick.bar={id:r.bar.id, itens:itOk(r.bar.itens)}; if(r.merc && typeof r.merc.id==="string") pick.merc={id:r.merc.id, itens:itOk(r.merc.itens)}; /* barman e bebidas escolhidos antes de criar a conta voltam junto (revisão 2026-12-21); o barRender e o mcRender conferem se ainda estão livres */ /* kits de pesca: o pescaKitsRender confere o máximo */ /* fotógrafo escolhido antes de criar a conta volta junto; o fotoRender confere se ainda está livre */ if(r.jet?.id && (r.jet.min || r.jet.c)) { pick.jet={id:String(r.jet.id), min:r.jet.min!=null&&r.jet.min!==""?+r.jet.min:null, c:+r.jet.c||0, ini:r.jet.ini==null?null:+r.jet.ini}; if(pick.jet.c) pick.jetC=true; } /* jetski escolhido antes de criar a conta volta junto (revisão 2026-11-15); o jetRender confere se ainda está livre */ autoBook = isClient();
 }
 const pad = n => String(n).padStart(2,"0");
-const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const todayISO = () => new Date(Date.now()-3*36e5).toISOString().slice(0,10); /* hoje de Búzios (Brasília), não do aparelho: a mesma conta do lateSlots (revisão 2026-12-21) */
 const fmtDate = iso => { const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString(t("locale"),lang==="pt"?{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"}:{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
 /* temporadas (2026-11-18; alta de dezembro 2026-12-10): alta do sábado entre 16 e 22/12 (2026: 19/12) a 28/02; média março, abril e 1º/11 até a véspera desse sábado; baixa maio a outubro.
    Réveillon (27/dez a 5/jan) = alta + % do dono (precos.pct_reveillon); Carnaval (sexta a terça) = alta + % do dono só do Carnaval (precos.pct_carnaval, 2026-11-13).
@@ -2073,7 +2074,7 @@ const descSemana = (iso, k, ds, h7) => { const w=new Date(iso+"T12:00:00Z").getU
 /* período de preço especial (precos.especiais, criado pelo administrador no app; o dono 2026-10-22): qualquer valor, e vale acima de tudo na data */
 const espOf = (iso, esp) => (Array.isArray(esp) ? esp : []).find(e=>e && e.de<=iso && iso<=e.ate) || null;
 const valorNaData = (p, iso, h7, o={}) => { const e=espOf(iso, o.esp), ev=e ? +((h7||o.h7) ? e.v7 : e.v4) : 0; if(ev>0) return ev; const k=seasonKey(iso, o.off||[]), base=k==="reveillon" ? "alta" : k==="pico" ? seasonBase(iso) : k, hh=h7?"7":"", v=+p?.[base+hh] || (base==="alta" ? +p?.["media"+hh] || +p?.["baixa"+hh] : base==="media" ? +p?.["baixa"+hh] : 0); /* valor vazio: usa a temporada anterior (2026-11-04) */
-  if(!(v>0)) return null; const s7 = h7 || o.h7, pc = k==="reveillon" ? (isCarn(iso) && o.pc!=null ? +(s7 ? o.pc7 ?? o.pc : o.pc)||0 : +(s7 ? o.pr7 ?? o.pr : o.pr)||0) : k==="pico" ? +o.pf||0 : -descSemana(iso, k, o.ds, s7); /* o.h7: tabela só de 7 horas (site) */ const rx = k==="reveillon" ? (isCarn(iso) && o.cx!==undefined ? +(s7 ? o.cx7 : o.cx)||0 : +(s7 ? o.rx7 : o.rx)||0) : 0; /* Carnaval tem o seu Búzios a mais (2026-11-14) */ /* Búzios a mais só no Réveillon e Carnaval (2026-10-28) */ return (pc ? Math.round(v*(1+pc/100)/10)*10 : v) + rx; };
+  if(!(v>0)) return null; const s7 = h7 || o.h7, pc = k==="reveillon" ? (isCarn(iso) && (s7 ? o.pc7 ?? o.pc : o.pc)!=null ? +(s7 ? o.pc7 ?? o.pc : o.pc)||0 : +(s7 ? o.pr7 ?? o.pr : o.pr)||0) : k==="pico" ? +o.pf||0 : -descSemana(iso, k, o.ds, s7); /* o.h7: tabela só de 7 horas (site) */ const rx = k==="reveillon" ? (isCarn(iso) && o.cx!==undefined ? +(s7 ? o.cx7 : o.cx)||0 : +(s7 ? o.rx7 : o.rx)||0) : 0; /* Carnaval tem o seu Búzios a mais (2026-11-14) */ /* Búzios a mais só no Réveillon e Carnaval (2026-10-28) */ return (pc ? Math.round(v*(1+pc/100)/10)*10 : v) + rx; };
 const seasonOf = (iso,b) => SEASONS.find(s=>s.key===seasonKey(iso, b?.semFer||[]));
 const valOpts = b => ({off:b.semFer||[], pf:b.pf, pr:b.pr, pr7:b.pr7, pc:b.pc, pc7:b.pc7, cx:b.cx, cx7:b.cx7, ds:b.ds, esp:b.esp, rx:b.rx, rx7:b.rx7}); /* % de feriado e de Réveillon da lancha (tabela precos) */
 const slotOf = k => SLOTS.find(s=>s.key===k);
@@ -2175,9 +2176,10 @@ async function jetRender(b){
   const w=JET_HORAS[pick.slot], night=pick.slot==="noite";
   let corpo="";
   if(!pick.date || !pick.slot) corpo=`<p class="pk-hint jet-hint">${t("jetPick")}</p>`;
-  else if(night || !w) corpo=`<p class="pk-hint jet-hint">${t("jetNight")}</p>`;
+  else if(night || !w){ pick.jet=null; /* trocou para o noturno: o jetski escolhido antes não vai junto (revisão 2026-12-21) */ corpo=`<p class="pk-hint jet-hint">${t("jetNight")}</p>`; }
   else{
-    const oc=await jetOcup(pick.date), max=w[1]-w[0]-120;
+    const d0=pick.date, s0=pick.slot, oc=await jetOcup(d0), max=w[1]-w[0]-120;
+    if(d0!==pick.date || s0!==pick.slot || !box.isConnected) return; /* trocou a data enquanto carregava: a próxima chamada desenha (revisão 2026-12-21) */
     const ops=[]; /* {min: tempo pago (0 = só a cortesia), v: valor} */
     if(c && c<=max && jetInicios(j,b,c,oc).length) ops.push({min:0, v:0});
     tab.forEach(x=>{ if(x.min+c<=max && jetInicios(j,b,x.min+c,oc).length) ops.push({min:x.min, v:x.valor}); });
@@ -2877,7 +2879,7 @@ function boatItems(b){
 }
 /* reserva só até 1 hora antes do início (2026-10-25): hoje, pelo horário de Brasília, manhã e dia inteiro fecham às 9h, tarde às 13h, noite às 21h (a noite começa às 22h desde 2026-12-20) */
 const lateSlots = iso => { const n=new Date(Date.now()-3*36e5); if(iso!==n.toISOString().slice(0,10)) return null;
-  const h=n.getUTCHours()+n.getUTCMinutes()/60, L=[]; if(h>=9) L.push("manha","dia"); if(h>=13) L.push("tarde"); if(h>=21) L.push("noite"); return L.length?L:null; };
+  const h=n.getUTCHours()+n.getUTCMinutes()/60, L=[]; if(h>=9) L.push("manha"); /* só a manhã: o "dia" aqui fechava também a tarde das 9h às 13h (revisão 2026-12-21); o dia inteiro já conta ocupado quando a manhã está */ if(h>=13) L.push("tarde"); if(h>=21) L.push("noite"); return L.length?L:null; };
 const busyOn = (busy,b,iso) => { const s=busy && busy.get(b.slug+"|"+iso), l=[...(lateSlots(iso)||[]), ...(b.virOff && hasNight(iso) ? ["noite"] : [])]; return l.length ? new Set([...(s||[]), ...l]) : s; }; /* virada desligada pelo dono: a noite conta como ocupada (2026-12-20) */
 /* dia todo ocupa tudo; manhã ou tarde ocupam o dia todo; sem horário escolhido, só conta se não sobrar nenhum */
 function isBusy(s,slot,iso){
@@ -3447,7 +3449,7 @@ function openContaValor(op){
     const nova = b==="google" && !c[0] && Date.now()-Date.parse(ses.user?.created_at||0) < 15*60e3;
     set("conta-tipo", c[0] || nova ? "cliente" : "equipe");
     return {nova, user:ses.user}; };
-  const pronto=()=>{ if(CUPM) cupSiteResgatar(); try{ (window.dataLayer=window.dataLayer||[]).push({event:"conta_ver_valor"}); if(CUPM) dataLayer.push({event:"cupom_cadastro"}); }catch(e){} try{ window.rastreio&&rastreio("sign_up",{method:"site"}); }catch(e){} if(dl.open) dl.close(); loadCli(); loadVend(); applyStatic(); const y=scrollY; render(false); scrollTo(0,y); };
+  let feito=false; const pronto=()=>{ if(feito) return; feito=true; cupSiteResgatar(); /* sempre: a função sai sozinha sem a marca do cupom (revisão 2026-12-21) */ try{ (window.dataLayer=window.dataLayer||[]).push({event:"conta_ver_valor"}); if(CUPM) dataLayer.push({event:"cupom_cadastro"}); }catch(e){} try{ window.rastreio&&rastreio("sign_up",{method:"site"}); }catch(e){} if(dl.open) dl.close(); loadCli(); loadVend(); applyStatic(); const y=scrollY; render(false); scrollTo(0,y); };
   const fim=async(s, b, show, email)=>{ const r=await salva(s, b, show, email); if(r.nova) return soWhats(r.user); pronto(); };
   /* entrou com o Google pela primeira vez: nome e e-mail já vêm do Google, falta só o WhatsApp (Rodrigo 2026-11-18). Fechar aqui não perde nada: já está logado e vê o valor */
   const nomeGoogleOk=s=>{ s=String(s||"").trim(); return s.length>=5 && / /.test(s) && !/[0-9@_\/\\|#]/.test(s) && !/(^|[^a-zà-ÿ])(acesso|e-?mail|gmail|hotmail|outlook|icloud|yahoo|conta|trabalho|pessoal|teste|usu[aá]rio|user|admin|contato|empresa|loja|oficial|financeiro|comercial|vendas|suporte|cliente|celular|iphone|android|samsung|whatsapp|google)([^a-zà-ÿ]|$)/i.test(s) ? s : ""; }; /* nome do perfil do Google que não é de pessoa (ex.: "Acesso E-mail") não vem preenchido: o cliente escreve o dele (Rodrigo 2026-11-21) */
@@ -3624,7 +3626,7 @@ function openContaValor(op){
       err.textContent=t(r.erro==="rede"?"vcNet":"cvErr"); };
     $(st.nome && st.nome.includes(" ") ? "cv-p" : "cv-n").focus();
   }
-  dl.addEventListener("close",()=>dl.remove(),{once:true});
+  dl.addEventListener("close",()=>{ dl.remove(); if(tok) pronto(); /* fechou tocando fora já com a conta criada: a página atualiza como logada (revisão 2026-12-21) */ },{once:true});
   dl.onclick=e=>{ if(e.target===dl) dl.close(); };
   const pv = op?.reserva ? vendProva() : null;
   if(pv){ st.ddi=pv.ddi; st.tel=pv.d; dl.showModal(); return rapida(pv); }
@@ -3686,7 +3688,7 @@ async function showBoatStatus(b){
   if(ob) ob.onclick = () => { if(!btn.dataset.ready){ if(!pick.date || !pick.slot || !pick.people) missing(); return; } /* lancha ocupada nesse horário: o aviso já está na tela */
     if(jetFalta()) return;
     if(!isClient()){
-      try{ localStorage.setItem("reserva-pendente",JSON.stringify({slug:b.slug, nome:b.name, path:location.pathname, date:pick.date, slot:pick.slot, people:pick.people, board:pick.board, jet:pick.jet||null, foto:pick.foto||null, fotoUso:typeof pick.fotoUso==="boolean"?pick.fotoUso:null, pesca:pick.pesca||0, t:Date.now()})); }catch(e){}
+      try{ localStorage.setItem("reserva-pendente",JSON.stringify({slug:b.slug, nome:b.name, path:location.pathname, date:pick.date, slot:pick.slot, people:pick.people, board:pick.board, jet:pick.jet||null, foto:pick.foto||null, fotoUso:typeof pick.fotoUso==="boolean"?pick.fotoUso:null, pesca:pick.pesca||0, bar:pick.bar||null, merc:pick.merc||null, t:Date.now()})); }catch(e){}
       if(viaVend(b)){ funil("reserva"); if(!VEND_LIGADO) return openVendLead(true, {reserva:true}); if(vendProva()) return openContaValor({reserva:true}); } /* veio pelo link e já confirmou o WhatsApp: cria a conta aqui mesmo, só com a senha, e volta para o pedido (2026-11-22) */
       location.href="/login/?criar=1"; return; }
     ob.disabled=true; lastReq="";

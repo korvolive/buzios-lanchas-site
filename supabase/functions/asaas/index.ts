@@ -303,7 +303,7 @@ const CNPJ_BUZIOS = "32154099000172";
 async function cliente(uid: string, cpfNovo: string, semDoc = false) {
   const { data: ja } = await db.from("asaas_clientes").select("customer_id, cpf").eq("user_id", uid).maybeSingle();
   const { data: cl } = await db.from("clientes").select("nome, cpf, whatsapp").eq("user_id", uid).maybeSingle();
-  const cpf = dig(cl?.cpf) || cpfNovo, docOk = cpfOk(cpf) || cnpjOk(cpf);
+  const cad = dig(cl?.cpf), cpf = cpfOk(cad) || cnpjOk(cad) ? cad : (cpfNovo || cad), docOk = cpfOk(cpf) || cnpjOk(cpf); // documento inválido no cadastro não pode ganhar do que o cliente digitou na página (revisão 21/12)
   if (ja) {
     if (ja.cpf || (semDoc && !docOk)) return ja.customer_id as string;
     // cliente criado sem documento (pagou como estrangeiro) e agora paga em reais: completa o CPF no Asaas
@@ -712,7 +712,9 @@ async function ligarEstatico(asaasId: string) {
   // grupo (17/12): a linha velha guarda as partes de cada lancha e fica com elas; sem a linha velha, um grupo não pode virar pagamento de uma lancha só
   if (!velha && (await grupo(est.pedido).catch(() => [1, 2])).length > 1) error = { message: "grupo sem a cobrança com as partes" };
   else if (velha?.pago_em) error = { message: "Pix já pago neste pedido" };
-  else if (velha) ({ error } = await db.from("pagamentos_asaas").update(lin).eq("id", velha.id).is("pago_em", null));
+  // grupo pago pelo Pix sem vencimento (revisão 21/12): as partes também ficam sem divisão; antes o espelho do grupo gravava a divisão
+  // nas linhas de cada lancha, o repasse pelo saldo pulava o pedido e os donos não recebiam
+  else if (velha) ({ error } = await db.from("pagamentos_asaas").update({ ...lin, ...(Array.isArray(velha.partes) ? { partes: velha.partes.map((q: any) => ({ ...q, repasse: 0, wallet_id: null })) } : {}) }).eq("id", velha.id).is("pago_em", null));
   else ({ error } = await db.from("pagamentos_asaas").insert({ pedido: est.pedido, metodo: "pix", ...lin, criado_em: new Date().toISOString() }));
   if (error) {
     console.error("ligarEstatico", est.pedido, error.message);

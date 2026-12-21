@@ -800,9 +800,14 @@ async function fins() {
   const prontos = (bs || []).filter(b => {
     const a = um(b.anotacoes);
     if (!a || !(a.origem === "buzios" || b.data >= FORA_DESDE) || um(b.realizados) || um(b.fim_avisos)) return false;
-    if (b.data < hoje) return true;
-    const fim = a.hora_fim ? (([h, m]) => h + m / 60)(String(a.hora_fim).split(":").map(Number)) : FIM[b.horario] ?? 99;
-    return hora >= fim;
+    // fim como instante, em horas desde a meia-noite do dia do passeio (revisão 2026-12-21): passeio que atravessa a meia-noite
+    // (virada 22h às 5h) termina no dia seguinte; antes ele era dado como terminado às 5h do próprio dia, 17 h antes do embarque
+    const hm = (x: unknown) => (([h, m]) => h + (m || 0) / 60)(String(x).split(":").map(Number));
+    const fh = a.hora_fim ? hm(a.hora_fim) : null, ih = a.hora_ini ? hm(a.hora_ini) : null;
+    let fim = fh == null ? (b.horario === "noite" ? 29 : FIM[b.horario] ?? 99) : fh + ((ih != null ? fh <= ih : b.horario === "noite" && fh < 12) ? 24 : 0);
+    // nada de aviso de madrugada (23h às 7h): passeio que termina nesse intervalo conta como terminado às 7h
+    const hd = fim % 24; if (hd >= 23) fim += 31 - hd; else if (hd < 7) fim += 7 - hd;
+    return (Date.parse(hoje) - Date.parse(b.data)) / 864e5 * 24 + hora >= fim;
   });
   if (!prontos.length) return 0;
   const { data: novos } = await db.from("fim_avisos").upsert(prontos.map(b => ({ bloqueio_id: b.id })), { onConflict: "bloqueio_id", ignoreDuplicates: true }).select("bloqueio_id");
@@ -1434,6 +1439,7 @@ async function avisarCredito(c: any, acao: string, chat: boolean) {
   return n;
 }
 async function creditosAviso() {
+  { const h = new Date(Date.now() - 3 * 3600 * 1000).getUTCHours(); if (h < 7 || h >= 23) return 0; } // aviso de crédito não sai de madrugada: o que vence à meia-noite é avisado às 7h (revisão 2026-12-21)
   const hoje = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10), em30 = new Date(Date.now() - 3 * 3600 * 1000 + 30 * 864e5).toISOString().slice(0, 10);
   const semana = new Date(Date.now() - 7 * 864e5).toISOString();
   const { data: cs, error } = await db.from("creditos").select("id, cliente, nome, lancha, valor, valido_ate, criado_em, aviso_vence_em, aviso_venceu_em")
