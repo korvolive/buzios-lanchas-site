@@ -259,6 +259,21 @@ async function ajustarGrupo(c: any, p: any, g: any[]) {
   c.valor = valor;
 }
 
+// revisão 21/12: o cliente abriu a janela do PayPal e fechou sem pagar. A ordem ficava presa na central e escondia para sempre
+// fotógrafo, barman e bebidas. Agora os adicionais continuam na página e, quando o cliente muda um deles, a ordem parada é solta
+// (a próxima nasce com o valor novo). Ordem já aprovada ou paga no PayPal, ou PayPal sem resposta: não solta (devolve false).
+async function soltarOrdem(c: any): Promise<boolean> {
+  if (!c.order_id) return true;
+  if (c.pago_em || c.captura) return false;
+  const ant = await pp(`/v2/checkout/orders/${c.order_id}`, undefined, "GET").catch(() => null);
+  if (!ant || !["CREATED", "SAVED", "PAYER_ACTION_REQUIRED", "VOIDED"].includes(String(ant.status))) return false;
+  const { data: up } = await db.from("pagamentos_pp").update({ order_id: null, atualizado_em: new Date().toISOString() })
+    .eq("pedido", c.pedido).eq("order_id", c.order_id).is("pago_em", null).is("captura", null).select("pedido");
+  if (!up?.length) return false;
+  c.order_id = null;
+  return true;
+}
+
 // ===== fotógrafo (Rodrigo 2026-12-09) =====
 // a central mostra o fotógrafo do pedido (contato só depois de confirmado) e, antes de pagar, a lista dos livres na data para pôr ou tirar
 async function fotoInfo(p: any, c: any, g: any[], vg: string) {
@@ -270,7 +285,7 @@ async function fotoInfo(p: any, c: any, g: any[], vg: string) {
     if (f) fotografo = { id: f.id, nome: f.nome, foto: f.foto, qtd_fotos: f.qtd_fotos, qtd_videos: f.qtd_videos, drone: !!f.drone, prazo: f.prazo, valor: +p.fotografo_valor || 0,
       instagram: confirmada ? f.instagram || null : null, whatsapp: confirmada ? f.whatsapp || null : null };
   }
-  const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !c.order_id && !p.comprovante_em && !g.length;
+  const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !p.comprovante_em && !g.length;
   let fotografos: any[] | null = null, foto_lotado = false, foto_cap: number | null = null;
   if (aberto) {
     const { data: L, error } = await db.rpc("fotografos_site", { p_data: p.data });
@@ -302,7 +317,7 @@ async function barmanInfo(p: any, c: any, g: any[]) {
       itens: (Array.isArray(p.barman_itens) ? p.barman_itens : []).map((x: any) => ({ id: x.id, nome: x.nome, detalhe: x.detalhe, qtd: x.qtd, valor: x.valor })),
       instagram: confirmada ? b.instagram || null : null, whatsapp: confirmada ? b.whatsapp || null : null };
   }
-  const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !c.order_id && !p.comprovante_em && !g.length;
+  const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !p.comprovante_em && !g.length;
   let barmans: any[] | null = null, barman_lotado = false;
   // só diária completa e até 24 h antes (o banco confere de novo ao pôr)
   const ini = Date.parse(`${p.data}T${/^\d{1,2}:\d{2}/.test(String(p.hora_ini || "")) ? String(p.hora_ini).slice(0, 5).padStart(5, "0") : "10:00"}:00-03:00`);
@@ -335,7 +350,7 @@ async function mercadoInfo(p: any, c: any, g: any[]) {
       itens: (Array.isArray(p.mercado_itens) ? p.mercado_itens : []).map((x: any) => ({ id: x.id, categoria: x.categoria, nome: x.nome, detalhe: x.detalhe, qtd: x.qtd, pacote: x.pacote, valor: x.valor })),
       instagram: confirmada ? m.instagram || null : null, whatsapp: confirmada ? m.whatsapp || null : null };
   }
-  const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !c.order_id && !p.comprovante_em && !g.length;
+  const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !p.comprovante_em && !g.length;
   let mercados: any[] | null = null;
   if (aberto) {
     const { data: L, error } = await db.rpc("mercados_site", { p_data: p.data });
@@ -943,7 +958,7 @@ Deno.serve(async req => {
     if (b.acao === "fotografo") {
       const xf = await carregar(Number(b.p), String(b.k || ""));
       if (!xf) return json({ erro: "link" }, 404);
-      if (xf.c.pago_em || xf.c.captura || xf.c.order_id) return json({ erro: "pago" }, 409);
+      if (xf.c.pago_em || xf.c.captura || !(await soltarOrdem(xf.c))) return json({ erro: "pago" }, 409);
       if (xf.p.status !== "pendente" || xf.p.comprovante_em) return json({ erro: "status" }, 409);
       return await fotoDefinir(xf.c, xf.p, xf.g, b.f ? String(b.f) : null, typeof b.uso === "boolean" ? b.uso : null);
     }
@@ -951,7 +966,7 @@ Deno.serve(async req => {
     if (b.acao === "barman") {
       const xb = await carregar(Number(b.p), String(b.k || ""));
       if (!xb) return json({ erro: "link" }, 404);
-      if (xb.c.pago_em || xb.c.captura || xb.c.order_id) return json({ erro: "pago" }, 409);
+      if (xb.c.pago_em || xb.c.captura || !(await soltarOrdem(xb.c))) return json({ erro: "pago" }, 409);
       if (xb.p.status !== "pendente" || xb.p.comprovante_em) return json({ erro: "status" }, 409);
       return await barmanDefinir(xb.c, xb.p, xb.g, b.b ? String(b.b) : null, b.itens);
     }
@@ -960,7 +975,7 @@ Deno.serve(async req => {
     if (b.acao === "mercado") {
       const xm = await carregar(Number(b.p), String(b.k || ""));
       if (!xm) return json({ erro: "link" }, 404);
-      if (xm.c.pago_em || xm.c.captura || xm.c.order_id) return json({ erro: "pago" }, 409);
+      if (xm.c.pago_em || xm.c.captura || !(await soltarOrdem(xm.c))) return json({ erro: "pago" }, 409);
       if (xm.p.status !== "pendente" || xm.p.comprovante_em) return json({ erro: "status" }, 409);
       return await mercadoDefinir(xm.c, xm.p, xm.g, b.m ? String(b.m) : null, b.itens);
     }
