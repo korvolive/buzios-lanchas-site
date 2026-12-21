@@ -2455,8 +2455,10 @@ Deno.serve(async req => {
       vendas.sort((a, z) => a.pago_em < z.pago_em ? 1 : -1);
       const transf = (trs || []).map((t: any) => ({ id: t.id, nome: N.get(t.user_id) || "—", valor: r2(+t.valor), motivo: String(t.motivo || "").slice(0, 140), quando: t.criado_em, status: t.status, comprovante: String(t.comprovante || "").startsWith("asaas:") && t.status === "enviado" }));
       // card do administrador no topo (Rodrigo 2026-11-20): saldo do Asaas agora e a receber, quanto é da Búzios e quanto é de outros
-      const conta = await contaBuzios(vendas, CX, pids, cts || [], u.id, ffp, saldoP).catch((e) => (console.error("planilha conta", e?.message), null));
-      return json({ vendas, transf, conta, em: new Date().toISOString() });
+      // se o Asaas não responder, o app mostra o aviso no lugar do card em vez de sumir com ele (Rodrigo 21/12/2026)
+      let contaErro = false;
+      const conta = await contaBuzios(vendas, CX, pids, cts || [], u.id, ffp, saldoP).catch((e) => (console.error("planilha conta", e?.message), contaErro = true, null));
+      return json({ vendas, transf, conta, conta_erro: contaErro, em: new Date().toISOString() });
     }
     // busca de quem recebe no Transferir (Rodrigo 2026-11-20: "lista vai ser uma loucura; quero digitar nome ou qualquer informação").
     // Só quem tem conta Asaas aprovada. Procura no servidor (nome, e-mail, telefone, CPF/CNPJ); devolve só nome, documento mascarado e papel.
