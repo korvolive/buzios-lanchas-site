@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3f448c2d`
+- Built from commit: `2ab10072`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -794,15 +794,15 @@ Nodes (4): public.funil_vendedor(), public.funil_vendedor_resumo(), public.vende
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._aprovar_consulta`, `public.clientes`, `public._ligar_passeio`, `public._pre_reserva_volta`, `public.consultas`, `vendedores`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public._ligar_passeio`, `vendedores`, `public._pre_reserva_volta`, `public.consultas`, `public._aprovar_consulta`, `public.clientes`?**
   _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.creditos` connect `public.creditos` to `public._pre_reserva_volta`, `auth.users`, `public.bloqueios`, `public.clientes`?**
+- **Why does `public.creditos` connect `public.creditos` to `auth.users`, `public.bloqueios`, `public._pre_reserva_volta`, `public.clientes`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.anotacoes`, `public._ligar_passeio`, `public`?**
+- **Why does `public._prazo_curto_grupo()` connect `public.pagamentos_asaas` to `public`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public._ligar_passeio`, `public.anotacoes`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._
