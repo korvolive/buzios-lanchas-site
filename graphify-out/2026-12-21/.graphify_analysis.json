@@ -3722,6 +3722,9 @@
       "supabase_sql_2026_10_31_seguranca_travas_public_trava_campos_buzios",
       "supabase_sql_2026_10_31_seguranca_travas_trava_campos_buzios"
     ],
+    "276": [
+      "supabase_sql_2026_12_21_cancelar_midas_17_01_alberto"
+    ],
     "277": [
       "supabase_sql_2026_12_19_wa_modelos_recriar"
     ],
@@ -4049,6 +4052,7 @@
     "273": 0.4,
     "274": 0.7,
     "275": 1.0,
+    "276": 1.0,
     "277": 1.0,
     "278": 1.0,
     "279": 1.0,
@@ -4174,7 +4178,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public.vendas_manuais` connect `public.bloqueios` to `public._pre_reserva_volta`, `public.clientes`, `public.donos`, `public._ligar_passeio`, `public.aprovar_consulta`, `anon`, `vendedores`?",
-      "why": "High betweenness centrality (0.025) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.024) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -4184,7 +4188,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.anotacoes`, `public.pedidos`, `public`, `anon`?",
-      "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.014) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -4193,8 +4197,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.registrar_ref_vendedor()` connect `anon` to `public.bloqueios`, `public.clientes`, `pedidos`, `vendedores`, `public.anotacoes`, `public.pedidos`, `public._ligar_passeio`, `public`, `public.consultas`?",
-      "why": "High betweenness centrality (0.011) - this node is a cross-community bridge."
+      "question": "Why does `public.prazo_curto` connect `2026-11-13_auditoria-e-registro-de-acessos.sql` to `public._ligar_passeio`?",
+      "why": "High betweenness centrality (0.010) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
