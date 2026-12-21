@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 3167 nodes · 6262 edges · 282 communities (140 shown, 142 thin omitted)
+- 3168 nodes · 6262 edges · 283 communities (140 shown, 143 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `696c43b1`
+- Built from commit: `7ba207c7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -211,7 +211,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (282 total, 142 thin omitted)
+## Communities (283 total, 143 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -774,20 +774,20 @@ Cohesion: 0.70
 Nodes (4): public.funil_vendedor(), public.funil_vendedor_resumo(), public.vendedor_funil, vendedor_funil_criado
 
 ## Knowledge Gaps
-- **142 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **143 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.pedidos` to `public.vendedores`, `vendedores`, `public._ligar_passeio`, `public.origem_reserva`, `public.pedidos`, `public._pre_reserva_volta`?**
+- **Why does `public.vendas_manuais` connect `public.pedidos` to `public.vendedores`, `public._ligar_passeio`, `vendedores`, `public.origem_reserva`, `public.pedidos`, `public._pre_reserva_volta`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pagamentos_asaas`, `public`, `public.pedidos`, `public.anotacoes`?**
+- **Why does `public.registrar_ref_vendedor()` connect `public.vendedores` to `pedidos`, `vendedores`, `auth.users`, `public._ligar_passeio`, `public.pedidos`, `public`, `public.pedidos`?**
   _High betweenness centrality (0.010) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.papeis_painel` connect `public.papeis_painel` to `public.mercados`, `2026-10-30_operador-um-toque.sql`, `public.pagamentos_asaas`, `public._ligar_passeio`, `anon`, `public`, `public.origem_reserva`, `public.fotografos`, `public.pedidos`, `public._pre_reserva_volta`, `auth.users`?**
+- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.anotacoes`, `public`, `public.pedidos`, `public.pagamentos_asaas`?**
   _High betweenness centrality (0.010) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06477732793522267 - nodes in this community are weakly interconnected._

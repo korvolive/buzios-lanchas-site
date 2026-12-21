@@ -4128,7 +4128,7 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.vendedores`, `public._ligar_passeio`, `vendedores`, `public.origem_reserva`, `public.pedidos`, `public._pre_reserva_volta`?",
+      "question": "Why does `public.vendas_manuais` connect `public.pedidos` to `public.vendedores`, `vendedores`, `public._ligar_passeio`, `public.origem_reserva`, `public.pedidos`, `public._pre_reserva_volta`?",
       "why": "High betweenness centrality (0.013) - this node is a cross-community bridge."
     },
     {
@@ -4138,7 +4138,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.anotacoes`, `public`, `public.pedidos`, `public.pagamentos_asaas`?",
+      "question": "Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pagamentos_asaas`, `public`, `public.pedidos`, `public.anotacoes`?",
       "why": "High betweenness centrality (0.010) - this node is a cross-community bridge."
     },
     {
@@ -4148,7 +4148,7 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `public.papeis_painel` connect `public.papeis_painel` to `public`, `auth.users`, `public._ligar_passeio`, `public.mercados`, `anon`, `public.origem_reserva`, `public._pre_reserva_volta`, `public.fotografos`, `public.pagamentos_asaas`, `public.pedidos`, `2026-10-30_operador-um-toque.sql`?",
+      "question": "Why does `public.papeis_painel` connect `public.papeis_painel` to `public.mercados`, `2026-10-30_operador-um-toque.sql`, `public.pagamentos_asaas`, `public._ligar_passeio`, `anon`, `public`, `public.origem_reserva`, `public.fotografos`, `public.pedidos`, `public._pre_reserva_volta`, `auth.users`?",
       "why": "High betweenness centrality (0.010) - this node is a cross-community bridge."
     },
     {
