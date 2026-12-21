@@ -444,7 +444,8 @@ async function telPasseio(pid: number): Promise<string> {
   const { data: a } = await db.from("anotacoes").select("telefone, origem").eq("bloqueio_id", bid).maybeSingle();
   const t = String(a?.telefone || "").trim(), d = dig(t);
   if (!a || a.origem === "fora" || d.length < 10 || d.length > 15 || d.startsWith("000")) return "";
-  return t;
+  // sem "+" e com 10/11 dígitos = número do Brasil sem DDI (DDD + número): põe o +55 para não ir para outro país
+  return !t.startsWith("+") && (d.length === 10 || d.length === 11) ? `+55 ${d}` : t;
 }
 const dig = (x: unknown) => String(x || "").replace(/\D/g, "");
 const MES: Record<string, string[]> = {
