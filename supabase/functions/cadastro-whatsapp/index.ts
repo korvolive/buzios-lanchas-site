@@ -85,8 +85,16 @@ async function confere(t: string, codigo: unknown, para: string) {
   const { data: w } = await db.rpc("wa_tentativa_tel", { t }).maybeSingle();
   if (!w) return "tentativas";
   if (!w.hash || (await sha(`${t}:${dig(codigo)}:${para}`)) !== w.hash) return "codigo";
+  usados.set(t, { expira_em: w.expira_em, tentativas: w.tentativas });
   await db.from("wa_cadastro").update({ expira_em: new Date().toISOString(), tentativas: 5 }).eq("tel_dig", t);
   return "";
+}
+// código certo, mas a conta não saiu (senha fraca, CPF repetido): o mesmo código volta a valer, com as tentativas já contadas (revisão 2026-12-21);
+// antes a pessoa corrigia a senha, mandava de novo e caía em "tentativas", tendo que pedir outro código
+const usados = new Map<string, { expira_em: string; tentativas: number }>();
+async function devolve(t: string) {
+  const u = usados.get(t); usados.delete(t);
+  if (u) await db.from("wa_cadastro").update({ expira_em: u.expira_em, tentativas: u.tentativas }).eq("tel_dig", t);
 }
 
 Deno.serve(async req => {
@@ -297,6 +305,7 @@ Deno.serve(async req => {
         if ((await db.from(tb).select("user_id").eq("user_id", g.id).limit(1).maybeSingle()).data) return json({ erro: "dados" }, 400);
       const o = (await contas(t)).find(a => a.cliente && a.user_id !== g.id);
       if (!o) return json({ erro: "sem_conta" });
+      if (await daEquipe(o.user_id)) return json({ erro: "sem_conta" }); // conta da equipe nunca é entregue por código de WhatsApp, como na troca de senha (revisão 2026-12-21)
       if (b.acao === "juntar_enviar") return await mandaCodigo(t, "juntar", b.lang);
       const e = await confere(t, b.codigo, "juntar"); if (e) return json({ erro: e }, e === "tentativas" ? 429 : 400);
       const ou = (await db.auth.admin.getUserById(o.user_id)).data.user;
@@ -323,10 +332,10 @@ Deno.serve(async req => {
       if ((await contas(t)).length) return json({ erro: "ja_tem" });
       const email = `wa${t}${SEM}`;
       const { data: nu, error } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: { lang: b.lang || "pt", full_name: nome, sem_email: true } });
-      if (error || !nu?.user) return json({ erro: erroConta(error) }, 400);
+      if (error || !nu?.user) { await devolve(t); return json({ erro: erroConta(error) }, 400); }
       const { error: ce } = await db.from("clientes").insert({ user_id: nu.user.id, nome, cpf, whatsapp, nascimento: nasc || null, whatsapp_ok_em: new Date().toISOString() });
       if (ce) {
-        await db.auth.admin.deleteUser(nu.user.id);
+        await db.auth.admin.deleteUser(nu.user.id); await devolve(t);
         return json({ erro: ce.code === "23505" ? (/whatsapp/i.test(ce.message) ? "tel_ja" : "cpf_ja") : /check|cpf/i.test(ce.message) ? "cpf" : "dados" }, 400);
       }
       return json(await sessao(email, senha));
@@ -339,7 +348,7 @@ Deno.serve(async req => {
       const a = (await contas(t)).find(x => x.cliente && x.wa_ok);
       if (!a || await daEquipe(a.user_id)) return json({ erro: "sem_conta" });
       const { data: u, error: ue } = await db.auth.admin.updateUserById(a.user_id, { password: senha, user_metadata: { sem_senha: null }, ...((await db.auth.admin.getUserById(a.user_id)).data.user?.email_confirmed_at ? {} : { email: `wa${t}${SEM}`, email_confirm: true, user_metadata: { email_pendente: null, sem_senha: null } }) });
-      if (ue || !u?.user) return json({ erro: erroConta(ue) }, 400);
+      if (ue || !u?.user) { await devolve(t); return json({ erro: erroConta(ue) }, 400); }
       return json(await sessao(u.user.email || "", senha));
     }
     return json({ erro: "acao" }, 400);

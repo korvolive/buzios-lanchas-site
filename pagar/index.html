@@ -529,7 +529,7 @@ function render(){ const su=document.getElementById("asaas-sup"); if(su) su.text
     const rcVals=rs===null ? "" : (R.forma!=="paypal" && sn ? `<li><span>${L.rcTot}</span><b>${brl(sn+rs)}</b></li><li><span>${L.rcSn}</span><b>${brl(sn)}</b></li>`
         + (tx ? `<li><span>${R.forma==="cartao"?L.rcTxC:L.rcTx}</span><b>${brl(tx)}</b></li><li><span>${L.rcPgT}</span><b>${brl(pg)}</b></li>` : "")
       : `<li><span>${L.rcPago}</span><b>${v}</b></li>`) + `<li><span>${L.rcFalta}</span><b>${brl(rs)}</b></li>`;
-    const dt=x=>new Date(x).toLocaleDateString(L.loc,{day:"2-digit",month:"2-digit",year:"numeric"});
+    const dt=x=>new Date(x).toLocaleDateString(L.loc,{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"America/Sao_Paulo"}); /* dia de Brasília, como o termo de aceite do mesmo recibo (revisão 2026-12-21) */
     box.innerHTML=`<div class="card rc"><h1>${L.rcT} <small>${L.rcN} ${esc(D.pedido)}</small></h1>
       <p class="rctx">${tf(L.rcTxt,{nome:`<b>${esc(R.nome||D.nome||"—")}</b>`, v:`<b>${v}</b>`})}</p>
       <ul class="rows"><li><span>${L.boat}</span><b>${esc(D.lancha)}</b></li><li><span>${L.date}</span><b>${esc(d)}</b></li>
@@ -807,7 +807,8 @@ async function refresh(force){ if(!D || state==="bad" || D.confirmada || (docume
       if(asJa && AS){ try{ A=await fetch(`${FN_AS}?p=${encodeURIComponent(P)}&k=${encodeURIComponent(K)}`,{headers:{apikey:KEY}}).then(r=>r.json()); if(A.pago) state="paid"; else if(A.ativo) asWatch(); }catch(x){ A={ativo:false}; } AX.alt=null; AX.altLoading=0; AX.altErr=0; }
       render(); } }catch(e){} }
 setInterval(refresh, 20000); document.addEventListener("visibilitychange", ()=>refresh());
-(async()=>{ try{ if(!P||!K) throw 0; const r=await fetch(`${FN}?p=${encodeURIComponent(P)}&k=${encodeURIComponent(K)}`,{headers:{apikey:KEY}}); if(!r.ok) throw 0; D=await r.json(); state="show";
+/* falha passageira na primeira carga (rede oscilando, servidor com erro 5xx) não vira "link inválido" de cara: tenta de novo até 5 vezes, com espera crescente (revisão 2026-12-21; no caso de 10/12 os clientes viram "link não é válido" em link bom) */
+(async()=>{ try{ if(!P||!K) throw 0; let r=null; for(let i=0;i<6;i++){ if(i) await new Promise(z=>setTimeout(z,1500*i)); r=await fetch(`${FN}?p=${encodeURIComponent(P)}&k=${encodeURIComponent(K)}`,{headers:{apikey:KEY}}).catch(()=>null); if(r && (r.ok || r.status<500)) break; } if(!r || !r.ok) throw 0; D=await r.json(); state="show";
   if(AS){ try{ A=await fetch(`${FN_AS}?p=${encodeURIComponent(P)}&k=${encodeURIComponent(K)}`,{headers:{apikey:KEY}}).then(r=>r.json()); if(A.pago) state="paid"; else if(A.ativo) asWatch(); }catch(e){ A={ativo:false}; } }
   }catch(e){ state="bad"; } render(); if(state!=="bad"){ visitaPagar(); urgLoad(false); } })();
 </script>

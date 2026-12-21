@@ -854,7 +854,7 @@ Deno.serve(async req => {
           const cap = o?.purchase_units?.[0]?.payments?.captures?.find((k: any) => k.id === r.captura);
           if (cap?.status === "COMPLETED") { await fechar({ ...o, purchase_units: [{ ...o.purchase_units[0], payments: { captures: [cap] } }] }, x.c, x.p, x.lancha, x.nome); pagos++; }
           else if (cap && ["DECLINED", "FAILED", "REFUNDED", "PARTIALLY_REFUNDED"].includes(cap.status)) {
-            await db.from("pagamentos_pp").update({ captura: null, atualizado_em: new Date().toISOString() }).eq("pedido", r.pedido).is("pago_em", null);
+            await db.from("pagamentos_pp").update({ captura: null, order_id: null, atualizado_em: new Date().toISOString() }).eq("pedido", r.pedido).is("pago_em", null); // a ordem recusada sai junto: com ela guardada o cliente não conseguia tentar de novo pelo PayPal (revisão 21/12)
             await pushAdmins({ title: "PayPal recusou o pagamento ❌", body: `O pagamento em análise do pedido ${r.pedido} (${x.lancha}, ${dataBR(x.p.data)}) não foi aprovado pelo PayPal (${cap.status}). A data está livre de novo.` }, `pprec-${r.pedido}`).catch(e => console.error(e));
             recusados++;
           }
@@ -985,7 +985,8 @@ Deno.serve(async req => {
       if (senha.length < 6 || senha.length > 72) return json({ erro: "curta" }, 400);
       if (!(await semSenha(xs.p.cliente))) return json({ erro: "ja_tem" }, 409);
       // revisão 02/12: só depois de pago (é quando a página oferece a senha), para um link encaminhado antes do pagamento não virar a conta de outra pessoa
-      const pagoS = !!(xs.c.pago_em || xs.p.comprovante_em || +xs.p.sinal_valor > 0 || (xs.p.status === "aprovado" && xs.p.bloqueio_id) ||
+      // revisão 21/12: o sinal_valor > 0 saiu da conta (é o sinal a cobrar, existe em todo pedido liberado, pago ou não, e deixava a trava sempre aberta)
+      const pagoS = !!(xs.c.pago_em || xs.p.comprovante_em || (xs.p.status === "aprovado" && xs.p.bloqueio_id) ||
         (await db.from("pagamentos_asaas").select("pedido").eq("pedido", xs.p.id).not("pago_em", "is", null).limit(1).maybeSingle()).data);
       if (!pagoS) return json({ erro: "falhou" }, 409);
       const { error } = await db.auth.admin.updateUserById(xs.p.cliente, { password: senha, user_metadata: { sem_senha: null } });
