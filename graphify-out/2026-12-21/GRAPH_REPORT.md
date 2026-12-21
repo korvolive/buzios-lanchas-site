@@ -1,7 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-21)
 
 ## Corpus Check
-- 493 files · ~785,101 words
+- 494 files · ~787,395 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `79b7234f`
+- Built from commit: `c25e7089`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -208,16 +208,16 @@
 10. `public.papeis_painel` - 23 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `public.juntar_contas_vazias()` --writes_to--> `public.saude_checagens`  [EXTRACTED]
+  supabase/sql/2026-12-05_contas-repetidas-revisao.sql → supabase/sql/2026-11-16_revisao-geral-dados.sql
 - `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
   supabase/sql/2026-11-15_jetski-lucas.sql → supabase/sql/2026-11-15_jetski.sql
 - `public._foto_minha()` --reads_from--> `public.fotografos`  [EXTRACTED]
   supabase/sql/2026-12-09_fotografo-equipe.sql → supabase/sql/2026-12-09_fotografo.sql
-- `public.juntar_contas_vazias()` --writes_to--> `public.saude_checagens`  [EXTRACTED]
-  supabase/sql/2026-12-05_contas-repetidas-revisao.sql → supabase/sql/2026-11-16_revisao-geral-dados.sql
 - `public.tg_pedido_jetski_uso()` --reads_from--> `public.jetski_usos`  [EXTRACTED]
   supabase/sql/2026-11-15_jetski-cortesia-opcional.sql → supabase/sql/2026-11-15_jetski.sql
-- `public._credito_chat()` --reads_from--> `public.creditos`  [EXTRACTED]
-  supabase/sql/2026-12-21_revenda-revisao.sql → supabase/sql/2026-11-02_credito-do-cliente.sql
+- `fotoAvisos()` --calls--> `criarWa()`  [EXTRACTED]
+  supabase/functions/notificar/index.ts → supabase/functions/notificar/wa_foto.ts
 
 ## Import Cycles
 - None detected.
@@ -810,15 +810,15 @@ Nodes (4): public.funil_vendedor(), public.funil_vendedor_resumo(), public.vende
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.clientes`, `vendedores`, `public.registrar_ref_vendedor`, `public._ligar_passeio`, `public._pre_reserva_volta`, `public.aprovar_consulta`, `p`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `vendedores`, `public._ligar_passeio`, `public.clientes`, `public._pre_reserva_volta`, `p`, `public.aprovar_consulta`, `public.registrar_ref_vendedor`?**
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public._revenda_conferir`, `public.anotacoes`, `public.pedidos`, `public`, `public.pp_vaga_h`?**
+- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public.pp_vaga_h`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `public`, `public._revenda_conferir`, `public.anotacoes`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public.adicionar_lancha_pre_reserva()` connect `public._ligar_passeio` to `public.clientes`, `public.mercados`, `public.lanchas`, `public.pagamentos_asaas`, `b`, `public`, `p`, `public.consultas`?**
+- **Why does `public.registrar_ref_vendedor()` connect `public.registrar_ref_vendedor` to `public.bloqueios`, `vendedores`, `public._ligar_passeio`, `public.clientes`, `public.pedidos`, `pedidos`, `public`, `public.anotacoes`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06951871657754011 - nodes in this community are weakly interconnected._

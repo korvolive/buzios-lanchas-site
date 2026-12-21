@@ -2983,7 +2983,7 @@ function climaRender(){
   const d = pick.date && dias.find(x=>x.d===pick.date && (x.ceu==="sol" || x.ceu==="parcial"));
   if(!d){ box.hidden=true; box.innerHTML=""; return; }
   const dt = iso => { const [y,m,n]=iso.split("-").map(Number); return new Date(y,m-1,n); };
-  const amanha = new Date(Date.now()+864e5), am = `${amanha.getFullYear()}-${pad(amanha.getMonth()+1)}-${pad(amanha.getDate())}`;
+  const am = new Date(Date.now()-3*36e5+864e5).toISOString().slice(0,10); /* amanhã de Búzios, igual ao todayISO (revisão 2026-12-21) */
   const nome = iso => iso===todayISO() ? L.hoje : iso===am ? L.amanha : dt(iso).toLocaleDateString(loc,{weekday:"short",day:"2-digit",month:"2-digit"}).replace(/\./g,"").replace(/^./,c=>c.toUpperCase());
   const head = (d.ceu==="sol" || d.ceu==="parcial") && !d.vento ? L.bom : L.agr;
   const sub = d.vento ? L.vento : L[d.ceu] || L.sol;

@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `79b7234f`
+- Built from commit: `c25e7089`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -808,15 +808,15 @@ Nodes (4): public.funil_vendedor(), public.funil_vendedor_resumo(), public.vende
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `public.jetski_usos` connect `public.jetski_usos` to `public.tg_anotacao_jetski_segura`, `2026-11-19_jetski-repasse-metades.sql`, `public.lanchas`, `public.anotacoes`, `public.pedidos`, `2026-11-17_jetski-repasse-cancelado.sql`, `public.jetskis`, `public.pagamentos_asaas`, `2026-11-15_jetski-pedido.sql`, `2026-11-15_jetski-lucas.sql`?**
+- **Why does `public.jetski_usos` connect `public.jetski_usos` to `2026-11-19_jetski-repasse-metades.sql`, `2026-11-17_jetski-repasse-cancelado.sql`, `public.pagamentos_asaas`, `public.jetskis`, `public.pedidos`, `2026-11-15_jetski-pedido.sql`, `public.lanchas`, `2026-11-15_jetski-lucas.sql`, `public.tg_anotacao_jetski_segura`, `public.anotacoes`?**
   _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
-- **Why does `public.vendas_manuais` connect `public.bloqueios` to `public.clientes`, `vendedores`, `public.registrar_ref_vendedor`, `public._ligar_passeio`, `public._pre_reserva_volta`, `public.aprovar_consulta`, `p`?**
+- **Why does `public.vendas_manuais` connect `public.bloqueios` to `vendedores`, `public._ligar_passeio`, `public.clientes`, `public._pre_reserva_volta`, `p`, `public.aprovar_consulta`, `public.registrar_ref_vendedor`?**
   _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
-- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public._revenda_conferir`, `public.anotacoes`, `public.pedidos`, `public`, `public.pp_vaga_h`?**
+- **Why does `public._prazo_curto_grupo()` connect `public._ligar_passeio` to `public.pp_vaga_h`, `2026-11-13_auditoria-e-registro-de-acessos.sql`, `public.pedidos`, `public`, `public._revenda_conferir`, `public.anotacoes`?**
   _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06951871657754011 - nodes in this community are weakly interconnected._
