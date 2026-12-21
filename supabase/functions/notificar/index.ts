@@ -1367,7 +1367,9 @@ const prazoFim = (criado: string, data: string) => {
   // véspera (Rodrigo 2026-12-11, igual ao _prazo_pre_fim): vence sempre no mesmo dia em que foi lançada (até 23h59), com pelo menos 2 h
   if (n === 1 && ini >= VESP) {
     const d0 = Date.parse(dl + "T03:00:00Z"), f8 = fim < d0 + 8 * 3600e3 ? d0 + 8 * 3600e3 : fim;
-    return Math.max(Math.min(f8, d0 + (23 * 60 + 59) * 60e3), ini + 2 * 3600e3);
+    const r = Math.max(Math.min(f8, d0 + (23 * 60 + 59) * 60e3), ini + 2 * 3600e3);
+    // lançada tarde da noite (Rodrigo 2026-12-21, caso Marina/JC Pescador): vencer às 23h ou depois vai para as 8h do dia do passeio
+    return r >= d0 + 23 * 3600e3 ? d0 + 32 * 3600e3 : r;
   }
   // 6 h (Rodrigo 2026-12-08, igual ao _prazo_pre_fim): nunca entre 23h e 10h; lançada 17h-19h vence às 22h, depois das 19h às 10h (Rodrigo 2026-12-10)
   const f22 = Date.parse(dl + "T00:00:00Z") + 25 * 3600e3;
