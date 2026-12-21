@@ -30,6 +30,7 @@
 // Saídas de dinheiro sem token/SMS: webhook de validação de saques na função asaas-saques.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { decidirEstornoRevenda, type RevEst } from "./regra-revenda.ts";
 
 // iPhone (app da loja): aparelhos "apns:<token>" vão direto para a Apple (chave .p8 nos segredos APNS_*). Antes só notificar e
 // aviso-aprovacao mandavam; nas outras funções o envio falhava calado e o iPhone ficava sem aviso (revisão geral 2026-11-16).
@@ -1278,6 +1279,89 @@ async function antecipacaoMudou(creditou: boolean) {
   } finally { antRodando = false; }
 }
 
+// ===== Revenda da data (Rodrigo 21/12/2026) =====
+// O painel coloca a data à venda (rpc virar_credito_revenda): o sinal vira crédito e o passeio sai da agenda. A cada 10 minutos
+// (ação expirar, antes dos repasses) o banco confere (rpc revendas_conferir): outra pessoa pagou o sinal da mesma lancha, data e
+// horário (ou a diária) -> crédito encerrado e revenda "vendida". Aqui: devolve TUDO o que o primeiro cliente pagou pelo Asaas
+// (Pix volta para a conta de origem, cartão é estornado na fatura, parcelado inteiro), avisa o cliente (celular e e-mail; o chat o
+// banco já escreveu; o WhatsApp com o comprovante sai da VPS, estorno-aviso) e avisa o Rodrigo. Pago por fora do Asaas (Pix direto,
+// PayPal), grupo ou mais de uma cobrança: não devolve sozinho, avisa o Rodrigo com o valor para devolver à mão.
+// Sem duplicidade: a linha é marcada "enviando" antes de chamar o Asaas; "enviando" que sobrar só é conferido, nunca reenviado.
+// Desligar o estorno automático (vira simulação + aviso ao Rodrigo): asaas_config.revenda_estorno_auto = false.
+async function estornoRevenda(r: any): Promise<RevEst> {
+  const pid = r.pedido_orig ? Number(r.pedido_orig) : null;
+  const { data: rs } = pid ? await db.from("pagamentos_asaas").select(COLS_PG).eq("pedido", pid).not("pago_em", "is", null) : { data: [] as any[] };
+  const { data: pp } = pid ? await db.from("pagamentos_pp").select("pedido").eq("pedido", pid).or("pago_em.not.is.null,captura.not.is.null").limit(1) : { data: [] as any[] };
+  const um: any = (rs || [])[0];
+  const real = um ? (um.asaas_real || um.asaas_id) : null;
+  const { data: irm } = real ? await db.from("pagamentos_asaas").select("pedido").eq("asaas_real", real).neq("pedido", pid) : { data: [] as any[] };
+  const { data: cfg } = await db.from("asaas_config").select("revenda_estorno_auto").eq("id", 1).maybeSingle();
+  const d = decidirEstornoRevenda({ pedido: pid, pagos: rs || [], grupo: !!um?.asaas_real || !!irm?.length, paypal: !!pp?.length, auto: cfg?.revenda_estorno_auto !== false });
+  if (d) return d;
+  const pg = await asaas(`/payments/${encodeURIComponent(real)}`);
+  const lista = pg.installment ? ((await asaas(`/payments?installment=${encodeURIComponent(pg.installment)}&limit=24`))?.data || []) : [pg];
+  if (lista.every((x: any) => ESTORNO.test(String(x.status || "")))) { await atualizarCredito(um).catch(() => null); return { estorno: "feito", valor: +um.valor }; }
+  // trava contra duplicidade: só uma rodada chama o Asaas
+  const { data: claim } = await db.from("revendas").update({ estorno: "enviando" }).eq("id", r.id).or("estorno.is.null,estorno.like.erro%").select("id");
+  if (!claim?.length) return { estorno: "enviando" };
+  try {
+    await asaas(pg.installment ? `/installments/${encodeURIComponent(pg.installment)}/refund` : `/payments/${encodeURIComponent(real)}/refund`, {});
+    await atualizarCredito(um).catch(() => null);
+    return { estorno: "feito", valor: +um.valor };
+  } catch (e: any) { return { estorno: "erro:" + String(e?.message || "asaas").slice(0, 200), valor: +um.valor }; }
+}
+const brlR = (v: number) => "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+async function revendasRodada() {
+  const { data: mud, error } = await db.rpc("revendas_conferir");
+  if (error) { console.error("revendas_conferir", error.message); return null; }
+  const out = { mudou: mud, estornos: 0, manuais: 0, erros: 0 };
+  const nomeL = async (s: string) => (await db.from("lanchas").select("nome").eq("slug", s).maybeSingle()).data?.nome || s;
+  const nomeC = async (cid: number) => (await db.from("creditos").select("nome").eq("id", cid).maybeSingle()).data?.nome || "cliente";
+  const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  // "enviando" antigo (rodada caiu no meio): confere no Asaas se o estorno saiu; nunca chama o estorno de novo
+  const { data: pres } = await db.from("revendas").select("*").eq("status", "vendida").eq("estorno", "enviando").lt("vendida_em", new Date(Date.now() - 20 * 6e4).toISOString()).limit(10);
+  for (const r of pres || []) {
+    const { data: rs } = await db.from("pagamentos_asaas").select(COLS_PG).eq("pedido", r.pedido_orig).not("pago_em", "is", null);
+    const um: any = (rs || [])[0];
+    let ok = false;
+    try { if (um) { const pg = await asaas(`/payments/${encodeURIComponent(um.asaas_real || um.asaas_id)}`); ok = ESTORNO.test(String(pg.status || "")); } } catch (_) { /* tenta na próxima */ continue; }
+    await db.from("revendas").update(ok ? { estorno: "feito", estorno_valor: +um.valor, estorno_em: new Date().toISOString() } : { estorno: "manual:conferir_no_asaas" }).eq("id", r.id).eq("estorno", "enviando");
+    if (!ok) await pushAdmins({ title: "Revenda: conferir estorno no Asaas", body: `Não deu para confirmar o estorno do pedido ${r.pedido_orig} (${brlR(+r.valor)}). Confira no Asaas antes de devolver à mão.` }, `rv-conf-${r.id}`);
+  }
+  const { data: vs } = await db.from("revendas").select("*").eq("status", "vendida").or("estorno.is.null,estorno.like.erro%").lt("estorno_tentativas", 30).limit(20);
+  for (const r of vs || []) {
+    const lancha = await nomeL(r.lancha), cli = await nomeC(r.credito_id);
+    if (!r.avisado_em) { // cliente: celular e e-mail "sua data foi vendida" (uma vez)
+      await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/notificar", { method: "POST", headers: { authorization: "Bearer " + srk, apikey: srk, "content-type": "application/json" }, body: JSON.stringify({ tipo: "credito", acao: "revendida", id: r.credito_id }) })
+        .catch(e => console.error("revenda notificar", r.id, e?.message));
+      await db.from("revendas").update({ avisado_em: new Date().toISOString() }).eq("id", r.id);
+    }
+    let e: RevEst;
+    try { e = await estornoRevenda(r); } catch (x: any) { e = { estorno: "erro:" + String(x?.message || "asaas").slice(0, 200) }; }
+    if (e.estorno === "enviando") continue;
+    const primeiraFalha = e.estorno.startsWith("erro") && !String(r.estorno || "").startsWith("erro");
+    await db.from("revendas").update({ estorno: e.estorno, estorno_valor: e.valor ?? r.valor, estorno_tentativas: (r.estorno_tentativas || 0) + 1,
+      ...(e.estorno === "feito" ? { estorno_em: new Date().toISOString() } : {}) }).eq("id", r.id);
+    const base = `${cli} · ${lancha} ${dataBR(r.data)}`;
+    if (e.estorno === "feito") { out.estornos++; await pushAdmins({ title: "Revenda vendida: estorno feito", body: `${base}. Outro cliente pagou a mesma data; devolvido ${brlR(e.valor ?? +r.valor)} pelo Asaas e o crédito foi encerrado. ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
+    else if (e.estorno.startsWith("manual")) { out.manuais++; await pushAdmins({ title: "Revenda vendida: devolva à mão", body: `${base}. Outro cliente pagou a mesma data e o crédito foi encerrado. O pagamento dele não foi pelo Asaas (${e.estorno.slice(7)}): devolva ${brlR(e.valor ?? +r.valor)} ao cliente. ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
+    else { out.erros++; if (primeiraFalha || (r.estorno_tentativas || 0) + 1 >= 30) await pushAdmins({ title: "Revenda vendida: estorno falhou", body: `${base}. O Asaas recusou o estorno de ${brlR(e.valor ?? +r.valor)} (${e.estorno.slice(5)}). ${(r.estorno_tentativas || 0) + 1 >= 30 ? "Parei de tentar: devolva à mão." : "Tento de novo a cada 10 minutos."}` }, `rv-err-${r.id}`); }
+  }
+  // não vendeu até 2 dias antes: o cliente fica com o crédito (política normal); avisa o Rodrigo uma vez
+  const { data: exp } = await db.from("revendas").select("*").eq("status", "expirada").is("avisado_em", null).limit(20);
+  for (const r of exp || []) {
+    await pushAdmins({ title: "Revenda não vendeu", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: ninguém comprou a data até 2 dias antes. O cliente continua com o crédito de ${brlR(+r.valor)} (política normal).` }, `rv-exp-${r.id}`);
+    await db.from("revendas").update({ avisado_em: new Date().toISOString() }).eq("id", r.id);
+  }
+  // vendeu só parte do horário (ex.: revenda da diária, cliente novo pagou só a tarde): não devolve sozinho; avisa uma vez
+  for (const m of (Array.isArray(mud) ? mud : []).filter((m: any) => m.mudou === "parcial")) {
+    const { data: r } = await db.from("revendas").select("*").eq("id", m.id).is("parcial_avisado_em", null).maybeSingle();
+    if (!r) continue;
+    await pushAdmins({ title: "Revenda: vendeu só parte do horário", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: outro cliente pagou só parte do horário. Não devolvi nada; a revenda continua. Decida no painel.` }, `rv-parc-${r.id}`);
+    await db.from("revendas").update({ parcial_avisado_em: new Date().toISOString() }).eq("id", r.id);
+  }
+  return out;
+}
 async function enviarSaldos() {
   const { data: cfg } = await db.from("asaas_config").select("saldo_auto").eq("id", 1).maybeSingle();
   if (!cfg?.saldo_auto) return { ligado: false };
@@ -1845,12 +1929,14 @@ Deno.serve(async req => {
       for (const v of (fvs || []).filter((v: any) => !String(v.avisado || "").includes("r")))
         await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/notificar", { method: "POST", headers: { authorization: "Bearer " + srkN, apikey: srkN, "content-type": "application/json" }, body: JSON.stringify({ tipo: "foto_urgente", id: v.pedido }) }).catch(e => console.error("notificar foto urg", e));
       await garantirWebhook().then((x) => x && x !== "ok" && console.log("webhook eventos", x)).catch(e => console.error("webhook eventos", e?.message));
+      // revenda da data: antes dos repasses, para o dono nunca receber duas vezes (a trava do banco também confere)
+      const revendas = await revendasRodada().catch(e => (console.error("revendas", e?.message), null));
       const saldos = await enviarSaldos().catch(e => (console.error("saldos", e), null));
       await avisarAntecipadas().catch(e => console.error("antecipadas", e));
       await avisarCartaoAtrasado().catch(e => console.error("cartao atrasado", e));
       await avisarAcertosJetski().catch(e => console.error("acertos jetski", e));
       const entradas = await avisarEntradas().catch(e => (console.error("entradas", e), null));
-      return json({ expiradas: n, vencidos: (venc || []).length, prazo_vencido: (semPg || []).length, canceladas: fora, reconfirmadas: reconf, paypal: ppr, saldos, entradas });
+      return json({ expiradas: n, vencidos: (venc || []).length, prazo_vencido: (semPg || []).length, canceladas: fora, reconfirmadas: reconf, paypal: ppr, saldos, entradas, revendas });
     }
 
     // fotógrafo de última hora (Rodrigo 2026-12-09): situação do pedido urgente e, depois do aceite, o Pix só do fotógrafo

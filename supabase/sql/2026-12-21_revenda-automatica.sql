@@ -1,0 +1,285 @@
+-- publicar: auto
+-- Revenda automática da data (Rodrigo 21/12/2026). Cliente que já pagou o sinal pede para cancelar fora do prazo da política.
+-- No painel, "Virar crédito" ganhou a opção "Colocar a data à venda" (só com 7 dias ou mais até o passeio):
+--  1) o sinal vira crédito no app do cliente (como já era) e o passeio sai da agenda: a data fica livre no site, para o Lucas,
+--     vendedores e donos (o pedido antigo é cancelado com motivo 'revenda', então não trava ninguém);
+--  2) se outra pessoa pagar o sinal da MESMA lancha, na MESMA data e no MESMO horário (ou a diária, que cobre o dia todo)
+--     até 2 dias antes do passeio, a revenda vira "vendida": o crédito é encerrado e a função asaas devolve tudo o que o
+--     primeiro cliente pagou, sem taxa nenhuma, e avisa o Rodrigo. Pago por fora do Asaas (Pix direto, PayPal): o Rodrigo é
+--     avisado para devolver à mão;
+--  3) o líquido do dono não muda: se ele já recebeu pelo pedido antigo, o repasse do pedido novo desconta o que ele já recebeu
+--     (só a diferença, se houver); se ainda não recebeu, recebe pelo pedido novo, uma vez só;
+--  4) não vendeu até 2 dias antes: a revenda vira "expirada", o cliente continua com o crédito (política normal) e o Rodrigo
+--     é avisado. O cliente usou o crédito ou o Rodrigo removeu: a revenda é cancelada.
+-- Idempotente.
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 1. tabela das revendas
+create table if not exists public.revendas (
+  id bigserial primary key,
+  credito_id bigint not null,
+  bloqueio_orig bigint,
+  pedido_orig bigint,
+  lancha text not null,
+  data date not null,
+  horario text not null,
+  valor numeric not null,
+  marcada_em timestamptz not null default now(),
+  marcada_por uuid,
+  ate timestamptz not null,
+  status text not null default 'ativa' check (status in ('ativa', 'vendida', 'expirada', 'cancelada')),
+  comprador_bloqueio bigint,
+  comprador_pedido bigint,
+  vendida_em timestamptz,
+  repasse_ajuste text,
+  estorno text,
+  estorno_valor numeric,
+  estorno_em timestamptz,
+  estorno_tentativas integer not null default 0,
+  avisado_em timestamptz,
+  parcial_avisado_em timestamptz,
+  obs text
+);
+create unique index if not exists revendas_um_credito on public.revendas (credito_id);
+create index if not exists revendas_vaga on public.revendas (lancha, data) where status = 'ativa';
+alter table public.revendas enable row level security;
+drop policy if exists "revendas: admin ve" on public.revendas;
+create policy "revendas: admin ve" on public.revendas for select to authenticated using (public.e_admin());
+revoke all on public.revendas from anon, authenticated;
+grant select on public.revendas to authenticated;
+grant all on public.revendas to service_role;
+grant usage, select on sequence public.revendas_id_seq to service_role;
+drop trigger if exists zz_auditar on public.revendas;
+create trigger zz_auditar after insert or delete or update on public.revendas for each row execute function public._auditar();
+
+-- chave para desligar o estorno automático (vira simulação + aviso ao Rodrigo)
+alter table public.asaas_config add column if not exists revenda_estorno_auto boolean not null default true;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 2. idioma do cliente pelo DDI do WhatsApp (mensagens do chat do app em PT/EN/ES)
+create or replace function public._idioma_tel(tel text)
+ returns text
+ language sql
+ immutable
+as $function$
+  select case
+    when d = '' or d like '55%' or length(d) <= 11 then 'pt'
+    when d ~ '^(54|56|57|58|51|52|53|34|591|593|595|598|502|503|504|505|506|507)' then 'es'
+    else 'en' end
+  from (select regexp_replace(coalesce(tel, ''), '\D', '', 'g') as d) x
+$function$;
+revoke execute on function public._idioma_tel(text) from public, anon, authenticated;
+grant execute on function public._idioma_tel(text) to service_role;
+
+-- 3. mensagens do crédito no chat: revenda tem texto próprio (app.credito_revenda = '1') e o aviso de revendida
+create or replace function public._credito_chat(c creditos, acao text)
+ returns void
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare cv bigint; nm text; v text; tx text; lg text; rv boolean := coalesce(current_setting('app.credito_revenda', true), '') = '1';
+begin
+  if c.cliente is null or not exists (select 1 from public.clientes where user_id = c.cliente) then return; end if;
+  insert into public.conversas (tipo, cliente) values ('suporte', c.cliente) on conflict (cliente) where tipo = 'suporte' do nothing;
+  select id into cv from public.conversas where tipo = 'suporte' and cliente = c.cliente;
+  select nome into nm from public.lanchas where slug = c.lancha;
+  nm := coalesce(nm, c.lancha);
+  v := 'R$ ' || trim(to_char(c.valor, case when c.valor = trunc(c.valor) then 'FM999G999' else 'FM999G999D00' end));
+  v := translate(v, ',.', '.,');
+  lg := public._idioma_tel(coalesce((select whatsapp from public.clientes where user_id = c.cliente), c.telefone));
+  if acao = 'novo' and rv then
+    tx := case lg
+      when 'en' then format('Your date on %s (%s) is now up for sale. Meanwhile, the deposit you paid is a %s credit in your account. If someone else books the same boat, date and time, we refund the full amount to you and the credit is closed. If not, the credit stays valid on %s until %s.', nm, to_char(c.origem_data, 'DD/MM/YYYY'), v, nm, to_char(c.valido_ate, 'DD/MM/YYYY'))
+      when 'es' then format('Tu fecha en la %s (%s) quedó a la venta. Mientras tanto, la seña que pagaste es un crédito de %s en tu cuenta. Si otra persona reserva la misma lancha, fecha y horario, te devolvemos el valor completo y el crédito se cierra. Si no, el crédito sigue valiendo en la %s hasta el %s.', nm, to_char(c.origem_data, 'DD/MM/YYYY'), v, nm, to_char(c.valido_ate, 'DD/MM/YYYY'))
+      else format('A sua data na %s (%s) foi colocada à venda. Enquanto isso, o sinal que você pagou fica como crédito de %s na sua conta. Se outra pessoa reservar a mesma lancha, data e horário, devolvemos o valor inteiro para você e o crédito é encerrado. Se não, o crédito continua valendo na %s até %s.', nm, to_char(c.origem_data, 'DD/MM/YYYY'), v, nm, to_char(c.valido_ate, 'DD/MM/YYYY')) end;
+  elsif acao = 'revendida' then
+    tx := case lg
+      when 'en' then format('Good news: your date on %s (%s) was booked by someone else. Your %s credit was closed and the full amount you paid is being refunded to you.', nm, to_char(c.origem_data, 'DD/MM/YYYY'), v)
+      when 'es' then format('Buena noticia: otra persona reservó tu fecha en la %s (%s). Tu crédito de %s se cerró y te estamos devolviendo el valor completo que pagaste.', nm, to_char(c.origem_data, 'DD/MM/YYYY'), v)
+      else format('Boa notícia: a sua data na %s (%s) foi reservada por outra pessoa. O seu crédito de %s foi encerrado e o valor inteiro que você pagou está sendo devolvido para você.', nm, to_char(c.origem_data, 'DD/MM/YYYY'), v) end;
+  elsif acao = 'novo' then
+    tx := format('O sinal que você pagou virou um crédito de %s para usar na %s até %s. Quando escolher a nova data, é só chamar a gente aqui no chat ou no WhatsApp. O crédito também aparece em Meus passeios.', v, nm, to_char(c.valido_ate, 'DD/MM/YYYY'));
+  else
+    tx := format('O seu crédito de %s na %s foi encerrado. Qualquer dúvida, fale com a gente aqui.', v, nm);
+  end if;
+  -- o app mostra a mensagem no idioma de quem lê, pelo código em "sistema" (revenda/revendida levam também a data do passeio)
+  insert into public.mensagens (conversa, autor, texto, sistema) values (cv, null, tx,
+    'credito:' || case when acao = 'novo' and rv then 'revenda' else acao end || ':' || c.valor || ':' || c.lancha || ':' || c.valido_ate
+    || case when acao = 'revendida' or (acao = 'novo' and rv) then ':' || coalesce(c.origem_data::text, '') else '' end);
+  update public.conversas set ultima_em = now(), ultima_msg = left(tx, 80), encerrada_em = null where id = cv;
+exception when others then null; -- o aviso no chat nunca impede o crédito
+end $function$;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 4. painel: virar crédito E colocar a data à venda (só o administrador, só com 7 dias ou mais até o passeio)
+create or replace function public.virar_credito_revenda(bid bigint, ate date, v numeric default null)
+ returns bigint
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare b public.bloqueios; a public.anotacoes; cid bigint; pid bigint; c public.creditos;
+        hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+begin
+  if not public.e_admin() then raise exception 'Só o administrador coloca a data à venda'; end if;
+  select * into b from public.bloqueios where id = bid;
+  select * into a from public.anotacoes where bloqueio_id = bid;
+  if b.id is null or a.bloqueio_id is null then raise exception 'Passeio não encontrado'; end if;
+  if b.data < hoje + 7 then raise exception 'A revenda só vale com pelo menos 7 dias até o passeio'; end if;
+  if a.grupo is not null then raise exception 'Passeio de grupo não entra na revenda'; end if;
+  select p.id into pid from public.pedidos p where p.bloqueio_id = bid and p.status = 'aprovado' order by p.id desc limit 1;
+  perform set_config('app.credito_revenda', '1', true);
+  cid := public.virar_credito(bid, ate, v);  -- confere sinal pago, origem Búzios, apaga o passeio e cancela o pedido
+  perform set_config('app.credito_revenda', '', true);
+  select * into c from public.creditos where id = cid;
+  update public.pedidos set motivo = 'revenda' where id = pid;
+  insert into public.revendas (credito_id, bloqueio_orig, pedido_orig, lancha, data, horario, valor, marcada_por, ate)
+  values (cid, bid, pid, b.lancha, b.data, b.horario, c.valor, auth.uid(),
+          ((b.data - 2)::timestamp + time '23:59:59') at time zone 'America/Sao_Paulo');
+  return cid;
+end $function$;
+revoke execute on function public.virar_credito_revenda(bigint, date, numeric) from public, anon;
+grant execute on function public.virar_credito_revenda(bigint, date, numeric) to authenticated, service_role;
+
+-- painel: revendas abertas e recentes (crédito em revenda, vendida, devolução)
+create or replace function public.revendas_admin()
+ returns setof public.revendas
+ language sql
+ stable security definer
+ set search_path to 'public'
+as $function$
+  select * from public.revendas
+   where public.e_admin() and (status = 'ativa' or coalesce(vendida_em, marcada_em) > now() - interval '60 days')
+   order by (status = 'ativa') desc, data, id
+   limit 200;
+$function$;
+revoke execute on function public.revendas_admin() from public, anon;
+grant execute on function public.revendas_admin() to authenticated, service_role;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- 5a. comprador de uma revenda: outro passeio da Búzios na mesma lancha e data, com sinal pago, no mesmo horário ou na diária
+--     (a diária cobre o dia todo: Rodrigo 21/12), criado depois de a data ir à venda e até o prazo
+create or replace function public._revenda_comprador(rid bigint)
+ returns bigint
+ language sql
+ stable security definer
+ set search_path to 'public'
+as $function$
+  select xb.id
+    from public.revendas r
+    join public.bloqueios xb on xb.lancha = r.lancha and xb.data = r.data and xb.revenda is null
+    join public.anotacoes a on a.bloqueio_id = xb.id
+   where r.id = rid
+     and xb.criado_em >= r.marcada_em and xb.criado_em <= r.ate
+     and a.origem = 'buzios' and coalesce(a.sinal, 0) > 0
+     and (xb.horario = r.horario or xb.horario = 'dia')
+   order by xb.criado_em limit 1
+$function$;
+revoke execute on function public._revenda_comprador(bigint) from public, anon, authenticated;
+grant execute on function public._revenda_comprador(bigint) to service_role;
+
+-- 5. confere uma revenda: cliente novo com sinal pago na mesma lancha/data/horário (ou diária) -> vendida (encerra o crédito
+--    e acerta o repasse do dono); passou do prazo -> expirada. Devolve o que mudou ('vendida', 'expirada', 'cancelada', 'parcial').
+create or replace function public._revenda_conferir(rid bigint)
+ returns text
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare r public.revendas; c public.creditos; x record; pn public.pedidos; ja numeric; novo numeric; aj text;
+begin
+  select * into r from revendas where id = rid for update;
+  if r.id is null or r.status <> 'ativa' then return null; end if;
+  select * into c from creditos where id = r.credito_id for update;
+  -- o cliente usou o crédito (remarcou) ou o Rodrigo removeu: não tem mais o que devolver
+  if c.id is null or c.usado_em is not null or c.removido_em is not null then
+    update revendas set status = 'cancelada', obs = concat_ws(' · ', obs, case when c.usado_em is not null then 'cliente usou o crédito' else 'crédito removido' end) where id = rid;
+    return 'cancelada';
+  end if;
+  select xb.id, xb.horario into x from bloqueios xb where xb.id = public._revenda_comprador(rid);
+  if x.id is not null then
+    select * into pn from pedidos where bloqueio_id = x.id and status = 'aprovado' order by id desc limit 1;
+    -- líquido do dono não muda: se ele já recebeu (ou está recebendo) pelo pedido antigo, o novo só paga a diferença
+    select sum(valor) into ja from repasses_pp where pedido = r.pedido_orig;
+    if coalesce(ja, 0) > 0 and pn.id is not null then
+      if exists (select 1 from repasses_pp where pedido = pn.id) then
+        aj := format('ATENÇÃO: o dono já tinha recebido %s pelo pedido %s e também recebeu pelo pedido novo %s', ja, r.pedido_orig, pn.id);
+      else
+        novo := greatest(round(coalesce(pn.repasse_dono, 0) - ja, 2), 0);
+        aj := format('dono já recebeu %s pelo pedido %s; repasse do pedido %s de %s para %s', ja, r.pedido_orig, pn.id, coalesce(pn.repasse_dono, 0), novo);
+        update pedidos set repasse_dono = novo, atualizado_em = now() where id = pn.id;
+      end if;
+    elsif coalesce(ja, 0) > 0 then
+      aj := format('ATENÇÃO: o dono já recebeu %s pelo pedido %s e o cliente novo foi lançado sem pedido no site: conferir o repasse', ja, r.pedido_orig);
+    elsif pn.id is not null then
+      aj := format('dono não tinha recebido pelo pedido antigo; recebe pelo pedido %s', pn.id);
+    else
+      aj := 'dono não tinha recebido pelo pedido antigo; cliente novo lançado sem pedido no site';
+    end if;
+    update creditos set removido_em = now(), obs = concat_ws(' · ', obs, 'revendido em ' || to_char(now() at time zone 'America/Sao_Paulo', 'DD/MM HH24:MI'))
+     where id = c.id returning * into c;
+    perform public._credito_chat(c, 'revendida');
+    update revendas set status = 'vendida', comprador_bloqueio = x.id, comprador_pedido = pn.id, vendida_em = now(), repasse_ajuste = aj
+     where id = rid;
+    return 'vendida';
+  end if;
+  if now() > r.ate then
+    update revendas set status = 'expirada' where id = rid;
+    return 'expirada';
+  end if;
+  -- vendeu só parte (ex.: revenda da diária e o cliente novo pagou só a manhã): não devolve sozinho, avisa o Rodrigo uma vez
+  if r.parcial_avisado_em is null and exists (
+       select 1 from bloqueios xb join anotacoes a on a.bloqueio_id = xb.id
+        where xb.lancha = r.lancha and xb.data = r.data and xb.revenda is null
+          and xb.criado_em >= r.marcada_em and a.origem = 'buzios' and coalesce(a.sinal, 0) > 0
+          and choca_horario(xb.horario, r.horario)) then
+    return 'parcial';
+  end if;
+  return null;
+end $function$;
+revoke execute on function public._revenda_conferir(bigint) from public, anon, authenticated;
+grant execute on function public._revenda_conferir(bigint) to service_role;
+
+-- 6. todas as revendas ativas (a função asaas chama a cada 10 minutos, antes dos repasses)
+create or replace function public.revendas_conferir()
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare r record; res text; out jsonb := '[]'::jsonb;
+begin
+  for r in select id from revendas where status = 'ativa' order by id loop
+    res := public._revenda_conferir(r.id);
+    if res is not null then out := out || jsonb_build_object('id', r.id, 'mudou', res); end if;
+  end loop;
+  return out;
+end $function$;
+revoke execute on function public.revendas_conferir() from public, anon, authenticated;
+grant execute on function public.revendas_conferir() to service_role;
+
+-- 7. trava no repasse ao dono: o pedido do cliente novo de uma revenda ainda não conferida espera a conferência (rodada de 10 min
+--    da função asaas, que roda antes dos repasses) e só então sai, já com o valor certo. Nunca paga o pedido antigo de uma revenda.
+create or replace function public._revenda_trava_repasse()
+ returns trigger
+ language plpgsql
+ security definer
+ set search_path to 'public'
+as $function$
+declare p public.pedidos;
+begin
+  if exists (select 1 from revendas where pedido_orig = new.pedido) then
+    raise exception 'REVENDA: pedido % foi para revenda, sem repasse ao dono', new.pedido using errcode = 'P0001';
+  end if;
+  select * into p from pedidos where id = new.pedido;
+  if exists (select 1 from revendas r where r.status = 'ativa' and r.lancha = p.lancha and r.data = p.data
+               and public._revenda_comprador(r.id) = p.bloqueio_id) then
+    raise exception 'REVENDA: pedido % comprou uma data em revenda; o repasse espera a conferência', new.pedido using errcode = 'P0001';
+  end if;
+  return new;
+end $function$;
+revoke execute on function public._revenda_trava_repasse() from public, anon, authenticated;
+drop trigger if exists a_revenda_trava on public.repasses_pp;
+create trigger a_revenda_trava before insert on public.repasses_pp for each row execute function public._revenda_trava_repasse();
+
