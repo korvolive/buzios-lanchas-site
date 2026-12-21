@@ -150,7 +150,11 @@ const vale = (r: any, ate?: string | null) => !!r && (!!r.pago_em || Date.now() 
 
 async function asaas(path: string, body?: unknown, method = body === undefined ? "GET" : "POST") {
   if (!KEY()) throw new Error("sem_chaves");
-  const r = await fetch(API() + path, { method, headers: { access_token: KEY(), "content-type": "application/json", "user-agent": "buzios-lanchas" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  // 21/12/2026: o Asaas ficou instável (404 e 504 na API deles desde 12h32) e algumas chamadas ficavam penduradas até o limite de 150 s da função;
+  // a Planilha do painel dava "Não foi possível carregar o app". Agora cada chamada tem limite: consulta 8 s, criar/apagar 30 s.
+  // Passou do limite, vale como erro do Asaas (quem chama já trata) e o resto da tela carrega.
+  const r = await fetch(API() + path, { method, headers: { access_token: KEY(), "content-type": "application/json", "user-agent": "buzios-lanchas" }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(method === "GET" ? 8000 : 30000) })
+    .catch((x: any) => { console.error("asaas", method, path, "sem resposta", x?.name || x?.message); const e: any = new Error("asaas sem resposta"); e.asaas = true; e.status = 504; throw e; });
   const t = await r.text(); let j: any = {}; try { j = JSON.parse(t); } catch (_) { /* vazio */ }
   if (!r.ok) { console.error("asaas", method, path, r.status, t.slice(0, 800)); const e: any = new Error(j?.errors?.[0]?.description || `asaas ${r.status}`); e.asaas = true; e.status = r.status; throw e; }
   return j;
