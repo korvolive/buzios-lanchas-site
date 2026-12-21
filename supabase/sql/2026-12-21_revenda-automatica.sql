@@ -158,6 +158,27 @@ revoke execute on function public.revendas_admin() from public, anon;
 grant execute on function public.revendas_admin() to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------------------------------------------
+-- 5a. comprador de uma revenda: outro passeio da Búzios na mesma lancha e data, com sinal pago, no mesmo horário ou na diária
+--     (a diária cobre o dia todo: Rodrigo 21/12), criado depois de a data ir à venda e até o prazo
+create or replace function public._revenda_comprador(rid bigint)
+ returns bigint
+ language sql
+ stable security definer
+ set search_path to 'public'
+as $function$
+  select xb.id
+    from public.revendas r
+    join public.bloqueios xb on xb.lancha = r.lancha and xb.data = r.data and xb.revenda is null
+    join public.anotacoes a on a.bloqueio_id = xb.id
+   where r.id = rid
+     and xb.criado_em >= r.marcada_em and xb.criado_em <= r.ate
+     and a.origem = 'buzios' and coalesce(a.sinal, 0) > 0
+     and (xb.horario = r.horario or xb.horario = 'dia')
+   order by xb.criado_em limit 1
+$function$;
+revoke execute on function public._revenda_comprador(bigint) from public, anon, authenticated;
+grant execute on function public._revenda_comprador(bigint) to service_role;
+
 -- 5. confere uma revenda: cliente novo com sinal pago na mesma lancha/data/horário (ou diária) -> vendida (encerra o crédito
 --    e acerta o repasse do dono); passou do prazo -> expirada. Devolve o que mudou ('vendida', 'expirada', 'cancelada', 'parcial').
 create or replace function public._revenda_conferir(rid bigint)
@@ -176,15 +197,7 @@ begin
     update revendas set status = 'cancelada', obs = concat_ws(' · ', obs, case when c.usado_em is not null then 'cliente usou o crédito' else 'crédito removido' end) where id = rid;
     return 'cancelada';
   end if;
-  -- comprador: outro passeio da Búzios na mesma lancha e data, com sinal pago, no mesmo horário ou na diária
-  select xb.id, xb.horario into x
-    from bloqueios xb join anotacoes a on a.bloqueio_id = xb.id
-   where xb.lancha = r.lancha and xb.data = r.data and xb.revenda is null
-     and xb.criado_em >= r.marcada_em and xb.criado_em <= r.ate
-     and a.origem = 'buzios' and coalesce(a.sinal, 0) > 0
-     and (xb.horario = r.horario or xb.horario = 'dia')
-     and not exists (select 1 from creditos k where k.usado_bloqueio = xb.id and k.id = r.credito_id)
-   order by xb.criado_em limit 1;
+  select xb.id, xb.horario into x from bloqueios xb where xb.id = public._revenda_comprador(rid);
   if x.id is not null then
     select * into pn from pedidos where bloqueio_id = x.id and status = 'aprovado' order by id desc limit 1;
     -- líquido do dono não muda: se ele já recebeu (ou está recebendo) pelo pedido antigo, o novo só paga a diferença
@@ -246,25 +259,23 @@ end $function$;
 revoke execute on function public.revendas_conferir() from public, anon, authenticated;
 grant execute on function public.revendas_conferir() to service_role;
 
--- 7. trava no repasse ao dono: antes de pagar um pedido de uma vaga com revenda ativa, confere a revenda; se ela acertou o
---    repasse, esta rodada não paga (a próxima já usa o valor certo). Também nunca paga o pedido antigo de uma revenda.
+-- 7. trava no repasse ao dono: o pedido do cliente novo de uma revenda ainda não conferida espera a conferência (rodada de 10 min
+--    da função asaas, que roda antes dos repasses) e só então sai, já com o valor certo. Nunca paga o pedido antigo de uma revenda.
 create or replace function public._revenda_trava_repasse()
  returns trigger
  language plpgsql
  security definer
  set search_path to 'public'
 as $function$
-declare p public.pedidos; r record; mudou boolean := false;
+declare p public.pedidos;
 begin
   if exists (select 1 from revendas where pedido_orig = new.pedido) then
     raise exception 'REVENDA: pedido % foi para revenda, sem repasse ao dono', new.pedido using errcode = 'P0001';
   end if;
   select * into p from pedidos where id = new.pedido;
-  for r in select id from revendas where status = 'ativa' and lancha = p.lancha and data = p.data and choca_horario(horario, p.horario) loop
-    if public._revenda_conferir(r.id) = 'vendida' then mudou := true; end if;
-  end loop;
-  if mudou then
-    raise exception 'REVENDA: repasse do pedido % acertado pela revenda, tenta na próxima rodada', new.pedido using errcode = 'P0001';
+  if exists (select 1 from revendas r where r.status = 'ativa' and r.lancha = p.lancha and r.data = p.data
+               and public._revenda_comprador(r.id) = p.bloqueio_id) then
+    raise exception 'REVENDA: pedido % comprou uma data em revenda; o repasse espera a conferência', new.pedido using errcode = 'P0001';
   end if;
   return new;
 end $function$;
