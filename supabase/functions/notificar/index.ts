@@ -359,6 +359,11 @@ const TXT: Record<string, Record<string, (p: any) => { title: string; body: stri
     en: p => ({ title: "Your date was sold", body: `Your ${p.valor} credit on ${p.lancha} was closed and the amount you paid is being refunded.` }),
     es: p => ({ title: "Tu fecha se vendió", body: `Tu crédito de ${p.valor} en la ${p.lancha} se cerró y te estamos devolviendo lo que pagaste.` }),
   },
+  cred_revenda_fim: {
+    pt: p => ({ title: "Sua data não foi vendida", body: `O crédito de ${p.valor} na ${p.lancha} continua valendo até ${dataBR(p.ate)}.` }),
+    en: p => ({ title: "Your date was not sold", body: `Your ${p.valor} credit on ${p.lancha} stays valid until ${dataBR(p.ate)}.` }),
+    es: p => ({ title: "Tu fecha no se vendió", body: `Tu crédito de ${p.valor} en la ${p.lancha} sigue valiendo hasta el ${dataBR(p.ate)}.` }),
+  },
   cred_vence: {
     pt: p => ({ title: "Seu crédito vence em breve", body: `${p.valor} na ${p.lancha}, válido até ${dataBR(p.ate)}. Escolha a nova data e fale com a gente.` }),
     en: p => ({ title: "Your credit expires soon", body: `${p.valor} on ${p.lancha}, valid until ${dataBR(p.ate)}. Pick your new date and talk to us.` }),
@@ -684,9 +689,14 @@ const MAIL: Record<string, Record<string, (p: any) => any>> = {
     es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Tu fecha en la ${p.lancha} quedó a la venta. Mientras tanto, la seña que pagaste queda como crédito en tu cuenta.`, linhas: [`Fecha a la venta: ${dataBR(p.origem)}`, `Crédito: ${p.valor}`, `Válido hasta: ${dataBR(p.ate)}`], nota: "Si otra persona reserva la misma lancha, fecha y horario, te devolvemos el valor completo y el crédito se cierra. Si no, el crédito sigue valiendo en la misma lancha. Cualquier duda, habla con nosotros en el chat de la app o por WhatsApp +55 21 99927-2550.", botao: "Abrir la app" }),
   },
   cred_revendida: {
-    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Boa notícia: a sua data na ${p.lancha} foi reservada por outra pessoa.`, linhas: [`Data: ${dataBR(p.origem)}`, `Crédito encerrado: ${p.valor}`, `O valor inteiro que você pagou está sendo devolvido, pela mesma forma de pagamento.`], nota: "Quando o estorno for feito, mandamos o comprovante no WhatsApp. Qualquer dúvida, fale com a gente no chat do app ou no WhatsApp (21) 99927-2550.", botao: "Abrir o app" }),
-    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Good news: your date on ${p.lancha} was booked by someone else.`, linhas: [`Date: ${dataBR(p.origem)}`, `Credit closed: ${p.valor}`, `The full amount you paid is being refunded, using the same payment method.`], nota: "When the refund is done, we send the receipt on WhatsApp. Any questions, talk to us in the app chat or on WhatsApp +55 21 99927-2550.", botao: "Open the app" }),
-    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Buena noticia: otra persona reservó tu fecha en la ${p.lancha}.`, linhas: [`Fecha: ${dataBR(p.origem)}`, `Crédito cerrado: ${p.valor}`, `Te estamos devolviendo el valor completo que pagaste, por el mismo medio de pago.`], nota: "Cuando se haga la devolución, te mandamos el comprobante por WhatsApp. Cualquier duda, habla con nosotros en el chat de la app o por WhatsApp +55 21 99927-2550.", botao: "Abrir la app" }),
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Boa notícia: a sua data na ${p.lancha} foi reservada por outra pessoa.`, linhas: [`Data: ${dataBR(p.origem)}`, `Crédito encerrado: ${p.valor}`, `O valor inteiro que você pagou está sendo devolvido, pela mesma forma de pagamento.`], nota: "Pix volta para a conta de origem; no cartão, o estorno aparece na fatura (pode levar até duas faturas). Qualquer dúvida, fale com a gente no chat do app ou no WhatsApp (21) 99927-2550.", botao: "Abrir o app" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Good news: your date on ${p.lancha} was booked by someone else.`, linhas: [`Date: ${dataBR(p.origem)}`, `Credit closed: ${p.valor}`, `The full amount you paid is being refunded, using the same payment method.`], nota: "Pix goes back to the account it came from; on card, the refund shows on your statement (it may take up to two statements). Any questions, talk to us in the app chat or on WhatsApp +55 21 99927-2550.", botao: "Open the app" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Buena noticia: otra persona reservó tu fecha en la ${p.lancha}.`, linhas: [`Fecha: ${dataBR(p.origem)}`, `Crédito cerrado: ${p.valor}`, `Te estamos devolviendo el valor completo que pagaste, por el mismo medio de pago.`], nota: "El Pix vuelve a la cuenta de origen; con tarjeta, la devolución aparece en el resumen (puede tardar hasta dos resúmenes). Cualquier duda, habla con nosotros en el chat de la app o por WhatsApp +55 21 99927-2550.", botao: "Abrir la app" }),
+  },
+  cred_revenda_fim: {
+    pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `O prazo de revenda da sua data na ${p.lancha} terminou sem outra reserva.`, linhas: [`Data: ${dataBR(p.origem)}`, `Crédito: ${p.valor}`, `Válido até: ${dataBR(p.ate)}`], nota: "O seu crédito continua valendo na mesma lancha. Quando escolher a nova data, fale com a gente no chat do app ou no WhatsApp (21) 99927-2550.", botao: "Abrir o app" }),
+    en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `The resale period for your date on ${p.lancha} ended without another booking.`, linhas: [`Date: ${dataBR(p.origem)}`, `Credit: ${p.valor}`, `Valid until: ${dataBR(p.ate)}`], nota: "Your credit stays valid on the same boat. When you pick the new date, talk to us in the app chat or on WhatsApp +55 21 99927-2550.", botao: "Open the app" }),
+    es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `El plazo de reventa de tu fecha en la ${p.lancha} terminó sin otra reserva.`, linhas: [`Fecha: ${dataBR(p.origem)}`, `Crédito: ${p.valor}`, `Válido hasta: ${dataBR(p.ate)}`], nota: "Tu crédito sigue valiendo en la misma lancha. Cuando elijas la nueva fecha, habla con nosotros en el chat de la app o por WhatsApp +55 21 99927-2550.", botao: "Abrir la app" }),
   },
   cond_ok: {
     pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Boa notícia: o outro horário da ${p.lancha} foi vendido, então o seu passeio fica confirmado como passeio de 4 horas`, linhas: [`Data: ${p.data}`, `Horário: ${p.horario}`, ...(p.resto > 0 ? [`Restante no embarque: R$ ${brl(p.resto)}, ${fr("pt", p)}`] : [])], nota: "Qualquer dúvida, fale com a gente no chat do app ou no WhatsApp (21) 99927-2550.", botao: "Ver meu passeio" }),
@@ -776,6 +786,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   cred_removido: { pt: p => `Crédito encerrado: ${p.lancha}`, en: p => `Credit closed: ${p.lancha}`, es: p => `Crédito cerrado: ${p.lancha}` },
   cred_revenda: { pt: p => `Sua data na ${p.lancha} está à venda`, en: p => `Your date on ${p.lancha} is up for sale`, es: p => `Tu fecha en la ${p.lancha} está a la venta` },
   cred_revendida: { pt: p => `Sua data na ${p.lancha} foi vendida: estorno a caminho`, en: p => `Your date on ${p.lancha} was sold: refund on the way`, es: p => `Tu fecha en la ${p.lancha} se vendió: devolución en camino` },
+  cred_revenda_fim: { pt: p => `Sua data na ${p.lancha} não foi vendida: o crédito continua`, en: p => `Your date on ${p.lancha} was not sold: your credit stays`, es: p => `Tu fecha en la ${p.lancha} no se vendió: el crédito sigue` },
   cred_vence: { pt: p => `Seu crédito vence em breve: ${p.lancha}`, en: p => `Your credit expires soon: ${p.lancha}`, es: p => `Tu crédito vence pronto: ${p.lancha}` },
   cred_venceu: { pt: p => `Crédito vencido: ${p.lancha}`, en: p => `Credit expired: ${p.lancha}`, es: p => `Crédito vencido: ${p.lancha}` },
   venceu_cli: { pt: p => `Prazo do sinal encerrado: ${p.lancha}${dd(p)}`, en: p => `Deposit deadline ended: ${p.lancha}${dd(p)}`, es: p => `Plazo de la seña terminado: ${p.lancha}${dd(p)}` },
@@ -784,7 +795,7 @@ const ASSUNTO: Record<string, Record<string, (p: any) => string>> = {
   avisarCli: { pt: p => `Avise o cliente: passeio em breve na ${p.lancha}`, en: p => `Remind the client: tour soon on ${p.lancha}`, es: p => `Avisa al cliente: paseo pronto en ${p.lancha}` },
   cliente: { pt: p => `Reserva confirmada: ${p.lancha}${dd(p)}`, en: p => `Booking confirmed: ${p.lancha}${dd(p)}`, es: p => `Reserva confirmada: ${p.lancha}${dd(p)}` },
 };
-async function mandarEmail(userId: string, tipo: "merc_conf" | "merc_alt" | "merc_vespera" | "merc_cli" | "bar_conf" | "bar_alt" | "bar_vespera" | "bar_cli" | "foto_novo" | "foto_conf" | "foto_alt" | "foto_vespera" | "foto_cli" | "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_revenda" | "cred_revendida" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "mar_lista" | "ajud", p: any) {
+async function mandarEmail(userId: string, tipo: "merc_conf" | "merc_alt" | "merc_vespera" | "merc_cli" | "bar_conf" | "bar_alt" | "bar_vespera" | "bar_cli" | "foto_novo" | "foto_conf" | "foto_alt" | "foto_vespera" | "foto_cli" | "dono" | "cliente" | "pedido" | "mar" | "saiu" | "embarque" | "alterado" | "avaliar" | "fim" | "inicio" | "avisarCli" | "venceu" | "venceu_cli" | "op_pedido" | "op_pre" | "op_alteracao" | "op_comprovante" | "emb_mar" | "cred_novo" | "cred_removido" | "cred_revenda" | "cred_revendida" | "cred_revenda_fim" | "cred_vence" | "cred_venceu" | "cond_ok" | "cond_voltou" | "mar_conf" | "mar_alt" | "mar_vespera" | "mar_inicio" | "mar_lista" | "ajud", p: any) {
   const { data } = await db.auth.admin.getUserById(userId);
   const u = data?.user;
   if (!u?.email || !u.email_confirmed_at || /@sem-email\.lanchaembuzios\.com\.br$/.test(u.email)) return false; // conta só com WhatsApp: sem e-mail de verdade
@@ -1523,7 +1534,7 @@ Deno.serve(async req => {
     const uid = sistema ? "00000000-0000-0000-0000-000000000000" : u?.user?.id;
     if (!uid) return json({ erro: "login" }, 401);
     const { tipo, id } = await req.json().catch(() => ({}));
-    if (sistema && tipo !== "aprovado" && tipo !== "foto_urgente" && !(tipo === "credito" && corpo.acao === "revendida")) return json({ erro: "tipo" }, 403);
+    if (sistema && tipo !== "aprovado" && tipo !== "foto_urgente" && !(tipo === "credito" && ["revenda", "revendida", "revenda_fim"].includes(corpo.acao))) return json({ erro: "tipo" }, 403);
     const admin = sistema || !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data;
     const nomeLancha = async (slug: string) => (await db.from("lanchas").select("nome").eq("slug", slug).maybeSingle()).data?.nome || slug;
 
@@ -1531,7 +1542,7 @@ Deno.serve(async req => {
 
     if (tipo === "credito") {
       if (!admin) return json({ erro: "só o administrador" }, 403);
-      const acao = ["removido", "revenda", "revendida"].includes(corpo.acao) ? corpo.acao : "novo";
+      const acao = ["removido", "revenda", "revendida", "revenda_fim"].includes(corpo.acao) ? corpo.acao : "novo";
       const { data: c } = await db.from("creditos").select("id, cliente, nome, lancha, valor, valido_ate, origem_data").eq("id", id).maybeSingle();
       if (!c) return json({ erro: "crédito não encontrado" }, 404);
       return json({ enviados: await avisarCredito(c, acao, false) }); // o chat o banco já escreveu (virar_credito / remover_credito)

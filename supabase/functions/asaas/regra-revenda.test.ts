@@ -9,3 +9,6 @@ Deno.test("PayPal: à mão", () => assertEquals(decidirEstornoRevenda({ ...base,
 Deno.test("duas cobranças: à mão", () => assertEquals(decidirEstornoRevenda({ ...base, pagos: [{ valor: 1 }, { valor: 2 }] })?.estorno, "manual:varios_pagamentos"));
 Deno.test("grupo: à mão com o valor", () => assertEquals(decidirEstornoRevenda({ ...base, grupo: true }), { estorno: "manual:grupo", valor: 2150 }));
 Deno.test("estorno automático desligado: simulação", () => assertEquals(decidirEstornoRevenda({ ...base, auto: false }), { estorno: "manual:simulado", valor: 2150 }));
+Deno.test("Asaas + PayPal: à mão", () => assertEquals(decidirEstornoRevenda({ ...base, paypal: true })?.estorno, "manual:varios_pagamentos"));
+Deno.test("parte por fora (crédito maior que o sinal do Asaas): à mão com o crédito", () => assertEquals(decidirEstornoRevenda({ ...base, pagos: [{ valor: 1100, sinal: 1000 }], credito: 2150 }), { estorno: "manual:parte_por_fora", valor: 2150 }));
+Deno.test("crédito igual ao sinal: automático", () => assertEquals(decidirEstornoRevenda({ ...base, pagos: [{ valor: 2200, sinal: 2150 }], credito: 2150 }), null));

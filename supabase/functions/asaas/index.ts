@@ -1296,13 +1296,13 @@ async function estornoRevenda(r: any): Promise<RevEst> {
   const real = um ? (um.asaas_real || um.asaas_id) : null;
   const { data: irm } = real ? await db.from("pagamentos_asaas").select("pedido").eq("asaas_real", real).neq("pedido", pid) : { data: [] as any[] };
   const { data: cfg } = await db.from("asaas_config").select("revenda_estorno_auto").eq("id", 1).maybeSingle();
-  const d = decidirEstornoRevenda({ pedido: pid, pagos: rs || [], grupo: !!um?.asaas_real || !!irm?.length, paypal: !!pp?.length, auto: cfg?.revenda_estorno_auto !== false });
+  const d = decidirEstornoRevenda({ pedido: pid, pagos: rs || [], grupo: !!um?.asaas_real || !!irm?.length, paypal: !!pp?.length, auto: cfg?.revenda_estorno_auto !== false, credito: +r.valor });
   if (d) return d;
   const pg = await asaas(`/payments/${encodeURIComponent(real)}`);
   const lista = pg.installment ? ((await asaas(`/payments?installment=${encodeURIComponent(pg.installment)}&limit=24`))?.data || []) : [pg];
   if (lista.every((x: any) => ESTORNO.test(String(x.status || "")))) { await atualizarCredito(um).catch(() => null); return { estorno: "feito", valor: +um.valor }; }
   // trava contra duplicidade: só uma rodada chama o Asaas
-  const { data: claim } = await db.from("revendas").update({ estorno: "enviando" }).eq("id", r.id).or("estorno.is.null,estorno.like.erro%").select("id");
+  const { data: claim } = await db.from("revendas").update({ estorno: "enviando", estorno_claim_em: new Date().toISOString() }).eq("id", r.id).or("estorno.is.null,estorno.like.erro%").select("id");
   if (!claim?.length) return { estorno: "enviando" };
   try {
     await asaas(pg.installment ? `/installments/${encodeURIComponent(pg.installment)}/refund` : `/payments/${encodeURIComponent(real)}/refund`, {});
@@ -1318,8 +1318,34 @@ async function revendasRodada() {
   const nomeL = async (s: string) => (await db.from("lanchas").select("nome").eq("slug", s).maybeSingle()).data?.nome || s;
   const nomeC = async (cid: number) => (await db.from("creditos").select("nome").eq("id", cid).maybeSingle()).data?.nome || "cliente";
   const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  // aviso ao cliente (chat o banco já escreveu; aqui celular e e-mail). Devolve false se a função notificar falhou.
+  const avisar = async (cid: number, acao: string) => {
+    try {
+      const res = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/notificar", { method: "POST", headers: { authorization: "Bearer " + srk, apikey: srk, "content-type": "application/json" }, body: JSON.stringify({ tipo: "credito", acao, id: cid }) });
+      await res.text().catch(() => "");
+      return res.ok;
+    } catch (e: any) { console.error("revenda notificar", cid, acao, e?.message); return false; }
+  };
+  const semConta = async (cid: number) => { const { data: c } = await db.from("creditos").select("cliente").eq("id", cid).maybeSingle(); return !c?.cliente; };
+  // marcar uma vez só (duas rodadas juntas não avisam duas vezes): só quem conseguir gravar a coluna vazia avisa
+  const pegar = async (id: number, col: string) => ((await db.from("revendas").update({ [col]: new Date().toISOString() }).eq("id", id).is(col, null).select("id")).data || []).length > 0;
+  // cliente não recebe aviso de madrugada (23h-7h, horário de Brasília): fica para a primeira rodada depois das 7h
+  const hBR = new Date(Date.now() - 3 * 3600 * 1000).getUTCHours(), diaCli = hBR >= 7 && hBR < 23;
+  const soltar = (id: number, col: string) => db.from("revendas").update({ [col]: null }).eq("id", id);
+  // revenda com erro na conferência: avisa o Rodrigo (a cada 6 h no máximo, pela tag do aviso)
+  for (const m of (Array.isArray(mud) ? mud : []).filter((m: any) => m.mudou === "erro")) {
+    console.error("revenda conferir", m.id, m.erro);
+    if (new Date().getUTCMinutes() < 10 && new Date().getUTCHours() % 6 === 0) await pushAdmins({ title: "Revenda: erro na conferência", body: `A revenda ${m.id} deu erro (${String(m.erro || "").slice(0, 120)}). As outras seguem normais.` }, `rv-erro-${m.id}`);
+  }
+  // data colocada à venda: cliente avisado no celular e por e-mail (uma vez)
+  const { data: novas } = await db.from("revendas").select("*").eq("status", "ativa").is("aviso_venda_em", null).limit(20);
+  for (const r of diaCli ? novas || [] : []) {
+    if (!await pegar(r.id, "aviso_venda_em")) continue;
+    if (await semConta(r.credito_id)) { await pushAdmins({ title: "Revenda: cliente sem conta no app", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: a data está à venda, mas o cliente não tem conta no app. Avise pelo WhatsApp.` }, `rv-sc-${r.id}`); continue; }
+    if (!await avisar(r.credito_id, "revenda")) await soltar(r.id, "aviso_venda_em"); // tenta de novo na próxima rodada
+  }
   // "enviando" antigo (rodada caiu no meio): confere no Asaas se o estorno saiu; nunca chama o estorno de novo
-  const { data: pres } = await db.from("revendas").select("*").eq("status", "vendida").eq("estorno", "enviando").lt("vendida_em", new Date(Date.now() - 20 * 6e4).toISOString()).limit(10);
+  const { data: pres } = await db.from("revendas").select("*").eq("status", "vendida").eq("estorno", "enviando").lt("estorno_claim_em", new Date(Date.now() - 20 * 6e4).toISOString()).limit(10);
   for (const r of pres || []) {
     const { data: rs } = await db.from("pagamentos_asaas").select(COLS_PG).eq("pedido", r.pedido_orig).not("pago_em", "is", null);
     const um: any = (rs || [])[0];
@@ -1328,14 +1354,16 @@ async function revendasRodada() {
     await db.from("revendas").update(ok ? { estorno: "feito", estorno_valor: +um.valor, estorno_em: new Date().toISOString() } : { estorno: "manual:conferir_no_asaas" }).eq("id", r.id).eq("estorno", "enviando");
     if (!ok) await pushAdmins({ title: "Revenda: conferir estorno no Asaas", body: `Não deu para confirmar o estorno do pedido ${r.pedido_orig} (${brlR(+r.valor)}). Confira no Asaas antes de devolver à mão.` }, `rv-conf-${r.id}`);
   }
+  // vendida: cliente avisado no celular e por e-mail "sua data foi vendida" (uma vez; de madrugada espera as 7h)
+  const { data: vav } = diaCli ? await db.from("revendas").select("id, credito_id").eq("status", "vendida").is("avisado_em", null).limit(20) : { data: [] as any[] };
+  for (const r of vav || []) {
+    if (!await pegar(r.id, "avisado_em")) continue;
+    if (!await semConta(r.credito_id) && !await avisar(r.credito_id, "revendida")) await soltar(r.id, "avisado_em");
+  }
   const { data: vs } = await db.from("revendas").select("*").eq("status", "vendida").or("estorno.is.null,estorno.like.erro%").lt("estorno_tentativas", 30).limit(20);
   for (const r of vs || []) {
     const lancha = await nomeL(r.lancha), cli = await nomeC(r.credito_id);
-    if (!r.avisado_em) { // cliente: celular e e-mail "sua data foi vendida" (uma vez)
-      await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/notificar", { method: "POST", headers: { authorization: "Bearer " + srk, apikey: srk, "content-type": "application/json" }, body: JSON.stringify({ tipo: "credito", acao: "revendida", id: r.credito_id }) })
-        .catch(e => console.error("revenda notificar", r.id, e?.message));
-      await db.from("revendas").update({ avisado_em: new Date().toISOString() }).eq("id", r.id);
-    }
+    const avWa = await semConta(r.credito_id) ? " Cliente sem conta no app: avise pelo WhatsApp." : "";
     let e: RevEst;
     try { e = await estornoRevenda(r); } catch (x: any) { e = { estorno: "erro:" + String(x?.message || "asaas").slice(0, 200) }; }
     if (e.estorno === "enviando") continue;
@@ -1343,21 +1371,23 @@ async function revendasRodada() {
     await db.from("revendas").update({ estorno: e.estorno, estorno_valor: e.valor ?? r.valor, estorno_tentativas: (r.estorno_tentativas || 0) + 1,
       ...(e.estorno === "feito" ? { estorno_em: new Date().toISOString() } : {}) }).eq("id", r.id);
     const base = `${cli} · ${lancha} ${dataBR(r.data)}`;
-    if (e.estorno === "feito") { out.estornos++; await pushAdmins({ title: "Revenda vendida: estorno feito", body: `${base}. Outro cliente pagou a mesma data; devolvido ${brlR(e.valor ?? +r.valor)} pelo Asaas e o crédito foi encerrado. ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
-    else if (e.estorno.startsWith("manual")) { out.manuais++; await pushAdmins({ title: "Revenda vendida: devolva à mão", body: `${base}. Outro cliente pagou a mesma data e o crédito foi encerrado. O pagamento dele não foi pelo Asaas (${e.estorno.slice(7)}): devolva ${brlR(e.valor ?? +r.valor)} ao cliente. ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
+    if (e.estorno === "feito") { out.estornos++; await pushAdmins({ title: "Revenda vendida: estorno feito", body: `${base}. Outro cliente pagou a mesma data; devolvido ${brlR(e.valor ?? +r.valor)} pelo Asaas e o crédito foi encerrado.${avWa} ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
+    else if (e.estorno.startsWith("manual")) { out.manuais++; await pushAdmins({ title: "Revenda vendida: devolva à mão", body: `${base}. Outro cliente pagou a mesma data e o crédito foi encerrado. O pagamento dele não foi pelo Asaas (${e.estorno.slice(7)}): devolva ${brlR(e.valor ?? +r.valor)} ao cliente.${avWa} ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
     else { out.erros++; if (primeiraFalha || (r.estorno_tentativas || 0) + 1 >= 30) await pushAdmins({ title: "Revenda vendida: estorno falhou", body: `${base}. O Asaas recusou o estorno de ${brlR(e.valor ?? +r.valor)} (${e.estorno.slice(5)}). ${(r.estorno_tentativas || 0) + 1 >= 30 ? "Parei de tentar: devolva à mão." : "Tento de novo a cada 10 minutos."}` }, `rv-err-${r.id}`); }
   }
   // não vendeu até 2 dias antes: o cliente fica com o crédito (política normal); avisa o Rodrigo uma vez
   const { data: exp } = await db.from("revendas").select("*").eq("status", "expirada").is("avisado_em", null).limit(20);
-  for (const r of exp || []) {
-    await pushAdmins({ title: "Revenda não vendeu", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: ninguém comprou a data até 2 dias antes. O cliente continua com o crédito de ${brlR(+r.valor)} (política normal).` }, `rv-exp-${r.id}`);
-    await db.from("revendas").update({ avisado_em: new Date().toISOString() }).eq("id", r.id);
+  for (const r of diaCli ? exp || [] : []) {
+    if (!await pegar(r.id, "avisado_em")) continue;
+    const semApp = await semConta(r.credito_id);
+    if (!semApp && !await avisar(r.credito_id, "revenda_fim")) console.error("revenda_fim aviso falhou", r.id);
+    await pushAdmins({ title: "Revenda não vendeu", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: ninguém comprou a data até 2 dias antes. O cliente continua com o crédito de ${brlR(+r.valor)} (política normal)${semApp ? "; ele não tem conta no app, avise pelo WhatsApp" : " e foi avisado"}.` }, `rv-exp-${r.id}`);
   }
   // vendeu só parte do horário (ex.: revenda da diária, cliente novo pagou só a tarde): não devolve sozinho; avisa uma vez
   for (const m of (Array.isArray(mud) ? mud : []).filter((m: any) => m.mudou === "parcial")) {
     const { data: r } = await db.from("revendas").select("*").eq("id", m.id).is("parcial_avisado_em", null).maybeSingle();
     if (!r) continue;
-    await pushAdmins({ title: "Revenda: vendeu só parte do horário", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: outro cliente pagou só parte do horário. Não devolvi nada; a revenda continua. Decida no painel.` }, `rv-parc-${r.id}`);
+    await pushAdmins({ title: "Revenda: vendeu só parte do horário", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: outro cliente pagou só parte do horário. Não devolvi nada e a revenda continua; se quiser encerrar, remova o crédito ou devolva à mão.` }, `rv-parc-${r.id}`);
     await db.from("revendas").update({ parcial_avisado_em: new Date().toISOString() }).eq("id", r.id);
   }
   return out;
@@ -2053,7 +2083,10 @@ Deno.serve(async req => {
         // passeio a mais de 7 dias: sem divisão. A parte do dono sai pelo saldo (enviarSaldos) no 8º dia depois do pagamento, quando
         // acaba o direito de arrependimento do cliente (CDC art. 49), para a Búzios não devolver dinheiro que já foi para o dono (Rodrigo 2026-11-22)
         // pedido_grupo não traz a data: as lanchas do grupo são do mesmo dia do principal (caso pedido 288, 14/12: Invalid time value)
-        const ja = donoLiberado(m.data || p.data, null);
+        // data em revenda (Rodrigo 21/12): sem divisão, a parte do dono passa pelo saldo depois da conferência da revenda
+        // (o dono pode já ter recebido pelo cliente antigo e não pode receber duas vezes)
+        const { data: rvA } = await db.from("revendas").select("id").eq("status", "ativa").eq("lancha", m.lancha || p.lancha).eq("data", m.data || p.data).limit(1);
+        const ja = donoLiberado(m.data || p.data, null) && !rvA?.length;
         partes.push({ pedido: +m.id, sinal: s1, repasse: ja ? r1 : 0, wallet_id: ja ? (w1 || null) : null });
       }
       const sinal = Math.round(partes.reduce((a, q) => a + q.sinal, 0) * 100) / 100;
