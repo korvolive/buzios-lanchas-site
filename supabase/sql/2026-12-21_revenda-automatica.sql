@@ -11,7 +11,6 @@
 --     (só a diferença, se houver); se ainda não recebeu, recebe pelo pedido novo, uma vez só;
 --  4) não vendeu até 2 dias antes: a revenda vira "expirada", o cliente continua com o crédito (política normal) e o Rodrigo
 --     é avisado. O cliente usou o crédito ou o Rodrigo removeu: a revenda é cancelada.
--- Também: o antigo status "Em revenda" (passeio continua na agenda) não trava mais o pagamento do cliente novo.
 -- Idempotente.
 
 -- ---------------------------------------------------------------------------------------------------------------
@@ -273,32 +272,3 @@ revoke execute on function public._revenda_trava_repasse() from public, anon, au
 drop trigger if exists a_revenda_trava on public.repasses_pp;
 create trigger a_revenda_trava before insert on public.repasses_pp for each row execute function public._revenda_trava_repasse();
 
--- ---------------------------------------------------------------------------------------------------------------
--- 8. antigo status "Em revenda" (passeio fica na agenda): o pedido "aprovado" desse passeio não ocupa mais a vaga do cliente
---    novo (confirmar pagamento, pré-reserva, Pix/PayPal, troca de data). Troca só o trecho "o.status = 'aprovado'".
-create or replace function public._em_revenda(bid bigint)
- returns boolean
- language sql
- stable security definer
- set search_path to 'public'
-as $function$
-  select bid is not null and exists (select 1 from public.bloqueios b where b.id = bid and b.revenda is not null)
-$function$;
-revoke execute on function public._em_revenda(bigint) from public, anon, authenticated;
-grant execute on function public._em_revenda(bigint) to service_role;
-
-do $$
-declare f text; d text; n text;
-begin
-  foreach f in array array['public.confirmar_pago(bigint)', 'public._pre_reserva_do_pedido(bigint)', 'public.pp_vaga(bigint, boolean)',
-                           'public.pp_vaga_h(bigint, text)', 'public._vaga_pedido_em(bigint, date, text)'] loop
-    begin
-      d := pg_get_functiondef(f::regprocedure);
-    exception when others then raise warning 'revenda: % não existe', f; continue;
-    end;
-    if position('_em_revenda' in d) > 0 then continue; end if;
-    n := replace(d, 'o.status = ''aprovado''', '(o.status = ''aprovado'' and not public._em_revenda(o.bloqueio_id))');
-    if n = d then raise warning 'revenda: % sem o trecho esperado', f; continue; end if;
-    execute n;
-  end loop;
-end $$;
