@@ -687,6 +687,13 @@ async function pixEstatico(pid: number, valor: number, sinal = valor) {
   if (!q?.id || !q?.payload) throw new Error("QR estático sem resposta");
   const lin = { pedido: pid, valor, sinal, qr_id: String(q.id), payload: String(q.payload), img: q.encodedImage || null, chave, pago_asaas: null, criado_em: new Date().toISOString() };
   await db.from("pix_estatico").upsert(lin, { onConflict: "pedido" });
+  // revisão 21/12: o valor mudou e este QR novo tomou o lugar do antigo. O antigo é apagado no Asaas (ninguém mais paga o valor velho)
+  // e fica anotado; se mesmo assim entrar um Pix por ele (não deu para apagar), ligarEstatico avisa o administrador
+  if (ja?.qr_id && !ja.pago_asaas && String(ja.qr_id) !== lin.qr_id) {
+    await asaas(`/pix/qrCodes/static/${encodeURIComponent(String(ja.qr_id))}`, undefined, "DELETE").catch(e => console.error("apagar QR antigo", pid, e?.message));
+    const { error: ea } = await db.from("pix_estatico").update({ qr_antigos: [...(Array.isArray(ja.qr_antigos) ? ja.qr_antigos : []), String(ja.qr_id)].slice(-20) }).eq("pedido", pid);
+    if (ea) console.error("qr_antigos", pid, ea.message);
+  }
   return lin;
 }
 async function ligarEstatico(asaasId: string) {
@@ -694,8 +701,15 @@ async function ligarEstatico(asaasId: string) {
   const pg = await asaas(`/payments/${encodeURIComponent(asaasId)}`).catch(() => null);
   if (!pg || pg.billingType !== "PIX" || /^PED\d+$/.test(String(pg.externalReference || ""))) return;
   let est: any = null;
-  if (pg.pixQrCodeId) est = (await db.from("pix_estatico").select("*").eq("qr_id", String(pg.pixQrCodeId)).maybeSingle()).data;
-  else if (!/paypal/i.test(JSON.stringify(pg))) { // digitou a chave: só um pedido esperando exatamente este valor, nos últimos 3 dias
+  if (pg.pixQrCodeId) {
+    est = (await db.from("pix_estatico").select("*").eq("qr_id", String(pg.pixQrCodeId)).maybeSingle()).data;
+    if (!est && ["RECEIVED", "CONFIRMED"].includes(String(pg.status))) {
+      // revisão 21/12: Pix pago num QR antigo do pedido (o valor mudou depois): o dinheiro entrou e o pedido não confirma sozinho; alguém confere
+      const { data: ant, error: ea } = await db.from("pix_estatico").select("pedido, valor").contains("qr_antigos", [String(pg.pixQrCodeId)]).limit(1).maybeSingle();
+      if (ea) console.error("qr_antigos", ea.message);
+      if (ant) await pushAdmins({ title: "Pix em QR antigo: conferir ⚠️", body: `Entrou um Pix de ${brl(+pg.value)} pelo QR antigo do pedido ${ant.pedido}, que hoje vale ${brl(+ant.valor)}. O pedido não foi confirmado sozinho. Confira no painel e combine a diferença com o cliente.` }, `pix-antigo-${asaasId}`).catch(e => console.error(e));
+    }
+  } else if (!/paypal/i.test(JSON.stringify(pg))) { // digitou a chave: só um pedido esperando exatamente este valor, nos últimos 3 dias
     const { data: l } = await db.from("pix_estatico").select("*").is("pago_asaas", null).gte("criado_em", new Date(Date.now() - 3 * 864e5).toISOString());
     const c = (l || []).filter((e: any) => Math.abs(+e.valor - +pg.value) < 0.005);
     if (c.length === 1) est = c[0];
@@ -759,21 +773,35 @@ async function conferir(asaasId: string, status = false) {
   let fotoFora = "", barmanFora = "", mercadoFora = "", mercadoTarde = "";
   if (p && !(Array.isArray(row.partes) && row.partes.length > 1)) {
     const { data: pf } = await db.from("pedidos").select("fotografo, barman, mercado, data, horario, hora_ini, sinal_valor, jetski_valor, fotografo_valor, pesca_valor, barman_valor, mercado_valor, status").eq("id", p.id).maybeSingle();
-    if (pf?.fotografo && pf.status === "pendente" && +row.sinal + 0.005 < online(pf)) {
+    // revisão 21/12: com mais de um extra no pedido, sai o extra que NÃO foi pago (o conjunto cujo valor fecha com o que entrou),
+    // e não sempre o fotógrafo primeiro. Sem conta que feche, vale a ordem antiga (fotógrafo, barman, bebidas) até o valor caber.
+    const sair = new Set<string>();
+    if (pf && pf.status === "pendente" && +row.sinal + 0.005 < online(pf)) {
+      const ex = ([["fotografo", "fotografo_valor"], ["barman", "barman_valor"], ["mercado", "mercado_valor"]] as const).filter(([c]) => (pf as any)[c]);
+      const sem = (ks: readonly (readonly [string, string])[]) => Math.round((online(pf) - ks.reduce((a, [, v]) => a + (+(pf as any)[v] || 0), 0)) * 100) / 100;
+      let melhor: (readonly [string, string])[] | null = null;
+      for (let m = 1; m < 1 << ex.length; m++) {
+        const ks = ex.filter((_, i) => m >> i & 1);
+        if (Math.abs(sem(ks) - +row.sinal) <= 0.005 && (!melhor || ks.length < melhor.length)) melhor = ks;
+      }
+      if (!melhor) { melhor = []; for (const k of ex) if (+row.sinal + 0.005 < sem(melhor)) melhor.push(k); }
+      for (const [c] of melhor) sair.add(c);
+    }
+    if (pf?.fotografo && sair.has("fotografo")) {
       const { error: ef } = await db.from("pedidos").update({ fotografo: null, atualizado_em: new Date().toISOString() }).eq("id", p.id).eq("status", "pendente");
       if (ef) console.error("tirar fotografo nao pago", p.id, ef.message);
       else pf.fotografo_valor = 0;
       fotoFora = (await db.from("fotografos").select("nome").eq("id", pf.fotografo).maybeSingle()).data?.nome || "o fotógrafo";
     }
     // barman (2026-12-16): mesma proteção. Pagou sem o barman (pôs depois de gerar a cobrança): a lancha confirma e o barman sai
-    if (pf?.barman && pf.status === "pendente" && +row.sinal + 0.005 < online(pf)) {
+    if (pf?.barman && sair.has("barman")) {
       const { error: eb } = await db.from("pedidos").update({ barman: null, atualizado_em: new Date().toISOString() }).eq("id", p.id).eq("status", "pendente");
       if (eb) console.error("tirar barman nao pago", p.id, eb.message);
       else pf.barman_valor = 0;
       barmanFora = (await db.from("barmans").select("nome").eq("id", pf.barman).maybeSingle()).data?.nome || "o barman";
     }
     // bebidas do mercado (Rodrigo 2026-12-18): mesma proteção. Pagou sem as bebidas (pôs depois de gerar a cobrança): a lancha confirma e as bebidas saem
-    if (pf?.mercado && pf.status === "pendente" && +row.sinal + 0.005 < online(pf)) {
+    if (pf?.mercado && sair.has("mercado")) {
       const { error: em } = await db.from("pedidos").update({ mercado: null, atualizado_em: new Date().toISOString() }).eq("id", p.id).eq("status", "pendente");
       if (em) console.error("tirar mercado nao pago", p.id, em.message);
       mercadoFora = (await db.from("mercados").select("nome").eq("id", pf.mercado).maybeSingle()).data?.nome || "o mercado";
@@ -1785,6 +1813,15 @@ Deno.serve(async req => {
         const ruim = !p || p.status !== "pendente" || (abertas || []).some((r: any) => r.pedido === pid && +r.sinal !== esperado);
         if (ruim) fora += await cancelarAbertas(pid).catch(e => (console.error("fora", pid, e), 0));
       }
+      // revisão 21/12: pagamento marcado nas últimas 2 horas e pedido ainda pendente (a confirmação falhou na hora, por exemplo o banco
+      // não respondeu): tenta confirmar de novo, com os mesmos avisos. Antes ficava pago e sem reserva até alguém ver no painel.
+      let reconf = 0;
+      try {
+        const { data: pagas } = await db.from("pagamentos_asaas").select("pedido").gt("pago_em", new Date(Date.now() - 2 * 36e5).toISOString()).limit(50);
+        const pidsPg = [...new Set((pagas || []).map((r: any) => r.pedido))];
+        const { data: pend } = pidsPg.length ? await db.from("pedidos").select("id").in("id", pidsPg).eq("status", "pendente") : { data: [] };
+        for (const q of pend || []) if (await confirmarSozinho(q.id).catch(() => false)) reconf++;
+      } catch (e) { console.error("reconfirmar", e); }
       // PayPal em análise: confere se o PayPal já liberou (ou recusou)
       const srk2 = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const ppr = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/paypal-checkout", { method: "POST", headers: { authorization: "Bearer " + srk2, apikey: srk2, "content-type": "application/json" }, body: JSON.stringify({ acao: "pendentes" }) })
@@ -1809,7 +1846,7 @@ Deno.serve(async req => {
       await avisarCartaoAtrasado().catch(e => console.error("cartao atrasado", e));
       await avisarAcertosJetski().catch(e => console.error("acertos jetski", e));
       const entradas = await avisarEntradas().catch(e => (console.error("entradas", e), null));
-      return json({ expiradas: n, vencidos: (venc || []).length, prazo_vencido: (semPg || []).length, canceladas: fora, paypal: ppr, saldos, entradas });
+      return json({ expiradas: n, vencidos: (venc || []).length, prazo_vencido: (semPg || []).length, canceladas: fora, reconfirmadas: reconf, paypal: ppr, saldos, entradas });
     }
 
     // fotógrafo de última hora (Rodrigo 2026-12-09): situação do pedido urgente e, depois do aceite, o Pix só do fotógrafo
@@ -1877,7 +1914,9 @@ Deno.serve(async req => {
           await ligarEstatico(String(y.id)).catch(e => console.error("conferir estatico", e?.message));
           if (!pago) pago = await conferir(String(y.id)).catch(() => false);
         }
-        return json({ pago });
+        // pix: ainda existe cobrança Pix aberta deste pedido? A página tira da tela o QR que já foi cancelado (prazo vencido; revisão 21/12)
+        const { data: abertaPix } = pago ? { data: null } : await db.from("pagamentos_asaas").select("id").eq("pedido", p.id).eq("metodo", "pix").limit(1);
+        return json(pago ? { pago } : { pago, pix: !!abertaPix?.length });
       }
       if (c.pago_em || (cobs || []).some((r: any) => r.pago_em)) return json({ pago: true });
       if (c.captura) return json({ erro: "pendente" }, 409); // PayPal em análise: não cobra de novo

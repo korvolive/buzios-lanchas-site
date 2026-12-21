@@ -1363,7 +1363,12 @@ const holdEnd = (criado, d) => { const ini=Date.parse(criado), dl=new Date(ini-3
 /* lembrete do sinal nunca de madrugada: pontos entre 23h e 7h (Brasília) são pulados */
 const quietSP = ms => { const h=spH(ms); return h>=23 || h<7; };
 const fmtAte = x => new Date(x).toLocaleString(t("locale"),{timeZone:"America/Sao_Paulo", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
-const holdDur = d => { const n=holdHrs(d); return n===1 ? t("hold1") : t("holdN",{n}); };
+/* revisão 2026-12-21: o aviso para a equipe dizia sempre "6 horas" (ou 1, 2, 3), mas o prazo real muda com a hora do lançamento
+   (nunca vence de madrugada; véspera vence no mesmo dia). Agora diz o tempo real e a hora em que vence. Só a equipe vê; o cliente nunca recebe hora. */
+const holdDur = d => { const n=holdHrs(d), base=n===1 ? t("hold1") : t("holdN",{n}); let fim; try{ fim=holdEnd(new Date().toISOString(), d); }catch(e){ return base; }
+  const min=Math.round((fim-Date.now())/6e4); if(!(min>0)) return base; if(Math.abs(min-n*60)<=5) return base;
+  const h=Math.floor(min/60), m=min%60, dur=m ? (h?h+" h ":"")+m+" min" : h===1 ? t("hold1") : t("holdN",{n:h});
+  return dur+" ("+({pt:"até",en:"until",es:"hasta"}[lang]||"até")+" "+fmtAte(fim)+")"; };
 const maxISO = () => { const d=new Date(); d.setFullYear(d.getFullYear()+2); return iso(d); }; /* passeio novo, manutenção, preço especial e buscas: no máximo 2 anos à frente (2026-10-26: mudou um, muda todos) */
 const dateOf = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
 const cap = x => x.charAt(0).toUpperCase()+x.slice(1);
@@ -5173,7 +5178,7 @@ async function savePhotos(nova, l=S.cur, checked=false){
       if(!(S.photos||[]).length) toast(msg); /* lancha sem nenhuma foto (lancha nova): salva assim mesmo para nao perder as fotos; a capa pode ser trocada depois (2026-11-11) */
       else if(!(S.admin && confirm(msg+t("phAdmOverride")))){ if(!S.admin) alert(msg); mainView(); return false; } }
   }
-  try{ await db("rpc/salvar_fotos",{method:"POST", body:{l, nova}}); S.photos=nova; setCover(l,nova); toast(t("phSaved")); mainView(); return true; }
+  try{ await db("rpc/salvar_fotos",{method:"POST", body:{l, nova}}); if(l===S.cur) S.photos=nova; setCover(l,nova); toast(t("phSaved")); mainView(); return true; }
   catch(e){ toast(/limite_\d+/.test(e.message||"") ? t("phMax",{max:PH_MAX}) : t("saveErr")); await loadPhotos(l); mainView(); return false; }
 }
 const phRmFiles = async f => /^https?:/.test(f) && f.startsWith(phBase) ? fetch(`${SB}/storage/v1/object/lanchas`,{method:"DELETE", headers:{apikey:KEY, authorization:"Bearer "+await fresh(), "content-type":"application/json"}, body:JSON.stringify({prefixes:[f.slice(phBase.length)+".jpg", f.slice(phBase.length)+"-t.jpg"]})}).catch(()=>{}) : Promise.resolve();
@@ -5203,9 +5208,11 @@ async function phUpload1(files){
     catch(e){ toast(e.missing && S.admin ? t("phNeedSql") : t("saveErr")); return; }
   }
   if(!novas.length) return;
-  if(S.admin){ const L=S.photos||[], add=novas.map(f=>({f, p:"center 50%"}));
+  if(S.admin){ let L=S.photos||[]; const add=novas.map(f=>({f, p:"center 50%"}));
+    /* revisão 2026-12-21: trocou de lancha durante o envio. S.photos já é da outra lancha; a lista certa vem do banco (antes a galeria da outra era gravada nesta) */
+    if(S.cur!==l){ try{ const r=await db(`fotos?select=lista&lancha=eq.${encodeURIComponent(l)}`); L=r[0]?.lista||[]; }catch(e){ novas.forEach(phRmFiles); toast(t("saveErr")); return; } }
     /* entram antes da última (a última é sempre o banheiro) */
-    if(await savePhotos(L.length>=2 ? [...L.slice(0,-1), ...add, L[L.length-1]] : [...L, ...add], l)) toast(t("phSentAdm")); }
+    if(await savePhotos(L.length>=2 ? [...L.slice(0,-1), ...add, L[L.length-1]] : [...L, ...add], l, S.cur!==l && L.length>0)) toast(t("phSentAdm")); }
   else{
     let ins; try{ ins=await db("fotos_pendentes?select=id,f",{method:"POST", body:novas.map(f=>({lancha:l, f})), prefer:"return=representation"}); }
     catch(e){ novas.forEach(phRmFiles); toast(e.status===403||e.code==="42501" ? t("phMax",{max:PH_MAX}) : t("saveErr")); return; }
