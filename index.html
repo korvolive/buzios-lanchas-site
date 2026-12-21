@@ -1102,7 +1102,7 @@ const BOATS = [
   {
     slug:"miss-bardot", name:"Miss Bardot", featured:true, example:false,
     feet:35, capacity:16, crew:"Marinheiro com carteira de mestre",
-    video:"video/miss-bardot.mp4", videoCapa:"img/miss-bardot-video.jpg",
+    video:"video/miss-bardot.mp4", videoCapa:"img/miss-bardot-video.webp",
     photos:[ /* igual à tabela fotos (capa = 1ª), para a página não piscar a foto antiga */
       ["mb-01","A Miss Bardot ancorada em águas verdes","center 70%"],
       ["mb-04","Navegando a caminho das praias","center 70%"],
@@ -1146,7 +1146,7 @@ const BOATS = [
   {
     slug:"les-zuzu", name:"Les Zuzu", featured:false, example:false,
     feet:26, capacity:9, crew:"Marinheiro habilitado",
-    video:"video/les-zuzu.mp4", videoCapa:"img/les-zuzu-video.jpg",
+    video:"video/les-zuzu.mp4", videoCapa:"img/les-zuzu-video.webp",
     photos:[ /* igual à tabela fotos (capa = 1ª), para a página não piscar a foto antiga */
       ["lz-05","A Les Zuzu no mar de Búzios, vista de lado","center 50%"],
       ["lz-06","Casco azul-marinho e branco e plataforma de popa","center 50%"],
@@ -1224,7 +1224,7 @@ const BOATS = [
   {
     slug:"bubbles", name:"Bubbles", featured:false, example:false,
     feet:26, capacity:11, crew:"Marinheiro habilitado",
-    video:"video/bubbles.mp4", videoCapa:"img/bubbles-video.jpg",
+    video:"video/bubbles.mp4", videoCapa:"img/bubbles-video.webp",
     photos:[ /* igual à tabela fotos (capa = 1ª), para a página não piscar a foto antiga */
       ["bb-01","A Bubbles ancorada ao pôr do sol","center 60%"],
       ["bb-02","Navegando no mar azul de Búzios","center 60%"],
@@ -4353,7 +4353,7 @@ const capTxt = (s,n) => s && n ? s.replace(/\b(até|up to|hasta) \d{1,3} (pessoa
 function capSync(){ BOATS.forEach(b=>{ const n=b.capacity; if(!n) return; b.description=capTxt(b.description,n); b.tagline=capTxt(b.tagline,n);
   Object.values(b.i18n||{}).forEach(o=>{ if(o){ o.description=capTxt(o.description,n); o.tagline=capTxt(o.tagline,n); } }); }); }
 /* vídeo das lanchas cadastradas pelo app (o arquivo fica no site, em video/): slug -> [vídeo, capa] */
-const VIDEO_DB = { spartana:["video/spartana.mp4","img/spartana-video.jpg"], chefe:["video/chefe.mp4","img/chefe-video.jpg"], "menino-da-ilha":["video/menino-da-ilha.mp4","img/menino-da-ilha-video.jpg"] };
+const VIDEO_DB = { spartana:["video/spartana.mp4","img/spartana-video.webp"], chefe:["video/chefe.mp4","img/chefe-video.webp"], "menino-da-ilha":["video/menino-da-ilha.mp4","img/menino-da-ilha-video.webp"] };
 /* cada cidade mostra só as lanchas dela (CIDADE, lá em cima); lancha sem cidade = Búzios */
 /* posicao = ordem na vitrine escolhida pelo administrador no app (2026-11-14); banco sem a coluna: volta para a consulta antiga */
 const lanchasURL = c => AGENDA_URL.replace("bloqueios","lanchas")+"?select=slug,nome,dados"+c+"&dados=not.is.null&dados->>exemplo=is.null&ativa=is.true&order=nome";
