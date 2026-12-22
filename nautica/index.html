@@ -69,6 +69,17 @@ th{font-size:13px;color:var(--mut)}
 .conf-st{font-size:26px;font-weight:800;text-align:center;padding:14px;border-radius:12px;color:#fff;background:#13853f}
 .conf-st.warn{background:#c98a00}.conf-st.bad{background:#b01e1e}
 .conf-foto{width:100%;border-radius:12px;margin-top:12px;max-height:220px;object-fit:cover}
+.val-row{display:flex;gap:8px;align-items:stretch}.val-row input{flex:1;min-width:0}
+button.ren{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto;padding:0 14px}
+button.ren svg{width:17px;height:17px}
+.lbl-like{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.upl{display:flex;align-items:center;gap:12px;border:1.5px dashed #9db6d6;border-radius:12px;padding:14px;background:#f5f9fe;color:var(--navy);cursor:pointer;transition:background .15s,border-color .15s}
+.upl:hover,.upl.over,.upl:focus-visible{background:#e8f1fc;border-color:var(--navy);outline:none}
+.upl svg{width:30px;height:30px;flex:0 0 auto}.upl b{display:block;font-size:15px}.upl span{display:block;font-size:13px;color:#5b6b80}
+.doc-chip{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.doc-chip svg{width:28px;height:28px;color:var(--navy);flex:0 0 auto}.doc-txt{flex:1;min-width:0}.doc-txt b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.doc-txt span{font-size:12.5px;color:#5b6b80}
+button.link{background:none;color:var(--navy);min-height:34px;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
 .pedra-carta{color:#111;font:700 15px/14px Arial,sans-serif;width:14px;height:14px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none}
 .aviso-carta{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;z-index:900;background:#7a0c0c;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;pointer-events:none;max-width:90%;text-align:center}
 .aviso-carta[hidden]{display:none}
@@ -352,12 +363,12 @@ async function abrirCarta(pasta){
     cartaPasta=pasta; localStorage.setItem(CARTA_KEY,pasta);
     PEDRAS_CARTA=j.grupos.map(g=>{ const c=g.map(p=>turf.circle([p[1],p[0]],0.03,{units:"kilometers",steps:16})); let poly=c[0]; for(let i=1;i<c.length;i++){ try{ poly=turf.union(poly,c[i]); }catch(e){} }
       return {nome:g.length>1?`Pedras submersas (carta 1504, ${g.length})`:"Pedra submersa (carta 1504)",poly,pts:g,carta:true}; });
-    if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png?v=2`,{minZoom:11,maxNativeZoom:16,maxZoom:20,opacity:1,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
+    if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png`,{minZoom:14,maxNativeZoom:16,maxZoom:20,opacity:1,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
       camadas.addOverlay(cartaLayer,"Carta náutica 1504 (Marinha, uso interno)"); }
     cartaLayer.addTo(map); document.getElementById("avisoCarta").hidden=false; desenhaLajes(); if(typeof render==="function") render(); if(typeof aba!=="undefined"&&aba==="areas") document.getElementById("painel").innerHTML=vistaAreas(); return true;
   }catch(e){ return false; } }
 map.on("overlayremove overlayadd",e=>{ if(e.layer===cartaLayer) document.getElementById("avisoCarta").hidden=e.type==="overlayremove"; });
-abrirCarta("carta-01c0106442beb308"); // aberta para todos no protótipo (Rodrigo 22/12: "libera público"); só não vai para o site principal
+abrirCarta("carta1504-v3"); // aberta para todos no protótipo (Rodrigo 22/12: "libera público"); só não vai para o site principal
 
 for(const [nome,ll,lado] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(`⚓ ${esc(nome)}`,{permanent:true,direction:lado||"right",offset:[lado==="left"?-8:8,0],className:"nome pier"}).addTo(map);
 /* nomes fixos no mapa: ilhas e praias (Rodrigo 22/12: "tinha que ter uma marcaçãozinha mostrando o que é") */
@@ -666,9 +677,10 @@ function editar(id){
   <div class="row"><div><label for="f_pes">Pés</label><input id="f_pes" type="number" min="10" max="120" value="${esc(l.pes)}"></div><div><label for="f_pax">Pessoas</label><input id="f_pax" type="number" min="1" max="150" value="${esc(l.pax)}"></div></div>
   <label for="f_tit">Titular da autorização</label><input id="f_tit" maxlength="60" value="${esc(l.titular)}">
   <label for="f_aut">Nº da autorização</label><input id="f_aut" maxlength="20" value="${esc(l.aut)}">
-  <label for="f_val">Validade da permissão</label><div class="row"><input id="f_val" type="date" required value="${esc(l.autVal||"")}"><button type="button" class="sec" id="f_ren" style="white-space:nowrap">Renovar 1 ano</button></div>
-  <label for="f_doc">Documento da permissão (foto ou PDF)</label><input id="f_doc" type="file" accept="image/*,application/pdf">
-  <div class="mut" id="f_docInfo" style="font-size:13px;margin-top:4px">${l.autDoc?`📎 ${esc(l.autDoc.nome)} · <a href="#" id="f_ver">ver documento</a>`:"Nenhum documento anexado."}</div>
+  <label for="f_val">Validade da permissão</label><div class="val-row"><input id="f_val" type="date" required value="${esc(l.autVal||"")}"><button type="button" class="sec ren" id="f_ren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Renovar 1 ano</button></div>
+  <span class="lbl-like">Documento da permissão</span>
+  <input id="f_doc" type="file" accept="image/*,application/pdf" class="vh">
+  <div id="f_docBox">${docBox(l.autDoc)}</div>
   <label for="f_base">Poita ou marina</label><select id="f_base"><option value="">Sem poita</option>${bases.map(b=>`<option value="${b}" ${b===l.base?"selected":""}>${esc(local(b))}${lanchaDaBase(b)&&b!==l.base?" (ocupada)":""}</option>`).join("")}</select>
   <label for="f_st">Situação</label><select id="f_st"><option value="ativa" ${l.status==="ativa"?"selected":""}>Ativa</option><option value="suspensa" ${l.status!=="ativa"?"selected":""}>Suspensa</option></select>
   <div class="row" style="margin-top:16px;flex-wrap:wrap"><button type="submit">Salvar</button><button type="button" class="sec" id="fcancel">Cancelar</button>${id?'<button type="button" class="sec" id="fqr">Adesivo QR Code</button>':""}${id?'<button type="button" class="bad" id="frem" style="margin-left:auto">Remover do cadastro</button>':""}</div></form>`;
@@ -676,10 +688,16 @@ function editar(id){
   box.querySelector("#fcancel").onclick=()=>modal.classList.remove("on");
   let doc=l.autDoc||null;
   box.querySelector("#f_ren").onclick=()=>{ const v=box.querySelector("#f_val"), b=v.value&&new Date(v.value+"T12:00")>new Date()?new Date(v.value+"T12:00"):new Date(); b.setFullYear(b.getFullYear()+1); v.value=b.toLocaleDateString("sv-SE"); };
-  box.querySelector("#f_doc").onchange=e=>{ const f=e.target.files[0]; if(!f) return;
-    if(f.size>1.5e6){ banner("warn","Arquivo grande demais para o protótipo (máximo 1,5 MB). Tire uma foto menor ou reduza o PDF."); e.target.value=""; return; }
-    const r=new FileReader(); r.onload=()=>{ doc={nome:f.name.slice(0,60),url:r.result,em:new Date().toLocaleDateString("sv-SE")}; box.querySelector("#f_docInfo").textContent=`📎 ${doc.nome} (salva ao tocar em Salvar)`; }; r.readAsDataURL(f); };
-  const ver=box.querySelector("#f_ver"); if(ver) ver.onclick=e=>{ e.preventDefault(); verDoc(l.autDoc); };
+  const lerDoc=f=>{ if(!f) return; if(!/^image\/|application\/pdf/.test(f.type)){ banner("warn","Envie uma foto ou um PDF da permissão."); return; }
+    if(f.size>1.5e6){ banner("warn","Arquivo grande demais para o protótipo (máximo 1,5 MB). Tire uma foto menor ou reduza o PDF."); return; }
+    const r=new FileReader(); r.onload=()=>{ doc={nome:f.name.slice(0,60),url:r.result,em:new Date().toLocaleDateString("sv-SE"),novo:true}; box.querySelector("#f_docBox").innerHTML=docBox(doc); }; r.readAsDataURL(f); };
+  box.querySelector("#f_doc").onchange=e=>{ lerDoc(e.target.files[0]); e.target.value=""; };
+  const dbx=box.querySelector("#f_docBox");
+  dbx.addEventListener("click",e=>{ if(e.target.closest("[data-doc=ver]")){ e.preventDefault(); verDoc(doc); return; } if(e.target.closest("[data-doc=trocar]")||e.target.closest(".upl")){ e.preventDefault(); box.querySelector("#f_doc").click(); } });
+  dbx.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.closest(".upl")){ e.preventDefault(); box.querySelector("#f_doc").click(); } });
+  dbx.addEventListener("dragover",e=>{ e.preventDefault(); dbx.querySelector(".upl")?.classList.add("over"); });
+  dbx.addEventListener("dragleave",()=>dbx.querySelector(".upl")?.classList.remove("over"));
+  dbx.addEventListener("drop",e=>{ e.preventDefault(); lerDoc(e.dataTransfer.files[0]); });
   const fqr=box.querySelector("#fqr"); if(fqr) fqr.onclick=()=>adesivo(l);
   const rem=box.querySelector("#frem"); if(rem) rem.onclick=()=>{ if(rem.dataset.ok){ S.lanchas=S.lanchas.filter(x=>x.id!==id); salvar(); modal.classList.remove("on"); desenhaPoitas(); render(); } else { rem.dataset.ok=1; rem.textContent="Toque de novo para confirmar"; } };
   box.querySelector("#fl").onsubmit=e=>{ e.preventDefault();
@@ -690,6 +708,9 @@ function editar(id){
     Object.assign(l,{nome:box.querySelector("#f_nome").value.trim(),pes:+box.querySelector("#f_pes").value||"",pax:+box.querySelector("#f_pax").value||"",titular:box.querySelector("#f_tit").value.trim(),aut:box.querySelector("#f_aut").value.trim(),autVal:box.querySelector("#f_val").value,autDoc:doc,base:b,status:st});
     if(!id) S.lanchas.push(l); salvar(); modal.classList.remove("on"); desenhaPoitas(); render(); };
 }
+const ICO_DOC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const docBox=d=>d?`<div class="doc-chip">${ICO_DOC}<div class="doc-txt"><b>${esc(d.nome)}</b><span>${d.novo?"Pronto para salvar":"Anexado em "+new Date((d.em||"")+"T12:00").toLocaleDateString("pt-BR")}</span></div><button type="button" class="link" data-doc="ver">Ver</button><button type="button" class="link" data-doc="trocar">Trocar</button></div>`
+  :`<div class="upl" role="button" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Anexar a permissão</b><span>Toque para escolher ou arraste aqui · foto ou PDF até 1,5 MB</span></div></div>`;
 function verDoc(d){ if(!d) return; try{ const [h,b64]=d.url.split(","), tipo=(h.match(/data:([^;]+)/)||[])[1]||"application/octet-stream", bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
   window.open(URL.createObjectURL(new Blob([u],{type:tipo})),"_blank","noopener"); }catch(e){ banner("warn","Não foi possível abrir o documento."); } }
 /* QR Code do adesivo: abre a página de conferência da lancha (#conferir=id). A Marinha ou a fiscalização lê com a câmera do celular */
