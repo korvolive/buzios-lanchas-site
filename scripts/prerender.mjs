@@ -134,6 +134,34 @@ for (const p of pages) {
   fs.writeFileSync(outBz, paraBordazul(p.html, p.url));
 }
 
+/* página do convite de pré-reserva, uma por lancha (Rodrigo 2026-12-22): o link do convite era o início (/?c=), e a prévia do
+   WhatsApp mostrava a foto da Miss Bardot para qualquer lancha. /c/<lancha>/?c=CODIGO tem o título, a descrição e a foto DESSA
+   lancha (copiados da página dela) e leva na hora ao cadastro, igual ao /?c=. Não entra no Google (noindex) nem no sitemap. */
+const metaDe = (html, k) => { const m = html.match(new RegExp(`<meta (?:property|name)="${k}" content="([^"]*)"`)); return m ? m[1] : ""; };
+let convites = 0;
+for (const p of pages) {
+  if (!p.slug) continue;
+  const l = p.url.startsWith("/en/") ? "en" : p.url.startsWith("/es/") ? "es" : "pt";
+  /* título sem o "Aluguel de lancha em Búzios:" da página da lancha: na prévia aparece logo o nome dela */
+  const img = metaDe(p.html, "og:image"), titulo = metaDe(p.html, "og:title").replace(/^[^:|]{0,60}:\s*/, ""), desc = metaDe(p.html, "og:description");
+  if (!img || !titulo) { console.error(`convite: ${p.url} sem og:image/og:title, página do convite não gerada`); continue; }
+  const lang = { pt: "pt-BR", en: "en", es: "es" }[l], og = { pt: "pt_BR", en: "en_US", es: "es_ES" }[l];
+  const html = `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${titulo}</title><meta name="robots" content="noindex"><meta name="description" content="${desc}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Búzios Lanchas"><meta property="og:title" content="${titulo}">
+<meta property="og:description" content="${desc}"><meta property="og:image" content="${img}"><meta property="og:locale" content="${og}">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/login/icon-192.png">
+<script>(function(){var q=location.search||"?";location.replace("/login/"+(/[?&]criar=1/.test(q)?q:"?criar=1&"+q.slice(1)));})();</script>
+</head><body><p><a href="/login/?criar=1">Búzios Lanchas</a></p></body></html>
+`;
+  const out = path.join(ROOT, l === "pt" ? "" : l, "c", p.slug, "index.html");
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, html);
+  convites++;
+}
+console.log(`convite: ${convites} páginas /c/<lancha>/`);
+
 const today = new Date().toISOString().slice(0, 10);
 /* páginas de roteiro e de grupos/aniversários em pt, en e es */
 const guias = gerarPaginas(ROOT, SITE, llm.guias);
