@@ -153,7 +153,8 @@ async function asaas(path: string, body?: unknown, method = body === undefined ?
   // 21/12/2026: o Asaas ficou instável (404 e 504 na API deles desde 12h32) e algumas chamadas ficavam penduradas até o limite de 150 s da função;
   // a Planilha do painel dava "Não foi possível carregar o app". Agora cada chamada tem limite: consulta 8 s, criar/apagar 30 s.
   // Passou do limite, vale como erro do Asaas (quem chama já trata) e o resto da tela carrega.
-  const r = await fetch(API() + path, { method, headers: { access_token: KEY(), "content-type": "application/json", "user-agent": "buzios-lanchas" }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(method === "GET" ? 8000 : 30000) })
+  // Extrato (/financialTransactions) é lento no Asaas mesmo quando está bem (passava de 8 s em toda rodada e travava o repasse do PayPal ao dono): 25 s.
+  const r = await fetch(API() + path, { method, headers: { access_token: KEY(), "content-type": "application/json", "user-agent": "buzios-lanchas" }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(method !== "GET" ? 30000 : path.startsWith("/financialTransactions") ? 25000 : 8000) })
     .catch((x: any) => { console.error("asaas", method, path, "sem resposta", x?.name || x?.message); const e: any = new Error("asaas sem resposta"); e.asaas = true; e.status = 504; throw e; });
   // o limite de tempo também corta a leitura do corpo: vale como "sem resposta" (mesmo tratamento)
   const t = await r.text().catch((x: any) => { console.error("asaas", method, path, "corpo sem resposta", x?.name || x?.message); const e: any = new Error("asaas sem resposta"); e.asaas = true; e.status = 504; throw e; });
