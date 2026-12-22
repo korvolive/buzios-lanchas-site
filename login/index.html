@@ -4815,8 +4815,8 @@ function bpCalHTML(){ const ag=S.barAg||[], m=S.barMes || (S.barMes=new Date(new
 /* drinks (Rodrigo 2026-12-21): nome, o que vem, rendimento, valor e sabores; o cliente escolhe quantos de cada */
 const bkF = (id, k, v, x="") => `<label class="fq-fld"><span>${t(k)}</span><input class="in" id="${id}" value="${esc(v??"")}" autocomplete="off" ${x}></label>`;
 const bkCli = (v, pct) => +v + Math.round(+v*(+pct||0)/100/5)*5; /* igual ao barman_valor do banco; só o administrador vê */
-/* sabores para marcar: só frutas fáceis de achar (Rodrigo 2026-12-21: sem morango) */
-const BK_SAB = ["Limão","Kiwi","Abacaxi","Maracujá","Manga","Uva","Laranja","Tangerina"];
+/* sabores para marcar: só fruta fácil de preparar na lancha e que se acha o ano todo (Rodrigo 2026-12-21: sem morango, maracujá...) */
+const BK_SAB = ["Limão","Limão siciliano","Kiwi","Uva","Laranja"];
 const bkForm = (k, adm) => { const p=`bk-${k?k.id:"novo"}`; return `${bkF(p+"-n","bkNome",k?.nome,`maxlength="38" placeholder="${esc(t("bkNomePh"))}"`)}
     <label class="fq-fld"><span>${t("bkInc")}</span><textarea class="in" id="${p}-c" maxlength="200" rows="3" style="display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.4;color:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);resize:vertical" placeholder="${esc(t("bkIncPh"))}">${esc(k?.contem||"")}</textarea></label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">${bkF(p+"-v","bkNeto",k?.neto!=null?+k.neto:"",'type="number" inputmode="decimal" min="1" max="5000" step="any"')}${bkF(p+"-r","bkRd",k?+k.rende:15,'type="number" inputmode="numeric" min="1" max="100" step="1"')}</div>${adm&&+k?.neto>0?`<p class="muted" style="margin:-4px 0 12px;font-size:13px">${t("bkCliP",{v:brl(bkCli(k.neto, adm.comissao_pct))})}</p>`:""}
