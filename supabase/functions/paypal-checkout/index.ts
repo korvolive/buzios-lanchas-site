@@ -314,14 +314,15 @@ async function barmanInfo(p: any, c: any, g: any[]) {
   if (p.barman) {
     const { data: b } = await db.from("barmans").select("id, nome, foto, instagram, whatsapp").eq("id", p.barman).maybeSingle();
     if (b) barman = { id: b.id, nome: b.nome, foto: b.foto, valor: +p.barman_valor || 0,
-      itens: (Array.isArray(p.barman_itens) ? p.barman_itens : []).map((x: any) => ({ id: x.id, nome: x.nome, detalhe: x.detalhe, qtd: x.qtd, valor: x.valor })),
+      itens: (Array.isArray(p.barman_itens) ? p.barman_itens : []).map((x: any) => ({ id: x.id, nome: x.nome, detalhe: x.detalhe, qtd: x.qtd, valor: x.valor, rende: x.rende, sabor: x.sabor, kit_nome: x.kit_nome })),
       instagram: confirmada ? b.instagram || null : null, whatsapp: confirmada ? b.whatsapp || null : null };
   }
   const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !p.comprovante_em && !g.length;
   let barmans: any[] | null = null, barman_lotado = false;
   // só diária completa e até 24 h antes (o banco confere de novo ao pôr)
   const ini = Date.parse(`${p.data}T${/^\d{1,2}:\d{2}/.test(String(p.hora_ini || "")) ? String(p.hora_ini).slice(0, 5).padStart(5, "0") : "10:00"}:00-03:00`);
-  if (aberto && p.horario === "dia" && ini - Date.now() > 24 * 36e5) {
+  // 21/12/2026: "só o barman" também no passeio de 4 h (manhã/tarde); kit só na diária (o banco confere em barman_horario_ok)
+  if (aberto && ["dia", "manha", "tarde"].includes(p.horario) && ini - Date.now() > 24 * 36e5) {
     const { data: L, error } = await db.rpc("barmans_site", { p_data: p.data, p_lancha: p.lancha }); // só lanchas com barman_ok (2026-12-20: Miss Bardot)
     if (error) console.error("barmans_site", error.message);
     barmans = (Array.isArray(L) ? L : []).filter((x: any) => x.livre || x.id === p.barman);
