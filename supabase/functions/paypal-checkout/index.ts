@@ -494,6 +494,15 @@ async function d360Key() {
 const D360_MODELO_V2 = Deno.env.get("D360_MODELO_PAGAMENTO_V2") ?? "pagamento_sinal_v2";
 // 2026-12-10: reservas com as mesmas 7 variáveis (Utilidade), usadas só se a Meta reprovar ou pausar a v2
 const D360_MODELO_V2_RESERVAS = ["pagamento_sinal_v3", "pagamento_sinal_v4"];
+// dono aprovou o pedido em /aprovar/ (Rodrigo 2026-12-22, cliente perguntou "o dono já aprovou?"): o mesmo modelo com
+// "O proprietário já aprovou a sua reserva." no começo, mesmas 7 variáveis. Enquanto a Meta não aprovar, a 360dialog recusa e
+// segue a v2 de sempre. Miss Bardot/reserva automática e lançamentos sem dono não passam por aqui.
+const D360_MODELO_DONO = Deno.env.get("D360_MODELO_PAGAMENTO_DONO") ?? "pagamento_sinal_aprovado";
+async function donoAprovou(pid: number) {
+  const { data, error } = await db.from("aprovacoes_dono").select("id").eq("pedido_id", pid).eq("resposta", "aprovou").limit(1);
+  if (error) { console.error("dono aprovou?", pid, error.message); return false; }
+  return !!data?.length;
+}
 const URG: Record<string, Record<number, string> & { pouco: string }> = {
   pt: { 40: "por 40 minutos", 60: "por 1 hora", 120: "por 2 horas", pouco: "por pouco tempo" },
   en: { 40: "for 40 minutes", 60: "for 1 hour", 120: "for 2 hours", pouco: "for a short time only" },
@@ -585,6 +594,8 @@ async function waPagamentoEnvio(p: PedWa, k: string, lancha: string, valor: stri
   // 2026-11-26 (Rodrigo): modelo novo "reservada para você por pouco tempo" com a forma de pagamento certa; no relançamento com
   // prazo curto diz o tempo (40 minutos / 1 hora / 2 horas). Enquanto a Meta não aprovar, a 360dialog recusa e segue o caminho antigo.
   const MODELOS_V2 = D360_MODELO_V2 ? [D360_MODELO_V2, ...D360_MODELO_V2_RESERVAS.filter(n => n !== D360_MODELO_V2)] : [];
+  // grupo nunca é aprovado pelo dono (só o administrador, Rodrigo 2026-12-14)
+  if (MODELOS_V2.length && D360_MODELO_DONO && !ehGrupo && await donoAprovou(p.id).catch(() => false)) MODELOS_V2.unshift(D360_MODELO_DONO);
   if (KEY360 && MODELOS_V2.length) {
     const v2 = await paramsV2(p, l, cc, lancha, valor, link, ehGrupo).catch(e => (console.error("v2", e), null));
     if (v2) for (const nome of MODELOS_V2) {
