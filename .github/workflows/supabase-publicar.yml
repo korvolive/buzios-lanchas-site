@@ -72,6 +72,16 @@ jobs:
               ANTES="$(git rev-parse "$DEPOIS~1")"
             fi
             funcoes="$(git diff --name-only "$ANTES" "$DEPOIS" -- supabase/functions | awk -F/ 'NF>=4{print $3}' | sort -u | tr '\n' ' ')"
+            # revisão 21/12: mudou só o verify_jwt de uma função no config.toml: ela também é publicada (antes não saía nada)
+            if git cat-file -e "$ANTES:supabase/config.toml" 2>/dev/null && ! git diff --quiet "$ANTES" "$DEPOIS" -- supabase/config.toml; then
+              bloco() { awk -v s="[functions.$1]" '$0==s{f=1;next} /^\[/{f=0} f&&NF'; }
+              for n in $(grep -oE '^\[functions\.[a-z0-9-]+\]' supabase/config.toml | sed -E 's/^\[functions\.//; s/\]$//'); do
+                a="$(git show "$ANTES:supabase/config.toml" 2>/dev/null | bloco "$n" || true)"
+                b="$(bloco "$n" < supabase/config.toml)"
+                [ "$a" = "$b" ] || funcoes="$funcoes $n"
+              done
+              funcoes="$(echo $funcoes | tr ' ' '\n' | sort -u | tr '\n' ' ' | xargs || true)"
+            fi
             sqls=""
             for f in $(git diff --name-only --diff-filter=A "$ANTES" "$DEPOIS" -- 'supabase/sql/*.sql'); do
               if grep -qiE '^--[[:space:]]*publicar:[[:space:]]*auto' "$f"; then sqls="$sqls $f"; fi

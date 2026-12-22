@@ -44,7 +44,8 @@ jobs:
           prs="$(gh api "repos/$REPO/pulls?state=open&per_page=100" \
                  --jq ".[] | select(.draft==false and (.head.ref|startswith(\"claude/\")) and .head.repo.full_name==\"$REPO\" and .base.ref==\"main\" and .created_at >= \"2026-12-15\") | .number")"
           for pr in $prs; do
-            info="$(gh api "repos/$REPO/pulls/$pr")"
+            # revisão 21/12: falha passageira da API num PR não derruba o passo (outro PR já aceito ficaria sem publicar)
+            info="$(gh api "repos/$REPO/pulls/$pr")" || { echo "::warning::PR $pr: a API do GitHub falhou, fica para a próxima rodada"; continue; }
             sha="$(jq -r .head.sha <<<"$info")"
             mergeable="$(jq -r .mergeable <<<"$info")"
             if [ "$mergeable" != "true" ]; then echo "PR $pr: sem merge possível agora ($mergeable)"; continue; fi
@@ -64,6 +65,8 @@ jobs:
           done
 
       - name: Publicar o que entrou
+        # revisão 21/12: roda mesmo se o passo anterior falhou no meio; o que já entrou no main precisa ser publicado
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -75,6 +78,16 @@ jobs:
           if [ "$ANTES" = "$DEPOIS" ]; then echo "Nada novo no main."; exit 0; fi
           git checkout -q "$DEPOIS"
           funcoes="$(git diff --name-only "$ANTES" "$DEPOIS" -- supabase/functions | awk -F/ 'NF>=4{print $3}' | sort -u | tr '\n' ' ' | xargs || true)"
+          # revisão 21/12: mudou só o verify_jwt de uma função no config.toml: ela também é publicada (antes não saía nada)
+          if git cat-file -e "$ANTES:supabase/config.toml" 2>/dev/null && ! git diff --quiet "$ANTES" "$DEPOIS" -- supabase/config.toml; then
+            bloco() { awk -v s="[functions.$1]" '$0==s{f=1;next} /^\[/{f=0} f&&NF'; }
+            for n in $(grep -oE '^\[functions\.[a-z0-9-]+\]' supabase/config.toml | sed -E 's/^\[functions\.//; s/\]$//'); do
+              a="$(git show "$ANTES:supabase/config.toml" 2>/dev/null | bloco "$n" || true)"
+              b="$(bloco "$n" < supabase/config.toml)"
+              [ "$a" = "$b" ] || funcoes="$funcoes $n"
+            done
+            funcoes="$(echo $funcoes | tr ' ' '\n' | sort -u | tr '\n' ' ' | xargs || true)"
+          fi
           sqls=""
           for f in $(git diff --name-only --diff-filter=A "$ANTES" "$DEPOIS" -- 'supabase/sql/*.sql'); do
             if grep -qiE '^--[[:space:]]*publicar:[[:space:]]*auto' "$f"; then sqls="$sqls $f"; fi

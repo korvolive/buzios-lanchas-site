@@ -32,7 +32,8 @@ jobs:
         run: |
           set -euo pipefail
           # caminhos sensíveis: pagamentos, Asaas/PayPal, banco e permissões, login, publicação
-          sensivel='^(supabase/functions/(asaas|paypal|pedido|dono-aprovacao|acesso-link|entrar-celular|whatsapp-codigo|cadastro-whatsapp|convite-email)[^/]*/|supabase/sql/|supabase/config\.toml|pagar/|login/|aprovar/|dono/|\.github/workflows/|SEGURANCA\.md)'
+          # revisão 21/12: todas as funções do servidor e os scripts de publicação entram (antes notificar, central-auto, publicar-site, scripts/ etc. ficavam de fora)
+          sensivel='^(supabase/functions/|supabase/sql/|supabase/config\.toml|scripts/|pagar/|login/|aprovar/|dono/|\.github/workflows/|SEGURANCA\.md)'
           arquivos="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')"
           hits="$(printf '%s\n' "$arquivos" | grep -E "$sensivel" || true)"
           if [ -z "$hits" ]; then echo "Sem mudança sensível."; exit 0; fi
