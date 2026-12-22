@@ -2119,7 +2119,12 @@ const peopleLabel = n => +n===1 ? t("person1") : t("peopleN",{n});
 /* locais de embarque da lancha para o horário escolhido; [] = a combinar */
 /* taxa cobrada pelo píer particular, paga pelo cliente no local (mesmos valores de TAXA no app e nos e-mails) */
 const boardFee = x => /porto veleiro/i.test(x||"") ? 10 : /golfinho/i.test(x||"") ? 5 : 0;
-const boardsFor = (b,slot) => (b.boarding && slot && (b.boarding[slot] || b.boarding[slotOf(slot).hours])) || []; /* período (manha/tarde) vence a duração (Rodrigo 2026-11-21) */
+/* exceção de embarque por lancha + data (Rodrigo 2026-12-22: Les Zuzu só na BR Marina em 30/12/2026); vence o cadastro naquele dia */
+let EMB_EXC=null, EMB_EXC_P=null;
+const loadEmbExc = () => EMB_EXC_P ||= fetch(`${AGENDA_URL.replace("bloqueios","embarque_excecao")}?select=lancha,data,embarque&data=gte.${todayISO()}`, {headers:{apikey:AGENDA_KEY}})
+  .then(r=>r.ok ? r.json() : []).catch(()=>[]).then(a=>EMB_EXC=new Map((Array.isArray(a)?a:[]).map(x=>[x.lancha+"|"+x.data, x.embarque])));
+const boardsFor = (b,slot,date) => { const exc = slot && date && EMB_EXC?.get(b.slug+"|"+date); if(exc) return [exc];
+  return (b.boarding && slot && (b.boarding[slot] || b.boarding[slotOf(slot).hours])) || []; }; /* período (manha/tarde) vence a duração (Rodrigo 2026-11-21) */
 const embOf = e => { const e4=e?.["4"]||[], e7=e?.["7"]||[]; if(!e4.length && !e7.length) return null; const o={4:e4.length?e4:e7, 7:e7.length?e7:e4}; for(const k of ["manha","tarde"]) if(Array.isArray(e?.[k]) && e[k].length) o[k]=e[k]; return o; };
 const waBook = (b,iso,slot,n,bd) => { const v=VEND && cliPrice(bzBase(b,iso,slot,priceFor(b,iso,slot)), pctKey(seasonOf(iso,b).key,iso), VEND, b);
   return wa(t(slotOf(slot).night?"waNight":"waAvail",{name:b.name, date:fmtDate(iso), slot:slotLabel(slot), h:slotOf(slot).hours, people:peopleLabel(n)}) + (v?t("waPrice",{p:brl(v)}):"") + jetWaTxt()+fotoWaTxt()+barWaTxt()+mcWaTxt()+pescaWaTxt(b) + (VEND?` (ref. ${VEND.codigo})`:"")); }; /* jetski escolhido vai junto (2026-11-15) */
@@ -3693,9 +3698,10 @@ async function showBoatStatus(b){
   if(isClient() && !isTeam() && !showPrice()) loadCups().then(()=>{ if(showPrice() && document.getElementById("pr-val")) showPrices(b); }); /* recorrente: o valor aparece assim que o site sabe que ele já fez passeio */
   if(+pick.people>b.capacity) pick.people="";
   /* embarque: um local só aparece fixo; mais de um vira escolha, já marcando o primeiro */
-  const boards=boardsFor(b,pick.slot), bx=document.getElementById("pk-board");
+  if(!EMB_EXC) loadEmbExc().then(()=>{ if(route.slug===b.slug) showBoatStatus(b); });
+  const boards=boardsFor(b,pick.slot,pick.date), bx=document.getElementById("pk-board");
   if(!boards.includes(pick.board)) pick.board=boards[0]||"";
-  bx.innerHTML = !b.boarding ? `<p>${t("boardingTbd")}</p>` : !pick.slot ? `<p>${t("boardingPickSlot")}</p>`
+  bx.innerHTML = !b.boarding && !boards.length ? `<p>${t("boardingTbd")}</p>` : !pick.slot ? `<p>${t("boardingPickSlot")}</p>`
     : boards.length>1 ? `<div class="pk-boards" role="radiogroup" aria-label="${t("boardingTitle")}">${boards.map(x=>`<button type="button" role="radio" aria-checked="${x===pick.board}">${x}</button>`).join("")}</div>`
     : `<p><strong>${boards[0]||t("boardingTbd")}</strong></p>`;
   const fee = boardFee(pick.board); if(fee) bx.insertAdjacentHTML("beforeend",`<p class="pk-fee">${t("boardFee",{v:fee})}</p>`);
