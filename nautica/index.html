@@ -195,8 +195,8 @@ const REAIS = [
 ];
 const CORES = ["#1f6fd1","#e8572a","#13a37a","#a23fd1","#d1a11f","#2fa7c9","#d13f7a","#5c7d1f","#c95f2f","#3f51d1","#1fa34f","#9b6b2a","#d13f3f","#2a8f9b","#6b3fd1"];
 
-const POS_OS=[[-22.74568, -41.88351], [-22.74541, -41.8838], [-22.74595, -41.8838], [-22.74622, -41.8838], [-22.74649, -41.8838], [-22.74676, -41.8838], [-22.74703, -41.8838], [-22.74433, -41.8841], [-22.74514, -41.8841], [-22.74541, -41.8841], [-22.74568, -41.8841], [-22.74595, -41.8841], [-22.74622, -41.8841], [-22.74649, -41.8841], [-22.74676, -41.8841], [-22.74703, -41.8841], [-22.7473, -41.8841], [-22.74757, -41.8841], [-22.7446, -41.88439], [-22.74487, -41.88439], [-22.74541, -41.88468], [-22.74568, -41.88468], [-22.74595, -41.88468], [-22.74622, -41.88468], [-22.74649, -41.88468]], POS_CT=[[-22.74817, -41.884], [-22.74844, -41.884], [-22.74871, -41.884], [-22.74898, -41.88429], [-22.74871, -41.88458], [-22.74925, -41.88458], [-22.74898, -41.88488], [-22.74925, -41.88488], [-22.74952, -41.88488], [-22.74979, -41.88517]];
-const LS="nautica-buzios-v3";
+const POS_OS=[[-22.74517,-41.883],[-22.74518,-41.88262],[-22.74508,-41.88232],[-22.74511,-41.88213],[-22.74536,-41.88329],[-22.7454,-41.88257],[-22.74521,-41.88243],[-22.74546,-41.88372],[-22.74556,-41.88306],[-22.7456,-41.88258],[-22.74543,-41.88239],[-22.74546,-41.88215],[-22.74555,-41.88207],[-22.74572,-41.8823],[-22.74568,-41.88209],[-22.74568,-41.88191],[-22.74591,-41.8839],[-22.74593,-41.88222],[-22.74583,-41.88208],[-22.74602,-41.88354],[-22.74602,-41.88257],[-22.74607,-41.88234],[-22.7461,-41.8822],[-22.74638,-41.88211],[-22.74645,-41.88252]], POS_CT=[[-22.74944,-41.8833],[-22.74967,-41.88362],[-22.74966,-41.88331],[-22.74968,-41.88384],[-22.74982,-41.88357],[-22.74983,-41.88317],[-22.74986,-41.88398],[-22.74995,-41.8837],[-22.74987,-41.88338],[-22.75003,-41.88353]];
+const LS="nautica-buzios-v4";
 const defaults = () => {
   const l = REAIS.map((r,i)=>({id:r[0],nome:r[1],pes:r[2],pax:r[3],foto:r[4]?`../img/${r[4]}-01-t.jpg`:"",base:r[5],aut:`${String(i+1).padStart(3,"0")}/2027`,titular:`Titular ${String(i+1).padStart(2,"0")}`,exemplo:false,status:"ativa"}));
   for(let i=l.length;i<40;i++) l.push({id:`ex${i+1}`,nome:`Lancha exemplo ${i+1}`,pes:22+(i*7)%14,pax:6+(i*5)%9,foto:"",base:i<30?`poita:OS-${String(i-4).padStart(2,"0")}`:i<38?`poita:CT-${String(i-27).padStart(2,"0")}`:"",aut:`${String(i+1).padStart(3,"0")}/2027`,titular:`Titular ${String(i+1).padStart(2,"0")}`,exemplo:true,status:"ativa"});
@@ -205,7 +205,7 @@ const defaults = () => {
   for(let i=2;i<=22;i++) marinheiros.push({id:"m"+i,nome:`Marinheiro ${String(i).padStart(2,"0")}`,tel:`(22) 9xxxx-${String(i).padStart(4,"0")}`,tipo:i>16?"Freelancer":"Fixo"});
   l.forEach((x,i)=>{ x.marinheiro = i<15 ? "m"+(i+1) : null; });
   l.find(x=>x.id==="angela").marinheiro=null; // exemplo de lancha que saiu sem informar marinheiro
-  // poitas: posições conferidas no mapa (na água, a mais de 200 m da areia). A Prefeitura troca pelas coordenadas oficiais
+  // poitas: onde as lanchas aparecem paradas na foto de satélite (Esri), uma lancha por poita (Rodrigo 22/12). A Prefeitura troca pelas coordenadas oficiais
   const hoje=new Date(), dia=n=>{const d=new Date(hoje);d.setDate(d.getDate()+n);return d.toLocaleDateString("sv-SE");};
   const poitas=[...POS_OS.map((ll,i)=>({id:`OS-${String(i+1).padStart(2,"0")}`,ll,local:"Praia dos Ossos"})),...POS_CT.map((ll,i)=>({id:`CT-${String(i+1).padStart(2,"0")}`,ll,local:"Centro (Armação)"}))];
   poitas.forEach((p,i)=>p.validade=dia(i===6||i===19?-12:i===11||i===27?18:120+i*9)); // exemplos: 2 vencidas, 2 vencendo
@@ -305,7 +305,7 @@ const poitaLayer=L.layerGroup().addTo(map);
 const lanchaDaBase=b=>S.lanchas.find(l=>l.base===b&&l.status==="ativa");
 const desenhaPoitas=()=>{ poitaLayer.clearLayers();
   for(const p of POITAS){ const l=lanchaDaBase("poita:"+p.id), st=situacao(p);
-    L.circleMarker(p.ll,{radius:7,color:st.c==="bad"?"#d93636":st.c==="warn"?"#e8a317":"#fff",weight:st.c==="ok"?1.5:3,fillColor:l?"#7a3cff":"#bba7f5",fillOpacity:1})
+    L.circleMarker(p.ll,{radius:7,color:st.c==="bad"?"#d93636":st.c==="warn"?"#e8a317":"#fff",weight:st.c==="ok"?1.5:3,fillColor:l?"#7a3cff":"#bba7f5",fillOpacity:.35})
      .bindTooltip(`<b>Poita ${esc(p.id)}</b> · ${l?esc(l.nome):"sem embarcação"}`,{direction:"top",offset:[0,-6]})
      .bindPopup(`<b>Poita ${esc(p.id)}</b> · ${esc(p.local)}<br><span style="font-family:monospace">${coord(p.ll)}</span><br>${l?`Lancha: <b>${esc(l.nome)}</b><br>${esc(l.titular)} · Aut. ${esc(l.aut)}`:"<i>Sem embarcação</i>"}<br><b style="color:${st.c==="ok"?"#0b6b3b":st.c==="warn"?"#7a5200":"#9b1c1c"}">${esc(st.t)}</b>`).addTo(poitaLayer); } };
 desenhaPoitas();
@@ -515,7 +515,7 @@ function vistaPoitas(){
   ${venc?`<div class="card alert warn">${venc} poita${venc>1?"s":""} vencida${venc>1?"s":""} ou vencendo nos próximos 30 dias.</div>`:""}
   <button id="novaP" style="margin:6px 0">Nova poita</button>
   ${grupos.map(g=>`<h3>${esc(g)} (${POITAS.filter(p=>p.local===g).length})</h3>${lst(POITAS.filter(p=>p.local===g))}`).join("")}
-  <p class="mut">Posições provisórias, na água e a mais de 200 m da areia. Quando a Prefeitura passar as coordenadas oficiais, é só editar cada poita.</p>`;
+  <p class="mut">Posições provisórias, tiradas de onde as lanchas aparecem paradas na foto de satélite. Quando a Prefeitura passar as coordenadas oficiais, é só editar cada poita.</p>`;
 }
 let marcando=false;
 function vistaAreas(){
