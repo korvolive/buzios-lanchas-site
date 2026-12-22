@@ -61,6 +61,15 @@ th{font-size:13px;color:var(--mut)}
 .banner.warn{background:#c27c00}
 .banner.info{background:var(--navy2)}
 .legend{position:absolute;left:10px;bottom:22px;z-index:800;background:rgba(255,255,255,.95);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.perigo{display:flex;align-items:center;gap:4px;white-space:nowrap;pointer-events:none}
+.perigo b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#c01818;font-size:15px;line-height:1;box-shadow:0 0 0 2px #c01818}
+.perigo .lbl{background:#fff;color:#8a1010;font-weight:700;font-size:11.5px;padding:1px 6px;border-radius:6px;text-shadow:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.leaflet-tooltip.nome{background:rgba(255,255,255,.9);border:0;box-shadow:0 1px 4px rgba(0,0,0,.35);font-weight:800;font-size:12px;padding:2px 7px;color:#08325f}
+.leaflet-tooltip.nome::before{display:none}
+.leaflet-tooltip.nome.ilha{color:#5a3b00;background:rgba(255,246,214,.92)}
+.leaflet-tooltip.nome.praia{color:#7a5a00;background:rgba(255,236,160,.92)}
+#map.sem-nomes .leaflet-tooltip.nome,#map.sem-nomes .perigo .lbl,#map.sem-nomes-perigo .perigo .lbl{display:none}
+#map.sem-nomes-praia .leaflet-tooltip.nome.praia,#map.sem-nomes-praia .leaflet-tooltip.nome.pier{display:none}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .lbl{background:none;border:0;box-shadow:none;color:#fff;font-weight:800;text-shadow:0 1px 3px #000,0 0 2px #000;font-size:12px}
 .beachpin{display:flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:3px 9px 3px 4px;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap;color:var(--ink)}
@@ -152,9 +161,15 @@ const ILHAS = [
   ["Ilha do Boi",[[-22.77745,-41.87652],[-22.77661,-41.87694],[-22.77613,-41.87739],[-22.77608,-41.87798],[-22.77677,-41.87801],[-22.77754,-41.87745],[-22.77769,-41.87673]]]
 ];
 /* Lajes de exemplo: posições ilustrativas. As reais vêm da náutica da Prefeitura e da carta da Marinha, desenhadas no próprio painel */
+/* Pedras e lajes vistas na foto de satélite (Esri, zoom 18), sempre dentro d'água: pedra aflorando com espuma ou mancha escura rasa.
+   A confirmar com a carta da Marinha (Rodrigo 22/12: as de exemplo antigas estavam em terra e foram tiradas) */
 const LAJES_EXEMPLO = [
-  ["Laje de exemplo (Azedinha)",[-22.7404,-41.8812],45],
-  ["Laje de exemplo (João Fernandinho)",[-22.7362,-41.8738],35]
+  ["Laje (ponta de JF)",[-22.73735,-41.87341],40],
+  ["Pedras submersas (ponta de JF)",[-22.73869,-41.87534],40],
+  ["Pedras submersas (JF, canto oeste)",[-22.74098,-41.87825],35],
+  ["Corais e pedras rasas (JF)",[-22.74156,-41.87678],45],
+  ["Lajes submersas (Azedinha)",[-22.74073,-41.88320],45],
+  ["Pedras submersas (Ossos)",[-22.74533,-41.88450],40]
 ];
 const MARINAS = [
   /* mesmos pinos dos embarques do Búzios Lanchas (MAP_Q do painel, enviados pelos donos) - Rodrigo 22/12 */
@@ -252,13 +267,20 @@ const FAIXAS=[];
 const FAIXA_AGUA=Object.fromEntries("jf=7410087911 7412787887 7414987887 7418187852 7418687788 7420887776 7423587782 7424687659 7421987548 7418187466 7417087472 7415987425 7412787402 7409487396 7407887402 7407387437 7404687431 7404087443 7401487443 7399787437 7397087396 7393887396 7393887419 7392287414 7391187396 7390587408 7389587408 7389987440 7393287507 7398787555 7405087576 7406087603 7408187684 7405587753 7405687829 7408487899 7410087911\njfz=7389887614 7402087583 7408287547 7412787488 7414687412 7409787395 7407687406 7407087436 7404387430 7403887441 7401187441 7399587436 7396887395 7393587395 7393587418 7393087395 7392587412 7391987400 7390387400 7388787418 7389887436 7387687459 7387687477 7384987482 7382887459 7382887447 7381787447 7380687465 7380187418 7377487365 7377487342 7379587330 7376387277 7372987322 7370787394 7371187470 7372487506 7376787566 7379687588 7382887604 7389887614\nazeda=7425888395 7432788381 7437688349 7433888304 7433888293 7434988293 7434488287 7433388293 7427988211 7424188187 7422588187 7422588205 7421488205 7422088187 7420388176 7417188176 7415588205 7412288211 7412288258 7407488258 7407488246 7404188205 7404788187 7406388222 7405288181 7404188176 7403688187 7403188176 7400988082 7399488129 7399488205 7402088275 7404388305 7410188347 7416088361 7422388391 7425888395\nazedinha=7412488428 7415888422 7422188387 7428888304 7430788255 7429888250 7429888232 7426188197 7422888185 7422888197 7421788203 7421788179 7416988174 7415288209 7413688203 7412088214 7412088261 7407788261 7407788250 7404588214 7402888168 7400188039 7396088083 7393088147 7392388220 7393788287 7396988354 7402288404 7408888428 7412488428\ntartaruga=7557690953 7555490899 7556090817 7557690805 7557690793 7558790793 7559890764 7561990747 7563590700 7564690694 7565790641 7566890635 7567390600 7568990571 7570090460 7567990401 7564690378 7560890390 7559790407 7554490378 7554490366 7556090366 7557090378 7558790372 7558790361 7557190361 7557190343 7559790343 7561490366 7563090366 7564690331 7564690284 7563590261 7559290261 7558190255 7558790249 7558190238 7558190249 7557190249 7556090226 7556590208 7556090214 7554990208 7553890167 7553890156 7554990156 7552790150 7552790138 7553890138 7551790132 7551790121 7552790121 7551690109 7551690121 7550890115 7546990168 7544990241 7545690316 7548590430 7553290502 7552590554 7546390740 7546190778 7547790852 7549590885 7551890914 7557690953\nforno=7624587657 7631887575 7633387541 7634287482 7632387464 7634287470 7634087446 7632387446 7632387464 7630787464 7628087487 7628087511 7626487505 7625887517 7619987487 7617287493 7618387476 7616187476 7615087487 7615087505 7617287493 7614087522 7615087616 7616187622 7616187634 7622687645 7624587657#7614587610 7614087558 7611887563 7612387599 7614587610\nferradura=7718988901 7729288884 7732488860 7734188860 7740088831 7742288808 7742288755 7746588702 7747088673 7748688656 7749288585 7744988585 7743888574 7738988562 7737388527 7738988515 7741688527 7742788509 7745488509 7745988474 7748688457 7748188439 7750388427 7755188427 7756288416 7755788387 7749688373 7746088376 7739588402 7736788426 7732688488 7731588524 7730888623 7728088683 7720488717 7718488716 7713188694 7709188665 7703688598 7701588557 7701288475 7702388363 7699588363 7697988351 7694688346 7694188328 7691988310 7687188363 7684988422 7684488568 7685488615 7691988732 7698988814 7701188819 7704988855 7711488878 7712488890 7715788895 7715288884 7716288878 7716888895 7716888878 7717888878 7717888895 7718988901\nbrava=7530587399 7531687382 7529987358 7531687358 7534887335 7538687329 7538687317 7547887212 7554287083 7554887025 7555387043 7556487025 7556487002 7555387025 7555986990 7555386955 7556486961 7556486937 7554886931 7552686890 7549486890 7545186838 7542986832 7541686832 7539186889 7538286988 7535787050 7522087236 7519687308 7519987382 7522487394 7525187382 7526187394 7530587399".split("\n").map(l=>{ const [id,v]=l.split("=");
   const pt=t=>[-41-(+t.slice(5))/1e5, -22-(+t.slice(0,5))/1e5];
   return [id, turf.multiPolygon(v.split("#").map(poly=>poly.split("|").map(r=>r.split(" ").map(pt))))]; }));
+/* área em frente à areia: para cada trecho da praia, um retângulo de 200 m para cada lado (sem as pontas arredondadas do buffer) */
+const RUMO_PRAIA={azeda:285,azedinha:285}; // praias curtas e curvas: para onde a areia olha (graus), conferido na foto de satélite
+function frenteDaPraia(pts,agua,id){ /* a areia "empurrada" 200 m mar adentro numa só direção (a do mar em frente): a faixa fica da largura da praia */
+  const linha=turf.lineString(pts.map(ll2)), meio=turf.along(linha,turf.length(linha)/2), b0=turf.bearing(turf.point(ll2(pts[0])),turf.point(ll2(pts[pts.length-1]))), dentro=b=>{ const t=turf.destination(meio,0.1,b); try{ return turf.booleanPointInPolygon(t,agua); }catch(e){ return false; } }, br=RUMO_PRAIA[id]??(dentro(b0+90)?b0+90:b0-90);
+  const cs=pts.map(p=>turf.point(ll2(p))); return turf.convex(turf.featureCollection([...cs,...cs.map(c=>turf.destination(c,0.2,br))])); }
 const PORTOS=["ossos","armacao","canto"]; // área de poitas e píeres: sem faixa (vale o corredor de velocidade reduzida)
 for(const [id,pts] of Object.entries(PRAIAS_GEO)){
   if(PORTOS.includes(id)) continue;
   const line=turf.lineString(pts.map(ll2));
   /* faixa só na água: 200 m a partir da areia, recortada pela linha da costa (Rodrigo 22/12: "tá mostrando até em cima das montanhas").
      Recorte feito com a água do mapa OpenStreetMap, ponto a ponto a cada 6 m; sem recorte, cai no buffer inteiro */
-  const buf=FAIXA_AGUA[id]||turf.buffer(line,0.2,{units:"kilometers"});
+  /* e só EM FRENTE à areia: nada de contornar costão ou pedra nas pontas da praia (Rodrigo 22/12, Azeda e Azedinha) */
+  const agua=FAIXA_AGUA[id]||turf.buffer(line,0.2,{units:"kilometers"}), frente=frenteDaPraia(pts,agua,id);
+  let buf=agua; try{ buf=turf.intersect(agua,frente)||agua; }catch(e){}
   FAIXAS.push({id,poly:buf});
   L.geoJSON(buf,{style:{color:"#e0a800",weight:2,dashArray:"6 5",fillColor:"#ffd84d",fillOpacity:.22,interactive:false}}).addTo(map);
 }
@@ -272,9 +294,12 @@ for(const [nome,pts] of ILHAS){
   L.geoJSON(buf,{style:{color:"#d93636",weight:1.5,dashArray:"4 4",fillColor:"#d93636",fillOpacity:.18}}).bindTooltip(`${nome}: pedras no entorno`).addTo(map);
 }
 const lajeLayer=L.layerGroup().addTo(map);
+/* símbolo de perigo como nas cartas e no Navionics (cruz de pedra) com o nome fixo ao lado */
+const marcaPerigo=(ll,nome)=>L.marker(ll,{interactive:false,icon:L.divIcon({className:"",iconSize:null,iconAnchor:[9,9],html:`<div class="perigo"><b>✱</b><span class="lbl">${esc(nome)}</span></div>`})});
 const desenhaLajes=()=>{ lajeLayer.clearLayers(); PERIGOS.splice(ILHAS.length);
   const todas=[...LAJES_EXEMPLO.map(([nome,c,r])=>({nome,poly:turf.circle(ll2(c),r/1000,{units:"kilometers",steps:24})})),...S.zonas.map(z=>({nome:z.nome,poly:turf.circle(ll2(z.c),z.r/1000,{units:"kilometers",steps:24})}))];
-  for(const z of todas){ PERIGOS.push(z); L.geoJSON(z.poly,{style:{color:"#b01e1e",weight:2,fillColor:"#d93636",fillOpacity:.55}}).bindTooltip(`${esc(z.nome)}: não passar`).addTo(lajeLayer); }
+  for(const z of todas){ PERIGOS.push(z); L.geoJSON(z.poly,{style:{color:"#b01e1e",weight:2,fillColor:"#d93636",fillOpacity:.35}}).bindTooltip(`${esc(z.nome)}: não passar<br><small>Fonte: foto de satélite, a confirmar com a carta da Marinha</small>`).addTo(lajeLayer);
+    const c=turf.centroid(z.poly).geometry.coordinates; marcaPerigo([c[1],c[0]],z.nome).addTo(lajeLayer); }
   for(const z of PERIGOS_OSM){ const poly=turf.circle(ll2(z.c),z.r/1000,{units:"kilometers",steps:24}); PERIGOS.push({nome:z.nome,poly,osm:true});
     L.geoJSON(poly,{style:{color:"#b01e1e",weight:2,dashArray:"3 3",fillColor:"#d93636",fillOpacity:.45}}).bindTooltip(`${esc(z.nome)}: não passar<br><small>Fonte: OpenSeaMap, atualiza sozinho</small>`).addTo(lajeLayer); }
 };
@@ -299,7 +324,13 @@ async function buscarPerigosOSM(){
 desenhaLajes();
 buscarPerigosOSM();
 
-for(const [nome,ll] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(nome).addTo(map);
+for(const [nome,ll] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(`⚓ ${esc(nome)}`,{permanent:true,direction:"right",offset:[8,0],className:"nome pier"}).addTo(map);
+/* nomes fixos no mapa: ilhas e praias (Rodrigo 22/12: "tinha que ter uma marcaçãozinha mostrando o que é") */
+for(const [nome,pts] of ILHAS){ const c=turf.centroid(turf.polygon([[...pts.map(ll2),ll2(pts[0])]])).geometry.coordinates;
+  L.tooltip({permanent:true,direction:"top",offset:[0,-14],className:"nome ilha",interactive:false}).setLatLng([c[1],c[0]]).setContent(esc(nome)).addTo(map); }
+for(const [id,pts] of Object.entries(PRAIAS_GEO)){ const m=pts[Math.floor(pts.length/2)];
+  L.tooltip({permanent:true,direction:"center",className:"nome praia",interactive:false}).setLatLng(m).setContent({jf:"João Fernandes",jfz:"João Fernandinho",ossos:"Praia dos Ossos",azeda:"Azeda",azedinha:"Azedinha",armacao:"Armação",canto:"Praia do Canto",tartaruga:"Tartaruga",forno:"Praia do Forno",ferradura:"Ferradura",brava:"Praia Brava"}[id]||id).addTo(map); }
+const mostraNomes=()=>{ const m=document.getElementById("map"); m.classList.toggle("sem-nomes",map.getZoom()<14); m.classList.toggle("sem-nomes-perigo",map.getZoom()<16); m.classList.toggle("sem-nomes-praia",map.getZoom()<15); }; map.on("zoomend",mostraNomes); mostraNomes();
 
 const poitaLayer=L.layerGroup().addTo(map);
 const lanchaDaBase=b=>S.lanchas.find(l=>l.base===b&&l.status==="ativa");
@@ -520,7 +551,7 @@ function vistaPoitas(){
 let marcando=false;
 function vistaAreas(){
   return `<h2>Áreas de perigo</h2><p class="mut">Pedras, lajes e corais aparecem em vermelho no app de todos os donos. Se a lancha entra, o celular apita.</p>
-  <div class="card alert info"><b>De onde vêm os perigos</b><br>1. Ilhas e pontas: OpenStreetMap, com 40 m de margem de pedra.<br>2. Pedras, recifes, cascos e boias de perigo do mapa náutico aberto (OpenSeaMap): o app busca sozinho a cada 24 h${osmQuando?` (última busca ${new Date(osmQuando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}, ${PERIGOS_OSM.length} ponto${PERIGOS_OSM.length===1?"":"s"} em Búzios)`:""}.<br>3. Lajes marcadas pela Gerência Náutica, com base na carta náutica da Marinha. Toque em "Marcar nova laje" e depois no mapa.</div>
+  <div class="card alert info"><b>De onde vêm os perigos</b><br>1. Ilhas e pontas: OpenStreetMap, com 40 m de margem de pedra.<br>2. Pedras, recifes, cascos e boias de perigo do mapa náutico aberto (OpenSeaMap): o app busca sozinho a cada 24 h${osmQuando?` (última busca ${new Date(osmQuando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}, ${PERIGOS_OSM.length} ponto${PERIGOS_OSM.length===1?"":"s"} em Búzios)`:""}.<br>3. Pedras e lajes vistas na foto de satélite, com o símbolo ✱ (a confirmar com a carta da Marinha).<br>4. Lajes marcadas pela Gerência Náutica, com base na carta náutica da Marinha. Toque em "Marcar nova laje" e depois no mapa.</div>
   <button id="marcar" class="${marcando?"bad":""}">${marcando?"Toque no mapa onde fica a laje…":"Marcar nova laje no mapa"}</button>
   <h3>Cadastradas</h3>${PERIGOS.map((p,i)=>`<div class="card row" style="justify-content:space-between"><span>${esc(p.nome)}</span>${i>=ILHAS.length+LAJES_EXEMPLO.length&&!p.osm?`<button class="sec" data-rmz="${i-ILHAS.length-LAJES_EXEMPLO.length}">Remover</button>`:""}</div>`).join("")}
   <h3>Faixa de 200 m</h3><p class="mut">Desenhada automaticamente a partir da linha de cada praia: ${Object.keys(PRAIAS_GEO).filter(k=>!PORTOS.includes(k)).map(nomeFaixa).join(", ")}. Ossos, Armação e Canto ficam de fora por serem área de poitas e píeres.</p>`;
