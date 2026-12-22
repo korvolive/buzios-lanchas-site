@@ -183,8 +183,7 @@ const LAJES_EXEMPLO = [
   ["Pedras submersas (ponta de JF)",[-22.73869,-41.87534],40],
   ["Pedras submersas (JF, canto oeste)",[-22.74098,-41.87825],35],
   ["Corais e pedras rasas (JF)",[-22.74156,-41.87678],45],
-  ["Lajes submersas (Azedinha)",[-22.74073,-41.88320],45],
-  ["Pedras submersas (Ossos)",[-22.74533,-41.88450],40]
+  ["Lajes submersas (Azedinha)",[-22.74073,-41.88320],45]
 ];
 const MARINAS = [
   /* mesmos pinos dos embarques do Búzios Lanchas (MAP_Q do painel, enviados pelos donos) - Rodrigo 22/12 */
@@ -353,7 +352,7 @@ async function abrirCarta(pasta){
     cartaPasta=pasta; localStorage.setItem(CARTA_KEY,pasta);
     PEDRAS_CARTA=j.grupos.map(g=>{ const c=g.map(p=>turf.circle([p[1],p[0]],0.03,{units:"kilometers",steps:16})); let poly=c[0]; for(let i=1;i<c.length;i++){ try{ poly=turf.union(poly,c[i]); }catch(e){} }
       return {nome:g.length>1?`Pedras submersas (carta 1504, ${g.length})`:"Pedra submersa (carta 1504)",poly,pts:g,carta:true}; });
-    if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png`,{minZoom:11,maxNativeZoom:16,maxZoom:20,opacity:.9,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
+    if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png`,{minZoom:11,maxNativeZoom:16,maxZoom:20,opacity:1,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
       camadas.addOverlay(cartaLayer,"Carta náutica 1504 (Marinha, uso interno)"); }
     cartaLayer.addTo(map); document.getElementById("avisoCarta").hidden=false; desenhaLajes(); if(typeof render==="function") render(); if(typeof aba!=="undefined"&&aba==="areas") document.getElementById("painel").innerHTML=vistaAreas(); return true;
   }catch(e){ return false; } }
@@ -430,7 +429,7 @@ function iniciarSim(){
   const exemplos=S.lanchas.filter(l=>l.exemplo&&l.status==="ativa");
   let k=0; for(const v of VAGAS){ if(v.n%2===0||k>=10) continue; v.ocup=exemplos[k++]?.nome||null; }
   // um "intruso": lancha que corta a faixa de 200 m em JF para mostrar o alerta
-  const blue=sim.find(s=>s.l.id==="blue-jack"); if(blue){ blue.pts.splice(blue.pts.length-1,0,[-22.7408,-41.8768]); }
+  const blue=sim.find(s=>s.l.id==="blue-jack"); if(blue){ blue.pts.splice(blue.pts.length-1,0,[-22.7410,-41.8755]); }
 }
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 function passo(){
@@ -759,7 +758,7 @@ modal.addEventListener("click",e=>{ if(e.target===modal) modal.classList.remove(
 
 /* ================= partida ================= */
 iniciarSim(); desenhaVagas(); desenhaPins(); desenhaBarcos();
-window.__nautica={map,W,passo}; // usado nos testes e prints
+window.__nautica={map,W,passo,ROTAS,PERIGOS,CANAL_BR,POITAS,S,VAGAS,FAIXAS}; // usado nos testes e prints
 setInterval(passo,1000);
 const h=location.hash.slice(1); if(h.startsWith("conferir=")) conferir(decodeURIComponent(h.slice(9))); else if(h==="prefeitura") entrar("pref"); else if(h==="dono") entrar("dono-mb");
 }
