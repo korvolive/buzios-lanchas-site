@@ -339,19 +339,22 @@ const ROTAS={
   feia:["ossos","norte","mar1","feia","@feia"],
   branca:["ossos","norte","ponta","branca","@branca"],
   azeda:["ossos","azeda","@azeda"],
-  br:["brmarina","mar2","mar1","ponta","jfboca","@jf"]
+  br:["canal","mar2","mar1","ponta","jfboca","@jf"]
 };
 const sim=[]; // lanchas ativas na simulação
 const praiaDe={}; // praia -> [lancha]
 const ocupacao=id=>id==="jf"?VAGAS.filter(v=>v.ocup).length:(praiaDe[id]||[]).length + (EXTRA[id]||0);
 const EXTRA={jf:0,azeda:2}; // embarcações de fora (exemplo)
 const boatLayer=L.layerGroup().addTo(map), trailLayer=L.layerGroup().addTo(map);
+/* saída da BR Marina pelo canal até o mar (Rodrigo 22/12: a Chefe cortava por cima das casas).
+   Caminho calculado pela água do mapa OpenStreetMap, sempre no meio do canal; sem sorteio de posição aqui, porque o canal é estreito */
+const CANAL_BR=[[-22.74828,-41.9568],[-22.74767,-41.95609],[-22.74666,-41.9545],[-22.74641,-41.95414],[-22.74612,-41.95379],[-22.74522,-41.95231],[-22.74508,-41.95223],[-22.74501,-41.95215],[-22.74497,-41.95212],[-22.74465,-41.95145],[-22.7445,-41.9513],[-22.7445,-41.95114],[-22.74342,-41.94985]];
 let seguir=null, tick=0, meuId=null;
 
 function iniciarSim(){
   const plano=[["miss-bardot","jf2"],["midas","jf"],["bubbles","tart"],["spartana","jf"],["vem-verao","feia"],["gratidao","azeda"],["jc-pescador","branca"],["les-zuzu","jf2"],["angela","tart"],["compostela","jf"],["gratidao-xx","jf"],["menino-da-ilha","azeda"],["blue-jack","jf"],["seafari","tart"],["chefe","br"]];
   plano.forEach(([id,r],i)=>{ const l=S.lanchas.find(x=>x.id===id); if(!l||l.status!=="ativa")return;
-    const pts=ROTAS[r].filter(k=>k[0]!=="@").map(k=>W[k]).map(p=>[p[0]+(Math.random()-.5)*.0004,p[1]+(Math.random()-.5)*.0004]);
+    const pts=ROTAS[r].filter(k=>k[0]!=="@").flatMap(k=>k==="canal"?CANAL_BR.map(p=>[...p]):[W[k]].map(p=>[p[0]+(Math.random()-.5)*.0004,p[1]+(Math.random()-.5)*.0004]));
     sim.push({l,cor:CORES[i%CORES.length],pts,seg:0,t:Math.random()*.4,vel:.012+Math.random()*.01,dest:ROTAS[r].at(-1).slice(1),pos:pts[0],rastro:[pts[0]],estado:"Navegando",desde:new Date(),dentro:{},sinal:"ok",ultimo:new Date()}); });
   // exemplo: marinheiro da Seafari perde a internet no caminho; Angela saiu sem marinheiro informado (não rastreada)
   const sea=sim.find(s=>s.l.id==="seafari"); if(sea) sea.perdeSinalEm=22;
