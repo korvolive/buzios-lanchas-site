@@ -4427,8 +4427,9 @@ function rlMsg(L, o){ L=["pt","en","es"].includes(L)?L:"pt"; const tt=(k,x={})=>
 const rlNum = num => { let d=String(num||"").replace(/\D/g,""); if(!/^\s*\+/.test(num||"") && (d.length===10||d.length===11)) d="55"+d; return d.length>=10 && d.length<=15 ? d : ""; };
 const rlWa = (num, msg) => { let d=String(num||"").replace(/\D/g,""); if(!/^\s*\+/.test(num||"") && (d.length===10||d.length===11)) d="55"+d; /* sem +DDI: número do Brasil */ return "https://wa.me/"+(d.length>=10?d:"")+"?text="+encodeURIComponent(msg); };
 /* horas de 30 em 30 min, como lista igual aos outros campos (o relógio do navegador ficava cinza/marrom) */
-/* depois das 23h45 vem a madrugada (0h às 5h45): Réveillon noturno sai à noite e volta de madrugada, ex.: 22h às 5h, 23h às 6h (Rodrigo 2026-12-19) */
-const hrOrd = h => h<"06:00" ? "~"+h : h;
+/* depois das 23h45 vem a madrugada e o amanhecer (0h às 8h45): Réveillon noturno sai à noite e volta no dia seguinte, ex.: 22h às 5h, 23h às 6h (Rodrigo 2026-12-19),
+   22h às 8h para amanhecer no mar (Rodrigo 2026-12-22). Os passeios de dia começam às 9h, então a lista abre em 9h */
+const hrOrd = h => h<"09:00" ? "~"+h : h;
 const rlHrOpts = (cur, st=30, empty=false) => { const L=[]; for(let m=0; m<24*60; m+=st) L.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
   cur=String(cur||"").slice(0,5); if(cur && !L.includes(cur)) L.push(cur); return (empty?`<option value="">—</option>`:"")+L.sort((a,b)=>hrOrd(a)<hrOrd(b)?-1:1).map(h=>`<option value="${h}"${h===cur?" selected":""}>${h}</option>`).join(""); };
 /* saída depois da entrada; no noturno a saída pode ser de madrugada, no dia seguinte (22h às 5h) */
