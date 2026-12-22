@@ -529,7 +529,22 @@ async function paramsV2(p: { id: number; lancha?: string; data: string; horario?
   }
   return [lancha, urg, dataLonga(p.data, l), horaTxt(p, l), valor, forma, link];
 }
-async function waPagamento(p:{ id: number; cliente: string; data: string; horario?: string; hora_ini?: string | null; hora_fim?: string | null }, k: string, lancha: string, valor: string) {
+// Um link de pagamento por pedido no WhatsApp (22/12/2026, pedido 381): duas chamadas "link" no mesmo milissegundo (aprovação no
+// app do iPhone) viam o pedido sem central e as duas mandavam o WhatsApp, com links iguais e só o w diferente.
+// Agora o pedido é marcado (wa_central_em) ANTES de enviar, numa atualização só: a segunda chamada não acha o pedido livre e não
+// manda. Se o envio não sair, a marca volta a vazio (o pedido continua no cartão "WhatsApp pendente", como antes).
+type PedWa = { id: number; cliente: string; data: string; horario?: string; hora_ini?: string | null; hora_fim?: string | null };
+async function waPagamento(p: PedWa, k: string, lancha: string, valor: string) {
+  const marca = new Date().toISOString();
+  const { data: livre, error } = await db.from("pedidos").update({ wa_central_em: marca }).eq("id", p.id).is("wa_central_em", null).select("id");
+  if (error) { console.error("wa pagamento: marca", p.id, error.message); return false; }
+  if (!livre?.length) { console.log("wa pagamento: já enviado ou enviando", p.id); return false; }
+  let ok = false;
+  try { ok = await waPagamentoEnvio(p, k, lancha, valor); }
+  finally { if (!ok) await db.from("pedidos").update({ wa_central_em: null }).eq("id", p.id).eq("wa_central_em", marca); }
+  return ok;
+}
+async function waPagamentoEnvio(p: PedWa, k: string, lancha: string, valor: string) {
   const KEY360 = await d360Key().catch(() => "");
   if (!WA_ON || (!KEY360 && (!WA_TOKEN || !WA_PHONE))) return false;
   const { data: cl } = await db.from("clientes").select("nome, whatsapp").eq("user_id", p.cliente).maybeSingle();
@@ -603,8 +618,7 @@ async function waPagamento(p:{ id: number; cliente: string; data: string; horari
         ] } }),
     });
   if (!r.ok) { console.error("wa pagamento falhou", p.id, KEY360 ? "360dialog" : "graph", r.status, (await r.text()).slice(0, 400)); return false; }
-  // tira o pedido do cartão "WhatsApp pendente" do administrador (senão um toque lá mandaria de novo)
-  await db.from("pedidos").update({ wa_central_em: new Date().toISOString() }).eq("id", p.id).is("wa_central_em", null);
+  // o pedido já saiu do cartão "WhatsApp pendente": a marca foi posta antes do envio (waPagamento)
   console.log("wa pagamento ok", p.id, KEY360 ? "360dialog" : "graph");
   return true;
 }
