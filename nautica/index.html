@@ -157,11 +157,14 @@ const LAJES_EXEMPLO = [
   ["Laje de exemplo (João Fernandinho)",[-22.7362,-41.8738],35]
 ];
 const MARINAS = [
-  ["Porto Veleiro",[-22.74771,-41.88218]],
-  ["Píer do Centro",[-22.75423,-41.88659]],
-  ["Píer do Golfinho (Ossos)",[-22.74560,-41.88190]],
-  ["BR Marina",[-22.74980,-41.95742]],
-  ["Marine Canal Búzios",[-22.7535,-41.9405]]
+  /* mesmos pinos dos embarques do Búzios Lanchas (MAP_Q do painel, enviados pelos donos) - Rodrigo 22/12 */
+  ["Píer do Golfinho (Ossos)",[-22.74796,-41.88166]],
+  ["Porto Veleiro",[-22.74768,-41.88217]],
+  ["Píer do Centro",[-22.75385,-41.88683]],
+  ["Píer Porto da Barra",[-22.76910,-41.91367]],
+  ["Azul Marina",[-22.75435,-41.95339]],
+  ["BR Marina",[-22.74852,-41.95653]],
+  ["Marine Canal Búzios",[-22.74992,-41.96063]]
 ];
 
 /* ================= lotação das praias (limites de exemplo; a Prefeitura define) ================= */
@@ -252,7 +255,8 @@ for(const [id,pts] of Object.entries(PRAIAS_GEO)){
   const line=turf.lineString(pts.map(ll2));
   const buf=turf.buffer(line,0.2,{units:"kilometers"});
   FAIXAS.push({id,poly:buf});
-  L.geoJSON(buf,{style:{color:"#e8b400",weight:1,fillColor:"#ffd84d",fillOpacity:.32,interactive:false}}).addTo(map);
+  /* só o contorno tracejado e um amarelo bem leve: antes era uma bola amarela forte que escondia a praia (Rodrigo 22/12) */
+  L.geoJSON(buf,{style:{color:"#f2c200",weight:2,dashArray:"6 5",fillColor:"#ffd84d",fillOpacity:.07,interactive:false}}).addTo(map);
 }
 /* pedras: ilhas + 40 m de margem, e lajes de exemplo */
 const PERIGOS=[];
@@ -296,7 +300,8 @@ const poitaLayer=L.layerGroup().addTo(map);
 const lanchaDaBase=b=>S.lanchas.find(l=>l.base===b&&l.status==="ativa");
 const desenhaPoitas=()=>{ poitaLayer.clearLayers();
   for(const p of POITAS){ const l=lanchaDaBase("poita:"+p.id), st=situacao(p);
-    L.circleMarker(p.ll,{radius:6,color:st.c==="bad"?"#d93636":st.c==="warn"?"#e8a317":"#fff",weight:st.c==="ok"?1.5:3,fillColor:l?"#7a3cff":"#bba7f5",fillOpacity:1})
+    L.circleMarker(p.ll,{radius:7,color:st.c==="bad"?"#d93636":st.c==="warn"?"#e8a317":"#fff",weight:st.c==="ok"?1.5:3,fillColor:l?"#7a3cff":"#bba7f5",fillOpacity:1})
+     .bindTooltip(`<b>Poita ${esc(p.id)}</b> · ${l?esc(l.nome):"sem embarcação"}`,{direction:"top",offset:[0,-6]})
      .bindPopup(`<b>Poita ${esc(p.id)}</b> · ${esc(p.local)}<br><span style="font-family:monospace">${coord(p.ll)}</span><br>${l?`Lancha: <b>${esc(l.nome)}</b><br>${esc(l.titular)} · Aut. ${esc(l.aut)}`:"<i>Sem embarcação</i>"}<br><b style="color:${st.c==="ok"?"#0b6b3b":st.c==="warn"?"#7a5200":"#9b1c1c"}">${esc(st.t)}</b>`).addTo(poitaLayer); } };
 desenhaPoitas();
 
