@@ -2167,7 +2167,7 @@ function openAltReq(r){
       <label class="f"><span>${t("opBoat")}</span><select class="in" id="alb">${catOpts(boats, b=>`<option value="${esc(b.slug)}"${b.slug===r.lancha?" selected":""}>${esc(b.nome)}</option>`)}</select></label>
       <label class="f"><span>${t("opDate")}</span><input type="date" class="in" id="ald" min="${todayISO()}" max="${maxISO()}" value="${r.data}"></label>
       <div class="f"><span>${t("opSlot")}</span><div class="origin"><div>${["manha","tarde","dia","noite"].map(x=>`<button type="button" role="radio" data-alh="${x}" aria-checked="${x===h}"${x==="noite"&&r.data.slice(5)!=="12-31"?" hidden":""}>${t("slot_"+x)}</button>`).join("")}</div></div></div>
-      <div class="row2"><label class="f"><span>${t("hrIn")}</span><select class="in" id="alhi">${rlHrOpts((n.hora_ini||"").slice(0,5)||null,15,true)}</select></label><label class="f"><span>${t("hrOut")}</span><select class="in" id="alhf">${rlHrOpts((n.hora_fim||"").slice(0,5)||null,15,true)}</select></label></div>
+      <div class="row2"><label class="f"><span>${t("hrIn")}</span><select class="in" id="alhi">${rlHrOpts((n.hora_ini||"").slice(0,5)||null,15,true)}</select></label><label class="f"><span>${t("hrOut")}</span><select class="in" id="alhf">${rlHrOpts((n.hora_fim||"").slice(0,5)||null,15,true,n.hora_ini)}</select></label></div>
       <label class="f"><span>${t("people")}</span><select class="in" id="alp"></select></label>
       <label class="f"><span>${t("opValor")}</span><input type="number" class="in" id="alv" inputmode="numeric" min="0" step="10" placeholder="${+n.valor>0?n.valor:""}"><small class="muted" id="alvt"></small></label>
       <div class="f" id="alcw"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="alc"> ${t("altCond")}</label>
@@ -4428,9 +4428,15 @@ const rlNum = num => { let d=String(num||"").replace(/\D/g,""); if(!/^\s*\+/.tes
 const rlWa = (num, msg) => { let d=String(num||"").replace(/\D/g,""); if(!/^\s*\+/.test(num||"") && (d.length===10||d.length===11)) d="55"+d; /* sem +DDI: número do Brasil */ return "https://wa.me/"+(d.length>=10?d:"")+"?text="+encodeURIComponent(msg); };
 /* horas de 30 em 30 min, como lista igual aos outros campos (o relógio do navegador ficava cinza/marrom) */
 /* depois das 23h45 vem a madrugada (0h às 5h45): Réveillon noturno sai à noite e volta de madrugada, ex.: 22h às 5h, 23h às 6h (Rodrigo 2026-12-19) */
-const hrOrd = h => h<"06:00" ? "~"+h : h;
-const rlHrOpts = (cur, st=30, empty=false) => { const L=[]; for(let m=0; m<24*60; m+=st) L.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
-  cur=String(cur||"").slice(0,5); if(cur && !L.includes(cur)) L.push(cur); return (empty?`<option value="">—</option>`:"")+L.sort((a,b)=>hrOrd(a)<hrOrd(b)?-1:1).map(h=>`<option value="${h}"${h===cur?" selected":""}>${h}</option>`).join(""); };
+/* a lista da saída começa na hora de entrada: noturno de 22h vai até 21h45 do dia seguinte, ex.: 22h às 8h (Rodrigo 2026-12-22) */
+const hrOrd = (h, piv="06:00") => h<piv ? "~"+h : h;
+const rlHrOpts = (cur, st=30, empty=false, piv) => { const L=[]; for(let m=0; m<24*60; m+=st) L.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
+  piv=/^\d{2}:\d{2}/.test(piv||"") ? String(piv).slice(0,5) : "06:00";
+  cur=String(cur||"").slice(0,5); if(cur && !L.includes(cur)) L.push(cur); return (empty?`<option value="">—</option>`:"")+L.sort((a,b)=>hrOrd(a,piv)<hrOrd(b,piv)?-1:1).map(h=>`<option value="${h}"${h===cur?" selected":""}>${h}</option>`).join(""); };
+/* trocou a entrada: a lista da saída passa a começar nela (mantém a saída escolhida) */
+const HR_PAR={"n-hi":"n-hf","ed-hi":"ed-hf","alhi":"alhf","rl-hi":"rl-hf","ophi":"ophf","pph-i":"pph-f"};
+document.addEventListener("change", e=>{ const hf=document.getElementById(HR_PAR[e.target?.id]||""); if(!hf || !e.target.value) return;
+  const v=hf.value, st=hf.options.length>60 ? 15 : 30, empty=!!hf.querySelector('option[value=""]'); hf.innerHTML=rlHrOpts(v||null, st, empty, e.target.value); hf.value=v; }, true);
 /* saída depois da entrada; no noturno a saída pode ser de madrugada, no dia seguinte (22h às 5h) */
 const hrsOk = (hi, hf, h) => !!(hi && hf) && (hf>hi || (h==="noite" && hf<hi && hf<="12:00"));
 /* painel do link na busca "Lancha livre em" (só administrador) */
@@ -4440,7 +4446,7 @@ function rlPanel(b, slot, nt){
   S.rlF={...f, horario:hs, pessoas:px, lancha:b.slug, data:S.avD};
   return `<div class="rlp"><p class="muted">${t("rlSub")}</p>
     <label>${t("rlSlot")}<select class="in" id="rl-h">${slots.map(x=>`<option value="${x}"${x===hs?" selected":""}>${t("slot_"+x)}${x==="noite"?"":" · "+t("hours_"+x)}</option>`).join("")}${S.ofOk?`<option value="outro"${hs==="outro"?" selected":""}>${t("rlOther")}</option>`:""}</select></label>
-    ${S.ofOk ? `<div class="row2" id="rl-hrs"${hs==="outro"?"":" hidden"}><label>${t("rlIn")}<select class="in" id="rl-hi">${rlHrOpts(f.hi||"09:00")}</select></label><label>${t("rlOut")}<select class="in" id="rl-hf">${rlHrOpts(f.hf||"14:00")}</select></label></div><p class="muted" id="rl-hn" style="margin:-4px 0 10px;font-size:13px"${hs==="outro"?"":" hidden"}></p>` : ""}
+    ${S.ofOk ? `<div class="row2" id="rl-hrs"${hs==="outro"?"":" hidden"}><label>${t("rlIn")}<select class="in" id="rl-hi">${rlHrOpts(f.hi||"09:00")}</select></label><label>${t("rlOut")}<select class="in" id="rl-hf">${rlHrOpts(f.hf||"14:00",30,false,f.hi||"09:00")}</select></label></div><p class="muted" id="rl-hn" style="margin:-4px 0 10px;font-size:13px"${hs==="outro"?"":" hidden"}></p>` : ""}
     <label>${t("rlPax")}<select class="in" id="rl-p"><option value="">—</option>${Array.from({length:cap},(_,i)=>i+1).map(n=>`<option value="${n}"${+px===n?" selected":""}>${n}</option>`).join("")}</select></label>
     <label>${t("rlLang")}<select class="in" id="rl-l">${["pt","en","es"].map(x=>`<option value="${x}"${(f.lang||"pt")===x?" selected":""}>${{pt:"Português",en:"English",es:"Español"}[x]}</option>`).join("")}</select></label>
     ${S.ofOk ? `<label>${t("rlVal")}<input class="in" id="rl-v" type="number" inputmode="numeric" min="0" step="10" value="${esc(f.valor||"")}" placeholder="R$" autocomplete="off"><small class="muted" style="display:block;font-weight:400">${t("rlValH")}</small></label>` : S.ofOk===false ? `<p class="muted" style="font-size:13px">${t("rlNeedSql")}</p>` : ""}
@@ -6547,7 +6553,7 @@ function editReq(p, cons){ /* cons = consulta pelo WhatsApp (tabela consultas): 
     <label class="f"><span>${t("dateL")}</span><input type="date" class="in" id="ed-d" min="${todayISO()}" max="${maxISO()}" value="${d}"></label>
     <fieldset class="origin"><legend>${t("slotQ")}</legend><div class="nslots">${slots().map(k=>`<button type="button" role="radio" data-eh="${k}" aria-checked="${h===k}">${t("slot_"+k)}<small>${t("hours_"+k)}</small></button>`).join("")}</div></fieldset>
     ${S.hrOk ? `<div class="hrbox"><button type="button" class="link" id="ed-ht" aria-expanded="${!!hi}">🕘 ${t("hrOther")}</button>
-      <div id="ed-hr" class="row2"${hi?"":" hidden"}><label class="f"><span>${t("hrIn")}</span><select class="in" id="ed-hi">${rlHrOpts(hi,15,true)}</select></label><label class="f"><span>${t("hrOut")}</span><select class="in" id="ed-hf">${rlHrOpts(hf,15,true)}</select></label></div></div>` : ""}
+      <div id="ed-hr" class="row2"${hi?"":" hidden"}><label class="f"><span>${t("hrIn")}</span><select class="in" id="ed-hi">${rlHrOpts(hi,15,true)}</select></label><label class="f"><span>${t("hrOut")}</span><select class="in" id="ed-hf">${rlHrOpts(hf,15,true,hi)}</select></label></div></div>` : ""}
     <label class="f"><span>${t("people")} <small class="muted" style="font-weight:400">(${t("maxPeople",{n:cap()})})</small></span><select class="in" id="ed-p">${Array.from({length:cap()},(_,i)=>`<option${Math.min(pe,cap())===i+1?" selected":""}>${i+1}</option>`).join("")}</select></label>
     <label class="f"><span>⚓ ${t("embT")}</span><select class="in" id="ed-e"><option value="">—</option>${[...new Set([...BOARD_OPTS, ...(em?[em]:[])])].map(o=>`<option${o===em?" selected":""}>${esc(o)}</option>`).join("")}</select></label>
     <label class="f"><span>💰 ${t("edCom")} <small class="muted" style="font-weight:400">(${t("edComH",{n:+cp0.toFixed(2), m:+mx.toFixed(2)})})</small></span><span style="display:flex;gap:8px;align-items:center"><input type="number" class="in" id="ed-c" min="0" max="${+mx.toFixed(2)}" step="any" inputmode="decimal" value="${+cp.toFixed(2)}" style="flex:1"><b>%</b><span class="muted">${t("edComOu")}</span><b>R$</b><input type="number" class="in" id="ed-cv" min="0" step="1" inputmode="numeric" value="${comVal()??""}" style="flex:1.3"></span></label>
@@ -9670,7 +9676,7 @@ function planHrs(el){
   document.querySelector(".plpop")?.remove();
   const w=document.createElement("div"); w.className="plpop";
   w.innerHTML=`<div class="plpbox" role="dialog" aria-modal="true"><h3>🕘 ${t("plHrsT")}</h3><p class="muted">${esc(fmtLong(r.data))}${n.cliente?` · ${esc(n.cliente)}`:""}</p>
-    <div class="plprow"><label>${t("hrIn")}<select id="pph-i">${rlHrOpts(hi,15,true)}</select></label><label>${t("hrOut")}<select id="pph-f">${rlHrOpts(hf,15,true)}</select></label></div>
+    <div class="plprow"><label>${t("hrIn")}<select id="pph-i">${rlHrOpts(hi,15,true)}</select></label><label>${t("hrOut")}<select id="pph-f">${rlHrOpts(hf,15,true,hi)}</select></label></div>
     <p class="plperr" id="pph-e" hidden></p>
     <div class="plpbtns">${hi||hf?`<button type="button" class="link" id="pph-x">${t("plHrsClr")}</button>`:""}<button type="button" class="btn sec" id="pph-c">${t("plCancel")}</button><button type="button" class="btn" id="pph-s">${t("save")}</button></div></div>`;
   document.body.appendChild(w);
@@ -9998,7 +10004,7 @@ function renderTrip(){
         <label class="f"><span>${t("dateL")}${REQ}</span><input type="date" id="n-date" min="${todayISO()}" max="${maxISO()}" value="${nd}"></label>
         <fieldset class="origin"><legend>${t("slotQ")}${REQ}</legend><div class="nslots" id="nslots">${slotBtns()}</div></fieldset></div>` : ""}
       ${S.notes && S.hrOk ? `<div class="hrbox"><button type="button" class="link" id="hrtog" aria-expanded="${!!n.hora_ini}">🕘 ${t("hrOther")}</button>
-        <div id="hrf" class="row2"${n.hora_ini?"":" hidden"}><label class="f"><span>${t("hrIn")}</span><select class="in" id="n-hi">${rlHrOpts(n.hora_ini,15,true)}</select></label><label class="f"><span>${t("hrOut")}</span><select class="in" id="n-hf">${rlHrOpts(n.hora_fim,15,true)}</select></label></div>
+        <div id="hrf" class="row2"${n.hora_ini?"":" hidden"}><label class="f"><span>${t("hrIn")}</span><select class="in" id="n-hi">${rlHrOpts(n.hora_ini,15,true)}</select></label><label class="f"><span>${t("hrOut")}</span><select class="in" id="n-hf">${rlHrOpts(n.hora_fim,15,true,n.hora_ini)}</select></label></div>
         <p class="muted" id="hrnote" style="margin:-4px 0 12px;font-size:13px"${n.hora_ini?"":" hidden"}>${t("hrNote")}</p></div>` : ""}
       ${S.notes && S.embOk ? `<fieldset class="origin emb"><legend>📍 ${t("embT")}${REQ}</legend><div>${BOARD_OPTS.map(o=>`<button type="button" role="radio" data-emb="${esc(o)}" aria-checked="${emb===o}">${esc(o)}</button>`).join("")}<button type="button" role="radio" data-emb="${OTHER}" aria-checked="${embOther}">${t("embOther")}</button></div>
         <input type="text" class="in" id="n-embo" maxlength="80" autocomplete="off" placeholder="${t("embOtherPh")}" aria-label="${t("embOther")}" value="${embOther?esc(emb):""}" style="margin-top:8px"${embOther?"":" hidden"}></fieldset>` : ""}
