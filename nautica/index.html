@@ -61,6 +61,9 @@ th{font-size:13px;color:var(--mut)}
 .banner.warn{background:#c27c00}
 .banner.info{background:var(--navy2)}
 .legend{position:absolute;left:10px;bottom:22px;z-index:800;background:rgba(255,255,255,.95);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.pedra-carta{color:#111;font:700 15px/14px Arial,sans-serif;width:14px;height:14px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none}
+.aviso-carta{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;z-index:900;background:#7a0c0c;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;pointer-events:none;max-width:90%;text-align:center}
+.aviso-carta[hidden]{display:none}
 .perigo{display:flex;align-items:center;gap:4px;white-space:nowrap;pointer-events:none}
 .perigo b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#c01818;font-size:15px;line-height:1;box-shadow:0 0 0 2px #c01818}
 .perigo .lbl{background:#fff;color:#8a1010;font-weight:700;font-size:11.5px;padding:1px 6px;border-radius:6px;text-shadow:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -101,6 +104,7 @@ th{font-size:13px;color:var(--mut)}
   .banner{left:50%}
   /* no celular o aviso fica embaixo do mapa, sem cobrir o + e o - (revisão 22/12) */
   .banner{position:absolute;top:auto;bottom:calc(45% + 12px);width:94%;max-width:none;font-size:15px;padding:10px 14px}
+  .aviso-carta{bottom:calc(45% + 4px);font-size:11px}
 }
 </style>
 </head>
@@ -113,6 +117,7 @@ th{font-size:13px;color:var(--mut)}
 <nav class="tabs" id="tabs"></nav>
 <main>
   <div id="map"></div>
+  <div id="avisoCarta" class="aviso-carta" hidden>Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação</div>
   <aside id="painel"><p class="mut">Carregando o mapa…</p></aside>
   <div class="banner" id="banner"></div>
   <div class="legend" id="legenda">
@@ -259,7 +264,7 @@ setTimeout(()=>map.invalidateSize(false),400);
 const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:18,maxZoom:20,attribution:"Imagens Esri"} /* acima do 18 a Esri não tem foto em Búzios ("Map data not yet available"): amplia a do 18 (Rodrigo 22/12) */).addTo(map);
 const ruas=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxNativeZoom:19,maxZoom:20,attribution:"© OpenStreetMap"});
 const sea=L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",{maxNativeZoom:18,maxZoom:20,attribution:"OpenSeaMap"}).addTo(map);
-L.control.layers({"Satélite":sat,"Mapa":ruas},{"Sinalização náutica (OpenSeaMap)":sea},{position:"topright"}).addTo(map);
+const camadas=L.control.layers({"Satélite":sat,"Mapa":ruas},{"Sinalização náutica (OpenSeaMap)":sea},{position:"topright"}).addTo(map);
 
 const ll2=p=>[p[1],p[0]];
 /* faixa de 200 m: buffer das praias (turf trabalha em lon,lat) */
@@ -286,6 +291,7 @@ for(const [id,pts] of Object.entries(PRAIAS_GEO)){
 }
 /* pedras: ilhas + 40 m de margem, e lajes de exemplo */
 const PERIGOS=[];
+let cartaLayer=null, cartaPasta=null, PEDRAS_CARTA=[], cartaErro=false; // carta 1504 da Marinha (só com senha, ver abrirCarta)
 for(const [nome,pts] of ILHAS){
   const ring=pts.map(ll2); ring.push(ring[0]);
   const ilha=turf.polygon([ring]), margem=turf.buffer(ilha,0.04,{units:"kilometers"});
@@ -302,6 +308,9 @@ const desenhaLajes=()=>{ lajeLayer.clearLayers(); PERIGOS.splice(ILHAS.length);
     const c=turf.centroid(z.poly).geometry.coordinates; marcaPerigo([c[1],c[0]],z.nome).addTo(lajeLayer); }
   for(const z of PERIGOS_OSM){ const poly=turf.circle(ll2(z.c),z.r/1000,{units:"kilometers",steps:24}); PERIGOS.push({nome:z.nome,poly,osm:true});
     L.geoJSON(poly,{style:{color:"#b01e1e",weight:2,dashArray:"3 3",fillColor:"#d93636",fillOpacity:.45}}).bindTooltip(`${esc(z.nome)}: não passar<br><small>Fonte: OpenSeaMap, atualiza sozinho</small>`).addTo(lajeLayer); }
+  for(const z of PEDRAS_CARTA){ PERIGOS.push(z);
+    L.geoJSON(z.poly,{style:{color:"#7a0c0c",weight:1.5,fillColor:"#d93636",fillOpacity:.3}}).bindTooltip(`${esc(z.nome)}: não passar<br><small>Fonte: carta náutica 1504 da Marinha (uso interno)</small>`).addTo(lajeLayer);
+    for(const p of z.pts) L.marker(p,{interactive:false,icon:L.divIcon({className:"",iconSize:null,iconAnchor:[7,7],html:'<div class="pedra-carta">+</div>'})}).addTo(lajeLayer); }
 };
 /* Perigos do mapa náutico aberto (OpenSeaMap/OpenStreetMap): pedras, recifes, cascos e obstruções.
    O app busca de novo a cada 24 h, então qualquer pedra que entrar no mapa aberto aparece aqui sozinha (Rodrigo 22/12) */
@@ -323,6 +332,25 @@ async function buscarPerigosOSM(){
 }
 desenhaLajes();
 buscarPerigosOSM();
+/* Carta náutica 1504 (Enseadas de Búzios) da Marinha do Brasil/DHN: uso interno de avaliação da Prefeitura, só com senha.
+   A pasta da carta tem o nome derivado da senha (sem a senha não se acha o endereço). Não usar para navegação. */
+const CARTA_KEY="nautica-carta-1504";
+async function pastaDaSenha(pw){ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nautica-buzios:"+pw)); return "carta-"+[...new Uint8Array(h)].slice(0,8).map(x=>x.toString(16).padStart(2,"0")).join(""); }
+async function abrirCarta(pasta){
+  try{ const r=await fetch(`./${pasta}/pedras.json`,{cache:"no-cache"}); if(!r.ok) return false; const j=await r.json(); if(!Array.isArray(j.grupos)) return false;
+    cartaPasta=pasta; cartaErro=false; localStorage.setItem(CARTA_KEY,pasta);
+    PEDRAS_CARTA=j.grupos.map(g=>{ const c=g.map(p=>turf.circle([p[1],p[0]],0.03,{units:"kilometers",steps:16})); let poly=c[0]; for(let i=1;i<c.length;i++){ try{ poly=turf.union(poly,c[i]); }catch(e){} }
+      return {nome:g.length>1?`Pedras submersas (carta 1504, ${g.length})`:"Pedra submersa (carta 1504)",poly,pts:g,carta:true}; });
+    if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png`,{minZoom:11,maxNativeZoom:16,maxZoom:20,opacity:.9,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
+      camadas.addOverlay(cartaLayer,"Carta náutica 1504 (Marinha, uso interno)"); }
+    cartaLayer.addTo(map); document.getElementById("avisoCarta").hidden=false; desenhaLajes(); if(typeof render==="function") render(); refazPainelCarta(); return true;
+  }catch(e){ return false; } }
+async function entrarCarta(){ const i=document.getElementById("senhaCarta"); if(!i||!i.value) return; const ok=await abrirCarta(await pastaDaSenha(i.value.trim())); if(!ok){ cartaErro=true; refazPainelCarta(); } }
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="senhaCarta") entrarCarta(); });
+function fecharCarta(){ localStorage.removeItem(CARTA_KEY); cartaPasta=null; PEDRAS_CARTA=[]; if(cartaLayer){ map.removeLayer(cartaLayer); camadas.removeLayer(cartaLayer); cartaLayer=null; } document.getElementById("avisoCarta").hidden=true; desenhaLajes(); if(typeof render==="function") render(); refazPainelCarta(); }
+function refazPainelCarta(){ const p=document.getElementById("painel"); if(p&&(document.getElementById("senhaCarta")||document.getElementById("fecharCarta"))) p.innerHTML=vistaAreas(); }
+map.on("overlayremove overlayadd",e=>{ if(e.layer===cartaLayer) document.getElementById("avisoCarta").hidden=e.type==="overlayremove"; });
+{ const p=localStorage.getItem(CARTA_KEY); if(p&&/^carta-[0-9a-f]{16}$/.test(p)) abrirCarta(p); }
 
 for(const [nome,ll] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(`⚓ ${esc(nome)}`,{permanent:true,direction:"right",offset:[8,0],className:"nome pier"}).addTo(map);
 /* nomes fixos no mapa: ilhas e praias (Rodrigo 22/12: "tinha que ter uma marcaçãozinha mostrando o que é") */
@@ -551,9 +579,10 @@ function vistaPoitas(){
 let marcando=false;
 function vistaAreas(){
   return `<h2>Áreas de perigo</h2><p class="mut">Pedras, lajes e corais aparecem em vermelho no app de todos os donos. Se a lancha entra, o celular apita.</p>
-  <div class="card alert info"><b>De onde vêm os perigos</b><br>1. Ilhas e pontas: OpenStreetMap, com 40 m de margem de pedra.<br>2. Pedras, recifes, cascos e boias de perigo do mapa náutico aberto (OpenSeaMap): o app busca sozinho a cada 24 h${osmQuando?` (última busca ${new Date(osmQuando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}, ${PERIGOS_OSM.length} ponto${PERIGOS_OSM.length===1?"":"s"} em Búzios)`:""}.<br>3. Pedras e lajes vistas na foto de satélite, com o símbolo ✱ (a confirmar com a carta da Marinha).<br>4. Lajes marcadas pela Gerência Náutica, com base na carta náutica da Marinha. Toque em "Marcar nova laje" e depois no mapa.</div>
+  <div class="card alert info"><b>De onde vêm os perigos</b><br>1. Ilhas e pontas: OpenStreetMap, com 40 m de margem de pedra.<br>2. Pedras, recifes, cascos e boias de perigo do mapa náutico aberto (OpenSeaMap): o app busca sozinho a cada 24 h${osmQuando?` (última busca ${new Date(osmQuando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}, ${PERIGOS_OSM.length} ponto${PERIGOS_OSM.length===1?"":"s"} em Búzios)`:""}.<br>3. Pedras e lajes vistas na foto de satélite, com o símbolo ✱ (a confirmar com a carta da Marinha).<br>4. Lajes marcadas pela Gerência Náutica, com base na carta náutica da Marinha. Toque em "Marcar nova laje" e depois no mapa.${cartaPasta?`<br>5. Carta náutica 1504 da Marinha: ${PEDRAS_CARTA.length} pontos de pedra submersa tirados da carta, com alerta.`:""}</div>
+  ${perfil.tipo==="pref"?(cartaPasta?`<div class="card alert warn"><b>Carta náutica 1504 da Marinha ligada</b><br>Uso interno de avaliação da Prefeitura. Não usar para navegação. Liga e desliga no botão de camadas do mapa.<br><button class="sec" id="fecharCarta" style="margin-top:6px">Sair da carta</button></div>`:`<div class="card"><b>Carta náutica da Marinha (uso interno)</b><p class="mut" style="margin:4px 0">Digite a senha da Gerência Náutica para ver a carta 1504 e as pedras dela no mapa.</p><div class="row"><input id="senhaCarta" type="password" placeholder="Senha" autocomplete="off" style="flex:1"><button id="abrirCarta">Abrir</button></div>${cartaErro?`<p class="mut" id="erroCarta" style="color:#b01e1e">Senha não confere.</p>`:""}</div>`):""}
   <button id="marcar" class="${marcando?"bad":""}">${marcando?"Toque no mapa onde fica a laje…":"Marcar nova laje no mapa"}</button>
-  <h3>Cadastradas</h3>${PERIGOS.map((p,i)=>`<div class="card row" style="justify-content:space-between"><span>${esc(p.nome)}</span>${i>=ILHAS.length+LAJES_EXEMPLO.length&&!p.osm?`<button class="sec" data-rmz="${i-ILHAS.length-LAJES_EXEMPLO.length}">Remover</button>`:""}</div>`).join("")}
+  <h3>Cadastradas</h3>${PERIGOS.filter(p=>!p.carta).map((p,i)=>`<div class="card row" style="justify-content:space-between"><span>${esc(p.nome)}</span>${i>=ILHAS.length+LAJES_EXEMPLO.length&&!p.osm&&!p.carta?`<button class="sec" data-rmz="${i-ILHAS.length-LAJES_EXEMPLO.length}">Remover</button>`:""}</div>`).join("")}
   <h3>Faixa de 200 m</h3><p class="mut">Desenhada automaticamente a partir da linha de cada praia: ${Object.keys(PRAIAS_GEO).filter(k=>!PORTOS.includes(k)).map(nomeFaixa).join(", ")}. Ossos, Armação e Canto ficam de fora por serem área de poitas e píeres.</p>`;
 }
 function vistaAlertas(){
@@ -603,6 +632,8 @@ painel.addEventListener("click",e=>{
   const po=t.closest("[data-poita]"); if(po){ editarPoita(po.dataset.poita); return; }
   if(t.id==="novoMar"){ e.preventDefault(); novoMarinheiro(); return; }
   if(t.id==="marcar"){ marcando=!marcando; painel.innerHTML=vistaAreas(); return; }
+  if(t.id==="abrirCarta"){ entrarCarta(); return; }
+  if(t.id==="fecharCarta"){ fecharCarta(); return; }
   if(t.dataset.rmz!=null){ S.zonas.splice(+t.dataset.rmz,1); salvar(); desenhaLajes(); render(); return; }
   if(t.id==="limpaAl"){ S.alertas=[]; salvar(); render(); return; }
   if(t.id==="gps"){ ligarGPS(); return; }
