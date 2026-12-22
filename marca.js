@@ -20,8 +20,9 @@
   st.textContent =
     C + '{--sea:#0a63e8;--sea-deep:#071c35;--brass:#f5b82e;--brass-ink:#2a1d00;--chip:#e6effd;--bg:#f4f7fb;--line:#dbe4f0;--ink:#0d1b2e;--muted:#56657a;--full:#071c35;' +
       '--display:"Urbanist",ui-sans-serif,system-ui,sans-serif;--body:"Urbanist",ui-sans-serif,system-ui,sans-serif}' +
-    '@media (prefers-color-scheme:dark){' + C + ':not([data-theme="light"]){--sea:#6fa8ff;--sea-deep:#06142a;--brass:#ffc94d;--chip:#14284a;--bg:#071223;--line:#1b2c47;--full:#6fa8ff}}' +
-    C + '[data-theme="dark"]{--sea:#6fa8ff;--sea-deep:#06142a;--brass:#ffc94d;--chip:#14284a;--bg:#071223;--line:#1b2c47;--full:#6fa8ff}' +
+    /* no escuro o texto também clareia (22/12: o recibo do /pagar ficava com texto escuro em fundo escuro) */
+    '@media (prefers-color-scheme:dark){' + C + ':not([data-theme="light"]){--sea:#6fa8ff;--sea-deep:#06142a;--brass:#ffc94d;--chip:#14284a;--bg:#071223;--line:#1b2c47;--ink:#e8eef7;--muted:#9fb0c7;--full:#6fa8ff}}' +
+    C + '[data-theme="dark"]{--sea:#6fa8ff;--sea-deep:#06142a;--brass:#ffc94d;--chip:#14284a;--bg:#071223;--line:#1b2c47;--ink:#e8eef7;--muted:#9fb0c7;--full:#6fa8ff}' +
     /* seções escuras e botões que tinham o azul-petróleo da Búzios Lanchas escrito direto (cidades com cor própria, como Angra, ficam como estão) */
     SEC + ' #roteiro{background:#071c35;--ink:#eef3fa;--muted:#b3c3da;--surface:#0d2a4d;--line:#23406a;--sea:#8fb8ff;--sea-deep:#06142a;--chip:#12305a}' +
     SEC + ' #duvidas{background:#0b3f91;--ink:#eef3fa;--muted:#c9d7ee;--surface:#114aa3;--line:#3a67b3;--sea:#cfe0ff;--sea-deep:#071c35;--chip:#1553b3}' +
