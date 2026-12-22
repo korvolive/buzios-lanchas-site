@@ -578,7 +578,7 @@ function vistaCadastro(){
   const at=S.lanchas.filter(l=>l.status==="ativa").length;
   return `<h2>Cadastro das autorizações</h2><p class="mut">${at} de 40 vagas de lancha autorizadas em uso. As 15 primeiras são lanchas reais do Búzios Lanchas, só como exemplo.</p>
   ${(n=>n?`<div class="card alert warn">${n} permiss${n>1?"ões":"ão"} vencida${n>1?"s":""} ou vencendo nos próximos 30 dias. Toque na lancha para anexar a nova e renovar.</div>`:"")(S.lanchas.filter(l=>l.status==="ativa"&&situacao({validade:l.autVal}).c!=="ok").length)}
-  <div class="row" style="margin:10px 0"><button id="novaL">Incluir lancha</button><input id="busca" placeholder="Buscar lancha ou poita"></div>
+  <div class="row" style="margin:10px 0"><button id="novaL" style="white-space:nowrap;flex:0 0 auto">+ Incluir lancha</button><input id="busca" placeholder="Buscar lancha ou poita"></div>
   <div id="listaCad">${listaCad("")}</div>
   <h3>Marinheiros cadastrados (${S.marinheiros.length})</h3><p class="mut">Fixos e freelancers. Só marinheiro cadastrado, com celular, pode ser informado a bordo.</p>
   <table><tr><th>Nome</th><th>Tipo</th><th>Hoje a bordo de</th></tr>${S.marinheiros.map(m=>{const l=S.lanchas.find(x=>x.marinheiro===m.id);return `<tr><td>${esc(m.nome)}</td><td>${esc(m.tipo)}</td><td>${l?esc(l.nome):'<span class="mut">livre</span>'}</td></tr>`}).join("")}</table>`;
