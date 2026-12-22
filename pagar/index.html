@@ -322,18 +322,19 @@ const bKitOk=()=>!D.horario || D.horario==="dia"; /* kit só na diária completa
 const bKits=e=>{ const m=new Map(); (e?.itens||[]).forEach(i=>{ const k=String(i.kit??""); if(!m.has(k)) m.set(k,{id:k, nome:i.kit_nome||BW().itens, incluso:i.kit_incluso, itens:[]}); m.get(k).itens.push(i); }); return [...m.values()]; };
 const bKitTroca=(k,it)=>{ const on=k.itens.some(i=>+it[i.id]>0); k.itens.forEach(i=>{ const q=on?0:Math.max(0, Math.min(20, +(i.padrao??1)||0)); if(q) it[i.id]=q; else delete it[i.id]; }); if(!on && !k.itens.some(i=>it[i.id])) it[k.itens[0].id]=1; };
 let BST=null, bMsg="", bBusy=false;
-function barCard(ok){ const W=BW(), Lb=D.barmans||[]; if(!ok || !Array.isArray(D.barmans) || !Lb.length) return "";
+const bBase=e=>bKitOk()?+e.valor||0:+e.valor4||0; /* 7 horas (valor) ou 4 horas (valor4; vazio = a empresa não atende) */
+function barCard(ok){ const W=BW(), Lb=(D.barmans||[]).filter(x=>bBase(x)>0); if(!ok || !Array.isArray(D.barmans) || !Lb.length) return "";
   const cur=D.barman; if(!BST) BST={id:cur?.id||Lb[0].id, modo:cur?(bQtd(cur.itens)?"com":"so"):(bKitOk()&&Lb.some(x=>(x.itens||[]).length)?null:"so"), itens:Object.fromEntries((cur?.itens||[]).map(i=>[i.id,+i.qtd]))};
   if(!Lb.some(x=>String(x.id)===String(BST.id))){ BST.id=Lb[0].id; BST.itens={}; } // a escolhida perdeu a vaga na atualização: volta para a que aparece
   const e=Lb.find(x=>x.id===BST.id)||Lb[0], it=BST.modo==="com"?BST.itens:{}, lot=!!D.barman_lotado && !cur;
-  const tot=+e.valor+(e.itens||[]).reduce((a,i)=>a+(+it[i.id]||0)*(+i.valor||0),0);
+  const tot=bBase(e)+(e.itens||[]).reduce((a,i)=>a+(+it[i.id]||0)*(+i.valor||0),0);
   if(BST.conf){ const duo=(D.mercados||[]).length>0 && !D.mercado_fora; /* só o barman e nada no Duo (Rodrigo 18/12): confirma quem leva as bebidas */
     return `<div class="card f-card b-card"><h2>🍸 ${W.cfT}</h2><p class="f-sub" style="margin:6px 0 12px">${duo?W.cfTx:W.cfTx0}</p>
     <div style="display:flex;flex-direction:column;gap:10px">${duo?`<button type="button" class="btn f-bt" style="width:100%;padding:11px 14px" data-bduo>${W.cfDuo}</button>`:""}<button type="button" class="btn${duo?" sec":""} f-bt" style="width:100%;padding:11px 14px" data-bleva>${W.cfLevo}</button>
     <button type="button" class="f-bt" style="align-self:flex-start;background:none;border:0;padding:4px 0;text-decoration:underline;color:inherit;cursor:pointer" data-bvolta>${W.cfVolta}</button></div><div id="bmsg">${bMsg}</div></div>`; }
   return `<div class="card f-card b-card"><h2>🍸 ${W.t}</h2><p class="muted f-sub">${tf(W.sub,{n:esc(e.nome)})}</p>
-    ${Lb.length>1?Lb.map(x=>`<div class="f-it${x.id===e.id?" on":""}" data-bemp="${esc(x.id)}" style="cursor:pointer">${fAv(x)}<span class="f-tx"><span class="f-l1"><b>${esc(x.nome)}</b><span>${brl(+x.valor)}</span></span></span></div>`).join(""):""}
-    ${lot?`<p class="muted f-note">${W.lot}</p>`:`<div class="f-uso"><button type="button" class="f-uo" aria-pressed="${BST.modo==="so"}" data-bmodo="so"><span>${W.so}<small style="display:block;font-weight:400">${W.soS}</small></span><b>${brl(+e.valor)}</b></button>
+    ${Lb.length>1?Lb.map(x=>`<div class="f-it${x.id===e.id?" on":""}" data-bemp="${esc(x.id)}" style="cursor:pointer">${fAv(x)}<span class="f-tx"><span class="f-l1"><b>${esc(x.nome)}</b><span>${brl(bBase(x))}</span></span></span></div>`).join(""):""}
+    ${lot?`<p class="muted f-note">${W.lot}</p>`:`<div class="f-uso"><button type="button" class="f-uo" aria-pressed="${BST.modo==="so"}" data-bmodo="so"><span>${W.so}<small style="display:block;font-weight:400">${W.soS}</small></span><b>${brl(bBase(e))}</b></button>
       ${bKitOk()&&(e.itens||[]).length?`<button type="button" class="f-uo" aria-pressed="${BST.modo==="com"}" data-bmodo="com"><span>${W.com}<small style="display:block;font-weight:400">${W.comS}</small></span></button>`:""}</div>
     ${BST.modo?`<p class="msg" style="margin:6px 0 8px"><b>${BST.modo==="com"?W.inc:(D.mercados||[]).length&&!D.mercado_fora?W.nada:W.nada0}</b></p>`:""}
     ${BST.modo==="com"?`<h4 style="margin:10px 0 6px">${W.itens}</h4>${bKits(e).map(k=>{ const on=k.itens.some(i=>+BST.itens[i.id]>0);
