@@ -56,7 +56,7 @@ th{font-size:13px;color:var(--mut)}
 .alert.warn{border-left-color:var(--warn);background:#fffaf0}
 .alert.info{border-left-color:var(--blue);background:#f3f8ff}
 .sos{width:100%;min-height:56px;font-size:19px;background:var(--bad);margin-top:8px}
-.banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:900;background:var(--bad);color:#fff;font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92%;text-align:center;display:none}
+.banner{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:900;background:var(--bad);color:#fff;font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92%;text-align:center;display:none}
 .banner.warn{background:#c27c00}
 .legend{position:absolute;left:10px;bottom:22px;z-index:800;background:rgba(255,255,255,.95);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -81,7 +81,13 @@ th{font-size:13px;color:var(--mut)}
   main{grid-template-columns:1fr;grid-template-rows:55% 45%}
   aside{border-left:0;border-top:1px solid var(--line)}
   header .logo small{display:none}
+  header{gap:8px;padding:0 10px}
+  header .logo{font-size:15px}
+  header .logo svg{display:none}
+  header .proto{font-size:11px;padding:2px 7px}
+  header .who select{max-width:150px;font-size:14px}
   .legend{display:none}
+  .banner{position:fixed;top:112px;bottom:auto;width:94%;max-width:none;font-size:17px}
 }
 </style>
 </head>
@@ -145,7 +151,7 @@ const ILHAS = [
 /* Lajes de exemplo: posições ilustrativas. As reais vêm da náutica da Prefeitura e da carta da Marinha, desenhadas no próprio painel */
 const LAJES_EXEMPLO = [
   ["Laje de exemplo (Azedinha)",[-22.7404,-41.8812],45],
-  ["Laje de exemplo (saída de João Fernandes)",[-22.7378,-41.8752],35]
+  ["Laje de exemplo (João Fernandinho)",[-22.7362,-41.8738],35]
 ];
 const MARINAS = [
   ["Porto Veleiro",[-22.74771,-41.88218]],
@@ -157,7 +163,7 @@ const MARINAS = [
 
 /* ================= lotação das praias (limites de exemplo; a Prefeitura define) ================= */
 const PRAIAS = [
-  {id:"jf",nome:"João Fernandes",max:25,pin:[-22.7386,-41.8770],vagas:true},
+  {id:"jf",nome:"João Fernandes",max:25,pin:[-22.7366,-41.8800],vagas:true},
   {id:"azeda",nome:"Azeda e Azedinha",max:8,pin:[-22.7418,-41.8838]},
   {id:"tartaruga",nome:"Tartaruga",max:15,pin:[-22.7532,-41.9050]},
   {id:"feia",nome:"Ilha Feia",max:12,pin:[-22.7262,-41.9225]},
@@ -185,27 +191,33 @@ const REAIS = [
 ];
 const CORES = ["#1f6fd1","#e8572a","#13a37a","#a23fd1","#d1a11f","#2fa7c9","#d13f7a","#5c7d1f","#c95f2f","#3f51d1","#1fa34f","#9b6b2a","#d13f3f","#2a8f9b","#6b3fd1"];
 
-const LS="nautica-buzios-v1";
+const LS="nautica-buzios-v2";
 const defaults = () => {
   const l = REAIS.map((r,i)=>({id:r[0],nome:r[1],pes:r[2],pax:r[3],foto:r[4]?`../img/${r[4]}-01-t.jpg`:"",base:r[5],aut:`${String(i+1).padStart(3,"0")}/2027`,titular:`Titular ${String(i+1).padStart(2,"0")}`,exemplo:false,status:"ativa"}));
   for(let i=l.length;i<40;i++) l.push({id:`ex${i+1}`,nome:`Lancha exemplo ${i+1}`,pes:22+(i*7)%14,pax:6+(i*5)%9,foto:"",base:i<30?`poita:OS-${String(i-4).padStart(2,"0")}`:`poita:CT-${String(i-27).padStart(2,"0")}`,aut:`${String(i+1).padStart(3,"0")}/2027`,titular:`Titular ${String(i+1).padStart(2,"0")}`,exemplo:true,status:"ativa"});
-  const zonas=[]; return {lanchas:l,zonas,alertas:[]};
+  // marinheiros cadastrados: fixos e freelancers. Cada lancha informa quem está a bordo antes de sair
+  const marinheiros=[{id:"m1",nome:"John",tel:"(22) 9xxxx-0001",tipo:"Fixo"}];
+  for(let i=2;i<=22;i++) marinheiros.push({id:"m"+i,nome:`Marinheiro ${String(i).padStart(2,"0")}`,tel:`(22) 9xxxx-${String(i).padStart(4,"0")}`,tipo:i>16?"Freelancer":"Fixo"});
+  l.forEach((x,i)=>{ x.marinheiro = i<15 ? "m"+(i+1) : null; });
+  l.find(x=>x.id==="angela").marinheiro=null; // exemplo de lancha que saiu sem informar marinheiro
+  const zonas=[]; return {lanchas:l,marinheiros,zonas,alertas:[]};
 };
 let S; try{S=JSON.parse(localStorage.getItem(LS))||defaults()}catch(e){S=defaults()}
 const salvar=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const marNome=l=>S.marinheiros.find(m=>m.id===l.marinheiro)?.nome||"";
 const hora=d=>d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 
 /* ================= poitas: Ossos (OS-xx) e Centro (CT-xx) ================= */
 const POITAS=[];
 { // Ossos: 3 fileiras em frente à praia, a oeste. Centro: em frente ao Píer do Centro / Armação
-  let n=1; for(let r=0;r<3;r++) for(let c=0;c<9;c++){ if(n>25)break; POITAS.push({id:`OS-${String(n).padStart(2,"0")}`,ll:[-22.7442-c*0.00042,-41.8838-r*0.00048],local:"Praia dos Ossos"}); n++; }
+  let n=1; for(let r=0;r<3;r++) for(let c=0;c<9;c++){ if(n>25)break; POITAS.push({id:`OS-${String(n).padStart(2,"0")}`,ll:[-22.7449-c*0.00040,-41.8826-r*0.00042],local:"Praia dos Ossos"}); n++; }
   n=1; for(let r=0;r<2;r++) for(let c=0;c<6;c++){ if(n>12)break; POITAS.push({id:`CT-${String(n).padStart(2,"0")}`,ll:[-22.7498-c*0.0004,-41.8848-r*0.0005],local:"Centro (Armação)"}); n++; }
 }
 
 /* ================= vagas de João Fernandes (25, fora da faixa de 200 m) ================= */
 const VAGAS=[];
-{ let n=1; const rows=[[-22.7386,-41.8786,-41.8752],[-22.73805,-41.8789,-41.8750],[-22.7375,-41.8790,-41.8752]];
+{ let n=1; const rows=[[-22.7386,-41.8790,-41.8762],[-22.73805,-41.8793,-41.8762],[-22.7375,-41.8795,-41.8765]];
   for(const [lat,a,b] of rows){ for(let k=0;k<9&&n<=25;k++){ const lon=a+(b-a)*k/8; VAGAS.push({n,ll:[lat,lon],ocup:null}); n++; } } }
 
 /* ================= mapa ================= */
@@ -218,7 +230,9 @@ L.control.layers({"Satélite":sat,"Mapa":ruas},{"Sinalização náutica (OpenSea
 const ll2=p=>[p[1],p[0]];
 /* faixa de 200 m: buffer das praias (turf trabalha em lon,lat) */
 const FAIXAS=[];
+const PORTOS=["ossos","armacao","canto"]; // área de poitas e píeres: sem faixa (vale o corredor de velocidade reduzida)
 for(const [id,pts] of Object.entries(PRAIAS_GEO)){
+  if(PORTOS.includes(id)) continue;
   const line=turf.lineString(pts.map(ll2));
   const buf=turf.buffer(line,0.2,{units:"kilometers"});
   FAIXAS.push({id,poly:buf});
@@ -265,8 +279,8 @@ const desenhaPins=()=>{ pinLayer.clearLayers();
 /* ================= simulação: lanchas navegando ================= */
 const W={ossos:[-22.7458,-41.8842],centro:[-22.7505,-41.8850],veleiro:[-22.7476,-41.8835],
   norte:[-22.7395,-41.8848],ponta:[-22.7380,-41.8812],jfboca:[-22.7372,-41.8775],
-  oeste1:[-22.7495,-41.8890],oeste2:[-22.7500,-41.8975],tart:[-22.7535,-41.9040],
-  mar1:[-22.7330,-41.8950],feia:[-22.7262,-41.9180],branca:[-22.7340,-41.8780],azeda:[-22.7415,-41.8845],brmarina:[-22.7480,-41.9560],mar2:[-22.7400,-41.9300]};
+  oeste1:[-22.7495,-41.8890],oeste2:[-22.7478,-41.8975],tart:[-22.7515,-41.9045],
+  mar1:[-22.7330,-41.8950],feia:[-22.7262,-41.9180],branca:[-22.7340,-41.8780],azeda:[-22.7410,-41.8858],brmarina:[-22.7480,-41.9560],mar2:[-22.7400,-41.9300]};
 const ROTAS={
   jf:["ossos","norte","ponta","jfboca","@jf"],
   jf2:["veleiro","norte","ponta","jfboca","@jf"],
@@ -278,7 +292,7 @@ const ROTAS={
 };
 const sim=[]; // lanchas ativas na simulação
 const praiaDe={}; // praia -> [lancha]
-const ocupacao=id=>(praiaDe[id]||[]).length + (EXTRA[id]||0);
+const ocupacao=id=>id==="jf"?VAGAS.filter(v=>v.ocup).length:(praiaDe[id]||[]).length + (EXTRA[id]||0);
 const EXTRA={jf:0,azeda:2,tartaruga:6,feia:4,branca:1,ferradura:9}; // embarcações de fora (exemplo)
 const boatLayer=L.layerGroup().addTo(map), trailLayer=L.layerGroup().addTo(map);
 let seguir=null, tick=0, meuId=null;
@@ -287,7 +301,10 @@ function iniciarSim(){
   const plano=[["miss-bardot","jf2"],["midas","jf"],["bubbles","tart"],["spartana","jf"],["vem-verao","feia"],["gratidao","azeda"],["jc-pescador","branca"],["les-zuzu","jf2"],["angela","tart"],["compostela","jf"],["gratidao-xx","jf"],["menino-da-ilha","azeda"],["blue-jack","jf"],["seafari","tart"],["chefe","br"]];
   plano.forEach(([id,r],i)=>{ const l=S.lanchas.find(x=>x.id===id); if(!l||l.status!=="ativa")return;
     const pts=ROTAS[r].filter(k=>k[0]!=="@").map(k=>W[k]).map(p=>[p[0]+(Math.random()-.5)*.0004,p[1]+(Math.random()-.5)*.0004]);
-    sim.push({l,cor:CORES[i%CORES.length],pts,seg:0,t:Math.random()*.4,vel:.012+Math.random()*.01,dest:ROTAS[r].at(-1).slice(1),pos:pts[0],rastro:[pts[0]],estado:"Navegando",desde:new Date(),dentro:{}}); });
+    sim.push({l,cor:CORES[i%CORES.length],pts,seg:0,t:Math.random()*.4,vel:.012+Math.random()*.01,dest:ROTAS[r].at(-1).slice(1),pos:pts[0],rastro:[pts[0]],estado:"Navegando",desde:new Date(),dentro:{},sinal:"ok",ultimo:new Date()}); });
+  // exemplo: marinheiro da Seafari perde a internet no caminho; Angela saiu sem marinheiro informado (não rastreada)
+  const sea=sim.find(s=>s.l.id==="seafari"); if(sea) sea.perdeSinalEm=22;
+  for(const s of sim) if(!s.l.marinheiro){ s.sinal="semmar"; s.pos=[-22.7520,-41.9070]; s.pts=[s.pos]; s.seg=0; s.rastro=[]; s.estado="Na água sem marinheiro informado"; s.dest=null; }
   // ocupa vagas de JF com lanchas de exemplo já paradas (dia de verão)
   const exemplos=S.lanchas.filter(l=>l.exemplo&&l.status==="ativa");
   let k=0; for(const v of VAGAS){ if(v.n%3===0||k>=14) continue; v.ocup=exemplos[k++]?.nome||null; }
@@ -298,6 +315,10 @@ const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 function passo(){
   tick++;
   for(const s of sim){
+    if(s.sinal==="semmar"){ if(tick===4) alertar("bad",`${s.l.nome} está na água sem marinheiro informado, por isso não está sendo rastreada. Visto pela fiscalização em Tartaruga.`,s); continue; }
+    if(s.perdeSinalEm&&tick===s.perdeSinalEm){ s.sinal="semsinal"; s.estado=`Sem internet desde ${hora(s.ultimo)}`; alertar("warn",`${s.l.nome}: o celular do marinheiro ${marNome(s.l)} parou de mandar posição (sem internet). Mostrando a última posição conhecida.`,s); }
+    if(s.sinal==="semsinal") continue;
+    s.ultimo=new Date();
     if(s.seg<s.pts.length-1){
       s.t+=s.vel; if(s.t>=1){s.t=0;s.seg++;}
       s.pos = s.seg<s.pts.length-1 ? lerp(s.pts[s.seg],s.pts[s.seg+1],s.t) : s.pts.at(-1);
@@ -308,6 +329,7 @@ function passo(){
     verificarZonas(s);
   }
   desenhaBarcos(); desenhaPins();
+  if(perfil.tipo==="dono"&&tick%4===0&&!gpsPos){ const s=sim.find(x=>x.l.id===meuId); if(s) map.panTo(s.pos,{animate:true}); }
   if(tick%3===0) render();
 }
 function chegar(s){
@@ -334,9 +356,10 @@ function desenhaBarcos(){
   for(const s of sim){
     if(perfil.tipo!=="pref"&&s.l.id!==meuId) continue;
     if(perfil.tipo==="pref"||s.l.id===meuId) L.polyline(s.rastro,{color:s.cor,weight:2.5,opacity:.85,dashArray:"5 5"}).addTo(trailLayer);
-    const ini=s.l.nome.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
-    L.marker(s.pos,{icon:L.divIcon({className:"",html:`<div class="boaticon" style="background:${s.cor}">${esc(ini)}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:1000})
-     .bindTooltip(`<b>${esc(s.l.nome)}</b><br>${esc(s.estado)}`).on("click",()=>{seguir=s.l.id;aba="vivo";render();}).addTo(boatLayer);
+    const ini=s.sinal==="semmar"?"!":s.l.nome.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+    const bg=s.sinal==="semmar"?"#d93636":s.sinal==="semsinal"?"#8a96a6":s.cor, ex=s.sinal==="semsinal"?";opacity:.75;border-style:dashed":"";
+    L.marker(s.pos,{icon:L.divIcon({className:"",html:`<div class="boaticon" style="background:${bg}${ex}">${esc(ini)}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:1000})
+     .bindTooltip(`<b>${esc(s.l.nome)}</b><br>${esc(s.estado)}<br>Marinheiro: ${esc(marNome(s.l)||"não informado")}`).on("click",()=>{seguir=s.l.id;aba="vivo";render();}).addTo(boatLayer);
   }
   if(gpsPos){ L.circleMarker(gpsPos,{radius:9,color:"#fff",weight:3,fillColor:"#1f6fd1",fillOpacity:1}).bindTooltip("Você (GPS do celular)").addTo(boatLayer); }
 }
@@ -376,8 +399,8 @@ function verificarZonasGPS(f){
 /* ================= perfis e painel ================= */
 const PERFIS=[
   {k:"pref",tipo:"pref",nome:"Prefeitura · Gerência Náutica",desc:"Vê todas as lanchas ao vivo, lotação das praias, cadastro das 40 autorizações, poitas e alertas."},
-  {k:"dono-mb",tipo:"dono",lancha:"miss-bardot",nome:"Dono · Miss Bardot",desc:"Vê só a própria lancha, onde ela está, vagas livres nas praias e recebe os alertas no celular."},
-  {k:"mar-midas",tipo:"dono",lancha:"midas",nome:"Marinheiro · Midas",desc:"Mesmo app do dono, com alerta sonoro de 200 m e pedras, botão SOS e check-in na vaga."}
+  {k:"dono-mb",tipo:"dono",papel:"dono",lancha:"miss-bardot",nome:"Dono · Miss Bardot",desc:"Vê só a própria lancha, onde ela está, vagas livres nas praias e recebe os alertas no celular."},
+  {k:"mar-john",tipo:"dono",papel:"mar",lancha:"miss-bardot",nome:"Marinheiro · John (Miss Bardot)",desc:"O celular do marinheiro é o rastreador: manda a posição, apita na faixa de 200 m e nas pedras, faz check-in na vaga e tem SOS."}
 ];
 let perfil=PERFIS[0], aba="vivo";
 const ABAS={pref:[["vivo","Ao vivo"],["praias","Lotação das praias"],["cadastro","Cadastro (40)"],["poitas","Poitas"],["areas","Áreas de perigo"],["alertas","Alertas"],["rastreio","Como rastrear"]],
@@ -401,14 +424,14 @@ document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.cl
 
 const foto=l=>l.foto?`<img src="${esc(l.foto)}" alt="">`:`<div class="ph">${esc(l.nome.slice(0,1))}</div>`;
 const local=b=>!b?"—":b.startsWith("poita:")?`Poita ${b.slice(6)}`:b.slice(7);
-const tagEstado=e=>/Navegando/.test(e)?`<span class="tag">${esc(e)}</span>`:/lotada/.test(e)?`<span class="tag warn">${esc(e)}</span>`:`<span class="tag ok">${esc(e)}</span>`;
+const tagEstado=e=>/sem marinheiro/.test(e)?`<span class="tag bad">${esc(e)}</span>`:/Sem internet/.test(e)?`<span class="tag warn">${esc(e)}</span>`:/Navegando/.test(e)?`<span class="tag">${esc(e)}</span>`:/lotada/.test(e)?`<span class="tag warn">${esc(e)}</span>`:`<span class="tag ok">${esc(e)}</span>`;
 
 function vistaVivo(){
-  const nav=sim.filter(s=>/Navegando/.test(s.estado)).length;
-  const al=S.alertas.filter(a=>a.tipo!=="info").length;
-  return `<h2>Ao vivo</h2><p class="mut">Posição de cada lancha cadastrada, atualizada a cada poucos segundos. Toque numa lancha para ver o trajeto.</p>
-  <div class="kpis"><div class="kpi"><b>${sim.length}</b><span>na água agora</span></div><div class="kpi"><b>${nav}</b><span>navegando</span></div><div class="kpi"><b style="color:${al?"var(--bad)":"inherit"}">${al}</b><span>alertas hoje</span></div></div>
-  ${sim.map(s=>`<div class="card boat" data-seg="${esc(s.l.id)}" style="${seguir===s.l.id?"outline:2px solid "+s.cor:""}">${foto(s.l)}<div><b>${esc(s.l.nome)}</b>${tagEstado(s.estado)}<div class="mut">${esc(local(s.l.base))} · ${s.l.pes} pés · ${s.l.pax} pessoas</div></div><span style="width:14px;height:14px;border-radius:50%;background:${s.cor}"></span></div>`).join("")}`;
+  const ok=sim.filter(s=>s.sinal==="ok").length, ss=sim.filter(s=>s.sinal==="semsinal").length, sm=sim.filter(s=>s.sinal==="semmar").length;
+  const ordem=[...sim].sort((x,y)=>({semmar:0,semsinal:1,ok:2}[x.sinal])-({semmar:0,semsinal:1,ok:2}[y.sinal]));
+  return `<h2>Ao vivo</h2><p class="mut">Cada lancha é rastreada pelo celular do marinheiro informado pelo dono. Toque numa lancha para ver o trajeto do dia.</p>
+  <div class="kpis"><div class="kpi"><b style="color:var(--ok)">${ok}</b><span>rastreadas</span></div><div class="kpi"><b style="color:${ss?"#b07400":"inherit"}">${ss}</b><span>sem internet</span></div><div class="kpi"><b style="color:${sm?"var(--bad)":"inherit"}">${sm}</b><span>sem marinheiro informado</span></div></div>
+  ${ordem.map(s=>`<div class="card boat ${s.sinal==="semmar"?"alert":s.sinal==="semsinal"?"alert warn":""}" data-seg="${esc(s.l.id)}" style="${seguir===s.l.id?"outline:2px solid "+s.cor:""}">${foto(s.l)}<div><b>${esc(s.l.nome)}</b>${tagEstado(s.estado)}<div class="mut">Marinheiro: ${marNome(s.l)?esc(marNome(s.l)):"<b style='color:var(--bad)'>não informado</b>"} · ${esc(local(s.l.base))}</div></div><span style="width:14px;height:14px;border-radius:50%;background:${s.sinal==="ok"?s.cor:s.sinal==="semsinal"?"#8a96a6":"#d93636"}"></span></div>`).join("")}`;
 }
 function vistaPraias(){
   return `<h2>Lotação das praias</h2><p class="mut">Como vaga de estacionamento de shopping: verde tem lugar, vermelho está lotado. Quando João Fernandes enche, o app manda a lancha para a próxima praia com vaga.</p>
@@ -423,9 +446,11 @@ function vistaCadastro(){
   const at=S.lanchas.filter(l=>l.status==="ativa").length;
   return `<h2>Cadastro das autorizações</h2><p class="mut">${at} de 40 vagas de lancha autorizadas em uso. As 15 primeiras são lanchas reais do Búzios Lanchas, só como exemplo.</p>
   <div class="row" style="margin:10px 0"><button id="novaL">Incluir lancha</button><input id="busca" placeholder="Buscar lancha ou poita"></div>
-  <div id="listaCad">${listaCad("")}</div>`;
+  <div id="listaCad">${listaCad("")}</div>
+  <h3>Marinheiros cadastrados (${S.marinheiros.length})</h3><p class="mut">Fixos e freelancers. Só marinheiro cadastrado, com celular, pode ser informado a bordo.</p>
+  <table><tr><th>Nome</th><th>Tipo</th><th>Hoje a bordo de</th></tr>${S.marinheiros.map(m=>{const l=S.lanchas.find(x=>x.marinheiro===m.id);return `<tr><td>${esc(m.nome)}</td><td>${esc(m.tipo)}</td><td>${l?esc(l.nome):'<span class="mut">livre</span>'}</td></tr>`}).join("")}</table>`;
 }
-const listaCad=q=>S.lanchas.filter(l=>!q||(l.nome+" "+l.base+" "+l.titular).toLowerCase().includes(q.toLowerCase())).map(l=>`<div class="card boat" data-ed="${esc(l.id)}">${foto(l)}<div><b>${esc(l.nome)}</b><span class="mut">Aut. ${esc(l.aut)} · ${esc(l.titular)}</span><div class="mut">${esc(local(l.base))} · ${l.pes} pés · ${l.pax} pessoas</div></div>${l.status==="ativa"?'<span class="tag ok">Ativa</span>':'<span class="tag bad">Suspensa</span>'}</div>`).join("");
+const listaCad=q=>S.lanchas.filter(l=>!q||(l.nome+" "+l.base+" "+l.titular).toLowerCase().includes(q.toLowerCase())).map(l=>`<div class="card boat" data-ed="${esc(l.id)}">${foto(l)}<div><b>${esc(l.nome)}</b><span class="mut">Aut. ${esc(l.aut)} · ${esc(l.titular)}</span><div class="mut">${esc(local(l.base))} · ${l.pes} pés · ${l.pax} pessoas · Marinheiro: ${esc(marNome(l)||"não informado")}</div></div>${l.status==="ativa"?'<span class="tag ok">Ativa</span>':'<span class="tag bad">Suspensa</span>'}</div>`).join("");
 
 function vistaPoitas(){
   const os=POITAS.filter(p=>p.id.startsWith("OS")), ct=POITAS.filter(p=>p.id.startsWith("CT"));
@@ -438,7 +463,7 @@ function vistaAreas(){
   <div class="card alert info">As ilhas e pontas vêm do mapa oficial aberto (OpenStreetMap). As lajes submersas precisam ser marcadas pela náutica da Prefeitura com base na carta da Marinha. Aqui dá para marcar tocando no mapa.</div>
   <button id="marcar" class="${marcando?"bad":""}">${marcando?"Toque no mapa onde fica a laje…":"Marcar nova laje no mapa"}</button>
   <h3>Cadastradas</h3>${PERIGOS.map((p,i)=>`<div class="card row" style="justify-content:space-between"><span>${esc(p.nome)}</span>${i>=ILHAS.length+LAJES_EXEMPLO.length?`<button class="sec" data-rmz="${i-ILHAS.length-LAJES_EXEMPLO.length}">Remover</button>`:""}</div>`).join("")}
-  <h3>Faixa de 200 m</h3><p class="mut">Desenhada automaticamente a partir da linha de cada praia: ${Object.keys(PRAIAS_GEO).map(nomeFaixa).join(", ")}.</p>`;
+  <h3>Faixa de 200 m</h3><p class="mut">Desenhada automaticamente a partir da linha de cada praia: ${Object.keys(PRAIAS_GEO).filter(k=>!PORTOS.includes(k)).map(nomeFaixa).join(", ")}. Ossos, Armação e Canto ficam de fora por serem área de poitas e píeres.</p>`;
 }
 function vistaAlertas(){
   const a=perfil.tipo==="pref"?S.alertas:S.alertas.filter(x=>x.id===meuId);
@@ -446,13 +471,13 @@ function vistaAlertas(){
   ${perfil.tipo==="pref"&&a.length?'<button class="sec" id="limpaAl">Limpar lista</button>':""}`;
 }
 function vistaRastreio(){
-  return `<h2>Como rastrear as lanchas</h2><p class="mut">Duas fases, para começar já no verão sem comprar nada e depois ficar à prova de esquecimento.</p>
-  <div class="card phase"><span class="n">1</span><div><b>Celular do marinheiro (já)</b><p class="mut" style="margin:4px 0">O marinheiro abre o app ao sair. O GPS do celular manda a posição, o app apita na faixa de 200 m e nas pedras, faz check-in na vaga e tem SOS.</p><span class="tag ok">Custo zero</span> <span class="tag warn">Depende de o app estar aberto e com bateria</span></div></div>
-  <div class="card phase"><span class="n">2</span><div><b>Rastreador GPS 4G fixo na lancha</b><p class="mut" style="margin:4px 0">Aparelho à prova d'água ligado na bateria da lancha, manda posição a cada 10 a 30 s mesmo com o celular desligado. Exigido para renovar a autorização. Modelos de mercado: Teltonika FMC125/FMC230 (IP67, 4G).</p><span class="tag">Aparelho de R$ 300 a R$ 900 e chip de dados de R$ 15 a R$ 40 por mês (estimativa, cotar)</span></div></div>
-  <div class="card phase"><span class="n">3</span><div><b>Opcional: AIS</b><p class="mut" style="margin:4px 0">Transponder náutico usado pela Marinha. Mais caro e pensado para mar aberto; vale para escunas e lanchas grandes.</p></div></div>
-  <h3>E quem tem Starlink ou Wi-Fi a bordo?</h3><p class="mut">Ajuda, mas não substitui: o Wi-Fi costuma ser desligado com a lancha parada, e só algumas lanchas têm. O rastreador com chip próprio funciona em todas do mesmo jeito, ligado 24 horas.</p>
-  <h3>Com a lancha parada na marina</h3><p class="mut">O dono vê no app onde a lancha está a qualquer hora e recebe aviso se ela sair da marina ou da poita fora do horário combinado (proteção contra furto). A Prefeitura acompanha principalmente os trajetos dos passeios.</p>
-  <h3>O que a Prefeitura ganha</h3><p class="mut">Mapa ao vivo de todas as 40 lanchas, trajeto do dia, onde parou e por quanto tempo, lotação real das praias, aviso automático de quem entrou na faixa de banhistas e localização exata em caso de pane ou SOS.</p>`;
+  return `<h2>Como funciona o rastreamento</h2><p class="mut">Pelo celular do marinheiro, sem comprar aparelho.</p>
+  <div class="card phase"><span class="n">1</span><div><b>Dono informa o marinheiro do dia</b><p class="mut" style="margin:4px 0">Cada lancha tem um dono responsável. Antes de sair, o dono escolhe no app quem está a bordo (fixo ou freelancer). Só marinheiro cadastrado e com celular com internet pode ser escolhido.</p></div></div>
+  <div class="card phase"><span class="n">2</span><div><b>O celular do marinheiro é o rastreador</b><p class="mut" style="margin:4px 0">O app do marinheiro manda a posição a cada poucos segundos. Prefeitura e dono veem a lancha ao vivo e o trajeto. O mesmo celular apita na faixa de 200 m e nas pedras, faz check-in na vaga e tem o botão SOS.</p></div></div>
+  <div class="card phase"><span class="n">3</span><div><b>Problema aparece na hora para a Prefeitura</b><p class="mut" style="margin:4px 0"><span class="tag warn">Sem internet</span> o celular parou de mandar posição: mostra a última posição e desde que horas.<br><span class="tag bad">Sem marinheiro informado</span> lancha na água sem ninguém informado: não está sendo rastreada e vira pendência para cobrança.</p></div></div>
+  <h3>Para funcionar de verdade</h3><p class="mut">O rastreio com a tela do celular desligada precisa de aplicativo instalado (Android e iPhone), como o app do Búzios Lanchas. Página de navegador só rastreia com o app aberto.</p>
+  <h3>Opção futura</h3><p class="mut">Rastreador GPS 4G fixo na lancha (de R$ 300 a R$ 900 o aparelho, mais chip de R$ 15 a R$ 40 por mês, estimativa a cotar) para quem quiser ver a lancha também parada na marina, mesmo sem marinheiro a bordo.</p>
+  <h3>O que a Prefeitura ganha</h3><p class="mut">Mapa ao vivo das 40 lanchas, quem está pilotando cada uma, trajeto do passeio, onde parou e por quanto tempo, lotação real das praias, aviso de quem entrou na faixa de banhistas e localização exata em caso de pane ou SOS.</p>`;
 }
 function vistaMinha(){
   const s=sim.find(x=>x.l.id===meuId), l=S.lanchas.find(x=>x.id===meuId);
@@ -460,6 +485,8 @@ function vistaMinha(){
   const jf=PRAIAS[0], o=ocupacao("jf");
   return `<div class="card boat" style="cursor:default">${foto(l)}<div><b style="font-size:19px">${esc(l.nome)}</b><span class="mut">Autorização ${esc(l.aut)} · ${esc(local(l.base))}</span></div></div>
   ${s?`<p>${tagEstado(s.estado)}</p>`:""}
+  ${perfil.papel==="dono"?`<div class="card"><label for="marSel" style="font-weight:700">Marinheiro a bordo hoje</label><select id="marSel" style="margin-top:6px"><option value="">Selecione antes de sair</option>${S.marinheiros.map(m=>`<option value="${m.id}" ${m.id===l.marinheiro?"selected":""}>${esc(m.nome)} · ${esc(m.tipo)}</option>`).join("")}</select><p class="mut" style="margin:6px 0 0">Obrigatório. A lancha passa a ser rastreada pelo celular desse marinheiro. <a href="#" id="novoMar">Cadastrar outro marinheiro</a></p></div>`
+  :`<div class="card">Você está a bordo da <b>${esc(l.nome)}</b> hoje. Mantenha o app aberto com internet: é ele que mostra a lancha no mapa da Prefeitura e do dono.</div>`}
   <div class="card"><div class="beach"><b>João Fernandes</b><b style="color:${corLot(o,jf.max)}">${o>=jf.max?"Lotada":`${jf.max-o} vagas livres`}</b><div class="bar" style="grid-column:1/-1"><i style="width:${Math.min(100,o/jf.max*100)}%;background:${corLot(o,jf.max)}"></i></div></div></div>
   <button class="sec" id="gps" style="width:100%;margin-top:6px">${gpsWatch!=null?(gpsPos?"GPS ligado: você aparece em azul no mapa":"Procurando sinal de GPS…"):"Usar o GPS deste celular"}</button>
   <button class="sec" id="testa" style="width:100%;margin-top:8px">Testar o alerta de 200 m</button>
@@ -470,7 +497,7 @@ const VISTAS={vivo:vistaVivo,praias:vistaPraias,cadastro:vistaCadastro,poitas:vi
 const painel=document.getElementById("painel");
 function render(){
   if(document.getElementById("login").style.display!=="none") return;
-  if(aba==="cadastro"&&document.activeElement?.id==="busca") return; // não atrapalha quem digita
+  if(painel.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; // não atrapalha quem digita
   if(aba==="areas"&&marcando) return;
   const y=painel.scrollTop; painel.innerHTML=(VISTAS[aba]||vistaVivo)(); painel.scrollTop=y;
   if(seguir&&aba==="vivo"){ const s=sim.find(x=>x.l.id===seguir); }
@@ -481,6 +508,7 @@ painel.addEventListener("click",e=>{
   const pr=t.closest("[data-praia]"); if(pr){ abrirPraia(pr.dataset.praia); return; }
   const ed=t.closest("[data-ed]"); if(ed){ editar(ed.dataset.ed); return; }
   if(t.id==="novaL"){ editar(null); return; }
+  if(t.id==="novoMar"){ e.preventDefault(); novoMarinheiro(); return; }
   if(t.id==="marcar"){ marcando=!marcando; painel.innerHTML=vistaAreas(); return; }
   if(t.dataset.rmz!=null){ S.zonas.splice(+t.dataset.rmz,1); salvar(); desenhaLajes(); render(); return; }
   if(t.id==="limpaAl"){ S.alertas=[]; salvar(); render(); return; }
@@ -490,6 +518,10 @@ painel.addEventListener("click",e=>{
     S.alertas.unshift({tipo:"bad",msg:`SOS da ${s?s.l.nome:"lancha"} em ${p?p.map(n=>n.toFixed(5)).join(", "):"posição desconhecida"}. Gerência Náutica avisada.`,h:hora(new Date()),id:meuId}); salvar();
     banner("bad","SOS enviado. A Gerência Náutica recebeu sua posição e vai entrar em contato."); render(); return; }
 });
+painel.addEventListener("change",e=>{ if(e.target.id!=="marSel")return; const l=S.lanchas.find(x=>x.id===meuId); const m=e.target.value||null;
+  const outra=m&&S.lanchas.find(x=>x.marinheiro===m&&x.id!==l.id); if(outra) outra.marinheiro=null;
+  l.marinheiro=m; salvar(); const s=sim.find(x=>x.l.id===meuId); if(s&&m&&s.sinal==="semmar"){ s.sinal="ok"; s.estado="Ancorada"; }
+  banner("info",m?`${marNome(l)} informado a bordo da ${l.nome}. A Prefeitura já vê quem está pilotando.`:"Sem marinheiro informado: a lancha não pode sair."); render(); });
 painel.addEventListener("input",e=>{ if(e.target.id==="busca") document.getElementById("listaCad").innerHTML=listaCad(e.target.value); });
 map.on("click",e=>{ if(!marcando) return; marcando=false; const n=S.zonas.length+1;
   S.zonas.push({nome:`Laje marcada ${n}`,c:[+e.latlng.lat.toFixed(5),+e.latlng.lng.toFixed(5)],r:40}); salvar(); desenhaLajes(); render(); banner("info",`Laje marcada ${n} salva. Todas as lanchas passam a receber alerta nesse ponto.`); });
@@ -518,10 +550,20 @@ function editar(id){
     Object.assign(l,{nome:box.querySelector("#f_nome").value.trim(),pes:+box.querySelector("#f_pes").value||"",pax:+box.querySelector("#f_pax").value||"",titular:box.querySelector("#f_tit").value.trim(),aut:box.querySelector("#f_aut").value.trim(),base:b,status:st});
     if(!id) S.lanchas.push(l); salvar(); modal.classList.remove("on"); desenhaPoitas(); render(); };
 }
+function novoMarinheiro(){
+  box.innerHTML=`<h2 style="margin:0;color:var(--navy)">Cadastrar marinheiro</h2><form id="fm"><label for="m_nome">Nome</label><input id="m_nome" required maxlength="50">
+  <label for="m_tel">Celular com WhatsApp</label><input id="m_tel" required maxlength="20" inputmode="tel">
+  <label for="m_tipo">Tipo</label><select id="m_tipo"><option>Fixo</option><option>Freelancer</option></select>
+  <p class="mut">Ele recebe um link para instalar o app e confirmar a habilitação (Arrais-Amador ou superior).</p>
+  <div class="row"><button type="submit">Cadastrar</button><button type="button" class="sec" id="mcancel">Cancelar</button></div></form>`;
+  modal.classList.add("on"); box.querySelector("#mcancel").onclick=()=>modal.classList.remove("on");
+  box.querySelector("#fm").onsubmit=e=>{ e.preventDefault(); S.marinheiros.push({id:"m"+Date.now(),nome:box.querySelector("#m_nome").value.trim(),tel:box.querySelector("#m_tel").value.trim(),tipo:box.querySelector("#m_tipo").value}); salvar(); modal.classList.remove("on"); render(); };
+}
 modal.addEventListener("click",e=>{ if(e.target===modal) modal.classList.remove("on"); });
 
 /* ================= partida ================= */
 iniciarSim(); desenhaVagas(); desenhaPins(); desenhaBarcos();
+window.__nautica={map,W,passo}; // usado nos testes e prints
 setInterval(passo,1000);
 const h=location.hash.slice(1); if(h==="prefeitura") entrar("pref"); else if(h==="dono") entrar("dono-mb");
 }

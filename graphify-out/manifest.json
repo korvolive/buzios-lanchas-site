@@ -5610,9 +5610,39 @@
     "semantic_hash": ""
   },
   "nautica/index.html": {
-    "mtime": 1797932639.119994,
-    "seen": 1797932652.7082584,
-    "ast_hash": "672d03676d139b926601157c177d64b8",
+    "mtime": 1797933736.5443385,
+    "seen": 1797933789.2821138,
+    "ast_hash": "f6e1bd276023f0b8054ce178d39e58c9",
+    "semantic_hash": ""
+  },
+  "nautica/lib/images/layers-2x.png": {
+    "mtime": 1797933633.664045,
+    "seen": 1797933789.2825398,
+    "ast_hash": "4f0283c6ce28e888000e978e537a6a56",
+    "semantic_hash": ""
+  },
+  "nautica/lib/images/layers.png": {
+    "mtime": 1797933633.664189,
+    "seen": 1797933789.2825413,
+    "ast_hash": "a6137456ed160d7606981aa57c559898",
+    "semantic_hash": ""
+  },
+  "nautica/lib/images/marker-icon-2x.png": {
+    "mtime": 1797933633.6642468,
+    "seen": 1797933789.282542,
+    "ast_hash": "401d815dc206b8dc1b17cd0e37695975",
+    "semantic_hash": ""
+  },
+  "nautica/lib/images/marker-icon.png": {
+    "mtime": 1797933633.6643186,
+    "seen": 1797933789.2825432,
+    "ast_hash": "2273e3d8ad9264b7daa5bdbf8e6b47f8",
+    "semantic_hash": ""
+  },
+  "nautica/lib/images/marker-shadow.png": {
+    "mtime": 1797933633.6643732,
+    "seen": 1797933789.2825441,
+    "ast_hash": "44a526eed258222515aa21eaffd14a96",
     "semantic_hash": ""
   }
 }
