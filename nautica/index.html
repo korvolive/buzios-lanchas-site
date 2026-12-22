@@ -179,7 +179,8 @@ const LAJES_EXEMPLO = [
 const MARINAS = [
   /* mesmos pinos dos embarques do Búzios Lanchas (MAP_Q do painel, enviados pelos donos) - Rodrigo 22/12 */
   ["Píer do Golfinho (Ossos)",[-22.74796,-41.88166]],
-  ["Porto Veleiro",[-22.74768,-41.88217]],
+  ["Porto Veleiro",[-22.74768,-41.88217],"left"],
+  ["Píer da Armação",[-22.74908,-41.88231]], // píer em frente à Armação/Orla Bardot, visto na foto de satélite (Rodrigo 22/12)
   ["Píer do Centro",[-22.75385,-41.88683]],
   ["Píer Porto da Barra",[-22.76910,-41.91367]],
   ["Azul Marina",[-22.75435,-41.95339]],
@@ -352,7 +353,7 @@ function refazPainelCarta(){ const p=document.getElementById("painel"); if(p&&(d
 map.on("overlayremove overlayadd",e=>{ if(e.layer===cartaLayer) document.getElementById("avisoCarta").hidden=e.type==="overlayremove"; });
 { const p=localStorage.getItem(CARTA_KEY); if(p&&/^carta-[0-9a-f]{16}$/.test(p)) abrirCarta(p); }
 
-for(const [nome,ll] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(`⚓ ${esc(nome)}`,{permanent:true,direction:"right",offset:[8,0],className:"nome pier"}).addTo(map);
+for(const [nome,ll,lado] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(`⚓ ${esc(nome)}`,{permanent:true,direction:lado||"right",offset:[lado==="left"?-8:8,0],className:"nome pier"}).addTo(map);
 /* nomes fixos no mapa: ilhas e praias (Rodrigo 22/12: "tinha que ter uma marcaçãozinha mostrando o que é") */
 for(const [nome,pts] of ILHAS){ const c=turf.centroid(turf.polygon([[...pts.map(ll2),ll2(pts[0])]])).geometry.coordinates;
   L.tooltip({permanent:true,direction:"top",offset:[0,-14],className:"nome ilha",interactive:false}).setLatLng([c[1],c[0]]).setContent(esc(nome)).addTo(map); }
