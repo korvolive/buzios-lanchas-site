@@ -1,9 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-22)
 
 ## Corpus Check
-- 507 files · ~816,944 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: .xml 3, (none) 2, .tflite 2)
+- cluster-only mode — file stats not available
 
 ## Summary
 - 3690 nodes · 7693 edges · 312 communities (168 shown, 144 thin omitted)
@@ -918,16 +916,16 @@ Nodes (28): a_msg_expirou_pre_reserva, a_pre_reserva_prazo_vale, public.tg_msg_e
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `registros-exportar.mjs`, `l`, `jd`, `f`, `a`, `F`, `turf.min.js`, `I`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `turf.min.js`, `aviso-aprovacao/index.ts`, `a`, `registros-exportar.mjs`, `f`, `jd`, `l`, `F`, `I`, `Jt`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09393939393939393 - nodes in this community are weakly interconnected._
 - **Why does `l()` connect `sortable.min.js` to `prerender.mjs`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06463414634146342 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
