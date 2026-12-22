@@ -314,7 +314,7 @@ async function barmanInfo(p: any, c: any, g: any[]) {
   if (p.barman) {
     const { data: b } = await db.from("barmans").select("id, nome, foto, instagram, whatsapp").eq("id", p.barman).maybeSingle();
     if (b) barman = { id: b.id, nome: b.nome, foto: b.foto, valor: +p.barman_valor || 0,
-      itens: (Array.isArray(p.barman_itens) ? p.barman_itens : []).map((x: any) => ({ id: x.id, nome: x.nome, detalhe: x.detalhe, qtd: x.qtd, valor: x.valor, rende: x.rende, sabor: x.sabor, kit_nome: x.kit_nome })),
+      itens: (Array.isArray(p.barman_itens) ? p.barman_itens : []).map((x: any) => ({ id: x.id, nome: x.nome, detalhe: x.detalhe, qtd: x.qtd, valor: x.valor, rende: x.rende, sabor: x.sabor, marca: x.marca, kit_nome: x.kit_nome })),
       instagram: confirmada ? b.instagram || null : null, whatsapp: confirmada ? b.whatsapp || null : null };
   }
   const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !p.comprovante_em && !g.length;
