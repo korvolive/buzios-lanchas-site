@@ -57,7 +57,7 @@ th{font-size:13px;color:var(--mut)}
 .alert.warn{border-left-color:var(--warn);background:#fffaf0}
 .alert.info{border-left-color:var(--blue);background:#f3f8ff}
 .sos{width:100%;min-height:56px;font-size:19px;background:var(--bad);margin-top:8px}
-.banner{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:900;background:var(--bad);color:#fff;font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92%;text-align:center;display:none}
+.banner{position:absolute;left:calc((100% - 400px)/2);bottom:30px;transform:translateX(-50%);z-index:900;background:var(--bad);color:#fff;font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:calc(100% - 440px);text-align:center;display:none}
 .banner.warn{background:#c27c00}
 .banner.info{background:var(--navy2)}
 .legend{position:absolute;left:10px;bottom:22px;z-index:800;background:rgba(255,255,255,.95);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 2px 10px rgba(0,0,0,.2)}
@@ -89,7 +89,9 @@ th{font-size:13px;color:var(--mut)}
   header .proto{font-size:11px;padding:2px 7px}
   header .who select{max-width:150px;font-size:14px}
   .legend{display:none}
-  .banner{position:fixed;top:112px;bottom:auto;width:94%;max-width:none;font-size:17px}
+  .banner{left:50%}
+  /* no celular o aviso fica embaixo do mapa, sem cobrir o + e o - (revisão 22/12) */
+  .banner{position:absolute;top:auto;bottom:calc(45% + 12px);width:94%;max-width:none;font-size:15px;padding:10px 14px}
 }
 </style>
 </head>
@@ -105,7 +107,7 @@ th{font-size:13px;color:var(--mut)}
   <aside id="painel"><p class="mut">Carregando o mapa…</p></aside>
   <div class="banner" id="banner"></div>
   <div class="legend" id="legenda">
-    <div><i style="background:rgba(20,160,90,.5);border:2px solid var(--ok)"></i>Área de João Fernandes (verde tem lugar, vermelho lotada)</div>
+    <div><i style="background:rgba(20,160,90,.5);border:2px solid var(--ok)"></i>João Fernandes e Fernandinho (verde livre, vermelho lotada)</div>
     <div><i style="background:rgba(255,216,77,.7)"></i>Faixa de 200 m dos banhistas</div>
     <div><i style="background:rgba(217,54,54,.55)"></i>Pedras e lajes: não passar</div>
     <div><i style="background:#7a3cff;border-radius:50%"></i>Poita</div>
@@ -163,14 +165,12 @@ const MARINAS = [
 ];
 
 /* ================= lotação das praias (limites de exemplo; a Prefeitura define) ================= */
+/* Rodrigo 22/12: só João Fernandes + João Fernandinho (uma área só) e Azeda têm controle de lotação. Tartaruga, ilhas e o resto, não. */
 const PRAIAS = [
-  {id:"jf",nome:"João Fernandes",max:25,pin:[-22.7380,-41.8800],vagas:true},
-  {id:"azeda",nome:"Azeda e Azedinha",max:8,pin:[-22.7418,-41.8838]},
-  {id:"tartaruga",nome:"Tartaruga",max:15,pin:[-22.7532,-41.9050]},
-  {id:"feia",nome:"Ilha Feia",max:12,pin:[-22.7262,-41.9225]},
-  {id:"branca",nome:"Ilha Branca",max:6,pin:[-22.7322,-41.8762]},
-  {id:"ferradura",nome:"Ferradura",max:15,pin:[-22.7660,-41.8850]}
+  {id:"jf",nome:"João Fernandes e Fernandinho",max:25,pin:[-22.7380,-41.8800],vagas:true},
+  {id:"azeda",nome:"Azeda e Azedinha",max:8,pin:[-22.7418,-41.8838]}
 ];
+const NOME_DESTINO={jf:"João Fernandes",azeda:"Azeda",tartaruga:"Tartaruga",feia:"Ilha Feia",branca:"Ilha Branca",ferradura:"Ferradura"};
 
 /* ================= lanchas (15 reais do Búzios Lanchas + 25 exemplos) ================= */
 const REAIS = [
@@ -282,7 +282,7 @@ desenhaPoitas();
 const vagaLayer=L.layerGroup().addTo(map);
 const desenhaVagas=()=>{ vagaLayer.clearLayers();
   const o=VAGAS.filter(v=>v.ocup).length, c=corLot(o,25);
-  L.polygon(ZONA_JF,{color:c,weight:3,fillColor:c,fillOpacity:.22}).bindTooltip(`Área de João Fernandes: ${o} de 25 lanchas`).on("click",()=>abrirPraia("jf")).addTo(vagaLayer);
+  L.polygon(ZONA_JF,{color:c,weight:3,fillColor:c,fillOpacity:.22}).bindTooltip(`João Fernandes e Fernandinho: ${o} de 25 lanchas`).on("click",()=>abrirPraia("jf")).addTo(vagaLayer);
   const nav=new Set(sim.map(x=>x.l.nome));
   for(const v of VAGAS) if(v.ocup&&!nav.has(v.ocup)) L.circleMarker(v.ll,{radius:6,color:"#fff",weight:2,fillColor:"#5b6878",fillOpacity:1}).bindTooltip(`${esc(v.ocup)} (parada)`).addTo(vagaLayer);
   for(const v of []){ const o=v.ocup; const d=0.00011;
@@ -313,7 +313,7 @@ const ROTAS={
 const sim=[]; // lanchas ativas na simulação
 const praiaDe={}; // praia -> [lancha]
 const ocupacao=id=>id==="jf"?VAGAS.filter(v=>v.ocup).length:(praiaDe[id]||[]).length + (EXTRA[id]||0);
-const EXTRA={jf:0,azeda:2,tartaruga:6,feia:4,branca:1,ferradura:9}; // embarcações de fora (exemplo)
+const EXTRA={jf:0,azeda:2}; // embarcações de fora (exemplo)
 const boatLayer=L.layerGroup().addTo(map), trailLayer=L.layerGroup().addTo(map);
 let seguir=null, tick=0, meuId=null;
 
@@ -357,7 +357,7 @@ function chegar(s){
   if(p==="jf"){ const livre=VAGAS.find(v=>!v.ocup&&Math.random()<.6)||VAGAS.find(v=>!v.ocup);
     if(!livre){ s.estado="João Fernandes lotada: indo para Tartaruga"; s.dest="tartaruga"; s.pts.push(W.ponta,W.norte,W.oeste1,W.oeste2,W.tart); alertar("info",`${s.l.nome} chegou em João Fernandes, que está lotada, e foi orientada a seguir para Tartaruga.`); return; }
     livre.ocup=s.l.nome; s.vaga=livre.n; s.pos=livre.ll; s.estado="Ancorada em João Fernandes"; desenhaVagas(); }
-  else { s.estado=`Ancorada em ${PRAIAS.find(x=>x.id===p)?.nome||p}`; }
+  else { s.estado=`Ancorada em ${NOME_DESTINO[p]||PRAIAS.find(x=>x.id===p)?.nome||p}`; }
   (praiaDe[p]=praiaDe[p]||[]).push(s.l.nome); s.desde=new Date();
 }
 function verificarZonas(s){
@@ -418,7 +418,7 @@ function verificarZonasGPS(f){
 
 /* ================= perfis e painel ================= */
 const PERFIS=[
-  {k:"pref",tipo:"pref",nome:"Prefeitura · Gerência Náutica",desc:"Vê todas as lanchas ao vivo, lotação das praias, cadastro das 40 autorizações, poitas e alertas."},
+  {k:"pref",tipo:"pref",nome:"Prefeitura",titulo:"Prefeitura · Gerência Náutica",desc:"Vê todas as lanchas ao vivo, lotação das praias, cadastro das 40 autorizações, poitas e alertas."},
   {k:"dono-mb",tipo:"dono",papel:"dono",lancha:"miss-bardot",nome:"Dono · Miss Bardot",desc:"Vê só a própria lancha, onde ela está, lotação das praias e recebe os alertas no celular."},
   {k:"mar-john",tipo:"dono",papel:"mar",lancha:"miss-bardot",nome:"Marinheiro · John (Miss Bardot)",desc:"O celular do marinheiro é o rastreador: manda a posição, apita na faixa de 200 m e nas pedras, faz check-in na vaga e tem SOS."}
 ];
@@ -428,7 +428,7 @@ const ABAS={pref:[["vivo","Ao vivo"],["praias","Lotação das praias"],["cadastr
 const sel=document.getElementById("perfil");
 sel.innerHTML=PERFIS.map(p=>`<option value="${p.k}">${esc(p.nome)}</option>`).join("");
 sel.addEventListener("change",()=>entrar(sel.value));
-document.getElementById("loginOpts").innerHTML=PERFIS.map(p=>`<button class="opt" data-k="${p.k}"><b>${esc(p.nome)}</b><span class="mut">${esc(p.desc)}</span></button>`).join("");
+document.getElementById("loginOpts").innerHTML=PERFIS.map(p=>`<button class="opt" data-k="${p.k}"><b>${esc(p.titulo||p.nome)}</b><span class="mut">${esc(p.desc)}</span></button>`).join("");
 document.getElementById("loginOpts").addEventListener("click",e=>{const b=e.target.closest("[data-k]"); if(b){ entrar(b.dataset.k); bip(1);} });
 
 function entrar(k){
@@ -441,7 +441,7 @@ function entrar(k){
   try{location.hash=perfil.tipo==="pref"?"prefeitura":"dono"}catch(e){}
   desenhaBarcos(); render();
 }
-document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-a]"); if(!b)return; aba=b.dataset.a; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); if(aba==="praias") map.setView([-22.7440,-41.8920],14); if(aba==="poitas") map.setView([-22.7470,-41.8845],17); });
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-a]"); if(!b)return; aba=b.dataset.a; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); if(aba==="praias") map.fitBounds(L.latLngBounds([...ZONA_JF,...PRAIAS.map(x=>x.pin),[-22.7425,-41.8830]]).pad(.12)); if(aba==="poitas") map.setView([-22.7470,-41.8845],17); if(aba==="areas") map.setView([-22.7400,-41.8800],15); b.scrollIntoView({inline:"nearest",block:"nearest"}); });
 
 const foto=l=>l.foto?`<img src="${esc(l.foto)}" alt="">`:`<div class="ph">${esc(l.nome.slice(0,1))}</div>`;
 const local=b=>!b?"—":b.startsWith("poita:")?`Poita ${b.slice(6)}`:b.slice(7);
@@ -455,10 +455,10 @@ function vistaVivo(){
   ${ordem.map(s=>`<div class="card boat ${s.sinal==="semmar"?"alert":s.sinal==="semsinal"?"alert warn":""}" data-seg="${esc(s.l.id)}" style="${seguir===s.l.id?"outline:2px solid "+s.cor:""}">${foto(s.l)}<div><b>${esc(s.l.nome)}</b>${tagEstado(s.estado)}<div class="mut">Marinheiro: ${marNome(s.l)?esc(marNome(s.l)):"<b style='color:var(--bad)'>não informado</b>"} · ${esc(local(s.l.base))}</div></div><span style="width:14px;height:14px;border-radius:50%;background:${s.sinal==="ok"?s.cor:s.sinal==="semsinal"?"#8a96a6":"#d93636"}"></span></div>`).join("")}`;
 }
 function vistaPraias(){
-  return `<h2>Lotação das praias</h2><p class="mut">Como estacionamento de shopping: verde tem lugar, vermelho está lotado. É o limite de lanchas ao mesmo tempo em cada praia durante os passeios. Quando João Fernandes enche, o app manda a lancha para a próxima praia com vaga.</p>
+  return `<h2>Lotação das praias</h2><p class="mut">Como estacionamento de shopping: verde tem lugar, vermelho está lotado. Só duas áreas têm limite de lanchas paradas ao mesmo tempo: João Fernandes com João Fernandinho, que contam como uma área só, e Azeda. Tartaruga, as ilhas e as outras praias ficam livres. Quando João Fernandes enche, o app orienta a lancha a seguir para Tartaruga ou outra praia.</p>
   ${PRAIAS.map(p=>{const o=ocupacao(p.id),c=corLot(o,p.max);return `<div class="card" data-praia="${p.id}" style="cursor:pointer"><div class="beach"><b>${esc(p.nome)}</b><b style="color:${c}">${o>=p.max?"Lotada":`${p.max-o} lugar${p.max-o>1?"es":""}`}</b><div class="bar" style="grid-column:1/-1"><i style="width:${Math.min(100,o/p.max*100)}%;background:${c}"></i></div><span class="mut">${o} de ${p.max} lanchas</span></div></div>`}).join("")}
-  <p class="mut">Limites de exemplo. A Prefeitura define o número de cada praia no painel.</p>
-  ${perfil.tipo==="pref"?`<h3>Lanchas na área de João Fernandes agora</h3>${tabelaVagas()}`:""}`;
+  <p class="mut">Números de exemplo. A Prefeitura define o limite de cada área no painel.</p>
+  ${perfil.tipo==="pref"?`<h3>Lanchas em João Fernandes e Fernandinho agora</h3>${tabelaVagas()}`:""}`;
 }
 const tabelaVagas=()=>{const a=VAGAS.filter(v=>v.ocup);return `<p class="mut">Não são poitas: é o limite de lanchas paradas ao mesmo tempo na área desenhada no mapa. Com 25, quem chega é orientado a ir para outra praia.</p><table><tr><th>#</th><th>Lancha</th></tr>${a.map((v,i)=>`<tr><td>${i+1}</td><td>${esc(v.ocup)}</td></tr>`).join("")}</table><p class="mut">${25-a.length} lugares livres.</p>`;};
 function abrirPraia(id){ aba="praias"; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.a==="praias")); const p=PRAIAS.find(x=>x.id===id); map.setView(p.pin,id==="jf"?17:16); render(); }
@@ -513,7 +513,7 @@ function vistaMinha(){
   ${s?`<p>${tagEstado(s.estado)}</p>`:""}
   ${perfil.papel==="dono"?`<div class="card"><label for="marSel" style="font-weight:700">Marinheiro a bordo hoje</label><select id="marSel" style="margin-top:6px"><option value="">Selecione antes de sair</option>${S.marinheiros.map(m=>`<option value="${m.id}" ${m.id===l.marinheiro?"selected":""}>${esc(m.nome)} · ${esc(m.tipo)}</option>`).join("")}</select><p class="mut" style="margin:6px 0 0">Obrigatório. A lancha passa a ser rastreada pelo celular desse marinheiro. <a href="#" id="novoMar">Cadastrar outro marinheiro</a></p></div>`
   :`<div class="card">Você está a bordo da <b>${esc(l.nome)}</b> hoje. Mantenha o app aberto com internet: é ele que mostra a lancha no mapa da Prefeitura e do dono.</div>`}
-  <div class="card"><div class="beach"><b>João Fernandes</b><b style="color:${corLot(o,jf.max)}">${o>=jf.max?"Lotada":`${jf.max-o} lugares livres`}</b><div class="bar" style="grid-column:1/-1"><i style="width:${Math.min(100,o/jf.max*100)}%;background:${corLot(o,jf.max)}"></i></div></div></div>
+  <div class="card"><div class="beach"><b>João Fernandes e Fernandinho</b><b style="color:${corLot(o,jf.max)}">${o>=jf.max?"Lotada":`${jf.max-o} lugares livres`}</b><div class="bar" style="grid-column:1/-1"><i style="width:${Math.min(100,o/jf.max*100)}%;background:${corLot(o,jf.max)}"></i></div></div></div>
   <button class="sec" id="gps" style="width:100%;margin-top:6px">${gpsWatch!=null?(gpsPos?"GPS ligado: você aparece em azul no mapa":"Procurando sinal de GPS…"):"Usar o GPS deste celular"}</button>
   <button class="sec" id="testa" style="width:100%;margin-top:8px">Testar o alerta de 200 m</button>
   <button class="sos" id="sos">SOS · Preciso de ajuda</button>
