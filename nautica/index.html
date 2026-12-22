@@ -235,15 +235,15 @@ const ZONA_JF=[[-22.74066, -41.87597], [-22.74035, -41.87565], [-22.74023, -41.8
 const VAGAS=[[-22.7405, -41.87614], [-22.7405, -41.87673], [-22.74023, -41.87585], [-22.74023, -41.87644], [-22.7405, -41.87732], [-22.74023, -41.87702], [-22.73996, -41.87614], [-22.73996, -41.87673], [-22.73969, -41.87644], [-22.74023, -41.87761], [-22.7405, -41.8779], [-22.73996, -41.87732], [-22.73969, -41.87702], [-22.73942, -41.87614], [-22.73942, -41.87673], [-22.73996, -41.8779], [-22.74023, -41.87819], [-22.73969, -41.87761], [-22.7405, -41.87849], [-22.73942, -41.87732], [-22.73915, -41.87644], [-22.73915, -41.87702], [-22.73888, -41.87614], [-22.73969, -41.87819], [-22.73996, -41.87849]].map((ll,i)=>({n:i+1,ll,ocup:null}));
 
 /* ================= mapa ================= */
-const map=L.map("map",{zoomControl:true,attributionControl:true}).setView([-22.7445,-41.8860],15);
+const map=L.map("map",{zoomControl:true,attributionControl:true,maxZoom:20}).setView([-22.7445,-41.8860],15);
 /* iPhone: o tamanho do mapa só fica certo depois que a página termina de montar; sem isso ele abria longe, no mar (Rodrigo 22/12) */
 const ajustaMapa=()=>map.invalidateSize(false);
 window.addEventListener("load",()=>{ map.invalidateSize(false); if(!meuId) map.setView([-22.7445,-41.8860],15); });
 window.addEventListener("resize",ajustaMapa); window.addEventListener("orientationchange",()=>setTimeout(ajustaMapa,300));
 setTimeout(()=>map.invalidateSize(false),400);
-const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imagens Esri"}).addTo(map);
-const ruas=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
-const sea=L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",{maxZoom:18,attribution:"OpenSeaMap"}).addTo(map);
+const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:18,maxZoom:20,attribution:"Imagens Esri"} /* acima do 18 a Esri não tem foto em Búzios ("Map data not yet available"): amplia a do 18 (Rodrigo 22/12) */).addTo(map);
+const ruas=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxNativeZoom:19,maxZoom:20,attribution:"© OpenStreetMap"});
+const sea=L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",{maxNativeZoom:18,maxZoom:20,attribution:"OpenSeaMap"}).addTo(map);
 L.control.layers({"Satélite":sat,"Mapa":ruas},{"Sinalização náutica (OpenSeaMap)":sea},{position:"topright"}).addTo(map);
 
 const ll2=p=>[p[1],p[0]];
