@@ -363,7 +363,7 @@ async function abrirCarta(pasta){
     cartaPasta=pasta; localStorage.setItem(CARTA_KEY,pasta);
     PEDRAS_CARTA=j.grupos.map(g=>{ const c=g.map(p=>turf.circle([p[1],p[0]],0.03,{units:"kilometers",steps:16})); let poly=c[0]; for(let i=1;i<c.length;i++){ try{ poly=turf.union(poly,c[i]); }catch(e){} }
       return {nome:g.length>1?`Pedras submersas (carta 1504, ${g.length})`:"Pedra submersa (carta 1504)",poly,pts:g,carta:true}; });
-    if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png`,{minZoom:14,maxNativeZoom:16,maxZoom:20,opacity:1,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
+    if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png`,{minZoom:14,maxNativeZoom:16,maxZoom:17,opacity:1,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
       camadas.addOverlay(cartaLayer,"Carta náutica 1504 (Marinha, uso interno)"); }
     cartaLayer.addTo(map); document.getElementById("avisoCarta").hidden=false; desenhaLajes(); if(typeof render==="function") render(); if(typeof aba!=="undefined"&&aba==="areas") document.getElementById("painel").innerHTML=vistaAreas(); return true;
   }catch(e){ return false; } }
