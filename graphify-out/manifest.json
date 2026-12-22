@@ -5610,9 +5610,9 @@
     "semantic_hash": ""
   },
   "nautica/index.html": {
-    "mtime": 1797946402.848718,
-    "seen": 1797946444.246113,
-    "ast_hash": "a5e2340dec13e397affd605a5db47be9",
+    "mtime": 1797947402.6173568,
+    "seen": 1797947448.7564788,
+    "ast_hash": "5b5eca3075dc0404064b18371425b6f5",
     "semantic_hash": ""
   },
   "nautica/lib/images/layers-2x.png": {
@@ -5655,6 +5655,3126 @@
     "mtime": 1797942377.4165576,
     "seen": 1797944154.302742,
     "ast_hash": "403b027e1cdacc1804f15f052a697248",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/pedras.json": {
+    "mtime": 1797947228.34414,
+    "seen": 1797947448.755761,
+    "ast_hash": "7c21b14d75c81caef02b852e045605f9",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/index.html": {
+    "mtime": 1797947260.576141,
+    "seen": 1797947448.7564769,
+    "ast_hash": "5bcc888d4485c605cd829a8f01ffb6fb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/11/785/1156.png": {
+    "mtime": 1797947228.3193069,
+    "seen": 1797947448.7569213,
+    "ast_hash": "ea3cc042a3cc8eb9edbbd74763c21474",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/11/785/1157.png": {
+    "mtime": 1797947228.3193264,
+    "seen": 1797947448.7569225,
+    "ast_hash": "957baa2cbf2c10acfa731709176a4986",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/12/1570/2313.png": {
+    "mtime": 1797947228.3193774,
+    "seen": 1797947448.7569234,
+    "ast_hash": "35a9a3ea54306276546f1358a50c56ff",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/12/1570/2314.png": {
+    "mtime": 1797947228.3193922,
+    "seen": 1797947448.7569244,
+    "ast_hash": "1aa45947f6acebf5a2d1cdf881d74850",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/12/1571/2313.png": {
+    "mtime": 1797947228.3194149,
+    "seen": 1797947448.756925,
+    "ast_hash": "dd5db6722471f3af268594fb7e25a748",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/12/1571/2314.png": {
+    "mtime": 1797947228.319432,
+    "seen": 1797947448.756926,
+    "ast_hash": "028921ed81aafee1d88fefe915fe84eb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/13/3141/4626.png": {
+    "mtime": 1797947228.3194795,
+    "seen": 1797947448.756927,
+    "ast_hash": "2a937442a9d238c40298b1ab55680def",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/13/3141/4627.png": {
+    "mtime": 1797947228.3194928,
+    "seen": 1797947448.7569277,
+    "ast_hash": "e6eabb21b5f6db414d5c7ee0b528fc69",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/13/3141/4628.png": {
+    "mtime": 1797947228.3195097,
+    "seen": 1797947448.7569284,
+    "ast_hash": "67495edb6d72b7f8eb70877e93977d33",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/13/3142/4626.png": {
+    "mtime": 1797947228.3195374,
+    "seen": 1797947448.7569294,
+    "ast_hash": "b6cb82cc3278b713506317b4c943b416",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/13/3142/4627.png": {
+    "mtime": 1797947228.3195512,
+    "seen": 1797947448.7569306,
+    "ast_hash": "3085b6171c05b867db3fb0e80ed68383",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/13/3142/4628.png": {
+    "mtime": 1797947228.3195677,
+    "seen": 1797947448.7569315,
+    "ast_hash": "3d57fa448b3ed373b879127348d69915",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/13/3143/4626.png": {
+    "mtime": 1797947228.3196082,
+    "seen": 1797947448.7569325,
+    "ast_hash": "90c169524eb74060207c3ef2454aade7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/13/3143/4627.png": {
+    "mtime": 1797947228.3196225,
+    "seen": 1797947448.7569335,
+    "ast_hash": "6dbff0441f995c5f4ebf08711d12725f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/13/3143/4628.png": {
+    "mtime": 1797947228.319635,
+    "seen": 1797947448.7569344,
+    "ast_hash": "6080152662e7701488977b7490ff01e0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6282/9253.png": {
+    "mtime": 1797947228.319686,
+    "seen": 1797947448.7569354,
+    "ast_hash": "be1252ddb391a03ff4dba3f65b0c1217",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6282/9254.png": {
+    "mtime": 1797947228.3196964,
+    "seen": 1797947448.7569366,
+    "ast_hash": "a463d780d4cd35f409b86d371f7ca0ea",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6282/9255.png": {
+    "mtime": 1797947228.31971,
+    "seen": 1797947448.7569373,
+    "ast_hash": "5ac5fce4c8b77e6d9d54e55b224b2daf",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6282/9256.png": {
+    "mtime": 1797947228.3197265,
+    "seen": 1797947448.756938,
+    "ast_hash": "4df864a68c051f0ba09cd9c205546d53",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6282/9257.png": {
+    "mtime": 1797947228.3197396,
+    "seen": 1797947448.7569387,
+    "ast_hash": "a261700822bd7d532678d0e7767c22bc",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6283/9253.png": {
+    "mtime": 1797947228.3197618,
+    "seen": 1797947448.75694,
+    "ast_hash": "ab36d4a873efba499119dcb981491a2b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6283/9254.png": {
+    "mtime": 1797947228.3197763,
+    "seen": 1797947448.7569406,
+    "ast_hash": "a7acc8bf04d86990c94ab4428e588ba6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6283/9255.png": {
+    "mtime": 1797947228.319789,
+    "seen": 1797947448.7569416,
+    "ast_hash": "42994ef6b313807b01d09028bc4849e0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6283/9256.png": {
+    "mtime": 1797947228.3198013,
+    "seen": 1797947448.7569423,
+    "ast_hash": "97b6c3ecc970a7f7cff745e130fae7fa",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6283/9257.png": {
+    "mtime": 1797947228.3198128,
+    "seen": 1797947448.7569435,
+    "ast_hash": "1eddff5c691e224ef3cffdf90dfdbceb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6284/9253.png": {
+    "mtime": 1797947228.319833,
+    "seen": 1797947448.7569442,
+    "ast_hash": "61c7cba9565b3d6bc96dfeb06a457742",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6284/9254.png": {
+    "mtime": 1797947228.319847,
+    "seen": 1797947448.756945,
+    "ast_hash": "91fc302c7581dc84497797545de07700",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6284/9255.png": {
+    "mtime": 1797947228.319861,
+    "seen": 1797947448.7569454,
+    "ast_hash": "0362504c4c031400f3b9ea837f9e491f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6284/9256.png": {
+    "mtime": 1797947228.3198736,
+    "seen": 1797947448.7569463,
+    "ast_hash": "3cd6015347bde9d0933e8b2ca3665632",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6284/9257.png": {
+    "mtime": 1797947228.319887,
+    "seen": 1797947448.7569473,
+    "ast_hash": "e9b39f1d54e482ef348d4b0b8cde8427",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6285/9253.png": {
+    "mtime": 1797947228.3199124,
+    "seen": 1797947448.756948,
+    "ast_hash": "338f842c42b561bb1fea1291a66953a4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6285/9254.png": {
+    "mtime": 1797947228.3199255,
+    "seen": 1797947448.7569487,
+    "ast_hash": "09ac2af8503981aad002b901c153b682",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6285/9255.png": {
+    "mtime": 1797947228.3199394,
+    "seen": 1797947448.7569494,
+    "ast_hash": "a66e449d85c15163f950526f52befdff",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6285/9256.png": {
+    "mtime": 1797947228.3199556,
+    "seen": 1797947448.7569506,
+    "ast_hash": "936de30cb29e7c100c8351bfc2480606",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6285/9257.png": {
+    "mtime": 1797947228.3199725,
+    "seen": 1797947448.7569516,
+    "ast_hash": "65e4f6c1300d240fd792e1c4f2f71480",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6286/9253.png": {
+    "mtime": 1797947228.3199973,
+    "seen": 1797947448.7569523,
+    "ast_hash": "0f7bbb68a1d70c51d07fec11a3a0455a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6286/9254.png": {
+    "mtime": 1797947228.32001,
+    "seen": 1797947448.756953,
+    "ast_hash": "858f6837c02671c4a10d06ee78e71643",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6286/9255.png": {
+    "mtime": 1797947228.320078,
+    "seen": 1797947448.756954,
+    "ast_hash": "26343b438e203efbb85f974df104847d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6286/9256.png": {
+    "mtime": 1797947228.3200994,
+    "seen": 1797947448.7569547,
+    "ast_hash": "01622f87a809cc8d8eee9ed2b725d1f9",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6286/9257.png": {
+    "mtime": 1797947228.320113,
+    "seen": 1797947448.7569554,
+    "ast_hash": "9b7c17390b79052108a82934e23e0bb9",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6287/9253.png": {
+    "mtime": 1797947228.3201392,
+    "seen": 1797947448.756956,
+    "ast_hash": "64e65caa2cb4855f04961f4bb7d81da4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6287/9254.png": {
+    "mtime": 1797947228.3201513,
+    "seen": 1797947448.7569573,
+    "ast_hash": "32ded1ca7cd149283af003d940a991b8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6287/9255.png": {
+    "mtime": 1797947228.3201613,
+    "seen": 1797947448.756958,
+    "ast_hash": "a221665a702a2075ecf6776be6c9cb05",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6287/9256.png": {
+    "mtime": 1797947228.3201709,
+    "seen": 1797947448.7569587,
+    "ast_hash": "ef5b1ef33e7eb3f1a77650cc211feded",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/14/6287/9257.png": {
+    "mtime": 1797947228.3201823,
+    "seen": 1797947448.7569597,
+    "ast_hash": "8219c61f20eec6d9df660157d7a88801",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12564/18507.png": {
+    "mtime": 1797947228.3202379,
+    "seen": 1797947448.7569606,
+    "ast_hash": "4fc18a05ed5821d00a128c1290ad5fb0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12564/18508.png": {
+    "mtime": 1797947228.3202493,
+    "seen": 1797947448.756961,
+    "ast_hash": "cb6f1f8f43d93a660a9e209284ba47ec",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12564/18509.png": {
+    "mtime": 1797947228.3202603,
+    "seen": 1797947448.756962,
+    "ast_hash": "7074da8690c5b81ec81f8249f39ebf4f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12564/18510.png": {
+    "mtime": 1797947228.320274,
+    "seen": 1797947448.7569628,
+    "ast_hash": "cb0aa3227e33e346bf472a465eaa0432",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12564/18511.png": {
+    "mtime": 1797947228.3202858,
+    "seen": 1797947448.7569635,
+    "ast_hash": "01bdd352725c97364d86c3f665a6f5d4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12564/18512.png": {
+    "mtime": 1797947228.3202965,
+    "seen": 1797947448.7569644,
+    "ast_hash": "b97d298241124323479bcddbd1757729",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12564/18513.png": {
+    "mtime": 1797947228.3203077,
+    "seen": 1797947448.7569652,
+    "ast_hash": "8c13a43e5f5b4b2e6056c076d76963f3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12564/18514.png": {
+    "mtime": 1797947228.3203182,
+    "seen": 1797947448.756966,
+    "ast_hash": "780a0bc76cd22f48b7d21546527746d3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12564/18515.png": {
+    "mtime": 1797947228.32033,
+    "seen": 1797947448.7569668,
+    "ast_hash": "cf20e639a9d24f2f762adc3be8ec9430",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12565/18507.png": {
+    "mtime": 1797947228.3203526,
+    "seen": 1797947448.7569678,
+    "ast_hash": "5c2d4be5878896b1ef238b30a4b7c5db",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12565/18508.png": {
+    "mtime": 1797947228.3203645,
+    "seen": 1797947448.7569687,
+    "ast_hash": "925de82f44d2a7e9f0872f5e826b383a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12565/18509.png": {
+    "mtime": 1797947228.3203762,
+    "seen": 1797947448.7569695,
+    "ast_hash": "daebbb06235e642ca7c7bcf1e79eb917",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12565/18510.png": {
+    "mtime": 1797947228.3203886,
+    "seen": 1797947448.7569704,
+    "ast_hash": "415e95b7626fafd335a58438132782e0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12565/18511.png": {
+    "mtime": 1797947228.3204103,
+    "seen": 1797947448.7569716,
+    "ast_hash": "2b1e6074591effe1e67bef671114c6c2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12565/18512.png": {
+    "mtime": 1797947228.320424,
+    "seen": 1797947448.7569723,
+    "ast_hash": "993fe0f302414aeb8618b5a4d3cad2b6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12565/18513.png": {
+    "mtime": 1797947228.320437,
+    "seen": 1797947448.7569733,
+    "ast_hash": "ef9a71fec1d68f8b7d94e99840dff3f7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12565/18514.png": {
+    "mtime": 1797947228.3204577,
+    "seen": 1797947448.756974,
+    "ast_hash": "b6e2422e03b810bc461ddddefd4a2f7d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12565/18515.png": {
+    "mtime": 1797947228.3204691,
+    "seen": 1797947448.756975,
+    "ast_hash": "043994172295673de94c0b5d47fbc023",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12566/18507.png": {
+    "mtime": 1797947228.320492,
+    "seen": 1797947448.756976,
+    "ast_hash": "eb247c16a8d43e5fddcf446256853ee2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12566/18508.png": {
+    "mtime": 1797947228.320505,
+    "seen": 1797947448.7569764,
+    "ast_hash": "beba4cb8460c784d95b902a619f390a8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12566/18509.png": {
+    "mtime": 1797947228.3205156,
+    "seen": 1797947448.756977,
+    "ast_hash": "f0f554e45d89dd0cca3194ecc01fea10",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12566/18510.png": {
+    "mtime": 1797947228.3205276,
+    "seen": 1797947448.7569783,
+    "ast_hash": "921f31a24d459e19804e9dbc60b1aefe",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12566/18511.png": {
+    "mtime": 1797947228.3205402,
+    "seen": 1797947448.756979,
+    "ast_hash": "44d451e40fd678a32462bcec6b633a79",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12566/18512.png": {
+    "mtime": 1797947228.320553,
+    "seen": 1797947448.7569795,
+    "ast_hash": "b85791c7de632bf1057051a651ab7847",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12566/18513.png": {
+    "mtime": 1797947228.320569,
+    "seen": 1797947448.7569804,
+    "ast_hash": "aeb4a4390d3c4cdbb96364eac04f79ff",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12566/18514.png": {
+    "mtime": 1797947228.3205798,
+    "seen": 1797947448.7569811,
+    "ast_hash": "0bcdd2c1f0300ae3bf66ad7200368c04",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12566/18515.png": {
+    "mtime": 1797947228.3205895,
+    "seen": 1797947448.7569823,
+    "ast_hash": "043994172295673de94c0b5d47fbc023",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12567/18507.png": {
+    "mtime": 1797947228.3206112,
+    "seen": 1797947448.7569833,
+    "ast_hash": "8786256306148c4df2058c550fcf6c48",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12567/18508.png": {
+    "mtime": 1797947228.3206248,
+    "seen": 1797947448.7569842,
+    "ast_hash": "9ba97456863287c204d528c9e52ff0ef",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12567/18509.png": {
+    "mtime": 1797947228.3206367,
+    "seen": 1797947448.7569852,
+    "ast_hash": "2391780b4e4527c3c46b8cb97f1cff15",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12567/18510.png": {
+    "mtime": 1797947228.3206482,
+    "seen": 1797947448.756986,
+    "ast_hash": "bad0c49979c3a1d01fb82e4297b1abe2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12567/18511.png": {
+    "mtime": 1797947228.3206577,
+    "seen": 1797947448.7569866,
+    "ast_hash": "83641455c043a9a32afa7a697c0e1455",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12567/18512.png": {
+    "mtime": 1797947228.3206677,
+    "seen": 1797947448.7569876,
+    "ast_hash": "659a8d4b30aadee586d803da6e66b928",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12567/18513.png": {
+    "mtime": 1797947228.3206801,
+    "seen": 1797947448.7569888,
+    "ast_hash": "66b1349aa6ff0a159d7ecf100a8ab44c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12567/18514.png": {
+    "mtime": 1797947228.320694,
+    "seen": 1797947448.7569895,
+    "ast_hash": "bbf25325c689b8f72b6fa783f176a3b8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12567/18515.png": {
+    "mtime": 1797947228.320704,
+    "seen": 1797947448.7569902,
+    "ast_hash": "29dfe756f5fd70133ff29913eff30e91",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12568/18507.png": {
+    "mtime": 1797947228.3207285,
+    "seen": 1797947448.7569911,
+    "ast_hash": "96df54b3f1fa1bce5d082f8f85021d91",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12568/18508.png": {
+    "mtime": 1797947228.3207426,
+    "seen": 1797947448.756992,
+    "ast_hash": "9b19a68b7a5804f4c1bae3cbce9c3b32",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12568/18509.png": {
+    "mtime": 1797947228.320757,
+    "seen": 1797947448.7569933,
+    "ast_hash": "deaa03cfad8253afbb2fec4db9100d25",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12568/18510.png": {
+    "mtime": 1797947228.3207676,
+    "seen": 1797947448.7569945,
+    "ast_hash": "135d6c9fd43562dbab85b17101996426",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12568/18511.png": {
+    "mtime": 1797947228.320778,
+    "seen": 1797947448.7569957,
+    "ast_hash": "5b65125e825561c66cfac73974d6e4bb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12568/18512.png": {
+    "mtime": 1797947228.3207948,
+    "seen": 1797947448.7569964,
+    "ast_hash": "faf7e4fa9ba8aec80685287418165450",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12568/18513.png": {
+    "mtime": 1797947228.320808,
+    "seen": 1797947448.756997,
+    "ast_hash": "1ba9083f876bbe6fe27257dffddd69f7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12568/18514.png": {
+    "mtime": 1797947228.320821,
+    "seen": 1797947448.7569978,
+    "ast_hash": "94b16bdf88fc2a2e5c16f063d31500e5",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12568/18515.png": {
+    "mtime": 1797947228.3208337,
+    "seen": 1797947448.756999,
+    "ast_hash": "e0800f490cd6fadb6e53ccaaadfeb468",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12569/18507.png": {
+    "mtime": 1797947228.320855,
+    "seen": 1797947448.7569997,
+    "ast_hash": "31e4f04bac14744258fb61860d324fc0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12569/18508.png": {
+    "mtime": 1797947228.3208678,
+    "seen": 1797947448.7570004,
+    "ast_hash": "a076046244d103ff06fb540ecf16a2c3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12569/18509.png": {
+    "mtime": 1797947228.320877,
+    "seen": 1797947448.7570012,
+    "ast_hash": "1f6c088b8845c31cd6fa615790675531",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12569/18510.png": {
+    "mtime": 1797947228.3208888,
+    "seen": 1797947448.7570024,
+    "ast_hash": "aa938a66d7158dcae424f6d961ec7a91",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12569/18511.png": {
+    "mtime": 1797947228.3208988,
+    "seen": 1797947448.757003,
+    "ast_hash": "3625b25fcb6be8f2941499efe72f90e8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12569/18512.png": {
+    "mtime": 1797947228.3209112,
+    "seen": 1797947448.757004,
+    "ast_hash": "aafa91c136a6b333260d2dab21aa756c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12569/18513.png": {
+    "mtime": 1797947228.3209262,
+    "seen": 1797947448.7570047,
+    "ast_hash": "84f337c483a2304bdb7b75612da62278",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12569/18514.png": {
+    "mtime": 1797947228.3209403,
+    "seen": 1797947448.7570055,
+    "ast_hash": "46dbc5756219ef988740b4b15571d60e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12569/18515.png": {
+    "mtime": 1797947228.3209524,
+    "seen": 1797947448.7570064,
+    "ast_hash": "6c2dde2020fd7a30d7e71e5413437a32",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12570/18507.png": {
+    "mtime": 1797947228.3209767,
+    "seen": 1797947448.7570071,
+    "ast_hash": "0e4f618d24cd997d26c1b2d147cfeb1b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12570/18508.png": {
+    "mtime": 1797947228.3209894,
+    "seen": 1797947448.7570078,
+    "ast_hash": "2589cb8d2bfeb0bb059bd8ec25658371",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12570/18509.png": {
+    "mtime": 1797947228.321,
+    "seen": 1797947448.7570088,
+    "ast_hash": "265adde16a41db4435ce2cc9e4c03e71",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12570/18510.png": {
+    "mtime": 1797947228.3210137,
+    "seen": 1797947448.7570097,
+    "ast_hash": "7f765e7e9077db897145476c24459e88",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12570/18511.png": {
+    "mtime": 1797947228.3210258,
+    "seen": 1797947448.7570105,
+    "ast_hash": "86772731931455749372d70f4bb7ce5a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12570/18512.png": {
+    "mtime": 1797947228.3210905,
+    "seen": 1797947448.7570112,
+    "ast_hash": "43f210cb9f477701686e10ce484e269b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12570/18513.png": {
+    "mtime": 1797947228.3211033,
+    "seen": 1797947448.7570121,
+    "ast_hash": "4b449b506378f7ea4236b5595d6c97e4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12570/18514.png": {
+    "mtime": 1797947228.3211186,
+    "seen": 1797947448.757013,
+    "ast_hash": "e7b6b92bdfd79a850d70df924c62fd22",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12570/18515.png": {
+    "mtime": 1797947228.3211353,
+    "seen": 1797947448.7570138,
+    "ast_hash": "be8cc728532ed35043de22baf1479560",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12571/18507.png": {
+    "mtime": 1797947228.3211622,
+    "seen": 1797947448.7570145,
+    "ast_hash": "4be9b187821b06829f29415a0328c1f0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12571/18508.png": {
+    "mtime": 1797947228.3211763,
+    "seen": 1797947448.7570152,
+    "ast_hash": "d6c20b418062b5545c62225c24aa20f8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12571/18509.png": {
+    "mtime": 1797947228.3211877,
+    "seen": 1797947448.7570164,
+    "ast_hash": "f7a62a244dc1650c6e5c20b61843ba41",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12571/18510.png": {
+    "mtime": 1797947228.321206,
+    "seen": 1797947448.7570174,
+    "ast_hash": "979dccb5ec8b34080db435f7ef7b2bc4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12571/18511.png": {
+    "mtime": 1797947228.3212197,
+    "seen": 1797947448.757018,
+    "ast_hash": "8f3fa2b49896b231bae7b3ce1a2caec8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12571/18512.png": {
+    "mtime": 1797947228.3212323,
+    "seen": 1797947448.7570188,
+    "ast_hash": "e32e764f6348c5ba2cd1fd48ba9ecb47",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12571/18513.png": {
+    "mtime": 1797947228.321244,
+    "seen": 1797947448.75702,
+    "ast_hash": "bb01b106a19888e43434602e429e9a2d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12571/18514.png": {
+    "mtime": 1797947228.3212607,
+    "seen": 1797947448.7570207,
+    "ast_hash": "f004d2f24794582b35cae8d955431b65",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12571/18515.png": {
+    "mtime": 1797947228.3212752,
+    "seen": 1797947448.757022,
+    "ast_hash": "d6581099d10a6b8a8775ede4b6f7d191",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12572/18507.png": {
+    "mtime": 1797947228.3213007,
+    "seen": 1797947448.7570229,
+    "ast_hash": "66d4b8186264ffa364f0f8e9df4886a2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12572/18508.png": {
+    "mtime": 1797947228.3213139,
+    "seen": 1797947448.757024,
+    "ast_hash": "ec384311c238b755b1e43e809b988d2a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12572/18509.png": {
+    "mtime": 1797947228.3213243,
+    "seen": 1797947448.7570248,
+    "ast_hash": "991fa87cea07a5f849072c9285792704",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12572/18510.png": {
+    "mtime": 1797947228.321338,
+    "seen": 1797947448.7570255,
+    "ast_hash": "fa48cba5bc9f1a77b83295dc1e6f71cf",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12572/18511.png": {
+    "mtime": 1797947228.3213534,
+    "seen": 1797947448.7570262,
+    "ast_hash": "e83b0a86bd7f64e25d2653835698eafe",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12572/18512.png": {
+    "mtime": 1797947228.321368,
+    "seen": 1797947448.7570271,
+    "ast_hash": "2a7fbdad67b6556ee1121c594225c02c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12572/18513.png": {
+    "mtime": 1797947228.321383,
+    "seen": 1797947448.7570279,
+    "ast_hash": "73e523c82eab1ddda3d7ba170c5d3280",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12572/18514.png": {
+    "mtime": 1797947228.321401,
+    "seen": 1797947448.7570286,
+    "ast_hash": "3074c740e1d56ad8e267ee29ed785664",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12572/18515.png": {
+    "mtime": 1797947228.3214157,
+    "seen": 1797947448.7570293,
+    "ast_hash": "6c2dde2020fd7a30d7e71e5413437a32",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12573/18507.png": {
+    "mtime": 1797947228.3214362,
+    "seen": 1797947448.7570302,
+    "ast_hash": "849de043bb15afe457b43df81af8588e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12573/18508.png": {
+    "mtime": 1797947228.3214493,
+    "seen": 1797947448.757031,
+    "ast_hash": "2262d60cb6eafbbc85f7401be426e533",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12573/18509.png": {
+    "mtime": 1797947228.3214593,
+    "seen": 1797947448.7570317,
+    "ast_hash": "570668496aa583236298f6e7dfb1b461",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12573/18510.png": {
+    "mtime": 1797947228.32147,
+    "seen": 1797947448.7570324,
+    "ast_hash": "f6ab7ff485a9150877b3062e4f8916f3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12573/18511.png": {
+    "mtime": 1797947228.3214824,
+    "seen": 1797947448.7570329,
+    "ast_hash": "7c93f205f53b7d7965cd2c4040c1d9d2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12573/18512.png": {
+    "mtime": 1797947228.3214958,
+    "seen": 1797947448.757034,
+    "ast_hash": "d48bb8db50873e4e90282a0f859b316f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12573/18513.png": {
+    "mtime": 1797947228.3215075,
+    "seen": 1797947448.7570345,
+    "ast_hash": "8993a3f65ef0fc8224987dcd9512cdbe",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12573/18514.png": {
+    "mtime": 1797947228.321518,
+    "seen": 1797947448.7570353,
+    "ast_hash": "f5b1b82d1dce39bded1c005f275eb4cb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12573/18515.png": {
+    "mtime": 1797947228.3215277,
+    "seen": 1797947448.757036,
+    "ast_hash": "c7d7d109d46b46e5348246d5fa06601b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12574/18507.png": {
+    "mtime": 1797947228.3215525,
+    "seen": 1797947448.7570367,
+    "ast_hash": "76698b4ecdc94f507dbf0f42373da4a3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12574/18508.png": {
+    "mtime": 1797947228.3215737,
+    "seen": 1797947448.7570379,
+    "ast_hash": "a13cd490fb1add0d86fe6bffb755d1fe",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12574/18509.png": {
+    "mtime": 1797947228.3215847,
+    "seen": 1797947448.7570386,
+    "ast_hash": "14a5dd128132ad11975c05d2195430db",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12574/18510.png": {
+    "mtime": 1797947228.3215942,
+    "seen": 1797947448.7570393,
+    "ast_hash": "67e35b0025c61553a59cdc198f053c4f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12574/18511.png": {
+    "mtime": 1797947228.321604,
+    "seen": 1797947448.75704,
+    "ast_hash": "73783e08b2bd117f1ee51cc93604fb8a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12574/18512.png": {
+    "mtime": 1797947228.3216133,
+    "seen": 1797947448.757041,
+    "ast_hash": "f4233858fe522a6fc2164bcaf0fbd8d0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12574/18513.png": {
+    "mtime": 1797947228.3216226,
+    "seen": 1797947448.7570417,
+    "ast_hash": "f6e7ccb767db0453c39169439ce241db",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12574/18514.png": {
+    "mtime": 1797947228.3216321,
+    "seen": 1797947448.7570424,
+    "ast_hash": "746ba07112893f57eea1a1daf2c9ace6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/15/12574/18515.png": {
+    "mtime": 1797947228.3216436,
+    "seen": 1797947448.757043,
+    "ast_hash": "f70c8b088ab3721314c7d34d620e1572",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37014.png": {
+    "mtime": 1797947228.3217096,
+    "seen": 1797947448.7570436,
+    "ast_hash": "f9a6086f61e328af805af5cee91e7571",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37015.png": {
+    "mtime": 1797947228.321721,
+    "seen": 1797947448.7570446,
+    "ast_hash": "c359a1016a540ed2cf5d078e93b2c913",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37016.png": {
+    "mtime": 1797947228.321732,
+    "seen": 1797947448.7570453,
+    "ast_hash": "66cb0e784ed6d544193b9474b3855a38",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37017.png": {
+    "mtime": 1797947228.3217432,
+    "seen": 1797947448.757046,
+    "ast_hash": "81a3ac29ea2e2af882304e37d10cf8b9",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37018.png": {
+    "mtime": 1797947228.3217552,
+    "seen": 1797947448.7570467,
+    "ast_hash": "3b953cd82eaf932723ff2f23bbb89a16",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37019.png": {
+    "mtime": 1797947228.3217654,
+    "seen": 1797947448.757048,
+    "ast_hash": "5798ebc55c302799a6f1906a4b68b2b5",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37020.png": {
+    "mtime": 1797947228.3217754,
+    "seen": 1797947448.7570486,
+    "ast_hash": "95a6391b6a056172e1a1665c4333de38",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37021.png": {
+    "mtime": 1797947228.3217854,
+    "seen": 1797947448.7570493,
+    "ast_hash": "6a251f748c6751056b150d4d97b1f1a3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37022.png": {
+    "mtime": 1797947228.3217955,
+    "seen": 1797947448.7570498,
+    "ast_hash": "6a251f748c6751056b150d4d97b1f1a3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37023.png": {
+    "mtime": 1797947228.321805,
+    "seen": 1797947448.7570662,
+    "ast_hash": "6a251f748c6751056b150d4d97b1f1a3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37024.png": {
+    "mtime": 1797947228.3218153,
+    "seen": 1797947448.757069,
+    "ast_hash": "6a251f748c6751056b150d4d97b1f1a3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37025.png": {
+    "mtime": 1797947228.3218465,
+    "seen": 1797947448.7570703,
+    "ast_hash": "e0ed279c82189d958709bd7de6798256",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37026.png": {
+    "mtime": 1797947228.3218565,
+    "seen": 1797947448.757072,
+    "ast_hash": "1d43a9faed677f913f2eee04ea806c93",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37027.png": {
+    "mtime": 1797947228.3218663,
+    "seen": 1797947448.7570734,
+    "ast_hash": "6a251f748c6751056b150d4d97b1f1a3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37028.png": {
+    "mtime": 1797947228.3218768,
+    "seen": 1797947448.7570746,
+    "ast_hash": "f6134be04e3ef14fefbaa2b959d2ab4b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37029.png": {
+    "mtime": 1797947228.321887,
+    "seen": 1797947448.7570758,
+    "ast_hash": "da072558bc9fdd2297ea4c29bdb60b86",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25128/37030.png": {
+    "mtime": 1797947228.3218982,
+    "seen": 1797947448.7570767,
+    "ast_hash": "0d1c77573fd515c11534bb601dbf848d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37014.png": {
+    "mtime": 1797947228.3219292,
+    "seen": 1797947448.7570775,
+    "ast_hash": "972fdcb39ac9467c92a6581d1bf91ab0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37015.png": {
+    "mtime": 1797947228.3219442,
+    "seen": 1797947448.7570784,
+    "ast_hash": "35dd03f3d5525f884ccb3e8ac2834e33",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37016.png": {
+    "mtime": 1797947228.321954,
+    "seen": 1797947448.7570796,
+    "ast_hash": "ec3bb9f0a5c0dbc86ee5c949a4a38126",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37017.png": {
+    "mtime": 1797947228.3219635,
+    "seen": 1797947448.7570808,
+    "ast_hash": "1c8f9e5966d115682b933303b4b85b52",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37018.png": {
+    "mtime": 1797947228.3219726,
+    "seen": 1797947448.7570815,
+    "ast_hash": "3182d333645ae2b72a57fa526f72121a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37019.png": {
+    "mtime": 1797947228.3219836,
+    "seen": 1797947448.7570827,
+    "ast_hash": "c99dde73f7889db0edfabe792d474246",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37020.png": {
+    "mtime": 1797947228.3219934,
+    "seen": 1797947448.7570834,
+    "ast_hash": "240bfcb5b3ffe842142058d74195925e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37021.png": {
+    "mtime": 1797947228.3220024,
+    "seen": 1797947448.7570844,
+    "ast_hash": "cb695f06fc381bd14e828081e4f594cf",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37022.png": {
+    "mtime": 1797947228.3220122,
+    "seen": 1797947448.7570853,
+    "ast_hash": "49cc20adaaeddef3f25dd8584e155e36",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37023.png": {
+    "mtime": 1797947228.322022,
+    "seen": 1797947448.7570863,
+    "ast_hash": "0baa9a96a376d68657d1c969ad4f4280",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37024.png": {
+    "mtime": 1797947228.322081,
+    "seen": 1797947448.757087,
+    "ast_hash": "cb695f06fc381bd14e828081e4f594cf",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37025.png": {
+    "mtime": 1797947228.3220925,
+    "seen": 1797947448.757088,
+    "ast_hash": "f66c2fff32b36e53b176340b93279ceb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37026.png": {
+    "mtime": 1797947228.3221035,
+    "seen": 1797947448.7570894,
+    "ast_hash": "252d24e90d57260b25dccb065176d346",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37027.png": {
+    "mtime": 1797947228.3221138,
+    "seen": 1797947448.7570903,
+    "ast_hash": "5b29e85dac83bb146a44b27387c214b8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37028.png": {
+    "mtime": 1797947228.3221254,
+    "seen": 1797947448.7570913,
+    "ast_hash": "8750d929b69e47d23bfb647d3ec0e41d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37029.png": {
+    "mtime": 1797947228.322137,
+    "seen": 1797947448.7570927,
+    "ast_hash": "2a21073b269d25ad0fcf2bf252d158e5",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25129/37030.png": {
+    "mtime": 1797947228.3221488,
+    "seen": 1797947448.7570937,
+    "ast_hash": "88277e17fac67623d76beff18b6b03f0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37014.png": {
+    "mtime": 1797947228.3221824,
+    "seen": 1797947448.7570949,
+    "ast_hash": "9ddb5308dba709e85a2150879f2db4f6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37015.png": {
+    "mtime": 1797947228.3221946,
+    "seen": 1797947448.7570963,
+    "ast_hash": "132a8e578e48194ed53c62b59c7a75ae",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37016.png": {
+    "mtime": 1797947228.322204,
+    "seen": 1797947448.7570975,
+    "ast_hash": "780509014cca3a16dc300a9423cae3ea",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37017.png": {
+    "mtime": 1797947228.322214,
+    "seen": 1797947448.7570982,
+    "ast_hash": "aa5d5f45b5b5e5289a3f0f15a71a052f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37018.png": {
+    "mtime": 1797947228.3222246,
+    "seen": 1797947448.7570999,
+    "ast_hash": "2f45ef648b136640d6ad461e417cfd33",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37019.png": {
+    "mtime": 1797947228.322235,
+    "seen": 1797947448.7571006,
+    "ast_hash": "3e0d73efee8dde2f9f4224891d216808",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37020.png": {
+    "mtime": 1797947228.3222454,
+    "seen": 1797947448.7571018,
+    "ast_hash": "b705540a5b06b52e63a2ecfd2409579e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37021.png": {
+    "mtime": 1797947228.3222558,
+    "seen": 1797947448.757103,
+    "ast_hash": "94ff944c1259f1192131dba953a1f4af",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37022.png": {
+    "mtime": 1797947228.3222659,
+    "seen": 1797947448.7571042,
+    "ast_hash": "e41f0a83f57c13d5458ed8b9c80dd5af",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37023.png": {
+    "mtime": 1797947228.3222756,
+    "seen": 1797947448.7571049,
+    "ast_hash": "be4713368d1d6e3dd039f0aae2d18b88",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37024.png": {
+    "mtime": 1797947228.3222928,
+    "seen": 1797947448.7571058,
+    "ast_hash": "aef6faa9a8232c703e3d3a4f179d2cbb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37025.png": {
+    "mtime": 1797947228.3223023,
+    "seen": 1797947448.757107,
+    "ast_hash": "2f9beba8647f824ef032a4c23a1fcf9a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37026.png": {
+    "mtime": 1797947228.322312,
+    "seen": 1797947448.757108,
+    "ast_hash": "50a4353670119e21617ab740cda6a5d0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37027.png": {
+    "mtime": 1797947228.3223221,
+    "seen": 1797947448.7571087,
+    "ast_hash": "b1c9029d60522cdeaa63c9563f685ad9",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37028.png": {
+    "mtime": 1797947228.3223326,
+    "seen": 1797947448.75711,
+    "ast_hash": "13d2e63a404543d5520e1c9ae59ce0ab",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37029.png": {
+    "mtime": 1797947228.3223422,
+    "seen": 1797947448.757111,
+    "ast_hash": "1ba8a41f958e3b38e5ff612bf7e822ac",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25130/37030.png": {
+    "mtime": 1797947228.3223515,
+    "seen": 1797947448.757112,
+    "ast_hash": "88277e17fac67623d76beff18b6b03f0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37014.png": {
+    "mtime": 1797947228.322377,
+    "seen": 1797947448.7571127,
+    "ast_hash": "f8fb241e81f0a53639d398f8c1d1efbf",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37015.png": {
+    "mtime": 1797947228.3223896,
+    "seen": 1797947448.7571137,
+    "ast_hash": "3caaf2824529277e05dbf480b808ff25",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37016.png": {
+    "mtime": 1797947228.3224003,
+    "seen": 1797947448.7571144,
+    "ast_hash": "199b67c1bddab28202f2eba6a96da033",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37017.png": {
+    "mtime": 1797947228.3224106,
+    "seen": 1797947448.7571154,
+    "ast_hash": "e973fd2cc0d6c782adcc07ebb263d4a5",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37018.png": {
+    "mtime": 1797947228.3224213,
+    "seen": 1797947448.757116,
+    "ast_hash": "1a0d65743a59e70b8bd51eaab011ce05",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37019.png": {
+    "mtime": 1797947228.322431,
+    "seen": 1797947448.7571175,
+    "ast_hash": "82cb5b2ad8b34176ce89bb74b896c283",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37020.png": {
+    "mtime": 1797947228.322441,
+    "seen": 1797947448.7571182,
+    "ast_hash": "d19b8a1498c5756bab9adf891c837fca",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37021.png": {
+    "mtime": 1797947228.3224528,
+    "seen": 1797947448.7571192,
+    "ast_hash": "b2d2e59f990c5ce3351de7e14ab6aa31",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37022.png": {
+    "mtime": 1797947228.3224618,
+    "seen": 1797947448.75712,
+    "ast_hash": "be67ad8c1206486b28ace487672c19f4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37023.png": {
+    "mtime": 1797947228.322472,
+    "seen": 1797947448.7571208,
+    "ast_hash": "fa27deca6d8f24c863114879d0dc5df8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37024.png": {
+    "mtime": 1797947228.3224823,
+    "seen": 1797947448.7571218,
+    "ast_hash": "59e82ce1bf88015d5db118a57a6c83c4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37025.png": {
+    "mtime": 1797947228.3224926,
+    "seen": 1797947448.7571225,
+    "ast_hash": "eb0be6a29665386b2fb2524715f7a73f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37026.png": {
+    "mtime": 1797947228.3225036,
+    "seen": 1797947448.7571232,
+    "ast_hash": "acb4b14aa4a98b5e8601b0638ec99363",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37027.png": {
+    "mtime": 1797947228.3225143,
+    "seen": 1797947448.7571244,
+    "ast_hash": "95d904fbcc4aed3145d29c055a7cf88b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37028.png": {
+    "mtime": 1797947228.322525,
+    "seen": 1797947448.7571251,
+    "ast_hash": "be5dec84a74bf44d2b2dbf597d70e387",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37029.png": {
+    "mtime": 1797947228.3225353,
+    "seen": 1797947448.757126,
+    "ast_hash": "d84f1233a13a3f6833d149616ded7ef3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25131/37030.png": {
+    "mtime": 1797947228.3225458,
+    "seen": 1797947448.7571273,
+    "ast_hash": "88277e17fac67623d76beff18b6b03f0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37014.png": {
+    "mtime": 1797947228.3225744,
+    "seen": 1797947448.757128,
+    "ast_hash": "f9f0b2530b75b515d6473f4f27234e82",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37015.png": {
+    "mtime": 1797947228.322588,
+    "seen": 1797947448.7571287,
+    "ast_hash": "f78656b1d52dde1198ebb9b34387a48c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37016.png": {
+    "mtime": 1797947228.3226047,
+    "seen": 1797947448.7571297,
+    "ast_hash": "a622c0a58f3562aa3366fe2b0db0e12e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37017.png": {
+    "mtime": 1797947228.322615,
+    "seen": 1797947448.7571304,
+    "ast_hash": "a79199fbfb8de8b63860553ffcc817b5",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37018.png": {
+    "mtime": 1797947228.322625,
+    "seen": 1797947448.7571313,
+    "ast_hash": "aa33abb814df322ebffe463877683b07",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37019.png": {
+    "mtime": 1797947228.3226337,
+    "seen": 1797947448.7571323,
+    "ast_hash": "e8f33cf8d87f3426bf4e07779fbca506",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37020.png": {
+    "mtime": 1797947228.3226435,
+    "seen": 1797947448.757133,
+    "ast_hash": "f44ed5dc27320cbfea3a5f994df89d2e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37021.png": {
+    "mtime": 1797947228.3226588,
+    "seen": 1797947448.7571337,
+    "ast_hash": "8e238e25634d796fe3d88706acf22572",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37022.png": {
+    "mtime": 1797947228.3226695,
+    "seen": 1797947448.7571347,
+    "ast_hash": "2d7a0e01f9466720706885bc360ad986",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37023.png": {
+    "mtime": 1797947228.3226783,
+    "seen": 1797947448.7571354,
+    "ast_hash": "8818ce605dd64f1559370c8de066c7e9",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37024.png": {
+    "mtime": 1797947228.3226905,
+    "seen": 1797947448.757136,
+    "ast_hash": "e1a93584c5b57cbeaf6428cf296c7943",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37025.png": {
+    "mtime": 1797947228.3227005,
+    "seen": 1797947448.757137,
+    "ast_hash": "9602e27e00a6012dc53347d1fdb604ab",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37026.png": {
+    "mtime": 1797947228.3227103,
+    "seen": 1797947448.7571383,
+    "ast_hash": "38b3d58d76b22960e28cce4a21622f96",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37027.png": {
+    "mtime": 1797947228.3227203,
+    "seen": 1797947448.757139,
+    "ast_hash": "a2512db8a9be44956f34f7cd9157e50e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37028.png": {
+    "mtime": 1797947228.3227303,
+    "seen": 1797947448.7571397,
+    "ast_hash": "45f69c7143fe3508ff2ced92ccaa5aba",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37029.png": {
+    "mtime": 1797947228.3227408,
+    "seen": 1797947448.7571406,
+    "ast_hash": "c5962c777be0ad6c00cfe7924712063c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25132/37030.png": {
+    "mtime": 1797947228.322751,
+    "seen": 1797947448.7571416,
+    "ast_hash": "88277e17fac67623d76beff18b6b03f0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37014.png": {
+    "mtime": 1797947228.32279,
+    "seen": 1797947448.7571425,
+    "ast_hash": "609a737c8a6afa0f104d03afd21b1a5e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37015.png": {
+    "mtime": 1797947228.3228,
+    "seen": 1797947448.7571433,
+    "ast_hash": "fe8c592ae78f74251da4c090c994ee39",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37016.png": {
+    "mtime": 1797947228.3227758,
+    "seen": 1797947448.757144,
+    "ast_hash": "89607533ae0464f11bd323608913d04e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37017.png": {
+    "mtime": 1797947228.3228095,
+    "seen": 1797947448.757145,
+    "ast_hash": "70d8f843473597b24d1f81176e4f527f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37018.png": {
+    "mtime": 1797947228.3228192,
+    "seen": 1797947448.7571456,
+    "ast_hash": "59cb16ef9bd05d9d1036698eae75b798",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37019.png": {
+    "mtime": 1797947228.3228295,
+    "seen": 1797947448.7571466,
+    "ast_hash": "2d5933a42b08402110db317598313056",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37020.png": {
+    "mtime": 1797947228.3228402,
+    "seen": 1797947448.7571473,
+    "ast_hash": "a8972941c6753b4ea11de0ec9b41371a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37021.png": {
+    "mtime": 1797947228.3228495,
+    "seen": 1797947448.7571485,
+    "ast_hash": "74ea22bd6e7043819a6109324929b11e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37022.png": {
+    "mtime": 1797947228.3229108,
+    "seen": 1797947448.7571492,
+    "ast_hash": "849d5ab42052aa685f90d0e8abaa8c2f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37023.png": {
+    "mtime": 1797947228.3229203,
+    "seen": 1797947448.75715,
+    "ast_hash": "b182d48c92c9cd656022af0fcf5a1696",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37024.png": {
+    "mtime": 1797947228.3229287,
+    "seen": 1797947448.7571507,
+    "ast_hash": "48c50ef9f584e5e03778e48088dba0c8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37025.png": {
+    "mtime": 1797947228.3229382,
+    "seen": 1797947448.757152,
+    "ast_hash": "ebcde343b12416c28353cc059bd95580",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37026.png": {
+    "mtime": 1797947228.322953,
+    "seen": 1797947448.7571528,
+    "ast_hash": "1777dbcb44bbea286be2ce78c13ad370",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37027.png": {
+    "mtime": 1797947228.3229616,
+    "seen": 1797947448.7571537,
+    "ast_hash": "9dd98e9ed8206559fa7f3a304aef213e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37028.png": {
+    "mtime": 1797947228.322969,
+    "seen": 1797947448.7571545,
+    "ast_hash": "06029a04eb19140086615e3be3e6e8ec",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37029.png": {
+    "mtime": 1797947228.3229768,
+    "seen": 1797947448.757156,
+    "ast_hash": "cb695f06fc381bd14e828081e4f594cf",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25133/37030.png": {
+    "mtime": 1797947228.322985,
+    "seen": 1797947448.7571566,
+    "ast_hash": "88277e17fac67623d76beff18b6b03f0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37014.png": {
+    "mtime": 1797947228.3230102,
+    "seen": 1797947448.7571573,
+    "ast_hash": "cecdeac8af686f00548cf8442ca06fd1",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37015.png": {
+    "mtime": 1797947228.3230197,
+    "seen": 1797947448.757158,
+    "ast_hash": "75ce753e4c983739f61a751731fa4eab",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37016.png": {
+    "mtime": 1797947228.323047,
+    "seen": 1797947448.757159,
+    "ast_hash": "07c9a31d46300b701f9578fba393b357",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37017.png": {
+    "mtime": 1797947228.323057,
+    "seen": 1797947448.7571597,
+    "ast_hash": "643f64244dc3cbe57624a3b1ae13a3c8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37018.png": {
+    "mtime": 1797947228.3230658,
+    "seen": 1797947448.7571604,
+    "ast_hash": "753bb39c4ceb12af5d8aa14ac2ae53b2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37019.png": {
+    "mtime": 1797947228.3230736,
+    "seen": 1797947448.7571614,
+    "ast_hash": "b96934dfd29926455772c0c8a11cad0d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37020.png": {
+    "mtime": 1797947228.3231099,
+    "seen": 1797947448.7571623,
+    "ast_hash": "11c46d09f283a566cddd5dbf59e02a1b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37021.png": {
+    "mtime": 1797947228.3231204,
+    "seen": 1797947448.7571633,
+    "ast_hash": "abbe91cfb03149f891b5246c7c3753f4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37022.png": {
+    "mtime": 1797947228.323129,
+    "seen": 1797947448.757164,
+    "ast_hash": "b02ec5250166d2e82ccdfe09c634ee27",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37023.png": {
+    "mtime": 1797947228.323137,
+    "seen": 1797947448.7571647,
+    "ast_hash": "2e4f53cbeda9c45c71df5c0139416a49",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37024.png": {
+    "mtime": 1797947228.3231447,
+    "seen": 1797947448.757166,
+    "ast_hash": "f3f80bc11fe3d803d2c60946cac37b9f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37025.png": {
+    "mtime": 1797947228.3231516,
+    "seen": 1797947448.7571666,
+    "ast_hash": "a75eaa65a42ebb8d5305053feecc7aaa",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37026.png": {
+    "mtime": 1797947228.3231597,
+    "seen": 1797947448.757167,
+    "ast_hash": "37301f0156446cfce59be176534d3acd",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37027.png": {
+    "mtime": 1797947228.3231673,
+    "seen": 1797947448.757168,
+    "ast_hash": "b4f9722cd7a3efb569428f3e23250026",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37028.png": {
+    "mtime": 1797947228.3231752,
+    "seen": 1797947448.7571692,
+    "ast_hash": "ef3e9e3698a3551e1d2561f24b25a5a4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37029.png": {
+    "mtime": 1797947228.3231845,
+    "seen": 1797947448.7571702,
+    "ast_hash": "74870d5e951d15d9ca7192be005bf5b3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25134/37030.png": {
+    "mtime": 1797947228.3231926,
+    "seen": 1797947448.757171,
+    "ast_hash": "88277e17fac67623d76beff18b6b03f0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37014.png": {
+    "mtime": 1797947228.3232133,
+    "seen": 1797947448.7571719,
+    "ast_hash": "6581d8d31769891a229820c8edf538f6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37015.png": {
+    "mtime": 1797947228.3232222,
+    "seen": 1797947448.7571728,
+    "ast_hash": "4f6cdfdbcab3400757570e3dafd520f0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37016.png": {
+    "mtime": 1797947228.3232303,
+    "seen": 1797947448.7571735,
+    "ast_hash": "dcb975977bef09dc617478bee49eee89",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37017.png": {
+    "mtime": 1797947228.3232386,
+    "seen": 1797947448.7571745,
+    "ast_hash": "f93ddaab6213b5a9a1e195402bd85d87",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37018.png": {
+    "mtime": 1797947228.323255,
+    "seen": 1797947448.7571752,
+    "ast_hash": "8ca0484664177c9b79f34f92609d8d36",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37019.png": {
+    "mtime": 1797947228.323263,
+    "seen": 1797947448.7571762,
+    "ast_hash": "b8aa3dca856aa0fe4ce57b4e908dccb3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37020.png": {
+    "mtime": 1797947228.3232703,
+    "seen": 1797947448.7571769,
+    "ast_hash": "e6f9d14ede542201d7010dc99c0b00de",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37021.png": {
+    "mtime": 1797947228.3232775,
+    "seen": 1797947448.7571778,
+    "ast_hash": "cac6741b5c1ed3c84f2cfe7042a0244b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37022.png": {
+    "mtime": 1797947228.323285,
+    "seen": 1797947448.7571788,
+    "ast_hash": "3173cdc09367a7b040eaa2f818410c81",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37023.png": {
+    "mtime": 1797947228.3232925,
+    "seen": 1797947448.75718,
+    "ast_hash": "39ff209221d06e28cc079dec811d5829",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37024.png": {
+    "mtime": 1797947228.3232994,
+    "seen": 1797947448.7571807,
+    "ast_hash": "0613ce31cc4630cb1a1efbb695ec4805",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37025.png": {
+    "mtime": 1797947228.3233056,
+    "seen": 1797947448.7571816,
+    "ast_hash": "b42291884a24b35ab89b194ac4f913a6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37026.png": {
+    "mtime": 1797947228.3233123,
+    "seen": 1797947448.7571828,
+    "ast_hash": "c0225ab3907a09311463abe29b205d40",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37027.png": {
+    "mtime": 1797947228.3233192,
+    "seen": 1797947448.7571838,
+    "ast_hash": "7d4d09feea3ecf1237dba58f8eadf92c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37028.png": {
+    "mtime": 1797947228.3233266,
+    "seen": 1797947448.7571847,
+    "ast_hash": "edeea26f8cc04cffb6957a12a1d43a82",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37029.png": {
+    "mtime": 1797947228.323334,
+    "seen": 1797947448.7571857,
+    "ast_hash": "20780ef2eea30ef144c34542e73b08d0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25135/37030.png": {
+    "mtime": 1797947228.3233416,
+    "seen": 1797947448.7571867,
+    "ast_hash": "98cf0b1e946f7eed91dee44a73f913ad",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37014.png": {
+    "mtime": 1797947228.3233616,
+    "seen": 1797947448.7571876,
+    "ast_hash": "e90efa25bca7f4184533cfb6fd1df36f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37015.png": {
+    "mtime": 1797947228.3233724,
+    "seen": 1797947448.7571883,
+    "ast_hash": "8ad858f5bf471920d6cdf37ce122d475",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37016.png": {
+    "mtime": 1797947228.32338,
+    "seen": 1797947448.757189,
+    "ast_hash": "3d0269481bf46d791d07f3f03ab0493d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37017.png": {
+    "mtime": 1797947228.3233888,
+    "seen": 1797947448.75719,
+    "ast_hash": "7dd69ab922985882a24e0e496dc49cd9",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37018.png": {
+    "mtime": 1797947228.323398,
+    "seen": 1797947448.757191,
+    "ast_hash": "79e2517e770c56e44caef86ed1cae2af",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37019.png": {
+    "mtime": 1797947228.3234057,
+    "seen": 1797947448.7571917,
+    "ast_hash": "a7d3dfb7aba657ee905c3c08b6569d4c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37020.png": {
+    "mtime": 1797947228.323413,
+    "seen": 1797947448.7571926,
+    "ast_hash": "6bbd28e910bdc2bfa7a2a38ca7f1ff85",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37021.png": {
+    "mtime": 1797947228.323421,
+    "seen": 1797947448.7571933,
+    "ast_hash": "3c9cb1af2da28ee9f82028574a82750c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37022.png": {
+    "mtime": 1797947228.3234286,
+    "seen": 1797947448.7571943,
+    "ast_hash": "9217905cd334b390b335c819212be353",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37023.png": {
+    "mtime": 1797947228.3234367,
+    "seen": 1797947448.757199,
+    "ast_hash": "65ecfdcb5ce293310266fe5594ddf351",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37024.png": {
+    "mtime": 1797947228.3234446,
+    "seen": 1797947448.7572002,
+    "ast_hash": "1af551cb881a3a55433e7bfafca6deb2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37025.png": {
+    "mtime": 1797947228.323452,
+    "seen": 1797947448.757201,
+    "ast_hash": "c1230b084355100e54706939b051a592",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37026.png": {
+    "mtime": 1797947228.3234608,
+    "seen": 1797947448.757202,
+    "ast_hash": "8ccf5ca5f7ae3a7e96fe509d034ee489",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37027.png": {
+    "mtime": 1797947228.3234684,
+    "seen": 1797947448.7572033,
+    "ast_hash": "9e2a2c3183e1d1a4ff416b7d69e6e933",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37028.png": {
+    "mtime": 1797947228.323481,
+    "seen": 1797947448.7572043,
+    "ast_hash": "8005fb0a895c5589f95679ff53768c19",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37029.png": {
+    "mtime": 1797947228.3234897,
+    "seen": 1797947448.757205,
+    "ast_hash": "61360bea62a2996fd71cf0f5bf021479",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25136/37030.png": {
+    "mtime": 1797947228.3234978,
+    "seen": 1797947448.7572055,
+    "ast_hash": "287c8d7796ccd43f4250fdd78339437f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37014.png": {
+    "mtime": 1797947228.3235252,
+    "seen": 1797947448.7572062,
+    "ast_hash": "05e4debc08adf475534d8e75c94b27e6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37015.png": {
+    "mtime": 1797947228.3235343,
+    "seen": 1797947448.7572072,
+    "ast_hash": "ba5cbebd04fb21dc448ba2b7719818ae",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37016.png": {
+    "mtime": 1797947228.3235419,
+    "seen": 1797947448.757208,
+    "ast_hash": "fcfe2fe7b95aedff3fbe7dfb173a3ae8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37017.png": {
+    "mtime": 1797947228.3235497,
+    "seen": 1797947448.7572088,
+    "ast_hash": "a137ae004df76e6e46d55081308400b9",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37018.png": {
+    "mtime": 1797947228.3235576,
+    "seen": 1797947448.7572095,
+    "ast_hash": "41785835ce111feb47b2b00f288cede0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37019.png": {
+    "mtime": 1797947228.3235662,
+    "seen": 1797947448.7572107,
+    "ast_hash": "2d1fbb1b1a53bc791c8a52b13779dc87",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37020.png": {
+    "mtime": 1797947228.3235736,
+    "seen": 1797947448.7572114,
+    "ast_hash": "ee09eb0059318335e540d2eaf0cadc1e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37021.png": {
+    "mtime": 1797947228.3235812,
+    "seen": 1797947448.757212,
+    "ast_hash": "fee66e3ec1a649173c575e081feb3d8a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37022.png": {
+    "mtime": 1797947228.3235886,
+    "seen": 1797947448.757213,
+    "ast_hash": "5a78706b4e54903b2e382d729fd662e9",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37023.png": {
+    "mtime": 1797947228.3235955,
+    "seen": 1797947448.757214,
+    "ast_hash": "100225215c98eb51145c3d73c5ebc01d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37024.png": {
+    "mtime": 1797947228.3236027,
+    "seen": 1797947448.757215,
+    "ast_hash": "e17a954cc9d12045e885751b94eb5443",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37025.png": {
+    "mtime": 1797947228.3236105,
+    "seen": 1797947448.7572157,
+    "ast_hash": "630c50ef68f35f940642f45b97003cca",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37026.png": {
+    "mtime": 1797947228.3236177,
+    "seen": 1797947448.7572167,
+    "ast_hash": "bb235fd86205c07c0cbe92693ead952f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37027.png": {
+    "mtime": 1797947228.3235154,
+    "seen": 1797947448.7572176,
+    "ast_hash": "3d51a4ddc769d53961404a2df385a01d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37028.png": {
+    "mtime": 1797947228.3236268,
+    "seen": 1797947448.7572184,
+    "ast_hash": "be8b3ac4266816fb67ea53d445a2e6cb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37029.png": {
+    "mtime": 1797947228.323634,
+    "seen": 1797947448.757219,
+    "ast_hash": "60169e7533552a5541b2f5ca54a3e22a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25137/37030.png": {
+    "mtime": 1797947228.323641,
+    "seen": 1797947448.7572198,
+    "ast_hash": "68e8e8dd16a426291c83d84d5c35fbef",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37014.png": {
+    "mtime": 1797947228.3236606,
+    "seen": 1797947448.7572205,
+    "ast_hash": "7c2d3c45485fffc016c132dd7014d29f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37015.png": {
+    "mtime": 1797947228.3236713,
+    "seen": 1797947448.7572217,
+    "ast_hash": "bb0adc58db9ed3913efb47c1377176c2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37016.png": {
+    "mtime": 1797947228.3236787,
+    "seen": 1797947448.7572224,
+    "ast_hash": "187217011f41fc72eb772900cf32963a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37017.png": {
+    "mtime": 1797947228.323686,
+    "seen": 1797947448.7572231,
+    "ast_hash": "1ac98a9540be4335987c3e676f6dfdb7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37018.png": {
+    "mtime": 1797947228.323693,
+    "seen": 1797947448.7572238,
+    "ast_hash": "e3e0921c29cb6ded666b46e0dbfc730c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37019.png": {
+    "mtime": 1797947228.3237,
+    "seen": 1797947448.7572248,
+    "ast_hash": "3a02a2809636a78d5ab7c3f5c3afdc41",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37020.png": {
+    "mtime": 1797947228.3237123,
+    "seen": 1797947448.7572255,
+    "ast_hash": "cf4071a8bff4641c654df77ea88e807c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37021.png": {
+    "mtime": 1797947228.32372,
+    "seen": 1797947448.7572262,
+    "ast_hash": "01ceada2ec98326a773015a86a161954",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37022.png": {
+    "mtime": 1797947228.3237274,
+    "seen": 1797947448.757227,
+    "ast_hash": "0f2eb3c9335619f5066048f9ec120df2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37023.png": {
+    "mtime": 1797947228.323734,
+    "seen": 1797947448.7572277,
+    "ast_hash": "e7b7cb06a4a48a7c8aa59d15b7f8301d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37024.png": {
+    "mtime": 1797947228.3237417,
+    "seen": 1797947448.7572286,
+    "ast_hash": "86de68034825b865793200628aeda3b7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37025.png": {
+    "mtime": 1797947228.3237484,
+    "seen": 1797947448.7572293,
+    "ast_hash": "41a76cb44455e1f754314862bc271949",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37026.png": {
+    "mtime": 1797947228.3237567,
+    "seen": 1797947448.75723,
+    "ast_hash": "035876b779806fd0156e57180153f263",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37027.png": {
+    "mtime": 1797947228.3237643,
+    "seen": 1797947448.7572308,
+    "ast_hash": "6fb7d301972fd84920b6889fa5dfcac7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37028.png": {
+    "mtime": 1797947228.3237717,
+    "seen": 1797947448.7572317,
+    "ast_hash": "a001c2238cdf433abbdeb0a2ce3e5abf",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37029.png": {
+    "mtime": 1797947228.3237798,
+    "seen": 1797947448.7572324,
+    "ast_hash": "4c6e4340f71a2af68dba6c5042c3af54",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25138/37030.png": {
+    "mtime": 1797947228.3237884,
+    "seen": 1797947448.757233,
+    "ast_hash": "b20b31015da6a07e7b4fa0c1805dc50f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37014.png": {
+    "mtime": 1797947228.3238053,
+    "seen": 1797947448.7572336,
+    "ast_hash": "78a91b8f32290a620c05700250b58b38",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37015.png": {
+    "mtime": 1797947228.323814,
+    "seen": 1797947448.7572346,
+    "ast_hash": "daf3318636931af34b88fd210922e041",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37016.png": {
+    "mtime": 1797947228.323821,
+    "seen": 1797947448.7572353,
+    "ast_hash": "7f824812cfcf1fd22f03d7632e950d12",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37017.png": {
+    "mtime": 1797947228.3238285,
+    "seen": 1797947448.7572362,
+    "ast_hash": "c34fb1350feeae675bb97b5238e87fc3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37018.png": {
+    "mtime": 1797947228.3238368,
+    "seen": 1797947448.757237,
+    "ast_hash": "d7462b6093756f1cf714254427804a99",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37019.png": {
+    "mtime": 1797947228.3238442,
+    "seen": 1797947448.7572374,
+    "ast_hash": "a58ceedc6a12568c3e5ac4f424f07a10",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37020.png": {
+    "mtime": 1797947228.3238518,
+    "seen": 1797947448.7572384,
+    "ast_hash": "d38784f6624c6547ba23b4a4d3f1f919",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37021.png": {
+    "mtime": 1797947228.323859,
+    "seen": 1797947448.757239,
+    "ast_hash": "344b7c824d3009c539566a253bab92bb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37022.png": {
+    "mtime": 1797947228.3238661,
+    "seen": 1797947448.7572396,
+    "ast_hash": "05dcf7b17413751f9a7bcc6af0279f05",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37023.png": {
+    "mtime": 1797947228.3238735,
+    "seen": 1797947448.7572405,
+    "ast_hash": "0db18dc776f0927bb7879dce9667b70d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37024.png": {
+    "mtime": 1797947228.3238828,
+    "seen": 1797947448.7572412,
+    "ast_hash": "ce0d287a93379f2b3daac5b9c7f85ad8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37025.png": {
+    "mtime": 1797947228.3238897,
+    "seen": 1797947448.757242,
+    "ast_hash": "b4fc92c13d79ca44c34dc011ab6f20de",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37026.png": {
+    "mtime": 1797947228.3238974,
+    "seen": 1797947448.7572427,
+    "ast_hash": "e2d3d5840a26776e30c3a66b6fefb7bc",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37027.png": {
+    "mtime": 1797947228.3239045,
+    "seen": 1797947448.7572434,
+    "ast_hash": "a3a158d035e3528df6fd3483908668f2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37028.png": {
+    "mtime": 1797947228.3239136,
+    "seen": 1797947448.7572439,
+    "ast_hash": "85f11cf40a325f1002e679d86c001133",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37029.png": {
+    "mtime": 1797947228.323921,
+    "seen": 1797947448.7572446,
+    "ast_hash": "c5e1cba3d009044bb855fb5a1b652074",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25139/37030.png": {
+    "mtime": 1797947228.3239343,
+    "seen": 1797947448.7572455,
+    "ast_hash": "b20b31015da6a07e7b4fa0c1805dc50f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37014.png": {
+    "mtime": 1797947228.3239527,
+    "seen": 1797947448.7572465,
+    "ast_hash": "b68e2cd3a6937370c9dd180e2b1b4600",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37015.png": {
+    "mtime": 1797947228.3239613,
+    "seen": 1797947448.7572472,
+    "ast_hash": "d4ddae0f26345b69a23255c598791e59",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37016.png": {
+    "mtime": 1797947228.3239682,
+    "seen": 1797947448.7572477,
+    "ast_hash": "28547168a7824aeaf7fc2c13008965f6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37017.png": {
+    "mtime": 1797947228.3239748,
+    "seen": 1797947448.7572484,
+    "ast_hash": "bd99dd98c2a3da10ea6650ce6aa5556e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37018.png": {
+    "mtime": 1797947228.3239825,
+    "seen": 1797947448.7572496,
+    "ast_hash": "380f27932f95c51cc9de27d7f58d29fe",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37019.png": {
+    "mtime": 1797947228.3239896,
+    "seen": 1797947448.7572505,
+    "ast_hash": "92902ba3eee21cafd665732ea3233794",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37020.png": {
+    "mtime": 1797947228.3239968,
+    "seen": 1797947448.7572517,
+    "ast_hash": "e7e45eb945994942d1c3b39195bd9cab",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37021.png": {
+    "mtime": 1797947228.3240047,
+    "seen": 1797947448.7572527,
+    "ast_hash": "74c8a29796c2f293e89b1d75a0873d01",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37022.png": {
+    "mtime": 1797947228.3240135,
+    "seen": 1797947448.7572534,
+    "ast_hash": "b898d1d9394cafe8a8c61408ed3029e3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37023.png": {
+    "mtime": 1797947228.3240216,
+    "seen": 1797947448.7572544,
+    "ast_hash": "d47644f4ebf06a643fa5a6e9a06cf4b2",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37024.png": {
+    "mtime": 1797947228.3240542,
+    "seen": 1797947448.757255,
+    "ast_hash": "c6383a55ecbf4518f101b3c51e5c64f3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37025.png": {
+    "mtime": 1797947228.3240635,
+    "seen": 1797947448.7572563,
+    "ast_hash": "fa2b8e9eb8d385aa76dca6df12018d97",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37026.png": {
+    "mtime": 1797947228.324073,
+    "seen": 1797947448.757257,
+    "ast_hash": "1851a11c2df4108f0688210f27ffd8f7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37027.png": {
+    "mtime": 1797947228.324083,
+    "seen": 1797947448.7572577,
+    "ast_hash": "1cd87e6c4dd21877b6cb9b9efabe588a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37028.png": {
+    "mtime": 1797947228.3240907,
+    "seen": 1797947448.7572584,
+    "ast_hash": "9b4fe4dbfb2b0969c6a31898770acef0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37029.png": {
+    "mtime": 1797947228.3240988,
+    "seen": 1797947448.7572596,
+    "ast_hash": "da90732f1b7fc349be3dc099e748ab73",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25140/37030.png": {
+    "mtime": 1797947228.3241086,
+    "seen": 1797947448.7572603,
+    "ast_hash": "b20b31015da6a07e7b4fa0c1805dc50f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37014.png": {
+    "mtime": 1797947228.324129,
+    "seen": 1797947448.757261,
+    "ast_hash": "42eceb574c096259e0836528dd8737eb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37015.png": {
+    "mtime": 1797947228.3241382,
+    "seen": 1797947448.7572618,
+    "ast_hash": "85dba89b1329184a37725762e1bf6ea7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37016.png": {
+    "mtime": 1797947228.324145,
+    "seen": 1797947448.7572627,
+    "ast_hash": "5d23e9e8345134c0c549888ca6f41d5c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37017.png": {
+    "mtime": 1797947228.3241522,
+    "seen": 1797947448.7572634,
+    "ast_hash": "0dfa566f98b34428e4485940741c4236",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37018.png": {
+    "mtime": 1797947228.3241596,
+    "seen": 1797947448.7572641,
+    "ast_hash": "94385f56ea9b3caa8e639745719d87cf",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37019.png": {
+    "mtime": 1797947228.3241668,
+    "seen": 1797947448.7572649,
+    "ast_hash": "139036335a9e5fb204ddf2cdbd54039c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37020.png": {
+    "mtime": 1797947228.3241765,
+    "seen": 1797947448.7572656,
+    "ast_hash": "51c52abacb119b9e4e0891240639f455",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37021.png": {
+    "mtime": 1797947228.3241842,
+    "seen": 1797947448.7572665,
+    "ast_hash": "a26e9f696cf159d1bcec101eb9c808d1",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37022.png": {
+    "mtime": 1797947228.3241973,
+    "seen": 1797947448.7572675,
+    "ast_hash": "2ef9344e2db4ba3804021d19b3836388",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37023.png": {
+    "mtime": 1797947228.3242047,
+    "seen": 1797947448.7572684,
+    "ast_hash": "5aff4a07df79fe449c3b7dbe0f00443b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37024.png": {
+    "mtime": 1797947228.3242118,
+    "seen": 1797947448.7572691,
+    "ast_hash": "e570418d051727cfc783b2e07e8463ac",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37025.png": {
+    "mtime": 1797947228.324219,
+    "seen": 1797947448.75727,
+    "ast_hash": "7edcf6ceae8af7b325d324c57f58a6ea",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37026.png": {
+    "mtime": 1797947228.3242252,
+    "seen": 1797947448.7572706,
+    "ast_hash": "873aadc0add8a9a4bf3091a2887c85b8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37027.png": {
+    "mtime": 1797947228.3242326,
+    "seen": 1797947448.7572715,
+    "ast_hash": "6f9c85a8c30b8daa36430f5bdfd1eb8b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37028.png": {
+    "mtime": 1797947228.3242397,
+    "seen": 1797947448.7572725,
+    "ast_hash": "e58bdd2ce7e0995db076241942d45201",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37029.png": {
+    "mtime": 1797947228.324247,
+    "seen": 1797947448.7572737,
+    "ast_hash": "49e7cd428c17ac8a39682cd3f8c7c74d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25141/37030.png": {
+    "mtime": 1797947228.3242564,
+    "seen": 1797947448.7572744,
+    "ast_hash": "f06fe48e3babb72c16a1937308fed970",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37014.png": {
+    "mtime": 1797947228.3242757,
+    "seen": 1797947448.757275,
+    "ast_hash": "6119626b6f00234add67405d721f0edd",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37015.png": {
+    "mtime": 1797947228.3242848,
+    "seen": 1797947448.7572758,
+    "ast_hash": "2c9ad7eb368e5b7385ba213b971a97ea",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37016.png": {
+    "mtime": 1797947228.324292,
+    "seen": 1797947448.7572768,
+    "ast_hash": "3dc96700e23de868abe15dd0dd05af3a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37017.png": {
+    "mtime": 1797947228.3242986,
+    "seen": 1797947448.7572775,
+    "ast_hash": "665fde60e84418085a742d0a2c86e286",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37018.png": {
+    "mtime": 1797947228.3243067,
+    "seen": 1797947448.7572782,
+    "ast_hash": "5d959ac35125f83adcf481fcfb7b604d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37019.png": {
+    "mtime": 1797947228.3243148,
+    "seen": 1797947448.757279,
+    "ast_hash": "262de8a5e4623d94867169b1452c0fb7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37020.png": {
+    "mtime": 1797947228.324322,
+    "seen": 1797947448.7572796,
+    "ast_hash": "8637c7a8b6107da18215a6a31a64cab4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37021.png": {
+    "mtime": 1797947228.3243291,
+    "seen": 1797947448.7572806,
+    "ast_hash": "7cc3724df5d03ef37d14bbb8d998f166",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37022.png": {
+    "mtime": 1797947228.3243363,
+    "seen": 1797947448.7572813,
+    "ast_hash": "1a5b998e81ec5d25c87b65d2651af31f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37023.png": {
+    "mtime": 1797947228.3243437,
+    "seen": 1797947448.757282,
+    "ast_hash": "e32cdd41fed7463877e79875d3901a8c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37024.png": {
+    "mtime": 1797947228.3243508,
+    "seen": 1797947448.7572827,
+    "ast_hash": "dae4ffcc61159b35c51eeef924e15f24",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37025.png": {
+    "mtime": 1797947228.3243575,
+    "seen": 1797947448.7572837,
+    "ast_hash": "0ed27eabb0255cf2deedf9153a74fb4f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37026.png": {
+    "mtime": 1797947228.3243647,
+    "seen": 1797947448.7572844,
+    "ast_hash": "d945729389bd7ab3e4f33b606d1309ae",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37027.png": {
+    "mtime": 1797947228.3243713,
+    "seen": 1797947448.757285,
+    "ast_hash": "0f7aa3e2a3ee7439971fa947b631a874",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37028.png": {
+    "mtime": 1797947228.324379,
+    "seen": 1797947448.7572858,
+    "ast_hash": "d20fb88aab3e12bbe27cc45f86246fbb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37029.png": {
+    "mtime": 1797947228.324405,
+    "seen": 1797947448.7572865,
+    "ast_hash": "83dadb86ff68f5b1888779b2b0f1d67c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25142/37030.png": {
+    "mtime": 1797947228.324412,
+    "seen": 1797947448.7572875,
+    "ast_hash": "b677ed54b05ce108efb8ffe552d43924",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37014.png": {
+    "mtime": 1797947228.3244343,
+    "seen": 1797947448.7572882,
+    "ast_hash": "92365b91f576372994cdbbc68df0720d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37015.png": {
+    "mtime": 1797947228.3244443,
+    "seen": 1797947448.757289,
+    "ast_hash": "3b4e381342efda3480f2adbb8dcba591",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37016.png": {
+    "mtime": 1797947228.3244526,
+    "seen": 1797947448.7572894,
+    "ast_hash": "3075236ff7f2ec88e0c72f1bbbe8c846",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37017.png": {
+    "mtime": 1797947228.32446,
+    "seen": 1797947448.7572906,
+    "ast_hash": "eb9b9c7bedc8aa5c206f0a011288d001",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37018.png": {
+    "mtime": 1797947228.3244677,
+    "seen": 1797947448.7572913,
+    "ast_hash": "8a9e746132417aa2b68733105cf4bdaf",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37019.png": {
+    "mtime": 1797947228.3244746,
+    "seen": 1797947448.757292,
+    "ast_hash": "53cd5a057d9a02dd29ea2b6cbc6c7310",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37020.png": {
+    "mtime": 1797947228.3244815,
+    "seen": 1797947448.7572927,
+    "ast_hash": "7dc0fbfefac7d42b4697a8d916168c15",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37021.png": {
+    "mtime": 1797947228.3244884,
+    "seen": 1797947448.7572935,
+    "ast_hash": "b64000ce6d10e0ebf958eff0db62934a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37022.png": {
+    "mtime": 1797947228.3244972,
+    "seen": 1797947448.7572944,
+    "ast_hash": "8ed83fb34de57e41ffd0174e740fcb6c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37023.png": {
+    "mtime": 1797947228.324504,
+    "seen": 1797947448.7572951,
+    "ast_hash": "714712dd55eee7b70cb692b9d55f8a8b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37024.png": {
+    "mtime": 1797947228.3245108,
+    "seen": 1797947448.7572958,
+    "ast_hash": "561d00a40b7743a981e2bb8f42c15440",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37025.png": {
+    "mtime": 1797947228.3245175,
+    "seen": 1797947448.7572966,
+    "ast_hash": "1370f5a80a2bf7cd2b00dfb6c95d5cac",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37026.png": {
+    "mtime": 1797947228.3245246,
+    "seen": 1797947448.7572975,
+    "ast_hash": "b41ab85837e49340a02dcb853d6d1021",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37027.png": {
+    "mtime": 1797947228.3245332,
+    "seen": 1797947448.7572985,
+    "ast_hash": "d27d7290d0719cc740b9ec54081d3050",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37028.png": {
+    "mtime": 1797947228.3245423,
+    "seen": 1797947448.7572992,
+    "ast_hash": "b3de4569dcd66dad3c309ddd1382b31a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37029.png": {
+    "mtime": 1797947228.3245509,
+    "seen": 1797947448.7573,
+    "ast_hash": "86583c6c68d70d5c107ffc9abba432ad",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25143/37030.png": {
+    "mtime": 1797947228.324558,
+    "seen": 1797947448.7573004,
+    "ast_hash": "b20b31015da6a07e7b4fa0c1805dc50f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37014.png": {
+    "mtime": 1797947228.324578,
+    "seen": 1797947448.7573013,
+    "ast_hash": "cde9123653854e9e487c08453c24258e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37015.png": {
+    "mtime": 1797947228.3245873,
+    "seen": 1797947448.757302,
+    "ast_hash": "de10ab5c20e2449f1a508ac42b03e019",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37016.png": {
+    "mtime": 1797947228.3245938,
+    "seen": 1797947448.7573028,
+    "ast_hash": "ad59502e129ebd204c4c8f676f535325",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37017.png": {
+    "mtime": 1797947228.3246005,
+    "seen": 1797947448.7573032,
+    "ast_hash": "85fcead61788486f1703ba00484f7695",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37018.png": {
+    "mtime": 1797947228.32461,
+    "seen": 1797947448.757304,
+    "ast_hash": "4b5782bc6e767090a2ec0aa159d8207b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37019.png": {
+    "mtime": 1797947228.3246174,
+    "seen": 1797947448.7573187,
+    "ast_hash": "1906ea1ed409b07e2c6a9e53373ff256",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37020.png": {
+    "mtime": 1797947228.3246243,
+    "seen": 1797947448.7573195,
+    "ast_hash": "67dbd1906fbbc2c2ccd6df2f7bee0a7d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37021.png": {
+    "mtime": 1797947228.3246315,
+    "seen": 1797947448.7573202,
+    "ast_hash": "abd3112b1016df8568c2ab5e61665c3a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37022.png": {
+    "mtime": 1797947228.3246405,
+    "seen": 1797947448.757321,
+    "ast_hash": "77d9d1970e8d7beeb9efbdc325700999",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37023.png": {
+    "mtime": 1797947228.3246474,
+    "seen": 1797947448.7573218,
+    "ast_hash": "e4a811acbd984cb4d0461e5cd528de3d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37024.png": {
+    "mtime": 1797947228.32466,
+    "seen": 1797947448.7573225,
+    "ast_hash": "c33174e0d16d096d703c8cfe4756414c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37025.png": {
+    "mtime": 1797947228.3246672,
+    "seen": 1797947448.7573233,
+    "ast_hash": "ae01c92274444006cb39996b4144c616",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37026.png": {
+    "mtime": 1797947228.3246756,
+    "seen": 1797947448.7573237,
+    "ast_hash": "335444a845ca6bbb2e17ff920d7c765f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37027.png": {
+    "mtime": 1797947228.3246834,
+    "seen": 1797947448.7573245,
+    "ast_hash": "b5f6b89b1d1d5a3263cc8be9c9208f4a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37028.png": {
+    "mtime": 1797947228.3246906,
+    "seen": 1797947448.7573254,
+    "ast_hash": "e3ad192fe92e61aa665f044e6afbdfd3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37029.png": {
+    "mtime": 1797947228.3246973,
+    "seen": 1797947448.7573261,
+    "ast_hash": "985876d4b5bb6497eeb08c58e37ffed1",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25144/37030.png": {
+    "mtime": 1797947228.3247056,
+    "seen": 1797947448.757327,
+    "ast_hash": "b20b31015da6a07e7b4fa0c1805dc50f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37014.png": {
+    "mtime": 1797947228.324722,
+    "seen": 1797947448.7573278,
+    "ast_hash": "fd345f4bad2602f6b6a4d5f2a1af3296",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37015.png": {
+    "mtime": 1797947228.32473,
+    "seen": 1797947448.7573287,
+    "ast_hash": "18c78d7b517d25b0e92035b665b2b904",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37016.png": {
+    "mtime": 1797947228.3247366,
+    "seen": 1797947448.7573295,
+    "ast_hash": "3ca8cfbe37c745066307bfa7bf6708af",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37017.png": {
+    "mtime": 1797947228.324744,
+    "seen": 1797947448.7573302,
+    "ast_hash": "788631b121247b04a8c63b04964fc100",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37018.png": {
+    "mtime": 1797947228.324751,
+    "seen": 1797947448.757331,
+    "ast_hash": "ca28e1a2bbf05fe03b5b4112dae5081e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37019.png": {
+    "mtime": 1797947228.3247578,
+    "seen": 1797947448.7573316,
+    "ast_hash": "0e154a020aba6abdf0f56d8bd541acb0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37020.png": {
+    "mtime": 1797947228.324765,
+    "seen": 1797947448.7573323,
+    "ast_hash": "e43b440858b0c06addbfee5eba387945",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37021.png": {
+    "mtime": 1797947228.3247755,
+    "seen": 1797947448.757333,
+    "ast_hash": "eec1a227f19fc451ee2f2f74139d36a0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37022.png": {
+    "mtime": 1797947228.3247848,
+    "seen": 1797947448.7573338,
+    "ast_hash": "d4913d8c8866cb1168e0a2159b65d231",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37023.png": {
+    "mtime": 1797947228.3247924,
+    "seen": 1797947448.7573345,
+    "ast_hash": "6bd0a173cd363b6e822b0b081024fdef",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37024.png": {
+    "mtime": 1797947228.3247993,
+    "seen": 1797947448.7573352,
+    "ast_hash": "95c4cab8f1d5b91750a11986ce154a76",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37025.png": {
+    "mtime": 1797947228.324806,
+    "seen": 1797947448.7573361,
+    "ast_hash": "3a97eaac51f935e54f6d01e420b54691",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37026.png": {
+    "mtime": 1797947228.3248148,
+    "seen": 1797947448.7573366,
+    "ast_hash": "4a620856d150c795162172e453008d74",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37027.png": {
+    "mtime": 1797947228.324822,
+    "seen": 1797947448.7573373,
+    "ast_hash": "6e941ea4fcc32c8b7980b413df26e321",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37028.png": {
+    "mtime": 1797947228.3248305,
+    "seen": 1797947448.757338,
+    "ast_hash": "01dc281e035336e4fcf17285e6350ecb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37029.png": {
+    "mtime": 1797947228.3248372,
+    "seen": 1797947448.7573388,
+    "ast_hash": "d0f50755e169e2bd7ec5069012f581e5",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25145/37030.png": {
+    "mtime": 1797947228.3248441,
+    "seen": 1797947448.7573397,
+    "ast_hash": "b20b31015da6a07e7b4fa0c1805dc50f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37014.png": {
+    "mtime": 1797947228.3248618,
+    "seen": 1797947448.7573404,
+    "ast_hash": "ea40ffbff06df21bcf22832bd24eff99",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37015.png": {
+    "mtime": 1797947228.3248706,
+    "seen": 1797947448.757341,
+    "ast_hash": "fb79ce24c7e756d71a49e0e3accc00c1",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37016.png": {
+    "mtime": 1797947228.324883,
+    "seen": 1797947448.7573416,
+    "ast_hash": "5308f79348001f9f1de1f92ce96413fd",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37017.png": {
+    "mtime": 1797947228.3248894,
+    "seen": 1797947448.7573428,
+    "ast_hash": "b2551cf7a22e8f9d0816bff667ae7667",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37018.png": {
+    "mtime": 1797947228.3248956,
+    "seen": 1797947448.7573435,
+    "ast_hash": "4bdd0c26ff247b2ddfe359b7d74a7049",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37019.png": {
+    "mtime": 1797947228.324902,
+    "seen": 1797947448.757344,
+    "ast_hash": "8d341e2ae090165a2acfdf35cc666979",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37020.png": {
+    "mtime": 1797947228.3249094,
+    "seen": 1797947448.7573447,
+    "ast_hash": "89c5937f1a056fb7d764c417a6b70c10",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37021.png": {
+    "mtime": 1797947228.3249164,
+    "seen": 1797947448.7573454,
+    "ast_hash": "4ba508795230d6d4fd6491019f9ef04b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37022.png": {
+    "mtime": 1797947228.3249235,
+    "seen": 1797947448.7573464,
+    "ast_hash": "f0886aaf70bb54292b738131a757f4d4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37023.png": {
+    "mtime": 1797947228.32493,
+    "seen": 1797947448.757347,
+    "ast_hash": "c4ef1a205fcef98df4251dfc8cc225b3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37024.png": {
+    "mtime": 1797947228.3249395,
+    "seen": 1797947448.7573478,
+    "ast_hash": "1139c51d4c86a2efcfcc38918f46ac25",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37025.png": {
+    "mtime": 1797947228.3249488,
+    "seen": 1797947448.7573483,
+    "ast_hash": "6c56aa21db9fd0157c2b4905144efa6d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37026.png": {
+    "mtime": 1797947228.3249571,
+    "seen": 1797947448.7573495,
+    "ast_hash": "f24793f0799384bff6bc91ef54e3161a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37027.png": {
+    "mtime": 1797947228.3249638,
+    "seen": 1797947448.7573502,
+    "ast_hash": "145449d0b5b10cd6f892f16ed5c1e5de",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37028.png": {
+    "mtime": 1797947228.3249705,
+    "seen": 1797947448.757351,
+    "ast_hash": "a31167b342f441b169374d3e586b2a1e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37029.png": {
+    "mtime": 1797947228.3249774,
+    "seen": 1797947448.7573514,
+    "ast_hash": "0a141cfb386f46a0df3908adf3431645",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25146/37030.png": {
+    "mtime": 1797947228.3249848,
+    "seen": 1797947448.757352,
+    "ast_hash": "eb7e52605c3aebb8d94a11c97f9f6a1c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37014.png": {
+    "mtime": 1797947228.325001,
+    "seen": 1797947448.757353,
+    "ast_hash": "a0f2bc564b5ae7dcb8179fbc618ed936",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37015.png": {
+    "mtime": 1797947228.3250098,
+    "seen": 1797947448.7573538,
+    "ast_hash": "0a861becc284170929bb25530ca166e4",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37016.png": {
+    "mtime": 1797947228.3250165,
+    "seen": 1797947448.7573545,
+    "ast_hash": "18c78d7b517d25b0e92035b665b2b904",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37017.png": {
+    "mtime": 1797947228.3250241,
+    "seen": 1797947448.7573552,
+    "ast_hash": "4ab6f41fd652e00cad09fcea93db99e7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37018.png": {
+    "mtime": 1797947228.3250601,
+    "seen": 1797947448.757356,
+    "ast_hash": "b6d38107202d31e79beab5f989ebabcb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37019.png": {
+    "mtime": 1797947228.3250685,
+    "seen": 1797947448.7573566,
+    "ast_hash": "b3edb831139f040f3dc6de29a0b30413",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37020.png": {
+    "mtime": 1797947228.3250763,
+    "seen": 1797947448.7573574,
+    "ast_hash": "911f75ab28685d86a8729d13a0dd187c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37021.png": {
+    "mtime": 1797947228.3250842,
+    "seen": 1797947448.7573583,
+    "ast_hash": "033d8833f94a5f1b33e5ce5c52f8bc8f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37022.png": {
+    "mtime": 1797947228.3250926,
+    "seen": 1797947448.7573588,
+    "ast_hash": "c76b9c784930d55697f9e4eb1631ed9c",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37023.png": {
+    "mtime": 1797947228.3251004,
+    "seen": 1797947448.75736,
+    "ast_hash": "fe8762402eac3b2311f2fbc712290605",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37024.png": {
+    "mtime": 1797947228.32511,
+    "seen": 1797947448.7573607,
+    "ast_hash": "9dc29b631850069faf56d07afe7c2f15",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37025.png": {
+    "mtime": 1797947228.325117,
+    "seen": 1797947448.7573612,
+    "ast_hash": "ef042e43022bf364d40fb1bf03d0da21",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37026.png": {
+    "mtime": 1797947228.325131,
+    "seen": 1797947448.757362,
+    "ast_hash": "5e7c73b933bf6132ae77d8e0c46d34e7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37027.png": {
+    "mtime": 1797947228.325139,
+    "seen": 1797947448.7573626,
+    "ast_hash": "351f8a858c36ab98bd894f66b5fd87c6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37028.png": {
+    "mtime": 1797947228.3251464,
+    "seen": 1797947448.757363,
+    "ast_hash": "7db51ddc215a45956d63d0331158069a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37029.png": {
+    "mtime": 1797947228.3251534,
+    "seen": 1797947448.757364,
+    "ast_hash": "15cc7c83a494286836e0324deb1f424d",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25147/37030.png": {
+    "mtime": 1797947228.3251605,
+    "seen": 1797947448.7573647,
+    "ast_hash": "b20b31015da6a07e7b4fa0c1805dc50f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37014.png": {
+    "mtime": 1797947228.3251817,
+    "seen": 1797947448.7573655,
+    "ast_hash": "d5a57662643d50b647ad7e9d82fc081f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37015.png": {
+    "mtime": 1797947228.3251905,
+    "seen": 1797947448.7573664,
+    "ast_hash": "23e75eaf6d1145ccbcf53fe2772ac946",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37016.png": {
+    "mtime": 1797947228.3251977,
+    "seen": 1797947448.7573674,
+    "ast_hash": "e58621e96c65c45783012d036d16c912",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37017.png": {
+    "mtime": 1797947228.3252046,
+    "seen": 1797947448.757368,
+    "ast_hash": "9f20d3b25806db4380b079112045c4fe",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37018.png": {
+    "mtime": 1797947228.3252115,
+    "seen": 1797947448.7573688,
+    "ast_hash": "f43a4501cbf1115d419c65319481208e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37019.png": {
+    "mtime": 1797947228.3252184,
+    "seen": 1797947448.7573695,
+    "ast_hash": "45d554d9f641c7e4b9b5d684c60a9bf6",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37020.png": {
+    "mtime": 1797947228.3252268,
+    "seen": 1797947448.75737,
+    "ast_hash": "0e59e4ed7ba06441ca12874c0e9f37ac",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37021.png": {
+    "mtime": 1797947228.3252342,
+    "seen": 1797947448.757371,
+    "ast_hash": "8aca39742636ce80dfd4d2bbb7807274",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37022.png": {
+    "mtime": 1797947228.3252432,
+    "seen": 1797947448.7573717,
+    "ast_hash": "5e25d685611f627df0108ff88bf0b6b7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37023.png": {
+    "mtime": 1797947228.325251,
+    "seen": 1797947448.7573724,
+    "ast_hash": "f66f3e38c217b8c5871ca75ea7b0f46f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37024.png": {
+    "mtime": 1797947228.325258,
+    "seen": 1797947448.757373,
+    "ast_hash": "da71740346100e0b95ae768eefacfaf3",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37025.png": {
+    "mtime": 1797947228.3252661,
+    "seen": 1797947448.7573743,
+    "ast_hash": "4121e942ecb0d0e0104fa9b2491bf1b0",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37026.png": {
+    "mtime": 1797947228.3252733,
+    "seen": 1797947448.757375,
+    "ast_hash": "88bebee89674982c1d7401261fcc44ce",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37027.png": {
+    "mtime": 1797947228.3252804,
+    "seen": 1797947448.7573755,
+    "ast_hash": "5234b6cbc2a2d33250cc845824acca37",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37028.png": {
+    "mtime": 1797947228.325287,
+    "seen": 1797947448.7573762,
+    "ast_hash": "b020fa9cfcfd04c6fe94b3f1ce5f8692",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37029.png": {
+    "mtime": 1797947228.3252935,
+    "seen": 1797947448.757377,
+    "ast_hash": "a7a0b30fd36b776ad576fecfc7b47c9b",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25148/37030.png": {
+    "mtime": 1797947228.3253026,
+    "seen": 1797947448.7573779,
+    "ast_hash": "b20b31015da6a07e7b4fa0c1805dc50f",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37014.png": {
+    "mtime": 1797947228.325321,
+    "seen": 1797947448.7573786,
+    "ast_hash": "56e5d7cbab3158aab7975defe6e63f2e",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37015.png": {
+    "mtime": 1797947228.32533,
+    "seen": 1797947448.7573793,
+    "ast_hash": "4203a67873d280ec92b8c7c50f71629a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37016.png": {
+    "mtime": 1797947228.3253365,
+    "seen": 1797947448.75738,
+    "ast_hash": "9bf9ef74d084e968312aa8ed7dfb3816",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37017.png": {
+    "mtime": 1797947228.3253431,
+    "seen": 1797947448.7573807,
+    "ast_hash": "b433234fa559073ae723a158933342bb",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37018.png": {
+    "mtime": 1797947228.3253555,
+    "seen": 1797947448.7573814,
+    "ast_hash": "11d116dbbb54aee2e852c10591bc8792",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37019.png": {
+    "mtime": 1797947228.325362,
+    "seen": 1797947448.7573822,
+    "ast_hash": "c3340e5f786fd19bf2ba759d16a9a776",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37020.png": {
+    "mtime": 1797947228.3253703,
+    "seen": 1797947448.7573829,
+    "ast_hash": "4203a67873d280ec92b8c7c50f71629a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37021.png": {
+    "mtime": 1797947228.325379,
+    "seen": 1797947448.7573836,
+    "ast_hash": "05313d8c229948659d076844c50f8621",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37022.png": {
+    "mtime": 1797947228.3253863,
+    "seen": 1797947448.7573845,
+    "ast_hash": "6455db0fb55882c463aba103bb1950d7",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37023.png": {
+    "mtime": 1797947228.325393,
+    "seen": 1797947448.757385,
+    "ast_hash": "9de405c6277093d617e8071f02aea9e8",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37024.png": {
+    "mtime": 1797947228.3253999,
+    "seen": 1797947448.7573857,
+    "ast_hash": "4203a67873d280ec92b8c7c50f71629a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37025.png": {
+    "mtime": 1797947228.325408,
+    "seen": 1797947448.7573864,
+    "ast_hash": "d7ba4d2cacadb274e4094ea39aba6b28",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37026.png": {
+    "mtime": 1797947228.3254156,
+    "seen": 1797947448.7573872,
+    "ast_hash": "4203a67873d280ec92b8c7c50f71629a",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37027.png": {
+    "mtime": 1797947228.3254223,
+    "seen": 1797947448.757388,
+    "ast_hash": "eb6832cb885ff6697352f7ebcc289f79",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37028.png": {
+    "mtime": 1797947228.3254297,
+    "seen": 1797947448.7573888,
+    "ast_hash": "83721abaa87bb0f977ddc5ee5f182632",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37029.png": {
+    "mtime": 1797947228.325437,
+    "seen": 1797947448.7573895,
+    "ast_hash": "951466b0ddda744bff2930993fcc8a43",
+    "semantic_hash": ""
+  },
+  "nautica/carta-01c0106442beb308/16/25149/37030.png": {
+    "mtime": 1797947228.3254437,
+    "seen": 1797947448.7573903,
+    "ast_hash": "54dd34b37add6d2e5f1de249fe7dcc69",
     "semantic_hash": ""
   }
 }
