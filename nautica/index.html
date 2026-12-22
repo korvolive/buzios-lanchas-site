@@ -26,8 +26,9 @@ header .logo small{display:block;font-weight:600;font-size:12.5px;opacity:.75}
 header .proto{background:#ffd84d;color:#3a2c00;font-weight:800;font-size:12.5px;border-radius:99px;padding:3px 10px}
 header .who{margin-left:auto;display:flex;gap:8px;align-items:center}
 header .who select{width:auto;min-height:38px;padding:4px 8px;background:#0e3f75;color:#fff;border-color:#2a5d96}
-nav.tabs{background:linear-gradient(90deg,#0b3c72,#1d5bb0);display:flex;gap:2px;padding:0 10px;overflow-x:auto}
-nav.tabs button{background:none;border-radius:0;min-height:44px;color:#cfe0f7;font-weight:700;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs{background:linear-gradient(90deg,#0b3c72,#1d5bb0);display:flex;gap:2px;padding:0 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{background:none;border-radius:0;min-height:44px;color:#cfe0f7;font-weight:700;white-space:nowrap;flex:0 0 auto;padding:0 12px;border-bottom:3px solid transparent}
 nav.tabs button.on{color:#fff;border-bottom-color:#ffd84d}
 main{position:relative;height:calc(100% - 104px);display:grid;grid-template-columns:minmax(0,1fr) 400px}
 #map{height:100%;background:#9fc3e6}
@@ -232,6 +233,11 @@ const VAGAS=[[-22.7405, -41.87614], [-22.7405, -41.87673], [-22.74023, -41.87585
 
 /* ================= mapa ================= */
 const map=L.map("map",{zoomControl:true,attributionControl:true}).setView([-22.7445,-41.8860],15);
+/* iPhone: o tamanho do mapa só fica certo depois que a página termina de montar; sem isso ele abria longe, no mar (Rodrigo 22/12) */
+const ajustaMapa=()=>map.invalidateSize(false);
+window.addEventListener("load",()=>{ map.invalidateSize(false); if(!meuId) map.setView([-22.7445,-41.8860],15); });
+window.addEventListener("resize",ajustaMapa); window.addEventListener("orientationchange",()=>setTimeout(ajustaMapa,300));
+setTimeout(()=>map.invalidateSize(false),400);
 const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Imagens Esri"}).addTo(map);
 const ruas=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
 const sea=L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",{maxZoom:18,attribution:"OpenSeaMap"}).addTo(map);
@@ -430,6 +436,7 @@ function entrar(k){
   aba=ABAS[perfil.tipo][0][0]; seguir=meuId;
   document.getElementById("login").style.display="none";
   document.getElementById("tabs").innerHTML=ABAS[perfil.tipo].map(([k,n])=>`<button data-a="${k}" class="${k===aba?"on":""}">${n}</button>`).join("");
+  map.invalidateSize(false);
   if(meuId){ const s=sim.find(x=>x.l.id===meuId); if(s) map.setView(s.pos,16); } else map.setView([-22.7445,-41.8860],15);
   try{location.hash=perfil.tipo==="pref"?"prefeitura":"dono"}catch(e){}
   desenhaBarcos(); render();
