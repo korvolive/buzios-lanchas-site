@@ -2,6 +2,7 @@ node_modules/
 /en/
 /es/
 /lancha/
+/c/
 sitemap.xml
 build-android/
 lanchas-db.json
