@@ -266,8 +266,29 @@ const lajeLayer=L.layerGroup().addTo(map);
 const desenhaLajes=()=>{ lajeLayer.clearLayers(); PERIGOS.splice(ILHAS.length);
   const todas=[...LAJES_EXEMPLO.map(([nome,c,r])=>({nome,poly:turf.circle(ll2(c),r/1000,{units:"kilometers",steps:24})})),...S.zonas.map(z=>({nome:z.nome,poly:turf.circle(ll2(z.c),z.r/1000,{units:"kilometers",steps:24})}))];
   for(const z of todas){ PERIGOS.push(z); L.geoJSON(z.poly,{style:{color:"#b01e1e",weight:2,fillColor:"#d93636",fillOpacity:.55}}).bindTooltip(`${esc(z.nome)}: não passar`).addTo(lajeLayer); }
+  for(const z of PERIGOS_OSM){ const poly=turf.circle(ll2(z.c),z.r/1000,{units:"kilometers",steps:24}); PERIGOS.push({nome:z.nome,poly,osm:true});
+    L.geoJSON(poly,{style:{color:"#b01e1e",weight:2,dashArray:"3 3",fillColor:"#d93636",fillOpacity:.45}}).bindTooltip(`${esc(z.nome)}: não passar<br><small>Fonte: OpenSeaMap, atualiza sozinho</small>`).addTo(lajeLayer); }
 };
+/* Perigos do mapa náutico aberto (OpenSeaMap/OpenStreetMap): pedras, recifes, cascos e obstruções.
+   O app busca de novo a cada 24 h, então qualquer pedra que entrar no mapa aberto aparece aqui sozinha (Rodrigo 22/12) */
+let PERIGOS_OSM=[], osmQuando=null;
+const OSM_CACHE="nautica-perigos-osm-v1";
+const TIPO_OSM={rock:["Pedra",40],reef:["Recife ou coral",60],wreck:["Casco afundado",40],obstruction:["Obstrução",35],buoy_isolated_danger:["Boia de perigo isolado",60],beacon_isolated_danger:["Baliza de perigo isolado",60],shoal:["Baixio",60]};
+async function buscarPerigosOSM(){
+  try{ const c=JSON.parse(localStorage.getItem(OSM_CACHE)||"null"); if(c&&Array.isArray(c.itens)){ PERIGOS_OSM=c.itens; osmQuando=c.t; desenhaLajes(); if(Date.now()-c.t<864e5) return; } }catch(e){}
+  const q='[out:json][timeout:40];(nwr["seamark:type"~"^(rock|reef|wreck|obstruction|buoy_isolated_danger|beacon_isolated_danger)$"](-22.82,-42.05,-22.68,-41.84);nwr["natural"~"^(reef|shoal)$"](-22.82,-42.05,-22.68,-41.84););out tags center;';
+  for(const u of ["https://overpass-api.de/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
+    try{ const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q)}); if(!r.ok) continue; const j=await r.json(); if(!Array.isArray(j.elements)) continue;
+      const itens=j.elements.map(e=>{ const t=e.tags||{}, k=t["seamark:type"]||t.natural, d=TIPO_OSM[k]; const lat=e.lat??e.center?.lat, lon=e.lon??e.center?.lon; if(!d||typeof lat!=="number"||typeof lon!=="number") return null;
+        const nv=t["seamark:rock:water_level"]||t["seamark:wreck:water_level"]||t["seamark:obstruction:water_level"]||""; const nivel={awash:"aflora na maré",covers:"cobre e descobre",submerged:"submersa",always_dry:"sempre à vista"}[nv]||"";
+        const nome=[d[0], String(t.name||t["seamark:name"]||"").slice(0,60), nivel].filter(Boolean).join(" · ");
+        return {nome, c:[+lat.toFixed(5),+lon.toFixed(5)], r:d[1]}; }).filter(Boolean);
+      PERIGOS_OSM=itens; osmQuando=Date.now(); localStorage.setItem(OSM_CACHE,JSON.stringify({t:osmQuando,itens})); desenhaLajes(); if(typeof render==="function") render(); return;
+    }catch(e){}
+  }
+}
 desenhaLajes();
+buscarPerigosOSM();
 
 for(const [nome,ll] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(nome).addTo(map);
 
@@ -486,9 +507,9 @@ function vistaPoitas(){
 let marcando=false;
 function vistaAreas(){
   return `<h2>Áreas de perigo</h2><p class="mut">Pedras, lajes e corais aparecem em vermelho no app de todos os donos. Se a lancha entra, o celular apita.</p>
-  <div class="card alert info">As ilhas e pontas vêm do mapa oficial aberto (OpenStreetMap). As lajes submersas precisam ser marcadas pela náutica da Prefeitura com base na carta da Marinha. Aqui dá para marcar tocando no mapa.</div>
+  <div class="card alert info"><b>De onde vêm os perigos</b><br>1. Ilhas e pontas: OpenStreetMap, com 40 m de margem de pedra.<br>2. Pedras, recifes, cascos e boias de perigo do mapa náutico aberto (OpenSeaMap): o app busca sozinho a cada 24 h${osmQuando?` (última busca ${new Date(osmQuando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}, ${PERIGOS_OSM.length} ponto${PERIGOS_OSM.length===1?"":"s"} em Búzios)`:""}.<br>3. Lajes marcadas pela Gerência Náutica, com base na carta náutica da Marinha. Toque em "Marcar nova laje" e depois no mapa.</div>
   <button id="marcar" class="${marcando?"bad":""}">${marcando?"Toque no mapa onde fica a laje…":"Marcar nova laje no mapa"}</button>
-  <h3>Cadastradas</h3>${PERIGOS.map((p,i)=>`<div class="card row" style="justify-content:space-between"><span>${esc(p.nome)}</span>${i>=ILHAS.length+LAJES_EXEMPLO.length?`<button class="sec" data-rmz="${i-ILHAS.length-LAJES_EXEMPLO.length}">Remover</button>`:""}</div>`).join("")}
+  <h3>Cadastradas</h3>${PERIGOS.map((p,i)=>`<div class="card row" style="justify-content:space-between"><span>${esc(p.nome)}</span>${i>=ILHAS.length+LAJES_EXEMPLO.length&&!p.osm?`<button class="sec" data-rmz="${i-ILHAS.length-LAJES_EXEMPLO.length}">Remover</button>`:""}</div>`).join("")}
   <h3>Faixa de 200 m</h3><p class="mut">Desenhada automaticamente a partir da linha de cada praia: ${Object.keys(PRAIAS_GEO).filter(k=>!PORTOS.includes(k)).map(nomeFaixa).join(", ")}. Ossos, Armação e Canto ficam de fora por serem área de poitas e píeres.</p>`;
 }
 function vistaAlertas(){
