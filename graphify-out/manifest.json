@@ -5610,9 +5610,9 @@
     "semantic_hash": ""
   },
   "nautica/index.html": {
-    "mtime": 1797947798.322832,
-    "seen": 1797947821.7921848,
-    "ast_hash": "ca76f14916114a3592bb391711bb3501",
+    "mtime": 1797948649.7025151,
+    "seen": 1797948695.5228803,
+    "ast_hash": "867dcd19ba8c1d5348fc916587ff4eff",
     "semantic_hash": ""
   },
   "nautica/lib/images/layers-2x.png": {
@@ -8775,6 +8775,12 @@
     "mtime": 1797947228.3254437,
     "seen": 1797947448.7573903,
     "ast_hash": "54dd34b37add6d2e5f1de249fe7dcc69",
+    "semantic_hash": ""
+  },
+  "nautica/lib/qrcode.min.js": {
+    "mtime": 1797948552.7801874,
+    "seen": 1797948695.5223167,
+    "ast_hash": "0baad384a915e3832b5c2deb67bfc736",
     "semantic_hash": ""
   }
 }

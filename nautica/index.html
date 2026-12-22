@@ -61,6 +61,14 @@ th{font-size:13px;color:var(--mut)}
 .banner.warn{background:#c27c00}
 .banner.info{background:var(--navy2)}
 .legend{position:absolute;left:10px;bottom:22px;z-index:800;background:rgba(255,255,255,.95);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.conferir{position:fixed;inset:0;z-index:99999;background:#eef3f9;overflow:auto;padding:18px}
+.conferir[hidden]{display:none}
+.conf-box{max-width:460px;margin:0 auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.conf-box h2{margin:10px 0;color:#08325f}.conf-box table{width:100%;margin:8px 0}.conf-box td{padding:6px 4px;border-bottom:1px solid #e3e8ef;vertical-align:top}
+.conf-pref{margin:0 0 10px;color:#08325f;font-weight:700;font-size:14px}
+.conf-st{font-size:26px;font-weight:800;text-align:center;padding:14px;border-radius:12px;color:#fff;background:#13853f}
+.conf-st.warn{background:#c98a00}.conf-st.bad{background:#b01e1e}
+.conf-foto{width:100%;border-radius:12px;margin-top:12px;max-height:220px;object-fit:cover}
 .pedra-carta{color:#111;font:700 15px/14px Arial,sans-serif;width:14px;height:14px;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none}
 .aviso-carta{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;z-index:900;background:#7a0c0c;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;pointer-events:none;max-width:90%;text-align:center}
 .aviso-carta[hidden]{display:none}
@@ -128,6 +136,7 @@ th{font-size:13px;color:var(--mut)}
   </div>
 </main>
 
+<div id="conferir" class="conferir" hidden></div>
 <div class="login" id="login">
   <div class="box">
     <span class="tag warn">Protótipo de demonstração, dados de exemplo</span>
@@ -141,6 +150,7 @@ th{font-size:13px;color:var(--mut)}
 
 <script src="lib/leaflet.js"></script>
 <script src="lib/turf.min.js"></script>
+<script src="lib/qrcode.min.js"></script>
 <script>
 {
 /* ================= dados reais do mapa (OpenStreetMap, 22/12/2026) ================= */
@@ -178,7 +188,7 @@ const LAJES_EXEMPLO = [
 ];
 const MARINAS = [
   /* mesmos pinos dos embarques do Búzios Lanchas (MAP_Q do painel, enviados pelos donos) - Rodrigo 22/12 */
-  ["Píer do Golfinho (Ossos)",[-22.74796,-41.88166]],
+  ["Píer do Golfinho",[-22.74796,-41.88166]],
   ["Porto Veleiro",[-22.74768,-41.88217],"left"],
   ["Píer da Armação",[-22.74908,-41.88231]], // píer em frente à Armação/Orla Bardot, visto na foto de satélite (Rodrigo 22/12)
   ["Píer do Centro",[-22.75385,-41.88683]],
@@ -233,6 +243,8 @@ const defaults = () => {
   const zonas=[]; return {lanchas:l,marinheiros,poitas,zonas,alertas:[]};
 };
 let S; try{S=JSON.parse(localStorage.getItem(LS))||defaults()}catch(e){S=defaults()}
+/* permissão de cada lancha: validade (vence e precisa renovar) e documento anexado (Rodrigo 22/12). Exemplos: 2 vencidas e 3 vencendo */
+S.lanchas.forEach((x,i)=>{ if(!x.autVal){ const d=new Date(); d.setDate(d.getDate()+(i===7||i===23?-20:i===3||i===18||i===31?15+i:90+i*7)); x.autVal=d.toLocaleDateString("sv-SE"); } });
 const salvar=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const marNome=l=>S.marinheiros.find(m=>m.id===l.marinheiro)?.nome||"";
@@ -292,7 +304,7 @@ for(const [id,pts] of Object.entries(PRAIAS_GEO)){
 }
 /* pedras: ilhas + 40 m de margem, e lajes de exemplo */
 const PERIGOS=[];
-let cartaLayer=null, cartaPasta=null, PEDRAS_CARTA=[], cartaErro=false; // carta 1504 da Marinha (só com senha, ver abrirCarta)
+let cartaLayer=null, cartaPasta=null, PEDRAS_CARTA=[]; // carta 1504 da Marinha (aberta para todos no protótipo, ver abrirCarta)
 for(const [nome,pts] of ILHAS){
   const ring=pts.map(ll2); ring.push(ring[0]);
   const ilha=turf.polygon([ring]), margem=turf.buffer(ilha,0.04,{units:"kilometers"});
@@ -333,25 +345,20 @@ async function buscarPerigosOSM(){
 }
 desenhaLajes();
 buscarPerigosOSM();
-/* Carta náutica 1504 (Enseadas de Búzios) da Marinha do Brasil/DHN: uso interno de avaliação da Prefeitura, só com senha.
-   A pasta da carta tem o nome derivado da senha (sem a senha não se acha o endereço). Não usar para navegação. */
+/* Carta náutica 1504 (Enseadas de Búzios) da Marinha do Brasil/DHN: uso interno de avaliação da Prefeitura.
+   Aberta para todos no protótipo (Rodrigo 22/12); fica numa pasta sem índice e não tem link no site principal. Não usar para navegação. */
 const CARTA_KEY="nautica-carta-1504";
-async function pastaDaSenha(pw){ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nautica-buzios:"+pw)); return "carta-"+[...new Uint8Array(h)].slice(0,8).map(x=>x.toString(16).padStart(2,"0")).join(""); }
 async function abrirCarta(pasta){
   try{ const r=await fetch(`./${pasta}/pedras.json`,{cache:"no-cache"}); if(!r.ok) return false; const j=await r.json(); if(!Array.isArray(j.grupos)) return false;
-    cartaPasta=pasta; cartaErro=false; localStorage.setItem(CARTA_KEY,pasta);
+    cartaPasta=pasta; localStorage.setItem(CARTA_KEY,pasta);
     PEDRAS_CARTA=j.grupos.map(g=>{ const c=g.map(p=>turf.circle([p[1],p[0]],0.03,{units:"kilometers",steps:16})); let poly=c[0]; for(let i=1;i<c.length;i++){ try{ poly=turf.union(poly,c[i]); }catch(e){} }
       return {nome:g.length>1?`Pedras submersas (carta 1504, ${g.length})`:"Pedra submersa (carta 1504)",poly,pts:g,carta:true}; });
     if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png`,{minZoom:11,maxNativeZoom:16,maxZoom:20,opacity:.9,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
       camadas.addOverlay(cartaLayer,"Carta náutica 1504 (Marinha, uso interno)"); }
-    cartaLayer.addTo(map); document.getElementById("avisoCarta").hidden=false; desenhaLajes(); if(typeof render==="function") render(); refazPainelCarta(); return true;
+    cartaLayer.addTo(map); document.getElementById("avisoCarta").hidden=false; desenhaLajes(); if(typeof render==="function") render(); if(typeof aba!=="undefined"&&aba==="areas") document.getElementById("painel").innerHTML=vistaAreas(); return true;
   }catch(e){ return false; } }
-async function entrarCarta(){ const i=document.getElementById("senhaCarta"); if(!i||!i.value) return; const ok=await abrirCarta(await pastaDaSenha(i.value.trim())); if(!ok){ cartaErro=true; refazPainelCarta(); } }
-document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="senhaCarta") entrarCarta(); });
-function fecharCarta(){ localStorage.removeItem(CARTA_KEY); cartaPasta=null; PEDRAS_CARTA=[]; if(cartaLayer){ map.removeLayer(cartaLayer); camadas.removeLayer(cartaLayer); cartaLayer=null; } document.getElementById("avisoCarta").hidden=true; desenhaLajes(); if(typeof render==="function") render(); refazPainelCarta(); }
-function refazPainelCarta(){ const p=document.getElementById("painel"); if(p&&(document.getElementById("senhaCarta")||document.getElementById("fecharCarta"))) p.innerHTML=vistaAreas(); }
 map.on("overlayremove overlayadd",e=>{ if(e.layer===cartaLayer) document.getElementById("avisoCarta").hidden=e.type==="overlayremove"; });
-{ const p=localStorage.getItem(CARTA_KEY); if(p&&/^carta-[0-9a-f]{16}$/.test(p)) abrirCarta(p); }
+abrirCarta("carta-01c0106442beb308"); // aberta para todos no protótipo (Rodrigo 22/12: "libera público"); só não vai para o site principal
 
 for(const [nome,ll,lado] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(`⚓ ${esc(nome)}`,{permanent:true,direction:lado||"right",offset:[lado==="left"?-8:8,0],className:"nome pier"}).addTo(map);
 /* nomes fixos no mapa: ilhas e praias (Rodrigo 22/12: "tinha que ter uma marcaçãozinha mostrando o que é") */
@@ -560,12 +567,13 @@ function abrirPraia(id){ aba="praias"; document.querySelectorAll("#tabs button")
 function vistaCadastro(){
   const at=S.lanchas.filter(l=>l.status==="ativa").length;
   return `<h2>Cadastro das autorizações</h2><p class="mut">${at} de 40 vagas de lancha autorizadas em uso. As 15 primeiras são lanchas reais do Búzios Lanchas, só como exemplo.</p>
+  ${(n=>n?`<div class="card alert warn">${n} permiss${n>1?"ões":"ão"} vencida${n>1?"s":""} ou vencendo nos próximos 30 dias. Toque na lancha para anexar a nova e renovar.</div>`:"")(S.lanchas.filter(l=>l.status==="ativa"&&situacao({validade:l.autVal}).c!=="ok").length)}
   <div class="row" style="margin:10px 0"><button id="novaL">Incluir lancha</button><input id="busca" placeholder="Buscar lancha ou poita"></div>
   <div id="listaCad">${listaCad("")}</div>
   <h3>Marinheiros cadastrados (${S.marinheiros.length})</h3><p class="mut">Fixos e freelancers. Só marinheiro cadastrado, com celular, pode ser informado a bordo.</p>
   <table><tr><th>Nome</th><th>Tipo</th><th>Hoje a bordo de</th></tr>${S.marinheiros.map(m=>{const l=S.lanchas.find(x=>x.marinheiro===m.id);return `<tr><td>${esc(m.nome)}</td><td>${esc(m.tipo)}</td><td>${l?esc(l.nome):'<span class="mut">livre</span>'}</td></tr>`}).join("")}</table>`;
 }
-const listaCad=q=>S.lanchas.filter(l=>!q||(l.nome+" "+l.base+" "+l.titular).toLowerCase().includes(q.toLowerCase())).map(l=>`<div class="card boat" data-ed="${esc(l.id)}">${foto(l)}<div><b>${esc(l.nome)}</b><span class="mut">Aut. ${esc(l.aut)} · ${esc(l.titular)}</span><div class="mut">${esc(local(l.base))} · ${l.pes} pés · ${l.pax} pessoas · Marinheiro: ${esc(marNome(l)||"não informado")}</div></div>${l.status==="ativa"?'<span class="tag ok">Ativa</span>':'<span class="tag bad">Suspensa</span>'}</div>`).join("");
+const listaCad=q=>S.lanchas.filter(l=>!q||(l.nome+" "+l.base+" "+l.titular).toLowerCase().includes(q.toLowerCase())).map(l=>`<div class="card boat" data-ed="${esc(l.id)}">${foto(l)}<div><b>${esc(l.nome)}</b><span class="mut">Aut. ${esc(l.aut)} · ${esc(l.titular)}</span><div class="mut">${esc(local(l.base))} · ${l.pes} pés · ${l.pax} pessoas · Marinheiro: ${esc(marNome(l)||"não informado")}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${l.status==="ativa"?'<span class="tag ok">Ativa</span>':'<span class="tag bad">Suspensa</span>'}${(st=>`<span class="tag ${st.c}" title="Validade da permissão">${esc(st.t.replace("Válida até","Permissão até"))}</span>`)(situacao({validade:l.autVal}))}${l.autDoc?'<span class="mut" style="font-size:12px">📎 permissão anexada</span>':'<span class="mut" style="font-size:12px">sem documento</span>'}</div></div>`).join("");
 
 function vistaPoitas(){
   const venc=POITAS.filter(p=>situacao(p).c!=="ok").length;
@@ -581,7 +589,7 @@ let marcando=false;
 function vistaAreas(){
   return `<h2>Áreas de perigo</h2><p class="mut">Pedras, lajes e corais aparecem em vermelho no app de todos os donos. Se a lancha entra, o celular apita.</p>
   <div class="card alert info"><b>De onde vêm os perigos</b><br>1. Ilhas e pontas: OpenStreetMap, com 40 m de margem de pedra.<br>2. Pedras, recifes, cascos e boias de perigo do mapa náutico aberto (OpenSeaMap): o app busca sozinho a cada 24 h${osmQuando?` (última busca ${new Date(osmQuando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}, ${PERIGOS_OSM.length} ponto${PERIGOS_OSM.length===1?"":"s"} em Búzios)`:""}.<br>3. Pedras e lajes vistas na foto de satélite, com o símbolo ✱ (a confirmar com a carta da Marinha).<br>4. Lajes marcadas pela Gerência Náutica, com base na carta náutica da Marinha. Toque em "Marcar nova laje" e depois no mapa.${cartaPasta?`<br>5. Carta náutica 1504 da Marinha: ${PEDRAS_CARTA.length} pontos de pedra submersa tirados da carta, com alerta.`:""}</div>
-  ${perfil.tipo==="pref"?(cartaPasta?`<div class="card alert warn"><b>Carta náutica 1504 da Marinha ligada</b><br>Uso interno de avaliação da Prefeitura. Não usar para navegação. Liga e desliga no botão de camadas do mapa.<br><button class="sec" id="fecharCarta" style="margin-top:6px">Sair da carta</button></div>`:`<div class="card"><b>Carta náutica da Marinha (uso interno)</b><p class="mut" style="margin:4px 0">Digite a senha da Gerência Náutica para ver a carta 1504 e as pedras dela no mapa.</p><div class="row"><input id="senhaCarta" type="password" placeholder="Senha" autocomplete="off" style="flex:1"><button id="abrirCarta">Abrir</button></div>${cartaErro?`<p class="mut" id="erroCarta" style="color:#b01e1e">Senha não confere.</p>`:""}</div>`):""}
+  ${cartaPasta?`<div class="card alert warn"><b>Carta náutica 1504 da Marinha</b><br>Aparece no mapa para todos. Uso interno de avaliação, não usar para navegação. Liga e desliga no botão de camadas do mapa (canto de cima, à direita).</div>`:""}
   <button id="marcar" class="${marcando?"bad":""}">${marcando?"Toque no mapa onde fica a laje…":"Marcar nova laje no mapa"}</button>
   <h3>Cadastradas</h3>${PERIGOS.filter(p=>!p.carta).map((p,i)=>`<div class="card row" style="justify-content:space-between"><span>${esc(p.nome)}</span>${i>=ILHAS.length+LAJES_EXEMPLO.length&&!p.osm&&!p.carta?`<button class="sec" data-rmz="${i-ILHAS.length-LAJES_EXEMPLO.length}">Remover</button>`:""}</div>`).join("")}
   <h3>Faixa de 200 m</h3><p class="mut">Desenhada automaticamente a partir da linha de cada praia: ${Object.keys(PRAIAS_GEO).filter(k=>!PORTOS.includes(k)).map(nomeFaixa).join(", ")}. Ossos, Armação e Canto ficam de fora por serem área de poitas e píeres.</p>`;
@@ -633,8 +641,6 @@ painel.addEventListener("click",e=>{
   const po=t.closest("[data-poita]"); if(po){ editarPoita(po.dataset.poita); return; }
   if(t.id==="novoMar"){ e.preventDefault(); novoMarinheiro(); return; }
   if(t.id==="marcar"){ marcando=!marcando; painel.innerHTML=vistaAreas(); return; }
-  if(t.id==="abrirCarta"){ entrarCarta(); return; }
-  if(t.id==="fecharCarta"){ fecharCarta(); return; }
   if(t.dataset.rmz!=null){ S.zonas.splice(+t.dataset.rmz,1); salvar(); desenhaLajes(); render(); return; }
   if(t.id==="limpaAl"){ S.alertas=[]; salvar(); render(); return; }
   if(t.id==="gps"){ ligarGPS(); return; }
@@ -661,19 +667,58 @@ function editar(id){
   <div class="row"><div><label for="f_pes">Pés</label><input id="f_pes" type="number" min="10" max="120" value="${esc(l.pes)}"></div><div><label for="f_pax">Pessoas</label><input id="f_pax" type="number" min="1" max="150" value="${esc(l.pax)}"></div></div>
   <label for="f_tit">Titular da autorização</label><input id="f_tit" maxlength="60" value="${esc(l.titular)}">
   <label for="f_aut">Nº da autorização</label><input id="f_aut" maxlength="20" value="${esc(l.aut)}">
+  <label for="f_val">Validade da permissão</label><div class="row"><input id="f_val" type="date" required value="${esc(l.autVal||"")}"><button type="button" class="sec" id="f_ren" style="white-space:nowrap">Renovar 1 ano</button></div>
+  <label for="f_doc">Documento da permissão (foto ou PDF)</label><input id="f_doc" type="file" accept="image/*,application/pdf">
+  <div class="mut" id="f_docInfo" style="font-size:13px;margin-top:4px">${l.autDoc?`📎 ${esc(l.autDoc.nome)} · <a href="#" id="f_ver">ver documento</a>`:"Nenhum documento anexado."}</div>
   <label for="f_base">Poita ou marina</label><select id="f_base"><option value="">Sem poita</option>${bases.map(b=>`<option value="${b}" ${b===l.base?"selected":""}>${esc(local(b))}${lanchaDaBase(b)&&b!==l.base?" (ocupada)":""}</option>`).join("")}</select>
   <label for="f_st">Situação</label><select id="f_st"><option value="ativa" ${l.status==="ativa"?"selected":""}>Ativa</option><option value="suspensa" ${l.status!=="ativa"?"selected":""}>Suspensa</option></select>
-  <div class="row" style="margin-top:16px;flex-wrap:wrap"><button type="submit">Salvar</button><button type="button" class="sec" id="fcancel">Cancelar</button>${id?'<button type="button" class="bad" id="frem" style="margin-left:auto">Remover do cadastro</button>':""}</div></form>`;
+  <div class="row" style="margin-top:16px;flex-wrap:wrap"><button type="submit">Salvar</button><button type="button" class="sec" id="fcancel">Cancelar</button>${id?'<button type="button" class="sec" id="fqr">Adesivo QR Code</button>':""}${id?'<button type="button" class="bad" id="frem" style="margin-left:auto">Remover do cadastro</button>':""}</div></form>`;
   modal.classList.add("on");
   box.querySelector("#fcancel").onclick=()=>modal.classList.remove("on");
+  let doc=l.autDoc||null;
+  box.querySelector("#f_ren").onclick=()=>{ const v=box.querySelector("#f_val"), b=v.value&&new Date(v.value+"T12:00")>new Date()?new Date(v.value+"T12:00"):new Date(); b.setFullYear(b.getFullYear()+1); v.value=b.toLocaleDateString("sv-SE"); };
+  box.querySelector("#f_doc").onchange=e=>{ const f=e.target.files[0]; if(!f) return;
+    if(f.size>1.5e6){ banner("warn","Arquivo grande demais para o protótipo (máximo 1,5 MB). Tire uma foto menor ou reduza o PDF."); e.target.value=""; return; }
+    const r=new FileReader(); r.onload=()=>{ doc={nome:f.name.slice(0,60),url:r.result,em:new Date().toLocaleDateString("sv-SE")}; box.querySelector("#f_docInfo").textContent=`📎 ${doc.nome} (salva ao tocar em Salvar)`; }; r.readAsDataURL(f); };
+  const ver=box.querySelector("#f_ver"); if(ver) ver.onclick=e=>{ e.preventDefault(); verDoc(l.autDoc); };
+  const fqr=box.querySelector("#fqr"); if(fqr) fqr.onclick=()=>adesivo(l);
   const rem=box.querySelector("#frem"); if(rem) rem.onclick=()=>{ if(rem.dataset.ok){ S.lanchas=S.lanchas.filter(x=>x.id!==id); salvar(); modal.classList.remove("on"); desenhaPoitas(); render(); } else { rem.dataset.ok=1; rem.textContent="Toque de novo para confirmar"; } };
   box.querySelector("#fl").onsubmit=e=>{ e.preventDefault();
     const ativas=S.lanchas.filter(x=>x.status==="ativa"&&x.id!==l.id).length, st=box.querySelector("#f_st").value;
     if(st==="ativa"&&ativas>=40){ banner("bad","As 40 vagas autorizadas já estão em uso. Suspenda ou remova uma antes."); return; }
     const b=box.querySelector("#f_base").value, dono=b&&lanchaDaBase(b);
     if(dono&&dono.id!==l.id){ banner("warn",`A ${local(b)} já é da ${dono.nome}.`); return; }
-    Object.assign(l,{nome:box.querySelector("#f_nome").value.trim(),pes:+box.querySelector("#f_pes").value||"",pax:+box.querySelector("#f_pax").value||"",titular:box.querySelector("#f_tit").value.trim(),aut:box.querySelector("#f_aut").value.trim(),base:b,status:st});
+    Object.assign(l,{nome:box.querySelector("#f_nome").value.trim(),pes:+box.querySelector("#f_pes").value||"",pax:+box.querySelector("#f_pax").value||"",titular:box.querySelector("#f_tit").value.trim(),aut:box.querySelector("#f_aut").value.trim(),autVal:box.querySelector("#f_val").value,autDoc:doc,base:b,status:st});
     if(!id) S.lanchas.push(l); salvar(); modal.classList.remove("on"); desenhaPoitas(); render(); };
+}
+function verDoc(d){ if(!d) return; try{ const [h,b64]=d.url.split(","), tipo=(h.match(/data:([^;]+)/)||[])[1]||"application/octet-stream", bin=atob(b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  window.open(URL.createObjectURL(new Blob([u],{type:tipo})),"_blank","noopener"); }catch(e){ banner("warn","Não foi possível abrir o documento."); } }
+/* QR Code do adesivo: abre a página de conferência da lancha (#conferir=id). A Marinha ou a fiscalização lê com a câmera do celular */
+const linkConferir=l=>`${location.origin}${location.pathname}#conferir=${encodeURIComponent(l.id)}`;
+const qrSvg=(txt,cel)=>{ const q=qrcode(0,"M"); q.addData(txt); q.make(); return q.createSvgTag({cellSize:cel||6,margin:2,scalable:true}); };
+function adesivo(l){
+  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Adesivo ${esc(l.nome)}</title><style>
+  body{font-family:"Source Sans 3",Arial,sans-serif;margin:0;display:flex;justify-content:center;padding:20px}
+  .ad{width:8cm;border:3px solid #08325f;border-radius:14px;padding:14px;text-align:center;color:#08325f}
+  .ad h1{font-size:17px;margin:0 0 2px}.ad .sub{font-size:12px;margin:0 0 8px}.ad svg{width:100%;height:auto}
+  .ad .nm{font-size:20px;font-weight:800;margin:6px 0 0}.ad .nr{font-size:13px}.ad .ft{font-size:10.5px;margin-top:6px;color:#444}
+  @media print{body{padding:0}button{display:none}}</style></head><body><div><div class="ad"><h1>Prefeitura de Armação dos Búzios</h1><p class="sub">Gerência Náutica · Embarcação autorizada</p>
+  ${qrSvg(linkConferir(l),8)}<p class="nm">${esc(l.nome)}</p><p class="nr">Autorização nº ${esc(l.aut)}</p><p class="ft">Aponte a câmera do celular para conferir a autorização e a validade.</p></div>
+  <p style="text-align:center"><button onclick="print()">Imprimir</button></p></div></body></html>`;
+  const w=window.open("","_blank"); if(!w){ banner("warn","Libere as janelas do navegador para ver o adesivo."); return; } w.document.write(html); w.document.close(); }
+function conferir(id){
+  const l=S.lanchas.find(x=>x.id===id), el=document.getElementById("conferir");
+  if(!l){ el.innerHTML=`<div class="conf-box"><div class="conf-st bad">NÃO ENCONTRADA</div><p>Esta embarcação não está no cadastro das 40 lanchas autorizadas de Búzios.</p></div>`; }
+  else { const st=situacao({validade:l.autVal}), ok=l.status==="ativa"&&st.c!=="bad";
+    el.innerHTML=`<div class="conf-box"><p class="conf-pref">Prefeitura de Armação dos Búzios · Gerência Náutica</p>
+    <div class="conf-st ${ok?(st.c==="warn"?"warn":"ok"):"bad"}">${ok?"AUTORIZADA":l.status!=="ativa"?"SUSPENSA":"PERMISSÃO VENCIDA"}</div>
+    ${l.foto?`<img src="${esc(l.foto)}" alt="" class="conf-foto">`:""}<h2>${esc(l.nome)}</h2>
+    <table><tr><td>Autorização</td><td><b>${esc(l.aut)}</b></td></tr><tr><td>Titular</td><td>${esc(l.titular)}</td></tr>
+    <tr><td>Validade</td><td><span class="tag ${st.c}">${esc(st.t)}</span></td></tr><tr><td>Vaga</td><td>${l.status==="ativa"?"Está entre as 40 lanchas autorizadas":"Fora das 40 vagas (suspensa)"}</td></tr>
+    <tr><td>Poita ou marina</td><td>${esc(local(l.base))}</td></tr><tr><td>Tamanho</td><td>${l.pes} pés · até ${l.pax} pessoas</td></tr></table>
+    <p class="mut" style="font-size:12px">Conferido em ${new Date().toLocaleString("pt-BR")}. Protótipo: na versão final os dados vêm do sistema da Prefeitura em tempo real.</p>
+    <button id="confSair" class="sec">Abrir o painel</button></div>`; }
+  el.hidden=false; const b=document.getElementById("confSair"); if(b) b.onclick=()=>{ el.hidden=true; location.hash=""; };
 }
 function editarPoita(id){
   const nova=!id, p=nova?{id:"",ll:map.getCenter()?[+map.getCenter().lat.toFixed(5),+map.getCenter().lng.toFixed(5)]:[-22.746,-41.884],local:"Praia dos Ossos",validade:new Date(Date.now()+365*864e5).toLocaleDateString("sv-SE")}:POITAS.find(x=>x.id===id);
@@ -716,7 +761,7 @@ modal.addEventListener("click",e=>{ if(e.target===modal) modal.classList.remove(
 iniciarSim(); desenhaVagas(); desenhaPins(); desenhaBarcos();
 window.__nautica={map,W,passo}; // usado nos testes e prints
 setInterval(passo,1000);
-const h=location.hash.slice(1); if(h==="prefeitura") entrar("pref"); else if(h==="dono") entrar("dono-mb");
+const h=location.hash.slice(1); if(h.startsWith("conferir=")) conferir(decodeURIComponent(h.slice(9))); else if(h==="prefeitura") entrar("pref"); else if(h==="dono") entrar("dono-mb");
 }
 </script>
 </body>
