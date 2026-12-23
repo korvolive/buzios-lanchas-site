@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 3702 nodes · 7716 edges · 305 communities (158 shown, 147 thin omitted)
+- 3703 nodes · 7716 edges · 306 communities (158 shown, 148 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 218 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c66d1589`
+- Built from commit: `0badac7b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -227,7 +227,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (305 total, 147 thin omitted)
+## Communities (306 total, 148 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -862,12 +862,12 @@ Cohesion: 0.09
 Nodes (17): public.tirar_jetski(), public.painel_sinais_desde(), public.painel_sinais_hoje(), public._soltar_anterior_mesmo_cliente(), public._cancelar_pre_reserva_base(), public._ligar_passeio(), pagamentos_asaas_asaas_real_idx, public.adicionar_lancha_pre_reserva() (+9 more)
 
 ## Knowledge Gaps
-- **147 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **148 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `f`, `turf.min.js`, `aviso-aprovacao/index.ts`, `registros-exportar.mjs`, `a`, `l`, `F`, `I`, `Jt`?**
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `f`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `a`, `registros-exportar.mjs`, `F`, `turf.min.js`, `I`?**
   _High betweenness centrality (0.113) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
