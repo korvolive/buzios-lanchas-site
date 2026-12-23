@@ -2162,7 +2162,7 @@ Deno.serve(async req => {
         const e = extra || o?.extra;
         const j = e ? await nomeJ(e.jetski) : null;
         return { pode: !!o?.pode, motivo: o?.motivo || null, prazo: o?.prazo || null, jetskis: o?.pode ? o.jetskis : [],
-          extra: e ? { id: e.id, status: e.status, nome: j?.nome || "Jet ski", modelo: j?.modelo || "", min: e.jetski_min, ini: String(e.jetski_ini || "").slice(0, 5),
+          extra: e ? { id: e.id, status: e.status, nome: j?.nome || "Jet ski", modelo: j?.modelo || "", min: e.jetski_min, ini: String(e.jetski_ini || "").slice(0, 5), sozinho: !!e.solo,
             valor: +e.valor, pagar_ate: e.pagar_ate, pix_payload: e.status === "aberto" ? e.pix_payload || null : null } : null };
       };
       const gerarPix = async (id: number) => {
@@ -2183,10 +2183,10 @@ Deno.serve(async req => {
         return { u: gravou[0] };
       };
       if (b.op === "criar") {
-        const { data: c, error } = await db.rpc("jetski_extra_criar", { p_pedido: pid, p_jetski: String(b.jetski || ""), p_min: Number(b.min) || 0, p_ini: String(b.ini || ""), p_origem: "site" });
+        const { data: c, error } = await db.rpc("jetski_extra_criar", { p_pedido: pid, p_jetski: String(b.jetski || ""), p_min: Number(b.min) || 0, p_ini: String(b.ini || ""), p_origem: "site", p_sozinho: b.sozinho === true });
         if (error) {
           const m = String(error.message || "");
-          const cod = /OCUPADO/.test(m) ? "ocupado" : /PAGANDO/.test(m) ? "pagando" : /PRAZO/.test(m) ? "prazo" : /JA_TEM/.test(m) ? "ja_tem" : /JANELA|TEMPO|HORARIO|INDISPONIVEL/.test(m) ? "escolha" : "erro";
+          const cod = /OCUPADO/.test(m) ? "ocupado" : /PAGANDO/.test(m) ? "pagando" : /PRAZO/.test(m) ? "prazo" : /JA_TEM/.test(m) ? "ja_tem" : /JANELA|TEMPO|HORARIO|INDISPONIVEL|SOZINHO/.test(m) ? "escolha" : "erro";
           if (cod === "erro") console.error("jetski_extra_criar", pid, m);
           return json({ jx: await pub(await ver()), erro: cod }, 409);
         }
