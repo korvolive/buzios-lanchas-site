@@ -4410,6 +4410,9 @@
       "supabase_sql_2026_12_22_embarque_excecao_data_public_embarque_excecao",
       "supabase_sql_2026_12_22_embarque_excecao_data_public_tg_embarque_excecao"
     ],
+    "316": [
+      "supabase_sql_2026_12_23_jetski_precos_joel"
+    ],
     "321": [
       "supabase_functions_acesso_link_index",
       "supabase_functions_acesso_link_index_cors",
@@ -4788,6 +4791,7 @@
     "313": 0.044062244062244064,
     "314": 1.0,
     "315": 0.036075949367088606,
+    "316": 1.0,
     "321": 0.09941520467836257,
     "322": 0.6666666666666666,
     "324": 0.3333333333333333,
