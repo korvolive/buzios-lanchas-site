@@ -316,6 +316,18 @@ async function reenvio(t: string) {
   return { estado: "analise", nome };
 }
 
+// Segunda etapa da conta de administrador (2026-12-23): com a trava ligada (admin_2fa_cfg), só vale como administrador o login
+// confirmado pelo código do e-mail ou pelo aparelho de confiança. A regra mora no banco (admin_passa). O token já foi conferido
+// pelo getUser antes; aqui só se lê o session_id de dentro dele.
+function sidJwt(tok: string): string | null {
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))).session_id || null; } catch { return null; }
+}
+async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boolean> {
+  if (!uid) return false;
+  const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
+  if (!error) return data === true;
+  return !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data; // banco sem a função ainda: regra antiga
+}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ erro: "metodo" }, 405);
@@ -328,7 +340,7 @@ Deno.serve(async (req) => {
     else {
       const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       const uid = tok ? (await db.auth.getUser(tok)).data?.user?.id : null;
-      ok = !!uid && !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data;
+      ok = await ehAdmin(uid, tok);
     }
     if (!ok) return json({ erro: "acesso" }, 403);
     const b = await req.json().catch(() => ({}));

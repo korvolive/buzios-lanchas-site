@@ -50,6 +50,18 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "GET, POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+// Segunda etapa da conta de administrador (2026-12-23): com a trava ligada (admin_2fa_cfg), só vale como administrador o login
+// confirmado pelo código do e-mail ou pelo aparelho de confiança. A regra mora no banco (admin_passa). O token já foi conferido
+// pelo getUser antes; aqui só se lê o session_id de dentro dele.
+function sidJwt(tok: string): string | null {
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))).session_id || null; } catch { return null; }
+}
+async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boolean> {
+  if (!uid) return false;
+  const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
+  if (!error) return data === true;
+  return !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data; // banco sem a função ainda: regra antiga
+}
 const API = Deno.env.get("PAYPAL_ENV") === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
 const SITE = "https://www.lanchaembuzios.com.br";
 // versão dos termos do passeio (/termos/, que incluem a /cancelamento/) aceitos na página de pagamento (Rodrigo 2026-11-22).
@@ -825,7 +837,7 @@ Deno.serve(async req => {
       if (!servicoL) {
         const uid = (await db.auth.getUser(auth)).data?.user?.id;
         if (!uid) return json({ erro: "login" }, 401);
-        admL = !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data;
+        admL = await ehAdmin(uid, auth);
         const oprL = !admL && !!(await db.from("papeis_painel").select("papel").eq("user_id", uid).eq("papel", "operador").maybeSingle()).data;
         if (!admL && !oprL) return json({ erro: "admin" }, 403);
       }
@@ -924,7 +936,7 @@ Deno.serve(async req => {
       const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), srk0 = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
       const servico = !!srk0 && tok === srk0;
       const uid = servico ? null : tok ? (await db.auth.getUser(tok)).data?.user?.id : null;
-      const adm = !!uid && !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data;
+      const adm = await ehAdmin(uid, tok);
       // operador = a sessão do painel que a ponte do Lucas usa na VPS
       const opr = !adm && !!uid && !!(await db.from("papeis_painel").select("papel").eq("user_id", uid).eq("papel", "operador").maybeSingle()).data;
       if (!servico && !adm && !opr) return json({ erro: "admin" }, 403);
