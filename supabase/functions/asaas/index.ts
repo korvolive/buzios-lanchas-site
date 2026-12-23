@@ -94,7 +94,7 @@ const FIM: Record<string, number> = { manha: 14, dia: 17, tarde: 18, noite: 29 }
 const acabou = (d: string, h: string, fim?: string | null) => { const [fh, fm] = String(fim || "").split(":").map(Number);
   return Date.parse(`${d}T00:00:00-03:00`) + (fim && !isNaN(fh) ? fh + (fm || 0) / 60 + (h === "noite" && fh < 12 ? 24 : 0) : FIM[h] ?? 24) * 36e5 <= Date.now(); }; // noite volta de madrugada: 05:00 é do dia seguinte
 // repasse do jetski (Rodrigo 2026-11-17): libera 2 h antes da saída combinada da lancha (rpc inicio_combinado; sem ela, o horário padrão)
-const JETSKI_ANTES_MS = 2 * 36e5;
+const JETSKI_ANTES_MS = 0; // Rodrigo 2026-12-23: o dono do jet ski recebe 100% de uma vez, na hora em que o passeio começa (antes: metade 2 h antes + metade no fim)
 async function jetskiLibera(p: any) {
   const { data, error } = await db.rpc("inicio_combinado", { d: p.data, h: p.horario, hi: p.hora_ini ?? null, bid: p.bloqueio_id ?? null });
   const ini = !error && data ? Date.parse(String(data).slice(0, 19) + "-03:00") : Date.parse(`${p.data}T${String(INICIO[p.horario] ?? 10).padStart(2, "0")}:00:00-03:00`);
@@ -632,7 +632,7 @@ async function contaBuzios(vendas: any[], CX: Map<number, any>, pids: number[], 
     const { data: jk } = await db.from("jetskis").select("id, nome").in("id", [...new Set(js.map((p: any) => p.jetski))]);
     const JN = new Map((jk || []).map((j: any) => [j.id, j.nome]));
     for (const p of js) {
-      const pago = String(p.jetski_repasse || "").startsWith("asaas:") && p.jetski_repasse !== "asaas:enviando" ? +p.jetski_metade1 || 0 : 0;
+      const pago = String(p.jetski_repasse || "").startsWith("asaas:") && p.jetski_repasse !== "asaas:enviando" ? (p.jetski_metade1 == null ? +p.jetski_neto || 0 : +p.jetski_metade1 || 0) : 0; // metade1 nulo = repasse inteiro
       const falta = r2(+p.jetski_neto - pago); if (!(falta > 0)) continue;
       const cx = CX.get(+p.id), caiu = cx ? !cx.estorno && cx.caiu >= falta - 0.005 : ppCaiu(+p.id);
       (caiu ? agora : futuro).push({ tipo: "jetski", nome: JN.get(p.jetski) || "Jet ski", valor: falta });
@@ -1747,7 +1747,7 @@ async function enviarSaldos() {
     const pg1 = await pagoJet(p.id);
     if (!pg1.algum) continue; // pago fora do site (Pix com comprovante): a Búzios repassa à mão
     if (!pg1.cobre) { console.error("saldo jetski: pagamento não cobre o jetski", p.id); continue; }
-    const v = Math.round(+p.jetski_neto * 50) / 100; // metade, em centavos (a 2ª leva o que sobrar)
+    const v = Math.round(+p.jetski_neto * 100) / 100; // tudo de uma vez (Rodrigo 2026-12-23); jetski_metade1 fica nulo = repasse inteiro, a 2ª parte não roda
     // Rodrigo 2026-11-17 (escolheu "2h antes, só se já caiu"): pago pelo Asaas, o dinheiro deste pedido já tem de estar no saldo
     // (Pix na hora; cartão ainda a cair espera a parcela cair, nunca adianta com dinheiro de outra venda)
     if (pg1.asaas) {
@@ -1761,7 +1761,7 @@ async function enviarSaldos() {
     // revisão de segurança 2026-11-17: o líquido nunca passa do que o cliente pagou pelo jetski
     if (+p.jetski_neto > (+pg1.pq?.jetski_valor || 0) + 0.005) { console.error("saldo jetski: líquido maior que o valor pago", p.id); continue; }
     // trava só se o pedido continua aprovado e com o mesmo jet ski (cancelado ou trocado entre a leitura e o envio não recebe)
-    const { data: trava } = await db.from("pedidos").update({ jetski_repasse: "asaas:enviando", jetski_metade1: v }).eq("id", p.id).eq("status", "aprovado").eq("jetski", p.jetski).is("jetski_repasse", null).select("id");
+    const { data: trava } = await db.from("pedidos").update({ jetski_repasse: "asaas:enviando", jetski_metade1: null }).eq("id", p.id).eq("status", "aprovado").eq("jetski", p.jetski).is("jetski_repasse", null).select("id");
     if (!trava?.length) continue;
     let tr: any;
     try { tr = await asaas("/transfers", { value: v, walletId: w }); }
