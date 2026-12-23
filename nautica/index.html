@@ -78,6 +78,21 @@ th{font-size:13px;color:var(--mut)}
 .num-poita.fixo{padding:9px 12px;gap:10px;background:#f6f8fb}.num-poita.fixo b{color:var(--navy);font-size:16px}
 .erro-num{color:var(--bad);font-weight:700;font-size:14px;margin:4px 0}
 button:disabled{opacity:.45;cursor:not-allowed}
+.leaflet-top.leaflet-right{z-index:1001}.cam-ctl{position:relative}.cam-btn[hidden],.cam-panel[hidden]{display:none!important}
+.cam-btn{display:inline-flex;align-items:center;gap:7px;background:#fff;color:var(--navy);border:0;border-radius:10px;min-height:40px;padding:0 13px;box-shadow:0 2px 10px rgba(8,50,95,.25);font-weight:700}
+.cam-btn svg{width:19px;height:19px}.cam-btn em{font-style:normal;background:var(--navy);color:#fff;border-radius:99px;font-size:12px;padding:0 6px;line-height:18px}.cam-btn em:empty{display:none}
+.cam-panel{position:absolute;right:0;top:48px;width:290px;max-height:min(70vh,560px);overflow:auto;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(8,50,95,.3);padding:12px 14px;color:var(--ink);font-size:14px}
+.cam-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.cam-top b{font-size:16px;color:var(--navy)}
+.cam-g{border-top:1px solid #e3e9f1;padding:8px 0 4px}.cam-g>span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5b6b80;margin-bottom:2px}
+.cam-it{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer;font-weight:600}
+.cam-it input{position:absolute;opacity:0;width:1px;height:1px}
+.cam-it i{flex:0 0 auto;width:36px;height:21px;border-radius:99px;background:#c9d3df;position:relative;transition:background .15s}
+.cam-it i::after{content:"";position:absolute;top:2.5px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.cam-it input:checked+i{background:var(--navy)}.cam-it input:checked+i::after{transform:translateX(14px)}
+.cam-it input:focus-visible+i{outline:3px solid #7fb2ff;outline-offset:2px}
+.cam-seg{display:flex;background:#eef3f9;border-radius:10px;padding:3px;gap:3px}.cam-seg button{flex:1;min-height:34px;background:none;color:var(--navy);font-weight:700;border-radius:8px;padding:0 6px}.cam-seg button.on{background:#fff;box-shadow:0 1px 4px rgba(8,50,95,.2)}
+.cam-nota{margin:8px 0 0;font-size:12px;color:#5b6b80}
+@media (max-width:700px){.cam-panel{width:min(290px,calc(100vw - 30px))}}
 table.cheg tr.exc td{background:#fde8e8;color:#9b1c1c}
 .val-row{display:flex;gap:8px;align-items:stretch}.val-row input{flex:1;min-width:0}
 button.ren{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto;padding:0 14px}
@@ -298,7 +313,8 @@ setTimeout(()=>map.invalidateSize(false),400);
 const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:18,maxZoom:20,attribution:"Imagens Esri"} /* acima do 18 a Esri não tem foto em Búzios ("Map data not yet available"): amplia a do 18 (Rodrigo 22/12) */).addTo(map);
 const ruas=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxNativeZoom:19,maxZoom:20,attribution:"© OpenStreetMap"});
 const sea=L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",{maxNativeZoom:18,maxZoom:20,attribution:"OpenSeaMap"}).addTo(map);
-const camadas=L.control.layers({"Satélite":sat,"Mapa":ruas},{"Sinalização náutica (OpenSeaMap)":sea},{position:"topright"}).addTo(map);
+/* grupos do mapa: o gestor da Prefeitura liga e desliga cada um no painel Camadas (Rodrigo 23/12) */
+const faixaLayer=L.layerGroup().addTo(map), ilhaPerigoLayer=L.layerGroup().addTo(map), pierLayer=L.layerGroup().addTo(map), nomeLayer=L.layerGroup().addTo(map);
 
 const ll2=p=>[p[1],p[0]];
 /* faixa de 200 m: buffer das praias (turf trabalha em lon,lat) */
@@ -321,7 +337,7 @@ for(const [id,pts] of Object.entries(PRAIAS_GEO)){
   const agua=FAIXA_AGUA[id]||turf.buffer(line,0.2,{units:"kilometers"}), frente=frenteDaPraia(pts,agua,id);
   let buf=agua; try{ buf=turf.intersect(agua,frente)||agua; }catch(e){}
   FAIXAS.push({id,poly:buf});
-  L.geoJSON(buf,{style:{color:"#e0a800",weight:2,dashArray:"6 5",fillColor:"#ffd84d",fillOpacity:.22,interactive:false}}).addTo(map);
+  L.geoJSON(buf,{style:{color:"#e0a800",weight:2,dashArray:"6 5",fillColor:"#ffd84d",fillOpacity:.22,interactive:false}}).addTo(faixaLayer);
 }
 /* pedras: ilhas + 40 m de margem, e lajes de exemplo */
 const PERIGOS=[];
@@ -331,7 +347,7 @@ for(const [nome,pts] of ILHAS){
   const ilha=turf.polygon([ring]), margem=turf.buffer(ilha,0.04,{units:"kilometers"});
   const buf=turf.difference(margem,ilha)||margem; // desenha só o anel de pedra na água, sem pintar a ilha (o alerta vale para a área toda)
   PERIGOS.push({nome,poly:margem});
-  L.geoJSON(buf,{style:{color:"#d93636",weight:1.5,dashArray:"4 4",fillColor:"#d93636",fillOpacity:.18}}).bindTooltip(`${nome}: pedras no entorno`).addTo(map);
+  L.geoJSON(buf,{style:{color:"#d93636",weight:1.5,dashArray:"4 4",fillColor:"#d93636",fillOpacity:.18}}).bindTooltip(`${nome}: pedras no entorno`).addTo(ilhaPerigoLayer);
 }
 const lajeLayer=L.layerGroup().addTo(map);
 /* símbolo de perigo como nas cartas e no Navionics (cruz de pedra) com o nome fixo ao lado */
@@ -375,21 +391,19 @@ async function abrirCarta(pasta){
     PEDRAS_CARTA=j.grupos.map(g=>{ const c=g.map(p=>turf.circle([p[1],p[0]],0.03,{units:"kilometers",steps:16})); let poly=c[0]; for(let i=1;i<c.length;i++){ try{ poly=turf.union(poly,c[i]); }catch(e){} }
       return {nome:g.length>1?`Pedras submersas (carta 1504, ${g.length})`:"Pedra submersa (carta 1504)",poly,pts:g,carta:true}; });
     if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png`,{minZoom:14,maxNativeZoom:16,maxZoom:17,opacity:1,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
-      camadas.addOverlay(cartaLayer,"Carta náutica 1504 (Marinha, uso interno)"); }
+      }
     /* carta 1505 (Cabo Búzios ao Cabo Frio, menos detalhada) só onde a 1504 não chega: Ilha da Âncora, costa leste e sul (Rodrigo 23/12) */
     if(!carta2Layer){ carta2Layer=L.tileLayer(`./carta1505-v1/{z}/{x}/{y}.png`,{minZoom:14,maxNativeZoom:15,maxZoom:17,opacity:1,bounds:[[-22.805,-41.87],[-22.7087,-41.7835]],attribution:"Carta 1505 · Marinha do Brasil/DHN"}); }
-    carta2Layer.addTo(map);
-    cartaLayer.addTo(map); document.getElementById("avisoCarta").hidden=false; desenhaLajes(); if(typeof render==="function") render(); if(typeof aba!=="undefined"&&aba==="areas") document.getElementById("painel").innerHTML=vistaAreas(); return true;
+    if(camadaLigada("carta")){ carta2Layer.addTo(map); cartaLayer.addTo(map); document.getElementById("avisoCarta").hidden=false; } desenhaLajes(); if(typeof render==="function") render(); if(typeof aba!=="undefined"&&aba==="areas") document.getElementById("painel").innerHTML=vistaAreas(); return true;
   }catch(e){ return false; } }
-map.on("overlayremove overlayadd",e=>{ if(e.layer===cartaLayer){ document.getElementById("avisoCarta").hidden=e.type==="overlayremove"; if(carta2Layer){ e.type==="overlayremove"?map.removeLayer(carta2Layer):carta2Layer.addTo(map); } } });
 abrirCarta("carta1504-v3"); // aberta para todos no protótipo (Rodrigo 22/12: "libera público"); só não vai para o site principal
 
-for(const [nome,ll,lado] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(`⚓ ${esc(nome)}`,{permanent:true,direction:lado||"right",offset:[lado==="left"?-8:8,0],className:"nome pier"}).addTo(map);
+for(const [nome,ll,lado] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(`⚓ ${esc(nome)}`,{permanent:true,direction:lado||"right",offset:[lado==="left"?-8:8,0],className:"nome pier"}).addTo(pierLayer);
 /* nomes fixos no mapa: ilhas e praias (Rodrigo 22/12: "tinha que ter uma marcaçãozinha mostrando o que é") */
 for(const [nome,pts] of ILHAS){ const c=turf.centroid(turf.polygon([[...pts.map(ll2),ll2(pts[0])]])).geometry.coordinates;
-  L.tooltip({permanent:true,direction:"top",offset:[0,-14],className:"nome ilha",interactive:false}).setLatLng([c[1],c[0]]).setContent(esc(nome)).addTo(map); }
+  L.tooltip({permanent:true,direction:"top",offset:[0,-14],className:"nome ilha",interactive:false}).setLatLng([c[1],c[0]]).setContent(esc(nome)).addTo(nomeLayer); }
 for(const [id,pts] of Object.entries(PRAIAS_GEO)){ const m=pts[Math.floor(pts.length/2)];
-  L.tooltip({permanent:true,direction:"center",className:"nome praia",interactive:false}).setLatLng(m).setContent({jf:"João Fernandes",jfz:"João Fernandinho",ossos:"Praia dos Ossos",azeda:"Azeda",azedinha:"Azedinha",armacao:"Armação",canto:"Praia do Canto",tartaruga:"Tartaruga",forno:"Praia do Forno",ferradura:"Ferradura",brava:"Praia Brava"}[id]||id).addTo(map); }
+  L.tooltip({permanent:true,direction:"center",className:"nome praia",interactive:false}).setLatLng(m).setContent({jf:"João Fernandes",jfz:"João Fernandinho",ossos:"Praia dos Ossos",azeda:"Azeda",azedinha:"Azedinha",armacao:"Armação",canto:"Praia do Canto",tartaruga:"Tartaruga",forno:"Praia do Forno",ferradura:"Ferradura",brava:"Praia Brava"}[id]||id).addTo(nomeLayer); }
 const mostraNomes=()=>{ const m=document.getElementById("map"); m.classList.toggle("sem-nomes",map.getZoom()<14); m.classList.toggle("sem-nomes-perigo",map.getZoom()<16); m.classList.toggle("sem-nomes-praia",map.getZoom()<15); }; map.on("zoomend",mostraNomes); mostraNomes();
 
 const poitaLayer=L.layerGroup().addTo(map);
@@ -442,6 +456,40 @@ const hms=d=>d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",secon
 const ordemCheg=id=>[...(CHEG[id]||[])].sort((a,b)=>a.chegou-b.chegou);
 let excedenteDemo=false; // no exemplo, a primeira lancha que chega com JF lotada fica mesmo assim
 const boatLayer=L.layerGroup().addTo(map), trailLayer=L.layerGroup().addTo(map);
+/* ===== painel de camadas: só no perfil da Prefeitura. Dono e marinheiro veem sempre tudo ligado ===== */
+const CAMADAS=[
+  ["Lanchas",[["barcos","Lanchas ao vivo",()=>[boatLayer]],["rastros","Trajeto do dia",()=>[trailLayer]]]],
+  ["Fiscalização",[["lotacao","Lotação (João Fernandes e Azeda)",()=>[vagaLayer,pinLayer]],["poitas","Poitas",()=>[poitaLayer]],["faixa","Faixa de 200 m dos banhistas",()=>[faixaLayer]]]],
+  ["Navegação",[["perigos","Pedras, lajes e ilhas",()=>[ilhaPerigoLayer,lajeLayer]],["carta","Carta náutica da Marinha",()=>[cartaLayer,carta2Layer].filter(Boolean)],["sinal","Sinalização náutica (OpenSeaMap)",()=>[sea]]]],
+  ["Referência",[["piers","Píers e marinas",()=>[pierLayer]],["nomes","Nomes de praias e ilhas",()=>[nomeLayer]]]]
+];
+const CAM_KEY="nautica-camadas";
+let camOff=new Set(); try{ camOff=new Set(JSON.parse(localStorage.getItem(CAM_KEY))||[]); }catch(e){}
+let fundo=localStorage.getItem(CAM_KEY+"-fundo")||"sat";
+const ehGestor=()=>typeof perfil!=="undefined"&&perfil.tipo==="pref";
+function camadaLigada(k){ return !ehGestor()||!camOff.has(k); }
+function aplicaCamadas(){
+  for(const [,itens] of CAMADAS) for(const [k,,get] of itens){ const on=camadaLigada(k); for(const L_ of get()) on?(map.hasLayer(L_)||L_.addTo(map)):map.removeLayer(L_); }
+  const f=ehGestor()?fundo:"sat"; if(f==="sat"){ map.removeLayer(ruas); sat.addTo(map); } else { map.removeLayer(sat); ruas.addTo(map); }
+  const av=document.getElementById("avisoCarta"); if(av) av.hidden=!(cartaLayer&&map.hasLayer(cartaLayer));
+  const bt=document.getElementById("camBtn"); if(bt){ bt.hidden=!ehGestor(); const tot=CAMADAS.flatMap(c=>c[1]).length; bt.querySelector("em").textContent=camOff.size?`${tot-camOff.size}/${tot}`:""; if(!ehGestor()) document.getElementById("camPanel").hidden=true; }
+}
+const CamCtl=L.Control.extend({options:{position:"topright"},onAdd(){
+  const d=L.DomUtil.create("div","cam-ctl"); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  d.innerHTML=`<button type="button" id="camBtn" class="cam-btn" aria-expanded="false" aria-controls="camPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8.5 12 14l10-5.5z M2 13l10 5.5L22 13 M2 17.5 12 23l10-5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Camadas<em></em></button><div id="camPanel" class="cam-panel" hidden></div>`;
+  return d; }});
+new CamCtl().addTo(map);
+function desenhaPainelCamadas(){
+  const pn=document.getElementById("camPanel");
+  pn.innerHTML=`<div class="cam-top"><b>Camadas do mapa</b><button type="button" class="link" id="camTudo">Ligar tudo</button></div>
+  ${CAMADAS.map(([g,itens])=>`<div class="cam-g"><span>${g}</span>${itens.map(([k,n])=>`<label class="cam-it"><input type="checkbox" data-cam="${k}" ${camOff.has(k)?"":"checked"}><i></i>${n}</label>`).join("")}</div>`).join("")}
+  <div class="cam-g"><span>Fundo</span><div class="cam-seg"><button type="button" data-fundo="sat" class="${fundo==="sat"?"on":""}">Satélite</button><button type="button" data-fundo="mapa" class="${fundo==="mapa"?"on":""}">Mapa de ruas</button></div></div>
+  <p class="cam-nota">Só o gestor vê este painel. Fica salvo neste aparelho.</p>`; }
+document.getElementById("camBtn").addEventListener("click",()=>{ const pn=document.getElementById("camPanel"), ab=pn.hidden; if(ab){ desenhaPainelCamadas(); pn.style.maxHeight=Math.max(220,document.getElementById("map").clientHeight-66)+"px"; } pn.hidden=!ab; document.getElementById("camBtn").setAttribute("aria-expanded",String(ab)); });
+document.getElementById("camPanel").addEventListener("change",e=>{ const k=e.target.dataset.cam; if(!k) return; e.target.checked?camOff.delete(k):camOff.add(k); localStorage.setItem(CAM_KEY,JSON.stringify([...camOff])); aplicaCamadas(); });
+document.getElementById("camPanel").addEventListener("click",e=>{ const f=e.target.closest("[data-fundo]"); if(f){ fundo=f.dataset.fundo; localStorage.setItem(CAM_KEY+"-fundo",fundo); aplicaCamadas(); desenhaPainelCamadas(); }
+  if(e.target.id==="camTudo"){ camOff.clear(); localStorage.setItem(CAM_KEY,"[]"); aplicaCamadas(); desenhaPainelCamadas(); } });
+document.addEventListener("click",e=>{ const pn=document.getElementById("camPanel"); if(!pn.hidden&&!e.target.closest(".cam-ctl")){ pn.hidden=true; document.getElementById("camBtn").setAttribute("aria-expanded","false"); } });
 /* saída da BR Marina pelo canal até o mar (Rodrigo 22/12: a Chefe cortava por cima das casas).
    Caminho calculado pela água do mapa OpenStreetMap, sempre no meio do canal; sem sorteio de posição aqui, porque o canal é estreito */
 const CANAL_BR=[[-22.74828,-41.9568],[-22.74767,-41.95609],[-22.74666,-41.9545],[-22.74641,-41.95414],[-22.74612,-41.95379],[-22.74522,-41.95231],[-22.74508,-41.95223],[-22.74501,-41.95215],[-22.74497,-41.95212],[-22.74465,-41.95145],[-22.7445,-41.9513],[-22.7445,-41.95114],[-22.74342,-41.94985]];
@@ -576,7 +624,7 @@ function entrar(k){
   map.invalidateSize(false);
   if(meuId){ const s=sim.find(x=>x.l.id===meuId); if(s) map.setView(s.pos,16); } else map.setView([-22.7445,-41.8860],15);
   try{location.hash=perfil.tipo==="pref"?"prefeitura":"dono"}catch(e){}
-  desenhaBarcos(); render();
+  desenhaBarcos(); render(); aplicaCamadas();
 }
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-a]"); if(!b)return; aba=b.dataset.a; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b)); render(); if(aba==="praias") map.fitBounds(L.latLngBounds([...ZONA_JF,...PRAIAS.map(x=>x.pin),[-22.7425,-41.8830]]).pad(.12)); if(aba==="poitas") map.setView([-22.7470,-41.8845],17); if(aba==="areas") map.setView([-22.7400,-41.8800],15); b.scrollIntoView({inline:"nearest",block:"nearest"}); });
 
@@ -629,7 +677,7 @@ let marcando=false;
 function vistaAreas(){
   return `<h2>Áreas de perigo</h2><p class="mut">Pedras, lajes e corais aparecem em vermelho no app de todos os donos. Se a lancha entra, o celular apita.</p>
   <div class="card alert info"><b>De onde vêm os perigos</b><br>1. Ilhas e pontas: OpenStreetMap, com 40 m de margem de pedra.<br>2. Pedras, recifes, cascos e boias de perigo do mapa náutico aberto (OpenSeaMap): o app busca sozinho a cada 24 h${osmQuando?` (última busca ${new Date(osmQuando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}, ${PERIGOS_OSM.length} ponto${PERIGOS_OSM.length===1?"":"s"} em Búzios)`:""}.<br>3. Pedras e lajes vistas na foto de satélite, com o símbolo ✱ (a confirmar com a carta da Marinha).<br>4. Lajes marcadas pela Gerência Náutica, com base na carta náutica da Marinha. Toque em "Marcar nova laje" e depois no mapa.${cartaPasta?`<br>5. Carta náutica 1504 da Marinha: ${PEDRAS_CARTA.length} pontos de pedra submersa tirados da carta, com alerta.`:""}</div>
-  ${cartaPasta?`<div class="card alert warn"><b>Carta náutica 1504 da Marinha</b><br>Aparece no mapa para todos. Uso interno de avaliação, não usar para navegação. Liga e desliga no botão de camadas do mapa (canto de cima, à direita).</div>`:""}
+  ${cartaPasta?`<div class="card alert warn"><b>Carta náutica 1504 da Marinha</b><br>Aparece no mapa para todos. Uso interno de avaliação, não usar para navegação. O gestor liga e desliga no botão Camadas do mapa (canto de cima, à direita).</div>`:""}
   <button id="marcar" class="${marcando?"bad":""}">${marcando?"Toque no mapa onde fica a laje…":"Marcar nova laje no mapa"}</button>
   <h3>Cadastradas</h3>${PERIGOS.filter(p=>!p.carta).map((p,i)=>`<div class="card row" style="justify-content:space-between"><span>${esc(p.nome)}</span>${i>=ILHAS.length+LAJES_EXEMPLO.length&&!p.osm&&!p.carta?`<button class="sec" data-rmz="${i-ILHAS.length-LAJES_EXEMPLO.length}">Remover</button>`:""}</div>`).join("")}
   <h3>Faixa de 200 m</h3><p class="mut">Desenhada automaticamente a partir da linha de cada praia: ${Object.keys(PRAIAS_GEO).filter(k=>!PORTOS.includes(k)).map(nomeFaixa).join(", ")}. Ossos, Armação e Canto ficam de fora por serem área de poitas e píeres.</p>`;
