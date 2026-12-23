@@ -4438,7 +4438,9 @@ Object.assign(T.es, {rlOther:"Otro horario…", rlIn:"Entrada", rlOut:"Salida", 
 /* horário e valor combinados no link (2026-10-27): ficam na tabela ofertas e o link leva só o código (?o=), então o cliente não muda o valor.
    O período bloqueado no site sai do horário: começa antes do meio-dia e termina até 14h30 = manhã; começa às 13h ou depois = tarde; senão, dia todo */
 const SLOT_INI = {dia:"10:00", manha:"10:00", tarde:"14:00", noite:"22:00"}; /* começo padrão de cada período (virada sem horário = 22h às 5h, 2026-12-20) */
-const rlBase = (hi, hf) => hi<"12:00" && hf<="14:30" ? "manha" : hi>="13:00" ? "tarde" : "dia";
+const rlBase = (hi, hf) => hi<"12:00" && hf<="15:00" ? "manha" : hi>="13:00" ? "tarde" : "dia"; /* manhã atrasada até 15h (ex.: 11h às 15h) é manhã, não diária: a tarde continua livre a partir do fim dela (Rodrigo 2026-12-23) */
+/* período que um passeio já marcado ocupa de verdade: "Diária" gravada com horas de manhã ou de tarde (ex.: 11h às 15h) não trava o outro período */
+const slotReal = x => { const n=[].concat(x?.anotacoes||[])[0]||{}, hi=String(n.hora_ini||"").slice(0,5), hf=String(n.hora_fim||"").slice(0,5); return x?.horario==="dia" && hrsOk(hi,hf,"dia") ? rlBase(hi,hf) : x?.horario; };
 const hmL = (L, x) => { const [h,m]=x.split(":").map(Number), mm=m?String(m).padStart(2,"0"):""; if(L==="en") return (h%12||12)+(m?":"+mm:"")+(h<12?"am":"pm"); return L==="es" ? h+(m?":"+mm:"")+" h" : h+"h"+mm; };
 const rlHrsOk = f => f.horario!=="outro" || (/^\d\d:\d\d$/.test(f.hi||"") && /^\d\d:\d\d$/.test(f.hf||"") && f.hf>f.hi);
 const rlCustom = f => f.horario==="outro" || +f.valor>0;
@@ -10207,8 +10209,8 @@ function renderTrip(){
     if(ok && !nslot && nslot!=="noite"){ const b=rlBase(hi,hf); if(!slotOff(b) && sheet.querySelector(`[data-ns="${b}"]`)){ nslot=b; sheet.querySelectorAll("[data-ns]").forEach(y=>y.setAttribute("aria-checked",y.dataset.ns===nslot)); } }
     sheet.querySelectorAll("[data-ns]").forEach(x=>{ const sm=x.querySelector("small"); if(sm && !x.disabled) sm.textContent = ok && x.dataset.ns===nslot ? t("hoursCustom",{a:hhmm(hi), b:hhmm(hf)}) : t("hours_"+x.dataset.ns); }); };
   const loadTaken=async()=>{ const d=nd, b=nboat; taken=[]; paintSlots(); if(!d || !b || !document.getElementById("nslots")) return;
-    const rows=await db(`bloqueios?select=id,horario,revenda&data=eq.${d}&lancha=eq.${encodeURIComponent(b)}`).catch(()=>[]);
-    if(d!==nd || b!==nboat) return; taken=rows.filter(x=>!x.revenda && x.id!==r?.id).map(x=>x.horario); paintSlots(); }; /* revenda: o horário está à venda de novo */
+    const rows=await db(`bloqueios?select=id,horario,revenda,anotacoes(hora_ini,hora_fim)&data=eq.${d}&lancha=eq.${encodeURIComponent(b)}`).catch(()=>db(`bloqueios?select=id,horario,revenda&data=eq.${d}&lancha=eq.${encodeURIComponent(b)}`)).catch(()=>[]);
+    if(d!==nd || b!==nboat) return; taken=rows.filter(x=>!x.revenda && x.id!==r?.id).map(slotReal); paintSlots(); }; /* revenda: o horário está à venda de novo */
   bindSlots(); refreshBusy(); loadTaken();
   const di=document.getElementById("n-date"); if(di) di.onchange=()=>{ if(di.value && (di.value<todayISO() || di.value>maxISO())){ di.value=nd>=todayISO()&&nd<=maxISO()?nd:""; toast(t("pastDate")); } nd=di.value; /* iPhone ignora o min: data passada volta */ if(nslot==="noite"&&!hasNight(nd)) nslot=""; document.getElementById("nslots").innerHTML=slotBtns(); bindSlots(); refreshBusy(); loadTaken(); };
   const bs=document.getElementById("n-boat"); if(bs) bs.onchange=()=>{ nboat=bs.value; reEmb(); const sp=document.getElementById("n-pessoas"), v=sp.value; sp.innerHTML=peopleOpts(); if(+v<=boatCap()) sp.value=v; sp.previousElementSibling.querySelector("small").textContent=`(${t("maxPeople",{n:boatCap()})})`; document.getElementById("marbox").innerHTML=marField(); loadTaken(); };
@@ -10403,8 +10405,8 @@ function renderTrip(){
     /* passeio novo (ou mudado de dia/horário) nunca começa antes de agora (2026-10-29) */
     /* tarde nova numa lancha cuja manhã atrasou até 1h: entra sozinha a partir do fim da manhã, com 4 horas (ex.: 14h30 às 18h30) (2026-11-21) */
     if(S.hrOk && document.getElementById("n-hi") && nslot==="tarde" && !nota.hora_ini && !nota.hora_fim && (tripNew || nslot!==r.horario || nd!==r.data || nboat!==r.lancha)){
-      const mh = await db(`bloqueios?select=anotacoes(hora_fim)&lancha=eq.${encodeURIComponent(nboat)}&data=eq.${nd}&horario=eq.manha`).catch(()=>[]);
-      const hf0 = String([].concat(mh?.[0]?.anotacoes||[])[0]?.hora_fim||"").slice(0,5);
+      const mh = await db(`bloqueios?select=horario,anotacoes(hora_ini,hora_fim)&lancha=eq.${encodeURIComponent(nboat)}&data=eq.${nd}&horario=in.(manha,dia)`).catch(()=>[]);
+      const hf0 = String([].concat((mh||[]).find(x=>slotReal(x)==="manha")?.anotacoes||[])[0]?.hora_fim||"").slice(0,5);
       if(/^\d{2}:\d{2}$/.test(hf0) && hf0>"14:00" && hf0<="15:00"){ const [a,b]=hf0.split(":").map(Number); nota.hora_ini=hf0; nota.hora_fim=`${String(a+4).padStart(2,"0")}:${String(b).padStart(2,"0")}`; toast(t("hrShift",{a:hhmm(nota.hora_ini), b:hhmm(nota.hora_fim)})); } }
     /* manhã nova numa lancha de parceiro com a tarde vendida começando entre 13h e 14h: entra sozinha adiantada (ex.: 9h às 13h), igual ao banco (2026-12-04) */
     if(S.hrOk && document.getElementById("n-hi") && nslot==="manha" && !nota.hora_ini && !nota.hora_fim && (tripNew || nslot!==r.horario || nd!==r.data || nboat!==r.lancha)){
@@ -10437,7 +10439,7 @@ function renderTrip(){
         if(!nd || nd<todayISO() || !nslot){ out.innerHTML=`<p class="msg err">${t("needDateSlot")}</p>`; b.disabled=false; return; }
         if(tripRow?.cred?.valido_ate && nd>tripRow.cred.valido_ate){ out.innerHTML=`<p class="msg err">${t("crLate",{ate:fmtCupD(tripRow.cred.valido_ate)})}</p>`; b.disabled=false; return; } /* remarcar com crédito: o passeio tem que ser até o fim da validade */
         /* não deixa marcar por cima: dia todo ocupa manhã e tarde; o noturno é separado */
-        const ex = (await db(`bloqueios?select=horario&lancha=eq.${encodeURIComponent(nboat)}&data=eq.${nd}`)).map(x=>x.horario);
+        const ex = (await db(`bloqueios?select=horario,anotacoes(hora_ini,hora_fim)&lancha=eq.${encodeURIComponent(nboat)}&data=eq.${nd}`).catch(()=>db(`bloqueios?select=horario&lancha=eq.${encodeURIComponent(nboat)}&data=eq.${nd}`))).map(slotReal);
         const clash = nslot==="noite" ? ex.includes("noite") : nslot==="dia" ? ex.some(h=>h!=="noite") : ex.includes("dia")||ex.includes(nslot);
         if(clash){ out.innerHTML=`<p class="msg err">${t("slotTaken")}</p>`; b.disabled=false; return; }
         if(!(await mntFree(nboat,nd))){ b.disabled=false; return; }
