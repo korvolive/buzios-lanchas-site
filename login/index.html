@@ -4113,7 +4113,7 @@ function jetHTML(){
   /* Rodrigo 2026-12-23: um seletor só (setas no topo do jet ski) e os valores fixos em cima, iguais para todos os jet skis */
   /* Rodrigo 2026-12-23: tocar na foto ou no nome do jet ski abre ali mesmo o nome, o modelo e as fotos (sem seção separada) */
   const ed = S.jetEd ? `<div class="jed">${dadosC}${fotos}<button type="button" class="btn sec" data-jetedit>${t("jxPronto")}</button></div>` : "";
-  return `<div class="card jetc">${head}${ed}${cal}${jetAlugHTML(j)}${jetManDetHTML(j)}${novo}</div>
+  return `<div class="card jetc">${head}${ed}${cal}${jetAlugHTML(j)}${novo}</div>
     <div class="card jetc jxval">${valores}${semEmp}<p class="muted jxh" style="margin-top:14px">${t(S.admin?"jetHelp":"jxHelpD")}</p></div>`; /* Rodrigo 2026-12-23: agenda e calendário em cima; valores (mexe pouco) embaixo */
 }
 /* enquadrar a foto do jet ski (Rodrigo 2026-12-23: "enquadrar, zoom in, zoom out, como eu faço nas lanchas"): arrasta e dá zoom no quadro
@@ -4247,7 +4247,7 @@ function jetCalHTML(j){
       ${mt?`<p class="msg" style="margin:0 0 6px">${JICO.m} ${t("jagManut")}</p>`:""}${L.length?`<ul class="jdl">${li}</ul>`:mt?"":`<p class="muted" style="margin:0 0 8px">${t("jxDayFree")}</p>`}${blq}${jetOutrosDia(j, S.jetDia)}</div>`; }
   return `<div class="jcal${jetForaOp(j)?" jcal-off":""}"><div class="cal-head"><button type="button" data-jetmes="-1" aria-label="${t("prev")}"${y*12+mo<=new Date().getFullYear()*12+new Date().getMonth()?" disabled":""}>‹</button><h2>${cap(m.toLocaleDateString(t("locale"),{month:"long",year:"numeric"}))}</h2><button type="button" data-jetmes="1" aria-label="${t("next")}">›</button></div>
     <div class="cal">${wds.map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <div class="legend"><span><i class="free"></i>${t("jxLgFree")}</span><span><i class="jlh"></i>${t("jxLgPass")}</span><span><i class="full"></i>${t("jxLgBlq")}</span><span><i class="jlm"></i>${t("jmT")}</span></div>${dia}</div>`;
+    <div class="legend"><span><i class="free"></i>${t("jxLgFree")}</span><span><i class="jlh"></i>${t("jxLgPass")}</span><span><i class="full"></i>${t("jxLgBlq")}</span>${(j.manut_desde&&j.manut_ate&&j.manut_ate>=todayISO())?`<span><i class="jlm"></i>${t("jmT")}</span>`:""}</div>${dia}</div>`;
 }
 /* jet ski depois (Rodrigo 2026-12-23): passeio confirmado sem jet ski, até 3 h antes da saída: abre a página do pedido para escolher e pagar o jet ski */
 const jxPode = p => p.status==="aprovado" && !p.grpM && !p.jetski && p.bloqueio_id && p.horario!=="noite" && !isEscB(p.lancha)
