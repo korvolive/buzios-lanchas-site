@@ -747,8 +747,26 @@ async function pagarLocal(b: any) {
   await pushAdmins({ title: "Asaas fora: Pix direto na chave", body: `Pedido ${p.id}: o Asaas não respondeu e o cliente recebeu o Pix copia e cola de ${brl(tot)} na chave CNPJ. ${iguais > 1 ? "Tem outro pedido esperando o mesmo valor: confira à mão quando o Pix cair." : "Quando o Asaas voltar, a reserva confirma sozinha."}` }, `pix-local-${p.id}`).catch((x2) => console.error("push pix local", x2));
   return json({ metodo: "pix", valor: tot, pix_payload: e.payload, pix_img: null, url: null, local: true });
 }
-async function ligarEstatico(asaasId: string) {
+// freio do aviso sem token (segurança 23/12): aviso repetido ou em rajada não vira consulta ao Asaas. Só memória da instância;
+// o robô de 10 em 10 min ("expirar"/"entradas") cobre o que ficar de fora.
+const avisoVisto = new Map<string, number>();
+let avisoJanela = 0, avisoNaJanela = 0;
+function avisoPassa(chave: string, espera: number, teto = 0) {
+  const agora = Date.now();
+  if (avisoVisto.size > 5000) for (const [k, v] of avisoVisto) if (agora - v > 600_000) avisoVisto.delete(k);
+  if (agora - (avisoVisto.get(chave) || 0) < espera) return false;
+  if (teto) { // teto por minuto para cobranças que o site não conhece (Pix na chave é raro; rajada é abuso)
+    if (agora - avisoJanela > 60_000) { avisoJanela = agora; avisoNaJanela = 0; }
+    if (avisoNaJanela >= teto) return false;
+    avisoNaJanela++;
+  }
+  avisoVisto.set(chave, agora);
+  return true;
+}
+async function ligarEstatico(asaasId: string, aviso = false) {
+  if (!asaasId || asaasId.length > 80) return;
   if ((await db.from("pagamentos_asaas").select("id").eq("asaas_id", asaasId).maybeSingle()).data) return;
+  if (aviso && !avisoPassa("est:" + asaasId, 120_000, 30)) return; // só no aviso: a conferência do robô passa sempre
   const pg = await asaas(`/payments/${encodeURIComponent(asaasId)}`).catch(() => null);
   if (!pg || pg.billingType !== "PIX" || /^PED\d+$/.test(String(pg.externalReference || ""))) return;
   let est: any = null;
@@ -1796,10 +1814,10 @@ Deno.serve(async req => {
     }
     // aviso do Asaas: não confia no corpo, confere a cobrança direto no Asaas
     if (b?.event && b?.payment?.id) {
-      if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await ligarEstatico(String(b.payment.id)).catch(e => console.error("webhook estatico", e?.message));
+      if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await ligarEstatico(String(b.payment.id), true).catch(e => console.error("webhook estatico", e?.message));
       if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await conferir(String(b.payment.id), true).catch(e => console.error("webhook", e));
       if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await conferirFoto(String(b.payment.id)).catch(e => console.error("webhook foto", e));
-      if (/^PAYMENT_/.test(String(b.event)) && b.payment?.id) { const { data: rw } = await db.from("pagamentos_asaas").select("id, asaas_id").eq("asaas_id", String(b.payment.id)).not("pago_em", "is", null).maybeSingle(); if (rw) await atualizarCredito(rw).catch(e => console.error("webhook credito", e?.message)); }
+      if (/^PAYMENT_/.test(String(b.event)) && b.payment?.id) { const { data: rw } = await db.from("pagamentos_asaas").select("id, asaas_id").eq("asaas_id", String(b.payment.id)).not("pago_em", "is", null).maybeSingle(); if (rw && avisoPassa("cred:" + rw.asaas_id, 15_000)) await atualizarCredito(rw).catch(e => console.error("webhook credito", e?.message)); }
       return json({ ok: true });
     }
     // aviso da subconta (documento e selfie): também não confia no corpo, só manda conferir no Asaas

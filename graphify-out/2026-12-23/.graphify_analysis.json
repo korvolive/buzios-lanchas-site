@@ -3944,6 +3944,9 @@
       "nautica_lib_turf_min_ke",
       "nautica_lib_turf_min_ze"
     ],
+    "270": [
+      "supabase_sql_2026_12_23_seguranca_fotos_e_pedido"
+    ],
     "271": [
       "supabase_sql_2026_12_17_les_zuzu_marine_canal",
       "supabase_sql_2026_12_17_les_zuzu_marine_canal_public_embarque_nome"
@@ -4584,6 +4587,7 @@
     "267": 0.04756468797564688,
     "268": 0.12857142857142856,
     "269": 0.24183006535947713,
+    "270": 1.0,
     "271": 1.0,
     "272": 1.0,
     "273": 0.19230769230769232,
@@ -4732,7 +4736,7 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `oi()` connect `oi` to `sortable.min.js`, `f`, `turf.min.js`, `aviso-aprovacao/index.ts`, `registros-exportar.mjs`, `a`, `l`, `F`, `I`, `Jt`?",
+      "question": "Why does `oi()` connect `oi` to `sortable.min.js`, `f`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `a`, `registros-exportar.mjs`, `F`, `turf.min.js`, `I`?",
       "why": "High betweenness centrality (0.113) - this node is a cross-community bridge."
     },
     {

@@ -207,6 +207,19 @@ async function moedaDoCliente(c: any, p: any, g: any[] = []) {
 
 const COLS_P = "id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, status, sinal_valor, jetski_valor, jetski_min, jetski_ini, jetski_cortesia, fotografo, fotografo_valor, foto_uso, pesca_kits, pesca_valor, barman, barman_valor, barman_itens, mercado, mercado_valor, mercado_itens, sinal_liberado_em, comprovante_em, vendedor, bloqueio_id, preco_base, preco_cliente, cupom_valor, politica_aceita_em, politica_versao, prazo_vencido_em, pp_excecao";
 const semSenha = async (uid: string | null) => !!uid && (await db.auth.admin.getUserById(uid)).data?.user?.user_metadata?.sem_senha === true;
+// criar a senha pelo link de pagamento só vale nas 24 h depois de pago (segurança 23/12): "nao_pago", "ok" ou "passou".
+// Reserva confirmada à mão, sem hora de pagamento gravada: conta da última mudança do pedido.
+// deno-lint-ignore no-explicit-any
+async function senhaJanela(p: any, c: any): Promise<"nao_pago" | "ok" | "passou"> {
+  const { data: pa } = await db.from("pagamentos_asaas").select("pago_em").eq("pedido", p.id).not("pago_em", "is", null).order("pago_em", { ascending: false }).limit(1).maybeSingle();
+  const ts = [c?.pago_em, p.comprovante_em, pa?.pago_em].filter(Boolean).map((x) => Date.parse(String(x))).filter((x) => x > 0);
+  if (!ts.length) {
+    if (!(p.status === "aprovado" && p.bloqueio_id)) return "nao_pago";
+    const at = Date.parse(String((await db.from("pedidos").select("atualizado_em").eq("id", p.id).maybeSingle()).data?.atualizado_em || ""));
+    if (at > 0) ts.push(at); else return "passou";
+  }
+  return Date.now() - Math.max(...ts) <= 24 * 3600e3 ? "ok" : "passou";
+}
 async function carregar(pid: number, k: string) {
   if (!pid || !/^[0-9a-f-]{36}$/i.test(String(k || ""))) return null;
   const { data: c } = await db.from("pagamentos_pp").select("*").eq("pedido", pid).eq("token", k).maybeSingle();
@@ -781,7 +794,8 @@ Deno.serve(async req => {
       // lancha parceira com data/horário mudado: o pagamento espera o dono aprovar de novo
       const espera_dono = p.status === "pendente" && !p.sinal_liberado_em && !c.pago_em && !p.comprovante_em;
       // conta criada pelo link sem senha (Rodrigo 2026-12-01): depois de pagar, a página oferece "Crie sua senha" para entrar no app
-      const sem_senha = await semSenha(p.cliente);
+      // segurança 23/12: passadas 24 h do pagamento a página deixa de oferecer (a senha é criada no app, com código no WhatsApp)
+      const sem_senha = (await semSenha(p.cliente)) && (await senhaJanela(p, c)) !== "passou";
       // forma do restante no embarque (Rodrigo 2026-12-07): grupo só diz cartão se todas as lanchas aceitam
       const slugs: string[] = g.length ? g.map((m: any) => m.lancha) : [p.lancha];
       const { data: ce } = await db.from("lanchas").select("slug, cartao_embarque").in("slug", slugs);
@@ -1027,9 +1041,11 @@ Deno.serve(async req => {
       if (!(await semSenha(xs.p.cliente))) return json({ erro: "ja_tem" }, 409);
       // revisão 02/12: só depois de pago (é quando a página oferece a senha), para um link encaminhado antes do pagamento não virar a conta de outra pessoa
       // revisão 21/12: o sinal_valor > 0 saiu da conta (é o sinal a cobrar, existe em todo pedido liberado, pago ou não, e deixava a trava sempre aberta)
-      const pagoS = !!(xs.c.pago_em || xs.p.comprovante_em || (xs.p.status === "aprovado" && xs.p.bloqueio_id) ||
-        (await db.from("pagamentos_asaas").select("pedido").eq("pedido", xs.p.id).not("pago_em", "is", null).limit(1).maybeSingle()).data);
-      if (!pagoS) return json({ erro: "falhou" }, 409);
+      // segurança 23/12: só nas 24 h depois do pagamento. O link não expira e pode ter sido encaminhado (amigo que pagou, grupo);
+      // depois disso a senha é criada no app, com o código que chega no WhatsApp do próprio cliente
+      const jan = await senhaJanela(xs.p, xs.c);
+      if (jan === "nao_pago") return json({ erro: "falhou" }, 409);
+      if (jan === "passou") return json({ erro: "expirou" }, 409);
       const { error } = await db.auth.admin.updateUserById(xs.p.cliente, { password: senha, user_metadata: { sem_senha: null } });
       if (error) { console.error("senha pedido", xs.p.id, error.message); return json({ erro: /weak|pwned|easy to guess/i.test(error.message) ? "fraca" : "falhou" }, 400); }
       const tel = String((await db.from("clientes").select("whatsapp").eq("user_id", xs.p.cliente).maybeSingle()).data?.whatsapp || "");
