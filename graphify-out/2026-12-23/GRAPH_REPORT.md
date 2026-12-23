@@ -1,17 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-23)
 
 ## Corpus Check
-- 531 files · ~853,125 words
+- 532 files · ~853,451 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 4, .xml 3, .tflite 2)
 
 ## Summary
-- 3857 nodes · 8132 edges · 322 communities (167 shown, 155 thin omitted)
+- 3858 nodes · 8132 edges · 323 communities (167 shown, 156 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 218 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cc4ad0b9`
+- Built from commit: `70159b92`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -241,7 +241,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (322 total, 155 thin omitted)
+## Communities (323 total, 156 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -912,7 +912,7 @@ Cohesion: 0.67
 Nodes (3): asaas_validacoes_id, public.asaas_chaves, public.asaas_validacoes
 
 ## Knowledge Gaps
-- **155 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **156 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
