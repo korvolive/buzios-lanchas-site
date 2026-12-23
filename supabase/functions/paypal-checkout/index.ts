@@ -320,7 +320,7 @@ async function barmanInfo(p: any, c: any, g: any[]) {
   const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !p.comprovante_em && !g.length;
   let barmans: any[] | null = null, barman_lotado = false;
   // só diária completa e até 24 h antes (o banco confere de novo ao pôr)
-  const ini = Date.parse(`${p.data}T${/^\d{1,2}:\d{2}/.test(String(p.hora_ini || "")) ? String(p.hora_ini).slice(0, 5).padStart(5, "0") : "10:00"}:00-03:00`);
+  const ini = Date.parse(`${p.data}T${/^\d{1,2}:\d{2}/.test(String(p.hora_ini || "")) ? String(p.hora_ini).slice(0, 5).padStart(5, "0") : p.horario === "tarde" ? "14:00" : "10:00"}:00-03:00`); // tarde sem hora: 14h, igual ao site (barCedo)
   // 21/12/2026: "só o barman" também no passeio de 4 h (manhã/tarde); kit só na diária (o banco confere em barman_horario_ok)
   if (aberto && ["dia", "manha", "tarde"].includes(p.horario) && ini - Date.now() > 24 * 36e5) {
     const { data: L, error } = await db.rpc("barmans_site", { p_data: p.data, p_lancha: p.lancha }); // só lanchas com barman_ok (2026-12-20: Miss Bardot)
