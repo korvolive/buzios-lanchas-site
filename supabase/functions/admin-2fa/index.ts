@@ -4,7 +4,7 @@
 // Tabelas e regras: supabase/sql/2026-12-23_admin-segunda-etapa.sql. A trava nasce desligada (admin_2fa_cfg.ligado).
 // POST com o token do administrador:
 //   {acao:"enviar"}                      -> manda o código ao e-mail da conta (1 por minuto, 5 por hora; vale 10 min)
-//   {acao:"confirmar", codigo, lembrar}  -> confirma este login por 30 dias; lembrar=true devolve o segredo do aparelho (só o app guarda)
+//   {acao:"confirmar", codigo, lembrar}  -> confirma este login (vale até sair da conta); lembrar=true devolve o segredo do aparelho (só o app guarda)
 //   {acao:"aparelho", segredo}           -> confirma este login pelo aparelho de confiança (o app só envia depois do Face ID)
 //   {acao:"ligar"} / {acao:"desligar"}   -> liga ou desliga a trava; só de um login já confirmado
 //   {acao:"sair_outros"}                 -> esquece os outros logins confirmados e todos os aparelhos de confiança
@@ -16,7 +16,8 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DIAS = 30, MIN_CODIGO = 10, MAX_TENT = 5, MAX_HORA = 5;
+// Rodrigo 2026-12-23: quem já confirmou não cai; a confirmação vale enquanto o login durar (sair e entrar de novo pede outra vez)
+const DIAS = 3650, MIN_CODIGO = 10, MAX_TENT = 5, MAX_HORA = 5;
 
 const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b as ArrayBuffer)].map(x => x.toString(16).padStart(2, "0")).join("");
 const sha = async (s: string) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
