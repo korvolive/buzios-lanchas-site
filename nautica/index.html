@@ -70,6 +70,14 @@ th{font-size:13px;color:var(--mut)}
 .conf-st.warn{background:#c98a00}.conf-st.bad{background:#b01e1e}
 .conf-foto{width:100%;border-radius:12px;margin-top:12px;max-height:220px;object-fit:cover}
 .row.duas>div{flex:1;min-width:0}
+.num-poita{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.num-poita:focus-within{outline:3px solid #7fb2ff;outline-offset:2px}
+.num-poita>span#p_pre{padding:0 12px;align-self:stretch;display:flex;align-items:center;background:#eef4fb;color:var(--navy);font-weight:700;border-right:1.5px solid var(--line)}
+.num-poita input{border:0;border-radius:0;outline:none!important;-moz-appearance:textfield}
+.num-poita input::-webkit-inner-spin-button,.num-poita input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.num-poita.fixo{padding:9px 12px;gap:10px;background:#f6f8fb}.num-poita.fixo b{color:var(--navy);font-size:16px}
+.erro-num{color:var(--bad);font-weight:700;font-size:14px;margin:4px 0}
+button:disabled{opacity:.45;cursor:not-allowed}
 .val-row{display:flex;gap:8px;align-items:stretch}.val-row input{flex:1;min-width:0}
 button.ren{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto;padding:0 14px}
 button.ren svg{width:17px;height:17px}
@@ -220,28 +228,28 @@ const NOME_DESTINO={jf:"João Fernandes",azeda:"Azeda",tartaruga:"Tartaruga",fei
 /* ================= lanchas (15 reais do Búzios Lanchas + 25 exemplos) ================= */
 const REAIS = [
   ["miss-bardot","Miss Bardot",35,16,"mb","marina:Porto Veleiro"],
-  ["midas","Midas",32,12,"md","poita:OS-01"],
-  ["bubbles","Bubbles",26,11,"bb","poita:OS-02"],
-  ["spartana","Spartana",32,15,"sp","poita:OS-03"],
-  ["vem-verao","Vem Verão",32,12,"vv","poita:OS-04"],
-  ["gratidao","Gratidão",27.5,10,"","poita:OS-05"],
-  ["jc-pescador","JC Pescador Búzios",26,11,"jc","poita:OS-06"],
+  ["midas","Midas",32,12,"md","poita:Ossos 01"],
+  ["bubbles","Bubbles",26,11,"bb","poita:Ossos 02"],
+  ["spartana","Spartana",32,15,"sp","poita:Ossos 03"],
+  ["vem-verao","Vem Verão",32,12,"vv","poita:Ossos 04"],
+  ["gratidao","Gratidão",27.5,10,"","poita:Ossos 05"],
+  ["jc-pescador","JC Pescador Búzios",26,11,"jc","poita:Ossos 06"],
   ["les-zuzu","Les Zuzu",26,9,"lz","marina:Marine Canal Búzios"],
-  ["angela","Angela",23,8,"","poita:CT-01"],
-  ["compostela","Compostela",22,6,"cp","poita:OS-07"],
-  ["gratidao-xx","Gratidão XX",24,10,"","poita:OS-08"],
-  ["menino-da-ilha","Menino da Ilha",23,8,"","poita:OS-09"],
-  ["blue-jack","Blue Jack",32,14,"","poita:OS-10"],
-  ["seafari","Seafari",26,9,"","poita:CT-02"],
+  ["angela","Angela",23,8,"","poita:Centro 01"],
+  ["compostela","Compostela",22,6,"cp","poita:Ossos 07"],
+  ["gratidao-xx","Gratidão XX",24,10,"","poita:Ossos 08"],
+  ["menino-da-ilha","Menino da Ilha",23,8,"","poita:Ossos 09"],
+  ["blue-jack","Blue Jack",32,14,"","poita:Ossos 10"],
+  ["seafari","Seafari",26,9,"","poita:Centro 02"],
   ["chefe","Chefe II",25,7,"chefe","marina:BR Marina"]
 ];
 const CORES = ["#1f6fd1","#e8572a","#13a37a","#a23fd1","#d1a11f","#2fa7c9","#d13f7a","#5c7d1f","#c95f2f","#3f51d1","#1fa34f","#9b6b2a","#d13f3f","#2a8f9b","#6b3fd1"];
 
-const POS_OS=[[-22.74517,-41.883],[-22.74518,-41.88262],[-22.74508,-41.88232],[-22.74511,-41.88213],[-22.74536,-41.88329],[-22.7454,-41.88257],[-22.74521,-41.88243],[-22.74546,-41.88372],[-22.74556,-41.88306],[-22.7456,-41.88258],[-22.74543,-41.88239],[-22.74546,-41.88215],[-22.74555,-41.88207],[-22.74572,-41.8823],[-22.74568,-41.88209],[-22.74568,-41.88191],[-22.74591,-41.8839],[-22.74593,-41.88222],[-22.74583,-41.88208],[-22.74602,-41.88354],[-22.74602,-41.88257],[-22.74607,-41.88234],[-22.7461,-41.8822],[-22.74638,-41.88211],[-22.74645,-41.88252]], POS_CT=[[-22.74944,-41.8833],[-22.74967,-41.88362],[-22.74966,-41.88331],[-22.74968,-41.88384],[-22.74982,-41.88357],[-22.74983,-41.88317],[-22.74986,-41.88398],[-22.74995,-41.8837],[-22.74987,-41.88338],[-22.75003,-41.88353]];
-const LS="nautica-buzios-v4";
+const POS_OS=[[-22.74517,-41.883],[-22.74518,-41.88262],[-22.74508,-41.88232],[-22.74511,-41.88213],[-22.74536,-41.88329],[-22.7454,-41.88257],[-22.74521,-41.88243],[-22.74546,-41.88372],[-22.74556,-41.88306],[-22.7456,-41.88258],[-22.74543,-41.88239],[-22.74546,-41.88215],[-22.74555,-41.88207],[-22.74572,-41.8823],[-22.74568,-41.88209],[-22.74568,-41.88191],[-22.74591,-41.8839],[-22.74593,-41.88222],[-22.74583,-41.88208],[-22.74602,-41.88354],[-22.74602,-41.88257],[-22.74607,-41.88234],[-22.7461,-41.8822],[-22.74638,-41.88211],[-22.74645,-41.88252]], POS_CT=[[-22.74868,-41.88231],[-22.74855,-41.88221],[-22.74869,-41.88283],[-22.74869,-41.88296],[-22.74867,-41.88322],[-22.74889,-41.88308],[-22.74886,-41.88281],[-22.74889,-41.88348],[-22.74904,-41.88263],[-22.74909,-41.88288],[-22.74921,-41.88284],[-22.74916,-41.88259],[-22.74917,-41.88307],[-22.74936,-41.88307],[-22.74942,-41.88266],[-22.74933,-41.88249],[-22.74944,-41.88331],[-22.74927,-41.88353],[-22.7495,-41.88284],[-22.74962,-41.88292],[-22.74959,-41.88276],[-22.74974,-41.883],[-22.74971,-41.88284],[-22.74965,-41.88332],[-22.74982,-41.88318],[-22.74987,-41.88338],[-22.74982,-41.88357],[-22.74967,-41.88363],[-22.74998,-41.88312],[-22.74998,-41.88333]]; // Centro: ~30 lanchas paradas na foto de satélite (Rodrigo 23/12)
+const LS="nautica-buzios-v5"; // v5: poitas "Ossos 01"/"Centro 01" e 30 no Centro (23/12)
 const defaults = () => {
   const l = REAIS.map((r,i)=>({id:r[0],nome:r[1],pes:r[2],pax:r[3],foto:r[4]?`../img/${r[4]}-01-t.jpg`:"",base:r[5],aut:`${String(i+1).padStart(3,"0")}/2027`,titular:`Titular ${String(i+1).padStart(2,"0")}`,exemplo:false,status:"ativa"}));
-  for(let i=l.length;i<40;i++) l.push({id:`ex${i+1}`,nome:`Lancha exemplo ${i+1}`,pes:22+(i*7)%14,pax:6+(i*5)%9,foto:"",base:i<30?`poita:OS-${String(i-4).padStart(2,"0")}`:i<38?`poita:CT-${String(i-27).padStart(2,"0")}`:"",aut:`${String(i+1).padStart(3,"0")}/2027`,titular:`Titular ${String(i+1).padStart(2,"0")}`,exemplo:true,status:"ativa"});
+  for(let i=l.length;i<40;i++) l.push({id:`ex${i+1}`,nome:`Lancha exemplo ${i+1}`,pes:22+(i*7)%14,pax:6+(i*5)%9,foto:"",base:i<30?`poita:Ossos ${String(i-4).padStart(2,"0")}`:i<38?`poita:Centro ${String(i-27).padStart(2,"0")}`:"",aut:`${String(i+1).padStart(3,"0")}/2027`,titular:`Titular ${String(i+1).padStart(2,"0")}`,exemplo:true,status:"ativa"});
   // marinheiros cadastrados: fixos e freelancers. Cada lancha informa quem está a bordo antes de sair
   const marinheiros=[{id:"m1",nome:"John",tel:"(22) 9xxxx-0001",tipo:"Fixo"}];
   for(let i=2;i<=22;i++) marinheiros.push({id:"m"+i,nome:`Marinheiro ${String(i).padStart(2,"0")}`,tel:`(22) 9xxxx-${String(i).padStart(4,"0")}`,tipo:i>16?"Freelancer":"Fixo"});
@@ -249,7 +257,7 @@ const defaults = () => {
   l.find(x=>x.id==="angela").marinheiro=null; // exemplo de lancha que saiu sem informar marinheiro
   // poitas: onde as lanchas aparecem paradas na foto de satélite (Esri), uma lancha por poita (Rodrigo 22/12). A Prefeitura troca pelas coordenadas oficiais
   const hoje=new Date(), dia=n=>{const d=new Date(hoje);d.setDate(d.getDate()+n);return d.toLocaleDateString("sv-SE");};
-  const poitas=[...POS_OS.map((ll,i)=>({id:`OS-${String(i+1).padStart(2,"0")}`,ll,local:"Praia dos Ossos"})),...POS_CT.map((ll,i)=>({id:`CT-${String(i+1).padStart(2,"0")}`,ll,local:"Centro (Armação)"}))];
+  const poitas=[...POS_OS.map((ll,i)=>({id:`Ossos ${String(i+1).padStart(2,"0")}`,ll,local:"Praia dos Ossos"})),...POS_CT.map((ll,i)=>({id:`Centro ${String(i+1).padStart(2,"0")}`,ll,local:"Centro (Armação)"}))];
   poitas.forEach((p,i)=>p.validade=dia(i===6||i===19?-12:i===11||i===27?18:120+i*9)); // exemplos: 2 vencidas, 2 vencendo
   const zonas=[]; return {lanchas:l,marinheiros,poitas,zonas,alertas:[]};
 };
@@ -741,28 +749,43 @@ function conferir(id){
     <button id="confSair" class="sec">Abrir o painel</button></div>`; }
   el.hidden=false; const b=document.getElementById("confSair"); if(b) b.onclick=()=>{ el.hidden=true; location.hash=""; };
 }
+/* nome da poita = local + número ("Ossos 01", "Centro 12"). Na nova poita o local vem da lista e o próximo número livre já aparece (Rodrigo 23/12) */
+const LOCAIS_POITA=[["Praia dos Ossos","Ossos"],["Centro (Armação)","Centro"]];
+const prefixoPoita=loc=>(LOCAIS_POITA.find(x=>x[0]===loc)||[0,loc.split(/[ (]/)[0]])[1];
+const numsPoita=pre=>POITAS.filter(x=>x.id.startsWith(pre+" ")).map(x=>parseInt(x.id.slice(pre.length+1),10)).filter(n=>n>0);
+const proximoNum=pre=>{ const u=new Set(numsPoita(pre)); let n=1; while(u.has(n)) n++; return n; };
+const nomePoita=(pre,n)=>`${pre} ${String(n).padStart(2,"0")}`;
 function editarPoita(id){
-  const nova=!id, p=nova?{id:"",ll:map.getCenter()?[+map.getCenter().lat.toFixed(5),+map.getCenter().lng.toFixed(5)]:[-22.746,-41.884],local:"Praia dos Ossos",validade:new Date(Date.now()+365*864e5).toLocaleDateString("sv-SE")}:POITAS.find(x=>x.id===id);
+  const nova=!id, c=map.getCenter(), p=nova?{id:"",ll:[+c.lat.toFixed(5),+c.lng.toFixed(5)],local:LOCAIS_POITA[0][0],validade:new Date(Date.now()+365*864e5).toLocaleDateString("sv-SE")}:POITAS.find(x=>x.id===id);
   if(!nova) map.setView(p.ll,18);
   const dono=nova?null:lanchaDaBase("poita:"+p.id);
+  const locais=[...new Set([...LOCAIS_POITA.map(x=>x[0]),...POITAS.map(x=>x.local)])];
   box.innerHTML=`<h2 style="margin:0;color:var(--navy)">${nova?"Nova poita":"Poita "+esc(p.id)}</h2>
-  <form id="fp"><label for="p_id">Número da poita</label><input id="p_id" required maxlength="12" value="${esc(p.id)}" ${nova?"":"readonly"}>
-  <label for="p_local">Local</label><input id="p_local" maxlength="40" value="${esc(p.local)}">
+  <form id="fp">${nova?`<label for="p_local">Local</label><select id="p_local">${locais.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join("")}</select>
+  <label for="p_num">Número da poita</label><div class="num-poita"><span id="p_pre"></span><input id="p_num" type="number" inputmode="numeric" min="1" max="999" required></div>
+  <p class="mut" id="p_numInfo" style="margin:4px 0"></p>`
+  :`<label>Poita</label><div class="num-poita fixo"><b>${esc(p.id)}</b><span class="mut">${esc(p.local)}</span></div>`}
   <div class="row duas"><div><label for="p_lat">Latitude</label><input id="p_lat" required value="${esc(dmm(p.ll[0],0))}"></div><div><label for="p_lon">Longitude</label><input id="p_lon" required value="${esc(dmm(p.ll[1],1))}"></div></div>
-  <p class="mut" style="margin:4px 0">Aceita 22°44,741'S e 041°53,011'W ou -22.74568 e -41.88351.</p>
+  <p class="mut" style="margin:4px 0">Aceita 22°44,741'S e 041°53,011'W ou -22.74568 e -41.88351.${nova?" Já vem o ponto do centro do mapa.":""}</p>
   <label for="p_lancha">Embarcação dona da poita</label><select id="p_lancha"><option value="">Sem embarcação</option>${S.lanchas.filter(l=>l.status==="ativa").map(l=>`<option value="${esc(l.id)}" ${dono&&dono.id===l.id?"selected":""}>${esc(l.nome)}${l.base&&l.base!=="poita:"+p.id?` (hoje em ${esc(local(l.base))})`:""}</option>`).join("")}</select>
   <label for="p_val">Validade</label><div class="val-row"><input id="p_val" type="date" required value="${esc(p.validade)}"><button type="button" class="sec ren" id="p_ren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Renovar 1 ano</button></div>
-  <div class="row" style="margin-top:16px;flex-wrap:wrap"><button type="submit">Salvar</button><button type="button" class="sec" id="pcancel">Cancelar</button>${nova?"":'<button type="button" class="bad" id="prem" style="margin-left:auto">Remover poita</button>'}</div></form>`;
+  <div class="row" style="margin-top:16px;flex-wrap:wrap"><button type="submit" id="p_ok">Salvar</button><button type="button" class="sec" id="pcancel">Cancelar</button>${nova?"":'<button type="button" class="bad" id="prem" style="margin-left:auto">Remover poita</button>'}</div></form>`;
   modal.classList.add("on");
   box.querySelector("#pcancel").onclick=()=>modal.classList.remove("on");
   box.querySelector("#p_ren").onclick=()=>{const v=box.querySelector("#p_val"),base=new Date(Math.max(Date.now(),new Date(v.value+"T12:00")));base.setFullYear(base.getFullYear()+1);v.value=base.toLocaleDateString("sv-SE");};
+  const nomeNovo=()=>{ const pre=prefixoPoita(box.querySelector("#p_local").value), n=parseInt(box.querySelector("#p_num").value,10); return n>0?nomePoita(pre,n):""; };
+  const conferirNum=()=>{ const nm=nomeNovo(), dup=nm&&POITAS.some(x=>x.id===nm), info=box.querySelector("#p_numInfo");
+    box.querySelector("#p_num").setAttribute("aria-invalid",dup?"true":"false"); box.querySelector("#p_ok").disabled=!nm||dup;
+    info.className=dup?"erro-num":"mut"; info.textContent=dup?`A poita ${nm} já existe. O próximo número livre é ${proximoNum(prefixoPoita(box.querySelector("#p_local").value))}.`:nm?`Vai ser criada como ${nm}.`:"Digite o número."; };
+  if(nova){ const sl=box.querySelector("#p_local"), num=box.querySelector("#p_num");
+    const trocaLocal=()=>{ const pre=prefixoPoita(sl.value); box.querySelector("#p_pre").textContent=pre; num.value=proximoNum(pre); conferirNum(); };
+    sl.onchange=trocaLocal; num.oninput=conferirNum; trocaLocal(); }
   const rem=box.querySelector("#prem"); if(rem) rem.onclick=()=>{ if(rem.dataset.ok){ const i=POITAS.findIndex(x=>x.id===id); POITAS.splice(i,1); const l=lanchaDaBase("poita:"+id); if(l) l.base=""; salvar(); modal.classList.remove("on"); desenhaPoitas(); render(); } else { rem.dataset.ok=1; rem.textContent="Toque de novo para confirmar"; } };
   box.querySelector("#fp").onsubmit=e=>{ e.preventDefault();
-    const nid=box.querySelector("#p_id").value.trim().toUpperCase(), la=lerCoord(box.querySelector("#p_lat").value,0), lo=lerCoord(box.querySelector("#p_lon").value,1);
+    const la=lerCoord(box.querySelector("#p_lat").value,0), lo=lerCoord(box.querySelector("#p_lon").value,1);
     if(!(la>-23.2&&la<-22.4&&lo>-42.3&&lo<-41.6)){ banner("bad","Coordenada fora de Búzios. Confira latitude e longitude."); return; }
-    if(nova&&POITAS.some(x=>x.id===nid)){ banner("bad",`Já existe a poita ${nid}.`); return; }
-    if(nova){ p.id=nid; POITAS.push(p); }
-    Object.assign(p,{ll:[+la.toFixed(6),+lo.toFixed(6)],local:box.querySelector("#p_local").value.trim()||"Sem local",validade:box.querySelector("#p_val").value});
+    if(nova){ const nid=nomeNovo(); if(!nid||POITAS.some(x=>x.id===nid)){ conferirNum(); return; } p.id=nid; p.local=box.querySelector("#p_local").value; POITAS.push(p); }
+    Object.assign(p,{ll:[+la.toFixed(6),+lo.toFixed(6)],validade:box.querySelector("#p_val").value});
     const ant=lanchaDaBase("poita:"+p.id), nl=box.querySelector("#p_lancha").value; if(ant&&ant.id!==nl) ant.base="";
     if(nl){ S.lanchas.find(x=>x.id===nl).base="poita:"+p.id; }
     salvar(); modal.classList.remove("on"); desenhaPoitas(); map.setView(p.ll,18); render(); banner("info",`Poita ${p.id} salva em ${coord(p.ll)}.`); };
