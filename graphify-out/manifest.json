@@ -9437,52 +9437,88 @@
     "ast_hash": "507706d071d4cf377ba45eddda43a340",
     "semantic_hash": ""
   },
-  "supabase/storage/lanchas/jetski-5c19c1cc-0f3f-43f8-b41e-e09127f37a63/2026-12-23_passeio1-gti-1.jpg": {
-    "mtime": 1798056752.0632718,
-    "seen": 1798056782.9217033,
-    "ast_hash": "ffade8c70290afb9917add154f38833e",
-    "semantic_hash": ""
-  },
-  "supabase/storage/lanchas/jetski-5c19c1cc-0f3f-43f8-b41e-e09127f37a63/2026-12-23_passeio1-gti-2.jpg": {
-    "mtime": 1798056752.0648704,
-    "seen": 1798056782.9217057,
-    "ast_hash": "b739aaa3dc0664089adbe331546faf2b",
-    "semantic_hash": ""
-  },
-  "supabase/storage/lanchas/jetski-5c19c1cc-0f3f-43f8-b41e-e09127f37a63/2026-12-23_passeio1-gti-3.jpg": {
-    "mtime": 1798056752.0663416,
-    "seen": 1798056782.9217072,
-    "ast_hash": "a2c042639905c65dc7ac59357bee0527",
-    "semantic_hash": ""
-  },
-  "supabase/storage/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio2-gtx-1.jpg": {
+  "supabase/storage/lanchas/jetski-5c19c1cc-0f3f-43f8-b41e-e09127f37a63/2026-12-23_passeio2-gtx-1.jpg": {
     "mtime": 1798056699.912653,
-    "seen": 1798056782.9217086,
+    "seen": 1798056875.1016967,
     "ast_hash": "579881ef37f7c8291eee89b765379043",
     "semantic_hash": ""
   },
-  "supabase/storage/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio2-gtx-2.jpg": {
+  "supabase/storage/lanchas/jetski-5c19c1cc-0f3f-43f8-b41e-e09127f37a63/2026-12-23_passeio2-gtx-2.jpg": {
     "mtime": 1798056699.9174697,
-    "seen": 1798056782.92171,
+    "seen": 1798056875.1017003,
     "ast_hash": "bf35f823e3bc96d788be47eff333faa3",
     "semantic_hash": ""
   },
-  "supabase/storage/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio2-gtx-3.jpg": {
+  "supabase/storage/lanchas/jetski-5c19c1cc-0f3f-43f8-b41e-e09127f37a63/2026-12-23_passeio2-gtx-3.jpg": {
     "mtime": 1798056699.918966,
-    "seen": 1798056782.9217114,
+    "seen": 1798056875.1017025,
     "ast_hash": "8ba3560be6d8dc3cded781db8bfcdf4f",
     "semantic_hash": ""
   },
-  "supabase/storage/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio2-gtx-4.jpg": {
+  "supabase/storage/lanchas/jetski-5c19c1cc-0f3f-43f8-b41e-e09127f37a63/2026-12-23_passeio2-gtx-4.jpg": {
     "mtime": 1798056699.9204834,
-    "seen": 1798056782.9217129,
+    "seen": 1798056875.1017034,
     "ast_hash": "bff69de8871f60b27b2aba7169438fd7",
     "semantic_hash": ""
   },
-  "supabase/storage/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio2-gtx-5.jpg": {
+  "supabase/storage/lanchas/jetski-5c19c1cc-0f3f-43f8-b41e-e09127f37a63/2026-12-23_passeio2-gtx-5.jpg": {
     "mtime": 1798056699.9221544,
-    "seen": 1798056782.921714,
+    "seen": 1798056875.101705,
     "ast_hash": "36c774b20f4cc63d988332681b4bf98f",
+    "semantic_hash": ""
+  },
+  "supabase/storage/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio1-gti-1.jpg": {
+    "mtime": 1798056752.0632718,
+    "seen": 1798056875.1017063,
+    "ast_hash": "ffade8c70290afb9917add154f38833e",
+    "semantic_hash": ""
+  },
+  "supabase/storage/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio1-gti-2.jpg": {
+    "mtime": 1798056752.0648704,
+    "seen": 1798056875.1017072,
+    "ast_hash": "b739aaa3dc0664089adbe331546faf2b",
+    "semantic_hash": ""
+  },
+  "supabase/storage/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio1-gti-3.jpg": {
+    "mtime": 1798056752.0663416,
+    "seen": 1798056875.1017098,
+    "ast_hash": "a2c042639905c65dc7ac59357bee0527",
+    "semantic_hash": ""
+  },
+  "supabase/storage/lanchas/jetski-7377751e-3815-4f8e-af90-b4ccbbad2a3d/2026-12-23_passeio3-gti-1.jpg": {
+    "mtime": 1798056816.8616996,
+    "seen": 1798056875.1017115,
+    "ast_hash": "844f3ffb5636989065422dd9754300d3",
+    "semantic_hash": ""
+  },
+  "supabase/storage/lanchas/jetski-7377751e-3815-4f8e-af90-b4ccbbad2a3d/2026-12-23_passeio3-gti-2.jpg": {
+    "mtime": 1798056816.8633735,
+    "seen": 1798056875.1017132,
+    "ast_hash": "b19924da5676b830a268286d8db5dddd",
+    "semantic_hash": ""
+  },
+  "supabase/storage/lanchas/jetski-7377751e-3815-4f8e-af90-b4ccbbad2a3d/2026-12-23_passeio3-gti-3.jpg": {
+    "mtime": 1798056816.8647997,
+    "seen": 1798056875.1017141,
+    "ast_hash": "66c0a04a015acc9199f9a4237c5828d5",
+    "semantic_hash": ""
+  },
+  "supabase/storage/lanchas/jetski-d3db1120-aa89-4c80-bcac-0fb7d1ba320d/2026-12-23_passeio4-gti-1.jpg": {
+    "mtime": 1798056838.9928277,
+    "seen": 1798056875.101715,
+    "ast_hash": "57dc1e0e5c20de05737feed019370244",
+    "semantic_hash": ""
+  },
+  "supabase/storage/lanchas/jetski-d3db1120-aa89-4c80-bcac-0fb7d1ba320d/2026-12-23_passeio4-gti-2.jpg": {
+    "mtime": 1798056838.994492,
+    "seen": 1798056875.101717,
+    "ast_hash": "56ed28703c9ea9543a00402982ca3b85",
+    "semantic_hash": ""
+  },
+  "supabase/storage/lanchas/jetski-d3db1120-aa89-4c80-bcac-0fb7d1ba320d/2026-12-23_passeio4-gti-3.jpg": {
+    "mtime": 1798056838.9963398,
+    "seen": 1798056875.101718,
+    "ast_hash": "964b57e266f7a780d7641d450e95c5e6",
     "semantic_hash": ""
   }
 }
