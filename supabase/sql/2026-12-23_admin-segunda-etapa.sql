@@ -3,6 +3,7 @@
 -- A senha sozinha deixa de dar poder de administrador: cada login precisa ser confirmado uma vez
 -- (código de 6 dígitos no e-mail, ou aparelho de confiança liberado pelo Face ID no app).
 -- A conferência é feita AQUI no banco (e_admin) e nas funções do servidor (admin_passa), não só na tela.
+-- Nasceu desligada; LIGADA em 2026-12-23 a pedido do Rodrigo (obrigatória), mantendo os logins que já estavam abertos.
 -- Nasce DESLIGADA (admin_2fa_cfg.ligado = false): nada muda até o administrador ligar pelo painel,
 -- e ele só consegue ligar de um login já confirmado (prova que o e-mail chega).
 -- EMERGÊNCIA (conta trancada): update public.admin_2fa_cfg set ligado = false where id = 1;

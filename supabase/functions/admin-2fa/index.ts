@@ -4,7 +4,7 @@
 // Tabelas e regras: supabase/sql/2026-12-23_admin-segunda-etapa.sql. A trava nasce desligada (admin_2fa_cfg.ligado).
 // POST com o token do administrador:
 //   {acao:"enviar"}                      -> manda o código ao e-mail da conta (1 por minuto, 5 por hora; vale 10 min)
-//   {acao:"confirmar", codigo, lembrar}  -> confirma este login por 30 dias; lembrar=true devolve o segredo do aparelho (só o app guarda)
+//   {acao:"confirmar", codigo, lembrar}  -> confirma este login (vale até sair da conta); lembrar=true devolve o segredo do aparelho (só o app guarda)
 //   {acao:"aparelho", segredo}           -> confirma este login pelo aparelho de confiança (o app só envia depois do Face ID)
 //   {acao:"ligar"} / {acao:"desligar"}   -> liga ou desliga a trava; só de um login já confirmado
 //   {acao:"sair_outros"}                 -> esquece os outros logins confirmados e todos os aparelhos de confiança
@@ -16,7 +16,8 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DIAS = 30, MIN_CODIGO = 10, MAX_TENT = 5, MAX_HORA = 5;
+// Rodrigo 2026-12-23: quem já confirmou não cai; a confirmação vale enquanto o login durar (sair e entrar de novo pede outra vez)
+const DIAS = 3650, MIN_CODIGO = 10, MAX_TENT = 5, MAX_HORA = 5;
 
 const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b as ArrayBuffer)].map(x => x.toString(16).padStart(2, "0")).join("");
 const sha = async (s: string) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
@@ -46,7 +47,13 @@ async function emailCodigo(u: any, cod: string) {
   const meta = { ...(u.user_metadata || {}) };
   const lang = ["pt", "en", "es"].includes(meta.lang) ? meta.lang : "pt";
   await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: { lang, ...MAIL[lang](cod) }, assunto: ASSUNTO[lang] } });
-  const { error } = await db.auth.signInWithOtp({ email: u.email, options: { shouldCreateUser: false, emailRedirectTo: "https://www.lanchaembuzios.com.br/login/" } });
+  // 2026-12-23: o envio falhou uma vez por queda passageira do provedor de e-mail (DNS). Tenta até 3 vezes antes de desistir.
+  let error: any = null;
+  for (let i = 0; i < 3; i++) {
+    ({ error } = await db.auth.signInWithOtp({ email: u.email, options: { shouldCreateUser: false, emailRedirectTo: "https://www.lanchaembuzios.com.br/login/" } }));
+    if (!error || /rate limit|security purposes/i.test(error.message || "")) break; // limite de envio: repetir não ajuda
+    await new Promise(r => setTimeout(r, 1500));
+  }
   await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: null, assunto: null } });
   if (error) { console.error("admin-2fa email", error.message); return false; }
   return true;
@@ -92,7 +99,10 @@ Deno.serve(async (req) => {
       const cod = codigoNovo();
       const { error } = await db.from("admin_2fa_codigos").upsert({ user_id: u.id, hash: await sha(cod + ":" + u.id), expira: new Date(agora + MIN_CODIGO * 60_000).toISOString(), tentativas: 0, enviado_em: new Date(agora).toISOString(), envios, janela_em: janela }, { onConflict: "user_id" });
       if (error) throw new Error(error.message);
-      if (!(await emailCodigo(u, cod))) return json({ erro: "email_falhou" }, 502);
+      if (!(await emailCodigo(u, cod))) {
+        await db.from("admin_2fa_codigos").delete().eq("user_id", u.id); // não saiu: pode pedir outro na hora, sem esperar 1 minuto
+        return json({ erro: "email_falhou" }, 502);
+      }
       const [a, d] = u.email.split("@");
       return json({ ok: true, para: `${a.slice(0, 2)}***@${d}` });
     }
