@@ -1289,7 +1289,7 @@ async function jetAvisos() {
   if (!emp?.dono) return 0;
   const tel = (await db.from("clientes").select("whatsapp").eq("user_id", emp.dono).maybeSingle()).data?.whatsapp || emp.whatsapp;
   const nomeE = String(emp.nome || "Búzios Jet Ski");
-  const { data: ps, error } = await db.from("pedidos").select("id, lancha, data, horario, hora_ini, hora_fim, pessoas, embarque, bloqueio_id, motivo, jetski, jetski_min, jetski_ini")
+  const { data: ps, error } = await db.from("pedidos").select("id, lancha, data, horario, hora_ini, hora_fim, pessoas, embarque, bloqueio_id, motivo, jetski, jetski_min, jetski_ini, jetski_solo")
     .eq("status", "aprovado").not("jetski", "is", null).not("jetski_ini", "is", null).gte("data", hoje).lte("data", ate).limit(300);
   if (error) { console.error("jet_avisos", error.message); return 0; }
   const L = (ps || []).filter(p => p.motivo !== "credito" && p.jetski_min);
@@ -1310,10 +1310,10 @@ async function jetAvisos() {
     ativos.add(p.id);
     const { data: a } = await db.from("anotacoes").select("pessoas, embarque").eq("bloqueio_id", p.bloqueio_id).maybeSingle();
     const [h0, m0] = String(p.jetski_ini).split(":").map(Number), a0 = h0 * 60 + (m0 || 0);
-    const jn = await jNome(p.jetski), faixa = `${hh(a0)} às ${hh(a0 + Number(p.jetski_min))} (${jn})`;
+    const jn = await jNome(p.jetski), faixa = `${hh(a0)} às ${hh(a0 + Number(p.jetski_min))} (${jn}${p.jetski_solo ? ", cliente vai pilotar sozinho: conferir a habilitação" : ", com instrutor"})`; /* pilotar sozinho só pagando o valor de sozinho (Rodrigo 2026-12-23) */
     const emb = a?.embarque || p.embarque || "a confirmar", pessoas = String(a?.pessoas || p.pessoas || "-");
     const lancha = (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha;
-    const ass = [p.lancha, p.data, p.jetski, p.jetski_ini, p.jetski_min, emb].join("|");
+    const ass = [p.lancha, p.data, p.jetski, p.jetski_ini, p.jetski_min, emb].join("|") + (p.jetski_solo ? "|solo" : "");
     const info = `${lancha}|${dataBR(p.data)}|${faixa}`;
     const conf = feito.get(`${p.id}|conf`);
     if (!conf) {
