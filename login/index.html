@@ -9696,7 +9696,7 @@ const PLAN_MQ = matchMedia("(max-width:600px)");
 PLAN_MQ.addEventListener?.("change", ()=>{ if(view==="planilha" && !sheet.classList.contains("on")) planView(); if(view==="vplanilha") vPlanView(); });
 const planOk = () => !isRO() && S.notes && (S.admin || (PLAN_TODOS && (S.own||[]).length));
 const planMove = r => r.data>=todayISO() && (S.admin || r.nota?.origem!=="buzios"); /* igual ao formulário: o dono só muda data/lancha dos passeios que ele fechou */
-const planLock = (r, k) => { const n=r.nota||{}; if(r.data<todayISO()) return !(k==="valor"||k==="sinal") || (!S.admin && n.origem==="buzios"); /* passeio que já passou: só para ver, menos valor e sinal, para acertar o que ficou sem lançar (2026-11-03 e 2026-11-04) */
+const planLock = (r, k) => { const n=r.nota||{}; /* passeio que já passou: edita igual ao formulário do passeio (Rodrigo 2026-12-23); só data e embarcação ficam presas (planMove) */
   if(["data","horario","lancha"].includes(k)) return !planMove(r);
   if(k==="valor" || k==="sinal") return !S.admin && n.origem==="buzios"; /* valor da Búzios: só o administrador */
   if(k==="origem") return !S.admin;
@@ -9756,12 +9756,12 @@ function planView(){
       case "valor": case "sinal": return inp(r,k,"number",' inputmode="decimal" min="0" max="9999" step="any"');
       case "falta": return `<td class="pd pf">${falta(r)}</td>`;
       case "obs": return inp(r,k,"text",' maxlength="300"');
-      default: if(r.data<todayISO()) return `<td></td>`; return `<td><button type="button" class="link" data-popen="${r.id}" title="${t("plOpen")}" aria-label="${t("plOpen")}">✏️</button></td>`; } };
+      default: return `<td><button type="button" class="link" data-popen="${r.id}" title="${t("plOpen")}" aria-label="${t("plOpen")}">✏️</button></td>`; } };
   const iv=cols.findIndex(c=>c[0]==="valor");
   /* celular (2026-10-28): em vez de arrastar a tabela para o lado, uma linha por passeio com o básico e ✏️ Editar, que abre o passeio na janelinha */
   const mob=PLAN_MQ.matches, dsh=d=>dateOf(d).toLocaleDateString(t("locale"),{weekday:"short",day:"2-digit",month:"2-digit"}).replace(/\./g,"");
   const card=r=>{ const n=r.nota||{}, f=falta(r);
-    return `<div class="plc${isPending(n)?" plpend":""}"><div class="plc1"><b>${esc(dsh(r.data))}</b><span>🕙 ${esc(slotLine(r.horario,n))}</span>${all?`<span>🚤 ${esc(boatName(r.lancha))}</span>`:""}${r.data<todayISO()?`<small class="muted plcp">${t("plPast")}</small>`:`<button type="button" class="btn sec plce" data-popen="${r.id}">✏️ ${t("plEdit")}</button>`}</div>
+    return `<div class="plc${isPending(n)?" plpend":""}"><div class="plc1"><b>${esc(dsh(r.data))}</b><span>🕙 ${esc(slotLine(r.horario,n))}</span>${all?`<span>🚤 ${esc(boatName(r.lancha))}</span>`:""}<button type="button" class="btn sec plce" data-popen="${r.id}">✏️ ${t("plEdit")}</button></div>
       <div class="plc2"><span class="plcn">${esc(n.cliente||"—")}</span>${n.pessoas?`<span>👥 ${+n.pessoas}</span>`:""}${waOf(n.telefone).length>=8?`<a class="twa wam" href="https://wa.me/${waOf(n.telefone)}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA_ICON}</a>`:""}</div>
       ${r.data<todayISO()?`<div class="plc3">${n.embarque?`<span>📍 ${esc(n.embarque)}</span>`:""}${sailorName(r.lancha,n.marinheiro)?`<span>⚓ ${esc(sailorName(r.lancha,n.marinheiro))}</span>`:""}${n.obs?`<span>📝 ${esc(n.obs)}</span>`:""}</div>`:""}
       ${r.data<todayISO() && !planLock(r,"sinal") ? `<div class="plc3 plcv">${["valor","sinal"].map(k=>`<label class="pe">${t(k==="valor"?"plVal":"plSin")} <input type="number" inputmode="decimal" min="0" max="9999" step="any" data-pid="${r.id}" data-pk="${k}" value="${esc(String(n[k]??""))}"></label>`).join("")}${f?`<span class="plcf">${t("plFalta")} <b>${f}</b></span>`:""}</div></div>` /* passado no celular: valor e sinal editáveis (2026-11-04) */
@@ -9780,7 +9780,7 @@ function planView(){
   document.getElementById("plnew").onclick=()=>{ pedidoFor=null; consultaFor=null; openTrip(null); };
   document.getElementById("plmes").onchange=e=>{ S.planM=e.target.value; S.planP=0; planView(); scrollTo(0,0); };
   app.querySelectorAll("#plan [data-pvpg]").forEach(b=>b.onclick=()=>{ planQ.then(()=>{ S.planP=(S.planP||0)+ +b.dataset.pvpg; planView(); document.querySelector("#plan .pvnav")?.scrollIntoView({block:"nearest"}); }); });
-  app.querySelectorAll("[data-popen]").forEach(b=>b.onclick=()=>{ const r=S.upcoming.find(x=>x.id===+b.dataset.popen); if(mob) return openTrip(r); planLeave(); openTrip(r); });
+  app.querySelectorAll("[data-popen]").forEach(b=>b.onclick=()=>{ const r=[...(S.upcoming||[]), ...(S.past||[])].find(x=>x.id===+b.dataset.popen); if(!r) return; if(mob) return openTrip(r); planLeave(); openTrip(r); });
   /* texto comprido (2026-11-03): a célula para no limite com "…"; passando o mouse mostra tudo, e clicando no campo ele abre por inteiro */
   const tip=el=>{ if(!el.disabled) el.title = el.tagName==="SELECT" ? (el.selectedOptions[0]?.textContent||"") : el.value; };
   app.querySelectorAll("#plan [data-pk]").forEach(el=>{ tip(el); el.addEventListener("change", ()=>tip(el)); });
@@ -9797,7 +9797,7 @@ function planView(){
 }
 /* horário personalizado da planilha (2026-10-28): numa janelinha, não em colunas */
 function planHrs(el){
-  const r=(S.upcoming||[]).find(x=>x.id===+el.dataset.pid); if(!r) return;
+  const r=[...(S.upcoming||[]), ...(S.past||[])].find(x=>x.id===+el.dataset.pid); if(!r) return;
   const n=r.nota||{}, hi=String(n.hora_ini||"").slice(0,5), hf=String(n.hora_fim||"").slice(0,5);
   document.querySelector(".plpop")?.remove();
   const w=document.createElement("div"); w.className="plpop";
@@ -9816,7 +9816,7 @@ function planHrs(el){
 }
 /* freelancer na planilha (2026-10-28): janelinha com busca pelo nome */
 function planFree(el){
-  const r=(S.upcoming||[]).find(x=>x.id===+el.dataset.pid); if(!r) return;
+  const r=[...(S.upcoming||[]), ...(S.past||[])].find(x=>x.id===+el.dataset.pid); if(!r) return;
   const own=[...sailorsOf(r.lancha), ...ownersOf(r.lancha)].map(m=>m.user_id), L=(S.free||[]).filter(f=>!own.includes(f.user_id)).sort(byNome);
   document.querySelector(".plpop")?.remove();
   const w=document.createElement("div"); w.className="plpop";
