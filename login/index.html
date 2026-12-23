@@ -4056,7 +4056,7 @@ document.addEventListener("click", async e=>{ const x=e.target.closest?.("#pk-sa
   catch(err){ x.disabled=false; toast(/PESCA_KITS/.test(err?.message||"") ? t("pkKitsBad",{c:cap}) : /PESCA_VALOR/.test(err?.message||"") ? t("pkNetoBad") : errMsg(err)); } });
 /* ===== Jetski (Rodrigo 2026-11-15): adicional do passeio de lancha, com dono próprio ======
    Cartão "Jetski" na aba Embarcação: o dono do jetski (ou o administrador) marca nome, fotos, tempo mínimo, valor por hora (líquido dele),
-   a cortesia numa lancha dele e um calendário pequeno para bloquear horários. O cliente vê o líquido + 15% da Búzios (calculado no banco, jetski_valor; não mudou com os 20% das lanchas novas em 23/11). */
+   a cortesia numa lancha dele e um calendário pequeno para bloquear horários. O cliente vê o líquido + 20% da Búzios (calculado no banco, jetski_valor; não mudou com os 20% das lanchas novas em 23/11). */
 const JET_PASSOS = [30,60,90,120,150,180]; /* o dono põe o valor de cada tempo; vazio ou 0 = não vende (Rodrigo 2026-11-17) */
 const JET_TEMPOS = [30,60]; /* Rodrigo 2026-12-23: o dono preenche só 30 min e 1 h, o ano todo */
 const JET_EP = ["baixa","media","alta","reveillon"]; /* mesmas épocas do banco (_epoca): réveillon inclui o Carnaval */
@@ -4067,7 +4067,7 @@ const jetNetoEp = (j,m,e) => { const f=jetEpTem(j,e)?e:jetEpHerda(j,e); if(!f) r
 /* tempo maior nunca mais caro por minuto que um menor (Rodrigo 2026-11-17: 2 h no máximo o dobro de 1 h) */
 const jetSobe = (P,e) => { const L=JET_PASSOS.map(m=>[m,+P[e+":"+m]||0]).filter(x=>x[1]>0); for(let i=0;i<L.length;i++) for(let k=i+1;k<L.length;k++) if(L[k][1]*L[i][0] > L[i][1]*L[k][0]) return {a:L[i], b:L[k]}; return null; }; /* venda de meia em meia hora, mínimo 1 h; 15 min só como cortesia (Rodrigo 2026-11-15) */
 const jetMin = m => m<60 ? `${m} min` : `${Math.floor(m/60)}h${m%60?String(m%60).padStart(2,"0"):""}`;
-const jetCli = n => !(+n>0) ? 0 : +n + Math.round(+n*0.15/10)*10; /* mesma conta do banco (jetski_valor) */
+const jetCli = n => !(+n>0) ? 0 : +n + Math.round(+n*0.20/10)*10; /* mesma conta do banco (jetski_valor) */
 const jetNeto = (j,m) => { const p=j.precos?.[m]; return p!=null && p!=="" ? +p : j.neto_hora ? Math.round(+j.neto_hora*m/600)*10 : 0; }; /* proporcional, de 10 em 10 (igual ao banco) */
 const jetCur = () => (S.jets||[]).find(j=>j.id===S.jetCur) || (S.jets||[])[0] || null;
 async function loadJets(){
