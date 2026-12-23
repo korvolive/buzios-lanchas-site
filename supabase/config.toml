@@ -127,3 +127,6 @@ verify_jwt = false
 
 [functions.publicar-site]
 verify_jwt = false
+
+[functions.admin-2fa]
+verify_jwt = false

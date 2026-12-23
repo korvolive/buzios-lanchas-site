@@ -10,13 +10,25 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const VOLTA = "https://www.lanchaembuzios.com.br/login/";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Segunda etapa da conta de administrador (2026-12-23): com a trava ligada (admin_2fa_cfg), só vale como administrador o login
+// confirmado pelo código do e-mail ou pelo aparelho de confiança. A regra mora no banco (admin_passa). O token já foi conferido
+// pelo getUser antes; aqui só se lê o session_id de dentro dele.
+function sidJwt(tok: string): string | null {
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))).session_id || null; } catch { return null; }
+}
+async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boolean> {
+  if (!uid) return false;
+  const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
+  if (!error) return data === true;
+  return !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data; // banco sem a função ainda: regra antiga
+}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ erro: "metodo" }, 405);
   try {
     const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const quem = tok ? (await db.auth.getUser(tok)).data?.user?.id : null;
-    const adm = quem ? (await db.from("admins").select("user_id").eq("user_id", quem).maybeSingle()).data : null;
+    const adm = await ehAdmin(quem, tok);
     if (!adm) return json({ erro: "proibido" }, 403);
     const { user_id } = await req.json().catch(() => ({}));
     if (typeof user_id !== "string" || !UUID.test(user_id) || user_id === quem) return json({ erro: "pessoa" }, 400);
