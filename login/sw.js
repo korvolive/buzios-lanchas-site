@@ -39,7 +39,8 @@ self.addEventListener("push", e => {
 /* toque na notificação: abre (ou traz para frente) a agenda */
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const u = new URL((e.notification.data && e.notification.data.url) || "/login/", location.origin);
+  let u = new URL((e.notification.data && e.notification.data.url) || "/login/", location.origin);
+  if (u.origin !== location.origin) u = new URL("/login/", location.origin); /* segurança 23/12: só endereço do próprio site */
   if (u.pathname.startsWith("/login/") && !u.search) u.searchParams.set("aviso", "1"); /* aberto pelo aviso: fica no painel mesmo com o app recém-aberto */
   const url = u.href;
   e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {

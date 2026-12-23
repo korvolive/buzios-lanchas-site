@@ -3875,7 +3875,7 @@ function seo(b){
       {"@type":"ListItem","position":1,"name":BRAND,"item":SITE+pathFor(lang)},
       {"@type":"ListItem","position":2,"name":b.name,"item":url}]});
   }
-  headTag('script#ld-json',"script",{id:"ld-json",type:"application/ld+json"}).textContent = JSON.stringify({"@context":"https://schema.org","@graph":graph});
+  headTag('script#ld-json',"script",{id:"ld-json",type:"application/ld+json"}).textContent = JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,"\\u003c");
 }
 
 /* ícones do quadro "lanchas de confiança": leme, chave, boia, documento, calendário, conversa */

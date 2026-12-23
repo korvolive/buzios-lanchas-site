@@ -5216,7 +5216,7 @@ function fotoPendHTML(){
   return `<div class="card" style="border:2px solid var(--brass)"><p style="margin:0 0 10px;font-weight:700">${n===1?t("phPendBanner1"):t("phPendBanner",{n})}</p><button type="button" class="btn" id="phpendgo">${t("phPendSee")}</button></div>`;
 }
 const loadFotoPend = () => S.admin ? db("fotos_pendentes?select=id,lancha,f,criado_em&order=id").then(r=>{ S.fotoPend=r; }, ()=>{ S.fotoPend=[]; }) : Promise.resolve();
-function setCover(l, L){ if(L?.[0]) PHOTO[l]=[L[0].f, L[0].p||"center"]; }
+function setCover(l, L){ if(L?.[0]) PHOTO[l]=[L[0].f, /^[a-z0-9% .]{1,30}$/.test(L[0].p||"") ? L[0].p : "center"]; } /* segurança 23/12: enquadramento só no formato esperado */
 const phLim = p => Promise.race([p, new Promise((_,no)=>setTimeout(()=>no({status:0}), 12000))]); /* rede travada (app voltando do fundo): vira erro com "tentar de novo", não fica em "…" (2026-11-14) */
 async function loadPhotos(l, again=1){
   try{ const r=await phLim(db(`fotos?select=lista&lancha=eq.${encodeURIComponent(l)}`)); if(l!==S.cur) return; S.photos=r[0]?.lista||[]; setCover(l,S.photos); }
@@ -5480,7 +5480,7 @@ const nativeNP = () => IOS_APP ? window.Capacitor?.Plugins?.PushNotifications : 
 let NPERM = "default"; /* default | granted | denied (cache da permissão nativa) */
 const mapPerm = r => r==="granted" ? "granted" : r==="denied" ? "denied" : "default";
 { const NP = nativeNP(); if(NP){ NP.checkPermissions().then(r=>{ NPERM = mapPerm(r.receive); }).catch(()=>{});
-  NP.addListener("pushNotificationActionPerformed", a=>{ const u=a?.notification?.data?.url; if(u) location.href=u; }).catch?.(()=>{}); } }
+  NP.addListener("pushNotificationActionPerformed", a=>{ const u=a?.notification?.data?.url; try{ if(u && new URL(u, location.origin).origin===location.origin) location.href=u; }catch(e){} }).catch?.(()=>{}); } }
 const permNow = () => nativeNP() ? NPERM : Notification.permission;
 const permAsk = async () => { const NP=nativeNP(); if(!NP) return Notification.requestPermission(); const r = await NP.requestPermissions(); NPERM = mapPerm(r.receive); return NPERM; };
 /* Face ID / Touch ID: no app da Apple, quem já está logado desbloqueia o app com o rosto (ou o código do aparelho) ao abrir e ao voltar depois de 30 s */
@@ -7250,7 +7250,7 @@ function avisoPing(d){
   if(navigator.vibrate) try{ navigator.vibrate([80,40,80]); }catch(e){}
   chatSound(); toast(`🔔 ${d.title||"Búzios Lanchas"}${d.body?": "+String(d.body).slice(0,90):""}`);
   const el=document.getElementById("toast"); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove("on"),7000);
-  const u=d.url && new URL(d.url, location.origin); el.style.cursor = u ? "pointer" : "";
+  let u=d.url && new URL(d.url, location.origin); if(u && u.origin!==location.origin) u=null; /* segurança 23/12: aviso só abre endereço do próprio site */ el.style.cursor = u ? "pointer" : "";
   el.onclick = u ? ()=>{ el.classList.remove("on"); el.onclick=null; if(u.pathname.startsWith("/login/")) location.href=u.href; else window.open(u.href,"_blank","noopener"); } : null;
   const idle=()=>view==="main" && !sheetDay && !tripRow && !chatCid;
   /* bgView: um aviso chegando não apaga o que a pessoa está digitando */
@@ -8620,7 +8620,7 @@ function openBoatInfo(slug){
   const vend=document.querySelector(`.vav [data-vsell="${CSS.escape(slug)}"]`);
   const cap=d.capacidade||CAPACITY[slug], info=[!es && d.pes ? `${lang==="en"?d.pes:String(d.pes).replace(".",",")} ${t("nbFeetU")}` : "", cap ? `${cap} ${t("people").toLowerCase()}` : "", es ? t("nbTipoE") : ""].filter(Boolean).join(" · ");
   sheet.innerHTML = `<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button><h2 style="margin-bottom:2px">${esc(b.nome)}</h2>${info?`<p class="muted" style="margin:0 0 10px">${esc(info)}</p>`:""}
-    ${F.length ? `<div class="bigw"><div class="bigal" id="bigal">${F.map((f,i)=>`<img src="${phUrl(f.f)}" alt="${esc(b.nome)} ${i+1}" loading="${i<2?"eager":"lazy"}" decoding="async" style="object-position:${esc(f.p||"center")}">`).join("")}</div>${F.length>1?`<button type="button" class="bia bip" id="bip" aria-label="${t("biPrev")}">‹</button><button type="button" class="bia bin" id="bin" aria-label="${t("biNext")}">›</button>`:""}</div><div class="bibar"><span class="bicnt muted" id="bicnt">1 / ${F.length}</span><button type="button" class="link" id="bidl">${t("biDl")}</button></div>` : `<p class="muted">${t("biNoPh")}</p>`}
+    ${F.length ? `<div class="bigw"><div class="bigal" id="bigal">${F.map((f,i)=>`<img src="${esc(phUrl(f.f))}" alt="${esc(b.nome)} ${i+1}" loading="${i<2?"eager":"lazy"}" decoding="async" style="object-position:${esc(f.p||"center")}">`).join("")}</div>${F.length>1?`<button type="button" class="bia bip" id="bip" aria-label="${t("biPrev")}">‹</button><button type="button" class="bia bin" id="bin" aria-label="${t("biNext")}">›</button>`:""}</div><div class="bibar"><span class="bicnt muted" id="bicnt">1 / ${F.length}</span><button type="button" class="link" id="bidl">${t("biDl")}</button></div>` : `<p class="muted">${t("biNoPh")}</p>`}
     ${d.frase?.[lang]||d.frase?.pt ? `<p style="margin:10px 0 0">${esc(d.frase?.[lang]||d.frase?.pt)}</p>` : ""}
     <h3 style="font-size:15px;margin:14px 0 0">${t("itemsT")}</h3><div class="biit" id="biit"><span class="muted">${t("avLoading")}</span></div>
     <div class="biact">${vend?`<button type="button" class="btn" id="bisell">${t("vsBtn")}</button>`:""}<button type="button" class="btn sec" id="bix">${t("close")}</button></div>`;
@@ -9885,7 +9885,7 @@ const CAPACITY = {"miss-bardot":16, "les-zuzu":8, "midas":12, "compostela":6, "b
 /* fotinho redonda de cada lancha: mesma 1ª foto do site (img/<id>-t.jpg) e o mesmo enquadramento */
 const FOTOS = {}; /* todas as fotos de cada lancha, para a janela de informações do vendedor (2026-11-23) */
 const PHOTO = {"miss-bardot":["mb-01","center 70%"], "les-zuzu":["lz-05","center 50%"], "midas":["md-05","center 50%"], "compostela":["cp-09","center 50%"], "bubbles":["bb-01","center 60%"]};
-const avatar = (slug,cls="bav") => PHOTO[slug] ? `<img class="${cls}" src="${phUrl(PHOTO[slug][0],1)}" alt="" style="object-position:${PHOTO[slug][1]}">` : `<span class="${cls} bavph" aria-hidden="true">⚓</span>`; /* lancha ainda sem foto: circulo com ancora (2026-11-11) */
+const avatar = (slug,cls="bav") => PHOTO[slug] ? `<img class="${cls}" src="${esc(phUrl(PHOTO[slug][0],1))}" alt="" style="object-position:${esc(PHOTO[slug][1])}">` : `<span class="${cls} bavph" aria-hidden="true">⚓</span>`; /* lancha ainda sem foto: circulo com ancora (2026-11-11) */
 function renderNote(){ tripRow = S.blocks.get(sheetDay)?.get(noteFor); tripNew=false; if(!tripRow){ noteFor=null; return renderSheet(); } renderTrip(); }
 function renderTripRO(){
   const r=tripRow, n=r.nota||{}, ph=splitPhone(n.telefone), wa=ph.num.replace(/\D/g,"") ? ph.cc+ph.num.replace(/\D/g,"") : "", fromDay=!!sheetDay;
