@@ -102,6 +102,31 @@ export const MODELOS: Record<string, Modelo> = {
     txt: { pt_BR: "Olá, {{1}}. O jet ski do passeio da {{2}} em {{3}} ({{4}}) foi cancelado. Não precisa levar. Confira no app." },
     ex: { pt_BR: ["Búzios Jet Ski", "Miss Bardot", "20/12/2026", "11h às 12h, Jet ski 2"] }, botao: BT_APP,
   },
+  // cliente (Rodrigo 2026-12-23): jet ski adicionado depois e pago; jet ski trocado pela empresa (o outro teve um problema) sem custo
+  jet_depois_cliente: {
+    txt: {
+      pt_BR: "Olá, {{1}}! Jet ski confirmado no seu passeio na {{2}} em {{3}}, das {{4}}. Um instrutor da Búzios Jet Ski leva o jet ski até a lancha e acompanha vocês o tempo todo. Bom passeio!",
+      en: "Hi {{1}}! Jet ski confirmed for your tour on {{2}} on {{3}}, from {{4}}. An instructor from Búzios Jet Ski brings the jet ski to the boat and stays with you the whole time. Enjoy your tour!",
+      es: "¡Hola, {{1}}! Jet ski confirmado en tu paseo en {{2}} el {{3}}, de {{4}}. Un instructor de Búzios Jet Ski lleva el jet ski hasta la lancha y los acompaña todo el tiempo. ¡Buen paseo!",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "11h às 12h"], en: ["Ana", "Miss Bardot", "20/12/2026", "11 am to 12 pm"], es: ["Ana", "Miss Bardot", "20/12/2026", "11h a 12h"] },
+  },
+  jet_trocado_superior: {
+    txt: {
+      pt_BR: "Olá, {{1}}! Uma boa notícia sobre o seu passeio na {{2}} em {{3}}: trocamos o seu jet ski por um modelo superior, o {{4}}, sem nenhum custo a mais. O horário continua o mesmo, das {{5}}. Bom passeio!",
+      en: "Hi {{1}}! Good news about your tour on {{2}} on {{3}}: we upgraded your jet ski to a better model, the {{4}}, at no extra cost. The time stays the same, from {{5}}. Enjoy your tour!",
+      es: "¡Hola, {{1}}! Una buena noticia sobre tu paseo en {{2}} el {{3}}: cambiamos tu jet ski por un modelo superior, el {{4}}, sin ningún costo adicional. El horario sigue igual, de {{5}}. ¡Buen paseo!",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "Sea-Doo GTX", "11h às 12h"], en: ["Ana", "Miss Bardot", "20/12/2026", "Sea-Doo GTX", "11 am to 12 pm"], es: ["Ana", "Miss Bardot", "20/12/2026", "Sea-Doo GTX", "11h a 12h"] },
+  },
+  jet_trocado_cliente: {
+    txt: {
+      pt_BR: "Olá, {{1}}! Sobre o seu passeio na {{2}} em {{3}}: o seu jet ski foi trocado por outro do mesmo nível, o {{4}}, sem nenhum custo. O horário continua o mesmo, das {{5}}. Bom passeio!",
+      en: "Hi {{1}}! About your tour on {{2}} on {{3}}: your jet ski was switched to another one of the same level, the {{4}}, at no cost. The time stays the same, from {{5}}. Enjoy your tour!",
+      es: "¡Hola, {{1}}! Sobre tu paseo en {{2}} el {{3}}: tu jet ski fue cambiado por otro del mismo nivel, el {{4}}, sin ningún costo. El horario sigue igual, de {{5}}. ¡Buen paseo!",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "Sea-Doo Spark", "11h às 12h"], en: ["Ana", "Miss Bardot", "20/12/2026", "Sea-Doo Spark", "11 am to 12 pm"], es: ["Ana", "Miss Bardot", "20/12/2026", "Sea-Doo Spark", "11h a 12h"] },
+  },
   bar_contato_cliente_sem: {
     txt: {
       pt_BR: "Olá, {{1}}! O barman do seu passeio na {{2}} em {{3}} vem da {{4}}. WhatsApp: {{5}}. Nenhuma bebida está incluída: levem as bebidas que quiserem. O barman ocupa um lugar na lancha.",

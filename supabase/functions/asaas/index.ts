@@ -932,6 +932,27 @@ async function conferirFoto(asaasId: string) {
   return true;
 }
 
+// jet ski depois (Rodrigo 2026-12-23): cliente com a lancha já paga adiciona o jet ski, pago à parte por Pix (tabela jetski_extras)
+async function conferirJet(asaasId: string) {
+  const { data: u } = await db.from("jetski_extras").select("id, pedido, valor, status, pago_em, asaas_id").eq("asaas_id", asaasId).maybeSingle();
+  if (!u) return false;
+  if (u.status === "pago" || u.pago_em) return true;
+  const pg = await asaas(`/payments/${encodeURIComponent(asaasId)}`);
+  if (!["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"].includes(pg?.status) || Math.abs(+pg.value - +u.valor) > 0.005 || pg.externalReference !== `JET${u.id}`) return false;
+  const { data: r, error } = await db.rpc("jetski_extra_pago", { p_id: u.id });
+  if (r?.aviso === "devolver") {
+    await pushAdmins({ title: "Jet ski pago fora do prazo: devolver Pix ⚠️", body: `O cliente do pedido ${u.pedido} pagou o jet ski (${brl(+u.valor)}) depois que o horário foi solto. Ele NÃO entrou na reserva. Devolva o Pix ou combine com o cliente.` }, `jet-extra-${u.id}`).catch(e => console.error(e));
+    return true;
+  }
+  if (error || r?.aviso === "conferir") {
+    console.error("jetski_extra_pago", u.id, error?.message || JSON.stringify(r));
+    await pushAdmins({ title: "Jet ski pago: conferir ⚠️", body: `O cliente do pedido ${u.pedido} pagou o jet ski (${brl(+u.valor)}), mas ele não entrou sozinho na reserva. Confira no painel.` }, `jet-extra-${u.id}`).catch(e => console.error(e));
+  } else {
+    await pushAdmins({ title: "Jet ski adicionado e pago", body: `Pedido ${u.pedido}: o cliente adicionou o jet ski depois e pagou ${brl(+u.valor)} (Pix). Já está na reserva.` }, `jet-extra-${u.id}`).catch(e => console.error(e));
+  }
+  return true;
+}
+
 // Segunda etapa da conta de administrador (2026-12-23): com a trava ligada (admin_2fa_cfg), só vale como administrador o login
 // confirmado pelo código do e-mail ou pelo aparelho de confiança. A regra mora no banco (admin_passa). O token já foi conferido
 // pelo getUser antes; aqui só se lê o session_id de dentro dele.
@@ -1515,7 +1536,13 @@ async function enviarSaldos() {
   // fotógrafo de última hora pago à parte (Pix): entra no dinheiro do pedido para o repasse do fotógrafo
   const { data: fug } = await db.from("foto_urgentes").select("pedido, valor, pago_em, asaas_id").eq("status", "pago").not("pago_em", "is", null).not("asaas_id", "is", null);
   const fotoRows = (fug || []).map((u: any) => ({ pedido: u.pedido, metodo: "pix", asaas_id: u.asaas_id, valor: +u.valor, liquido: +u.valor, sinal: 0, repasse: 0, wallet_id: null, status: "RECEIVED", pago_em: u.pago_em, credito_em: u.pago_em, foto: true }));
-  const doPedido = (id: number) => [...(pg || []), ...fotoRows].filter((r: any) => +r.pedido === +id);
+  // jet ski adicionado depois (Pix à parte, 2026-12-23): conta como o Pix do fotógrafo de última hora (não é dinheiro da lancha)
+  const { data: jxp } = await db.from("jetski_extras").select("pedido, valor, pago_em, asaas_id").eq("status", "pago").not("pago_em", "is", null).not("asaas_id", "is", null);
+  const jetRows = (jxp || []).map((u: any) => ({ pedido: u.pedido, metodo: "pix", asaas_id: u.asaas_id, valor: +u.valor, liquido: +u.valor, sinal: 0, repasse: 0, wallet_id: null, status: "RECEIVED", pago_em: u.pago_em, credito_em: u.pago_em, foto: true, jet: true }));
+  // o que a cobrança da lancha devia ter: tira o que foi pago à parte (fotógrafo de última hora e jet ski depois)
+  const aParte = (pid: number) => [...fotoRows, ...jetRows].filter((r: any) => +r.pedido === +pid).reduce((a: number, r: any) => a + +r.valor, 0);
+  const deveSinal = (p: any) => Math.round((online(p) - aParte(p.id)) * 100) / 100;
+  const doPedido = (id: number) => [...(pg || []), ...fotoRows, ...jetRows].filter((r: any) => +r.pedido === +id);
   const semDiv = [...new Set((pg || []).filter((r: any) => !r.wallet_id || !(+r.repasse > 0)).map((r: any) => +r.pedido))]
     .filter((id) => !(pg || []).some((r: any) => +r.pedido === id && r.wallet_id && +r.repasse > 0));
   if (semDiv.length) {
@@ -1524,11 +1551,11 @@ async function enviarSaldos() {
     const ja = new Set((feitos || []).map((r: any) => +r.pedido));
     for (const p of ps || []) {
       if (SEM_REPASSE.includes(p.lancha) || ja.has(+p.id)) continue;
-      if (!donoLiberado(p.data, primeiroPago(doPedido(p.id)))) { esperando++; continue; } // sem pagamento confirmado ainda (desde 2026-11-30 o dono recebe assim que cai)
+      if (!donoLiberado(p.data, primeiroPago(doPedido(p.id).filter((r: any) => !r.jet)))) { esperando++; continue; } // sem pagamento confirmado ainda (desde 2026-11-30 o dono recebe assim que cai)
       const w = await carteira(p.lancha); if (!w) continue; // dono ainda sem conta aprovada: fica no saldo dele
       const v = Math.round(+p.repasse_dono * 100) / 100;
       // só com o dinheiro deste pedido já no saldo (cartão: parcelas que caíram); senão espera, nunca adianta com outra venda
-      const rows = doPedido(p.id); await refrescar(rows);
+      const rows = doPedido(p.id).filter((r: any) => !r.jet); await refrescar(rows); // o Pix do jet ski depois não paga a lancha
       const cx = caixaPedido(rows);
       if (cx.estorno || quandoCobre(cx, v) !== null) { esperando++; continue; }
       if (v > saldo) break;
@@ -1603,7 +1630,7 @@ async function enviarSaldos() {
     const rows = doPedido(p.id);
     if (!rows.length) continue; // pago por fora do Asaas (PayPal/Pix manual): o administrador acerta
     // revisão 10/12: o que o cliente pagou tem de incluir o fotógrafo (sinal com ele, ou o Pix do fotógrafo de última hora); senão sairia da parte da Búzios
-    const cobreFoto = rows.some((r: any) => r.foto ? +r.valor + 0.005 >= +p.fotografo_valor : +r.sinal + 0.005 >= online(p));
+    const cobreFoto = rows.some((r: any) => r.foto && !r.jet ? +r.valor + 0.005 >= +p.fotografo_valor : !r.foto && +r.sinal + 0.005 >= deveSinal(p));
     if (!cobreFoto) { console.error("saldo fotografo: pagamento do pedido não inclui o fotógrafo", p.id); continue; }
     await refrescar(rows);
     const cx = caixaPedido(rows);
@@ -1640,7 +1667,7 @@ async function enviarSaldos() {
     if (v > saldo) continue;
     const rows = doPedido(p.id);
     if (!rows.length) continue; // pago por fora do Asaas: o administrador acerta
-    if (!rows.some((r: any) => !r.foto && +r.sinal + 0.005 >= online(p))) { console.error("saldo barman: pagamento do pedido não inclui o barman", p.id); continue; }
+    if (!rows.some((r: any) => !r.foto && +r.sinal + 0.005 >= deveSinal(p))) { console.error("saldo barman: pagamento do pedido não inclui o barman", p.id); continue; }
     await refrescar(rows);
     const cx = caixaPedido(rows);
     const split = rows.filter((r: any) => r.wallet_id && +r.repasse > 0).reduce((a: number, r: any) => a + +r.repasse, 0);
@@ -1672,7 +1699,7 @@ async function enviarSaldos() {
     if (v > saldo) continue;
     const rows = doPedido(p.id);
     if (!rows.length) continue; // pago por fora do Asaas: o administrador acerta
-    if (!rows.some((r: any) => !r.foto && +r.sinal + 0.005 >= online(p))) { console.error("saldo mercado: pagamento do pedido não inclui as bebidas", p.id); continue; }
+    if (!rows.some((r: any) => !r.foto && +r.sinal + 0.005 >= deveSinal(p))) { console.error("saldo mercado: pagamento do pedido não inclui as bebidas", p.id); continue; }
     await refrescar(rows);
     const cx = caixaPedido(rows);
     const split = rows.filter((r: any) => r.wallet_id && +r.repasse > 0).reduce((a: number, r: any) => a + +r.repasse, 0);
@@ -1704,6 +1731,11 @@ async function enviarSaldos() {
     const deve = online(pq || {});
     const pas = (await db.from("pagamentos_asaas").select("sinal").eq("pedido", pid).not("pago_em", "is", null)).data || [];
     const pp = (await db.from("pagamentos_pp").select("moeda, valor").eq("pedido", pid).not("pago_em", "is", null).maybeSingle()).data;
+    // jet ski adicionado depois e pago à parte (2026-12-23): o Pix dele cobre o jet ski; a cobrança da lancha cobre o resto
+    const jx = jetRows.filter((r: any) => +r.pedido === +pid).reduce((a: number, r: any) => a + +r.valor, 0);
+    if (jx > 0 && jx + 0.005 >= (+pq?.jetski_valor || 0)) {
+      return { pq, asaas: true, algum: true, cobre: true }; // o próprio Pix do jet ski paga o jet ski (a lancha pode ter sido paga por fora)
+    }
     const cobre = deve > 0 && (pas.some((r: any) => +r.sinal >= deve - 0.005) || (!!pp && (pp.moeda !== "BRL" || +pp.valor >= deve - 0.005)));
     return { pq, asaas: pas.length > 0, algum: pas.length > 0 || !!pp, cobre };
   };
@@ -1833,6 +1865,7 @@ Deno.serve(async req => {
       if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await ligarEstatico(String(b.payment.id), true).catch(e => console.error("webhook estatico", e?.message));
       if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await conferir(String(b.payment.id), true).catch(e => console.error("webhook", e));
       if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await conferirFoto(String(b.payment.id)).catch(e => console.error("webhook foto", e));
+      if (/^PAYMENT_(RECEIVED|CONFIRMED)/.test(String(b.event))) await conferirJet(String(b.payment.id)).catch(e => console.error("webhook jet", e));
       if (/^PAYMENT_/.test(String(b.event)) && b.payment?.id) { const { data: rw } = await db.from("pagamentos_asaas").select("id, asaas_id").eq("asaas_id", String(b.payment.id)).not("pago_em", "is", null).maybeSingle(); if (rw && avisoPassa("cred:" + rw.asaas_id, 15_000)) await atualizarCredito(rw).catch(e => console.error("webhook credito", e?.message)); }
       return json({ ok: true });
     }
@@ -2062,6 +2095,15 @@ Deno.serve(async req => {
         } catch (e) { console.error("foto urgente", u.id, e); }
       }
       await db.rpc("foto_urgentes_vencer").then(({ error }) => error && console.error("foto_urgentes_vencer", error.message));
+      // jet ski depois: confere quem pagou (aviso perdido), vence quem não pagou e cancela o Pix aberto de quem venceu
+      const { data: jxs } = await db.from("jetski_extras").select("id, status, asaas_id, pago_em").not("asaas_id", "is", null).is("pago_em", null).limit(50);
+      for (const u of jxs || []) {
+        try {
+          if (await conferirJet(u.asaas_id)) continue;
+          if (u.status !== "aberto") { if (await cancelar(u.asaas_id)) await db.from("jetski_extras").update({ asaas_id: null, pix_payload: null, pix_img: null }).eq("id", u.id).is("pago_em", null); }
+        } catch (e) { console.error("jet extra", u.id, e); }
+      }
+      await db.rpc("jetski_extras_vencer").then(({ error }) => error && console.error("jetski_extras_vencer", error.message));
       // avisa o cliente de quem venceu/recusou (uma vez; o notificar marca)
       const { data: fvs } = await db.from("foto_urgentes").select("pedido, avisado").in("status", ["expirado", "recusado"]).gt("respondido_em", new Date(Date.now() - 864e5).toISOString()).limit(20);
       const srkN = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -2102,6 +2144,61 @@ Deno.serve(async req => {
       const { data: gravou } = await db.from("foto_urgentes").update({ asaas_id: pg.id, pix_payload: q.payload, pix_img: q.encodedImage, invoice_url: pg.invoiceUrl }).eq("id", u.id).eq("status", "aceito").is("asaas_id", null).select("id");
       if (!gravou?.length) { await cancelar(pg.id); return json({ erro: "tente" }, 409); }
       return json({ urgente: { ...base, pix_payload: q.payload, pix_img: q.encodedImage } });
+    }
+
+    // jet ski depois (Rodrigo 2026-12-23): com a lancha já paga, o cliente adiciona o jet ski ao mesmo passeio, pago à parte por Pix,
+    // até 3 h antes da saída. ver = opções livres e o pedido do jet ski aberto; criar = escolhe e já gera o Pix; pix = gera o Pix de um
+    // pedido aberto (criado pelo Lucas, por exemplo)
+    if (b.acao === "jetski_extra") {
+      const x = await carregar(Number(b.p), b.k);
+      if (!x) return json({ erro: "link" }, 404);
+      if (x.g.length > 1) return json({ jx: { pode: false, motivo: "grupo" } });
+      const pid = x.p.id;
+      const ver = async () => { const { data, error } = await db.rpc("jetski_extra_opcoes", { p_pedido: pid }); if (error) throw new Error(error.message); return data || {}; };
+      let o: any = await ver();
+      if (o?.extra?.status === "aberto" && o.extra.asaas_id && await conferirJet(o.extra.asaas_id).catch(() => false)) o = await ver();
+      const nomeJ = async (id: string) => (await db.from("jetskis").select("nome, modelo").eq("id", id).maybeSingle()).data;
+      const pub = async (o: any, extra?: any) => {
+        const e = extra || o?.extra;
+        const j = e ? await nomeJ(e.jetski) : null;
+        return { pode: !!o?.pode, motivo: o?.motivo || null, prazo: o?.prazo || null, jetskis: o?.pode ? o.jetskis : [],
+          extra: e ? { id: e.id, status: e.status, nome: j?.nome || "Jet ski", modelo: j?.modelo || "", min: e.jetski_min, ini: String(e.jetski_ini || "").slice(0, 5),
+            valor: +e.valor, pagar_ate: e.pagar_ate, pix_payload: e.status === "aberto" ? e.pix_payload || null : null } : null };
+      };
+      const gerarPix = async (id: number) => {
+        const { data: u } = await db.from("jetski_extras").select("*").eq("id", id).maybeSingle();
+        if (!u || u.status !== "aberto") return { erro: "status" };
+        if (new Date(u.pagar_ate).getTime() < Date.now()) return { erro: "expirado" };
+        if (u.asaas_id && u.pix_payload) return { u };
+        const cus = await cliente(x.p.cliente, dig(b.cpf), false);
+        if (!cus) return { erro: "cpf" };
+        const lancha = (await db.from("lanchas").select("nome").eq("slug", x.p.lancha).maybeSingle()).data?.nome || x.p.lancha;
+        const pg = await asaas("/payments", { customer: cus, billingType: "PIX", value: +u.valor, dueDate: new Date(Date.now() + 864e5 - 3 * 36e5).toISOString().slice(0, 10),
+          description: `Jet ski do passeio · ${lancha} · ${dataBR(x.p.data)}`, externalReference: `JET${u.id}` });
+        let q: any = null;
+        try { q = await qrPix(pg.id); } catch (e) { await cancelar(pg.id); throw e; }
+        const { data: gravou } = await db.from("jetski_extras").update({ asaas_id: pg.id, pix_payload: q.payload, pix_img: q.encodedImage, invoice_url: pg.invoiceUrl })
+          .eq("id", u.id).eq("status", "aberto").is("asaas_id", null).select("*");
+        if (!gravou?.length) { await cancelar(pg.id); return { erro: "tente" }; }
+        return { u: gravou[0] };
+      };
+      if (b.op === "criar") {
+        const { data: c, error } = await db.rpc("jetski_extra_criar", { p_pedido: pid, p_jetski: String(b.jetski || ""), p_min: Number(b.min) || 0, p_ini: String(b.ini || ""), p_origem: "site" });
+        if (error) {
+          const m = String(error.message || "");
+          const cod = /OCUPADO/.test(m) ? "ocupado" : /PAGANDO/.test(m) ? "pagando" : /PRAZO/.test(m) ? "prazo" : /JA_TEM/.test(m) ? "ja_tem" : /JANELA|TEMPO|HORARIO|INDISPONIVEL/.test(m) ? "escolha" : "erro";
+          if (cod === "erro") console.error("jetski_extra_criar", pid, m);
+          return json({ jx: await pub(await ver()), erro: cod }, 409);
+        }
+        const r = await gerarPix(+c.id);
+        o = await ver();
+        return json({ jx: await pub(o, r.u), erro: r.erro || null }, r.erro && r.erro !== "cpf" ? 409 : 200);
+      }
+      if (b.op === "pix" && o?.extra?.status === "aberto") {
+        const r = await gerarPix(+o.extra.id);
+        return json({ jx: await pub(await ver(), r.u), erro: r.erro || null }, r.erro && r.erro !== "cpf" ? 409 : 200);
+      }
+      return json({ jx: await pub(o) });
     }
 
     if (b.acao === "pix_estatico") {
