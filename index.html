@@ -2201,7 +2201,8 @@ async function jetRender(b){
     if(c && c<=max && jetInicios(j,b,c,oc).length) ops.push({min:0, v:0, so:false});
     tab.forEach(x=>{ if(x.min+c<=max && jetInicios(j,b,x.min+c,oc).length){ ops.push({min:x.min, v:x.valor, so:false}); const vs=!c && jSolo(j,x.min); if(vs) ops.push({min:x.min, v:vs, so:true}); } });
     const temSo=ops.some(o=>o.so), sel=pick.jet;
-    if(sel && (sel.id!==j.id || (sel.c||0)!==c || !ops.some(o=>o.min===sel.min && o.so===!!sel.so) || (sel.ini!=null && !jetInicios(j,b,sel.min+c,oc).includes(sel.ini)))) pick.jet=null;
+    if(sel && (sel.id!==j.id || (sel.c||0)!==c || !ops.some(o=>o.min===sel.min && o.so===!!sel.so))) pick.jet=null;
+    else if(sel && sel.ini!=null && !jetInicios(j,b,sel.min+c,oc).includes(sel.ini)) pick.jet={...sel, ini:null}; /* trocou o horário da lancha: mantém o jet ski e o tempo, só pede o novo horário (Rodrigo 2026-12-23) */
     if(!ops.length) corpo=`<p class="pk-hint jet-hint">${t("jetNoTime")}</p>`;
     else{ const sl=pick.jet, so=!!sl?.so;
       const btn=(k,on,big,sm)=>`<button type="button" role="radio" data-jdur="${k}" aria-checked="${on}"><strong>${big}</strong>${sm?`<small>${sm}</small>`:""}</button>`;
