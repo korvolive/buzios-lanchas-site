@@ -69,6 +69,7 @@ th{font-size:13px;color:var(--mut)}
 .conf-st{font-size:26px;font-weight:800;text-align:center;padding:14px;border-radius:12px;color:#fff;background:#13853f}
 .conf-st.warn{background:#c98a00}.conf-st.bad{background:#b01e1e}
 .conf-foto{width:100%;border-radius:12px;margin-top:12px;max-height:220px;object-fit:cover}
+.row.duas>div{flex:1;min-width:0}
 .val-row{display:flex;gap:8px;align-items:stretch}.val-row input{flex:1;min-width:0}
 button.ren{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto;padding:0 14px}
 button.ren svg{width:17px;height:17px}
@@ -747,10 +748,10 @@ function editarPoita(id){
   box.innerHTML=`<h2 style="margin:0;color:var(--navy)">${nova?"Nova poita":"Poita "+esc(p.id)}</h2>
   <form id="fp"><label for="p_id">Número da poita</label><input id="p_id" required maxlength="12" value="${esc(p.id)}" ${nova?"":"readonly"}>
   <label for="p_local">Local</label><input id="p_local" maxlength="40" value="${esc(p.local)}">
-  <div class="row"><div><label for="p_lat">Latitude</label><input id="p_lat" required value="${esc(dmm(p.ll[0],0))}"></div><div><label for="p_lon">Longitude</label><input id="p_lon" required value="${esc(dmm(p.ll[1],1))}"></div></div>
+  <div class="row duas"><div><label for="p_lat">Latitude</label><input id="p_lat" required value="${esc(dmm(p.ll[0],0))}"></div><div><label for="p_lon">Longitude</label><input id="p_lon" required value="${esc(dmm(p.ll[1],1))}"></div></div>
   <p class="mut" style="margin:4px 0">Aceita 22°44,741'S e 041°53,011'W ou -22.74568 e -41.88351.</p>
   <label for="p_lancha">Embarcação dona da poita</label><select id="p_lancha"><option value="">Sem embarcação</option>${S.lanchas.filter(l=>l.status==="ativa").map(l=>`<option value="${esc(l.id)}" ${dono&&dono.id===l.id?"selected":""}>${esc(l.nome)}${l.base&&l.base!=="poita:"+p.id?` (hoje em ${esc(local(l.base))})`:""}</option>`).join("")}</select>
-  <label for="p_val">Validade</label><div class="row"><input id="p_val" type="date" required value="${esc(p.validade)}"><button type="button" class="sec" id="p_ren" style="white-space:nowrap">Renovar 1 ano</button></div>
+  <label for="p_val">Validade</label><div class="val-row"><input id="p_val" type="date" required value="${esc(p.validade)}"><button type="button" class="sec ren" id="p_ren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Renovar 1 ano</button></div>
   <div class="row" style="margin-top:16px;flex-wrap:wrap"><button type="submit">Salvar</button><button type="button" class="sec" id="pcancel">Cancelar</button>${nova?"":'<button type="button" class="bad" id="prem" style="margin-left:auto">Remover poita</button>'}</div></form>`;
   modal.classList.add("on");
   box.querySelector("#pcancel").onclick=()=>modal.classList.remove("on");
