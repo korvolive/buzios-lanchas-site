@@ -328,6 +328,9 @@ const RUMO_PRAIA={azeda:285,azedinha:285}; // praias curtas e curvas: para onde 
 function frenteDaPraia(pts,agua,id){ /* a areia "empurrada" 200 m mar adentro numa só direção (a do mar em frente): a faixa fica da largura da praia */
   const linha=turf.lineString(pts.map(ll2)), meio=turf.along(linha,turf.length(linha)/2), b0=turf.bearing(turf.point(ll2(pts[0])),turf.point(ll2(pts[pts.length-1]))), dentro=b=>{ const t=turf.destination(meio,0.1,b); try{ return turf.booleanPointInPolygon(t,agua); }catch(e){ return false; } }, br=RUMO_PRAIA[id]??(dentro(b0+90)?b0+90:b0-90);
   const cs=pts.map(p=>turf.point(ll2(p))); return turf.convex(turf.featureCollection([...cs,...cs.map(c=>turf.destination(c,0.2,br))])); }
+/* faixa desenhada à mão: João Fernandinho = enseada fechada pela reta entre as duas pontas de pedra (regra da Marinha, Rodrigo 23/12).
+   Da reta para fora pode; para dentro, só banhista */
+const FAIXA_FIXA={jfz:[[-22.73863,-41.87488],[-22.73869,-41.87475],[-22.73874,-41.87461],[-22.73888,-41.8745],[-22.73891,-41.87435],[-22.73889,-41.87419],[-22.73895,-41.87409],[-22.73903,-41.87404],[-22.73913,-41.87398],[-22.73925,-41.87396],[-22.7394,-41.87394],[-22.73955,-41.87394],[-22.73967,-41.87397],[-22.73974,-41.87409],[-22.73982,-41.87424],[-22.73992,-41.87436],[-22.74002,-41.87444],[-22.74011,-41.87448]]};
 const PORTOS=["ossos","armacao","canto"]; // área de poitas e píeres: sem faixa (vale o corredor de velocidade reduzida)
 for(const [id,pts] of Object.entries(PRAIAS_GEO)){
   if(PORTOS.includes(id)) continue;
@@ -337,6 +340,7 @@ for(const [id,pts] of Object.entries(PRAIAS_GEO)){
   /* e só EM FRENTE à areia: nada de contornar costão ou pedra nas pontas da praia (Rodrigo 22/12, Azeda e Azedinha) */
   const agua=FAIXA_AGUA[id]||turf.buffer(line,0.2,{units:"kilometers"}), frente=frenteDaPraia(pts,agua,id);
   let buf=agua; try{ buf=turf.intersect(agua,frente)||agua; }catch(e){}
+  if(FAIXA_FIXA[id]){ const r=FAIXA_FIXA[id].map(ll2); buf=turf.polygon([[...r,r[0]]]); }
   FAIXAS.push({id,poly:buf});
   L.geoJSON(buf,{style:{color:"#e0a800",weight:2,dashArray:"6 5",fillColor:"#ffd84d",fillOpacity:.22,interactive:false}}).addTo(faixaLayer);
 }
