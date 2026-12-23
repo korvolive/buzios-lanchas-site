@@ -78,6 +78,7 @@ th{font-size:13px;color:var(--mut)}
 .num-poita.fixo{padding:9px 12px;gap:10px;background:#f6f8fb}.num-poita.fixo b{color:var(--navy);font-size:16px}
 .erro-num{color:var(--bad);font-weight:700;font-size:14px;margin:4px 0}
 button:disabled{opacity:.45;cursor:not-allowed}
+table.cheg tr.exc td{background:#fde8e8;color:#9b1c1c}
 .val-row{display:flex;gap:8px;align-items:stretch}.val-row input{flex:1;min-width:0}
 button.ren{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto;padding:0 14px}
 button.ren svg{width:17px;height:17px}
@@ -402,10 +403,10 @@ desenhaPoitas();
 
 const vagaLayer=L.layerGroup().addTo(map);
 const desenhaVagas=()=>{ vagaLayer.clearLayers();
-  const o=VAGAS.filter(v=>v.ocup).length, c=corLot(o,25);
+  const o=ocupacao("jf"), c=corLot(o,25), ord=ordemCheg("jf"), pos=n=>ord.findIndex(x=>x.nome===n)+1;
   L.polygon(ZONA_JF,{color:c,weight:3,fillColor:c,fillOpacity:.22}).bindTooltip(`João Fernandes e Fernandinho: ${o} de 25 lanchas`).on("click",()=>abrirPraia("jf")).addTo(vagaLayer);
   const nav=new Set(sim.map(x=>x.l.nome));
-  for(const v of VAGAS) if(v.ocup&&!nav.has(v.ocup)) L.circleMarker(v.ll,{radius:6,color:"#fff",weight:2,fillColor:"#5b6878",fillOpacity:1}).bindTooltip(`${esc(v.ocup)} (parada)`).addTo(vagaLayer);
+  for(const v of VAGAS) if(v.ocup&&!nav.has(v.ocup)) L.circleMarker(v.ll,{radius:6,color:"#fff",weight:2,fillColor:"#5b6878",fillOpacity:1}).bindTooltip(`${esc(v.ocup)} · ${pos(v.ocup)}ª a chegar, às ${v.chegou?hms(v.chegou):"?"}`).addTo(vagaLayer);
   for(const v of []){ const o=v.ocup; const d=0.00011;
     L.rectangle([[v.ll[0]-d*.55,v.ll[1]-d],[v.ll[0]+d*.55,v.ll[1]+d]],{color:"#fff",weight:1.5,fillColor:o?"#d93636":"#14a05a",fillOpacity:.9})
      .bindTooltip(`Vaga ${v.n}: ${o?esc(o):"livre"}`,{className:"slot"}).addTo(vagaLayer); } };
@@ -433,8 +434,13 @@ const ROTAS={
 };
 const sim=[]; // lanchas ativas na simulação
 const praiaDe={}; // praia -> [lancha]
-const ocupacao=id=>id==="jf"?VAGAS.filter(v=>v.ocup).length:(praiaDe[id]||[]).length + (EXTRA[id]||0);
-const EXTRA={jf:0,azeda:2}; // embarcações de fora (exemplo)
+/* ordem de chegada nas áreas com limite (Rodrigo 23/12): a Prefeitura vê a hora em que cada lancha chegou e quem passou do limite,
+   para não ter discussão de "eu já estava aqui". Quem chega com a área cheia é a que está errada */
+const CHEG={jf:[],azeda:[]}; // {nome, chegou: Date, exc: true se chegou com a área lotada}
+const ocupacao=id=>CHEG[id]?CHEG[id].length:(praiaDe[id]||[]).length;
+const hms=d=>d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const ordemCheg=id=>[...(CHEG[id]||[])].sort((a,b)=>a.chegou-b.chegou);
+let excedenteDemo=false; // no exemplo, a primeira lancha que chega com JF lotada fica mesmo assim
 const boatLayer=L.layerGroup().addTo(map), trailLayer=L.layerGroup().addTo(map);
 /* saída da BR Marina pelo canal até o mar (Rodrigo 22/12: a Chefe cortava por cima das casas).
    Caminho calculado pela água do mapa OpenStreetMap, sempre no meio do canal; sem sorteio de posição aqui, porque o canal é estreito */
@@ -451,7 +457,9 @@ function iniciarSim(){
   for(const s of sim) if(!s.l.marinheiro){ s.sinal="semmar"; s.pos=[-22.7520,-41.9070]; s.pts=[s.pos]; s.seg=0; s.rastro=[]; s.estado="Na água sem marinheiro informado"; s.dest=null; }
   // ocupa vagas de JF com lanchas de exemplo já paradas (dia de verão)
   const exemplos=S.lanchas.filter(l=>l.exemplo&&l.status==="ativa");
-  let k=0; for(const v of VAGAS){ if(v.n%2===0||k>=10) continue; v.ocup=exemplos[k++]?.nome||null; }
+  const agora=Date.now(); let k=0;
+  for(const v of VAGAS){ if(k>=22||!exemplos[k]) break; v.ocup=exemplos[k].nome; v.chegou=new Date(agora-(22-k)*7*60e3-((k*37)%50)*1e3); CHEG.jf.push({nome:v.ocup,chegou:v.chegou}); k++; }
+  CHEG.azeda.push({nome:"Embarcação de fora (Cabo Frio)",chegou:new Date(agora-95*60e3)},{nome:"Embarcação de fora (Arraial)",chegou:new Date(agora-41*60e3)});
   // um "intruso": lancha que corta a faixa de 200 m em JF para mostrar o alerta
   const blue=sim.find(s=>s.l.id==="blue-jack"); if(blue){ blue.pts.splice(blue.pts.length-1,0,[-22.7410,-41.8755]); }
 }
@@ -478,17 +486,22 @@ function passo(){
 }
 function chegar(s){
   const p=s.dest;
-  if(p==="jf"){ const livre=VAGAS.find(v=>!v.ocup&&Math.random()<.6)||VAGAS.find(v=>!v.ocup);
-    if(!livre){ s.estado="João Fernandes lotada: indo para Tartaruga"; s.dest="tartaruga"; s.pts.push(W.ponta,W.norte,W.oeste1,W.oeste2,W.tart); alertar("info",`${s.l.nome} chegou em João Fernandes, que está lotada, e foi orientada a seguir para Tartaruga.`); return; }
-    livre.ocup=s.l.nome; s.vaga=livre.n; s.pos=livre.ll; s.estado="Ancorada em João Fernandes"; desenhaVagas(); }
-  else { s.estado=`Ancorada em ${NOME_DESTINO[p]||PRAIAS.find(x=>x.id===p)?.nome||p}`; }
+  const area=PRAIAS.find(x=>x.id===p), agora=new Date();
+  if(area&&CHEG[p]){ const ant=ordemCheg(p), cheia=ant.length>=area.max, ult=ant[area.max-1];
+    if(cheia&&!(p==="jf"&&!excedenteDemo)){ s.estado=`${area.nome} lotada: indo para Tartaruga`; s.dest="tartaruga"; s.pts.push(W.ponta,W.norte,W.oeste1,W.oeste2,W.tart); alertar("info",`${s.l.nome} chegou em ${area.nome} às ${hms(agora)}, com a área lotada desde ${hms(ult.chegou)}, e foi orientada a seguir para Tartaruga.`); return; }
+    if(cheia){ excedenteDemo=true; CHEG[p].push({nome:s.l.nome,chegou:agora,exc:true}); s.exc=true; s.pos=[VAGAS[0].ll[0]-0.00012,VAGAS[0].ll[1]+0.0001];
+      s.estado=`Acima do limite em ${area.nome} (${ant.length+1}ª)`;
+      alertar("bad",`${s.l.nome} ficou em ${area.nome} acima do limite: chegou às ${hms(agora)} e é a ${ant.length+1}ª. As ${area.max} lanchas que estavam lá chegaram antes (a ${area.max}ª às ${hms(ult.chegou)}). Aviso enviado ao dono e ao marinheiro para sair.`,s); desenhaVagas(); }
+    else { CHEG[p].push({nome:s.l.nome,chegou:agora}); s.estado=`Ancorada em ${area.nome} (${ant.length+1}ª a chegar)`;
+      if(p==="jf"){ const livre=VAGAS.find(v=>!v.ocup&&Math.random()<.6)||VAGAS.find(v=>!v.ocup); if(livre){ livre.ocup=s.l.nome; livre.chegou=agora; s.vaga=livre.n; s.pos=livre.ll; } desenhaVagas(); } } }
+  else { s.estado=`Ancorada em ${NOME_DESTINO[p]||p}`; }
   (praiaDe[p]=praiaDe[p]||[]).push(s.l.nome); s.desde=new Date();
 }
 function verificarZonas(s){
   const pt=turf.point(ll2(s.pos));
   const naFaixa=FAIXAS.find(f=>turf.booleanPointInPolygon(pt,f.poly));
   const naPedra=PERIGOS.find(f=>turf.booleanPointInPolygon(pt,f.poly));
-  const emVaga=s.vaga!=null;
+  const emVaga=s.vaga!=null||s.exc;
   if(naFaixa&&!emVaga&&!s.dentro.faixa){ s.dentro.faixa=1; alertar("warn",`${s.l.nome} entrou na faixa de 200 m dos banhistas (${nomeFaixa(naFaixa.id)}). Alerta enviado ao celular do dono e do marinheiro.`,s); }
   if(!naFaixa) s.dentro.faixa=0;
   if(naPedra&&!s.dentro.pedra){ s.dentro.pedra=1; alertar("bad",`${s.l.nome} está sobre área de pedras: ${naPedra.nome}.`,s); }
@@ -569,7 +582,7 @@ document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.cl
 
 const foto=l=>l.foto?`<img src="${esc(l.foto)}" alt="">`:`<div class="ph">${esc(l.nome.slice(0,1))}</div>`;
 const local=b=>!b?"—":b.startsWith("poita:")?`Poita ${b.slice(6)}`:b.slice(7);
-const tagEstado=e=>/sem marinheiro/.test(e)?`<span class="tag bad">${esc(e)}</span>`:/Sem internet/.test(e)?`<span class="tag warn">${esc(e)}</span>`:/Navegando/.test(e)?`<span class="tag">${esc(e)}</span>`:/lotada/.test(e)?`<span class="tag warn">${esc(e)}</span>`:`<span class="tag ok">${esc(e)}</span>`;
+const tagEstado=e=>/sem marinheiro|Acima do limite/.test(e)?`<span class="tag bad">${esc(e)}</span>`:/Sem internet/.test(e)?`<span class="tag warn">${esc(e)}</span>`:/Navegando/.test(e)?`<span class="tag">${esc(e)}</span>`:/lotada/.test(e)?`<span class="tag warn">${esc(e)}</span>`:`<span class="tag ok">${esc(e)}</span>`;
 
 function vistaVivo(){
   const ok=sim.filter(s=>s.sinal==="ok").length, ss=sim.filter(s=>s.sinal==="semsinal").length, sm=sim.filter(s=>s.sinal==="semmar").length;
@@ -582,9 +595,13 @@ function vistaPraias(){
   return `<h2>Lotação das praias</h2><p class="mut">Como estacionamento de shopping: verde tem lugar, vermelho está lotado. Só duas áreas têm limite de lanchas paradas ao mesmo tempo: João Fernandes com João Fernandinho, que contam como uma área só, e Azeda. Tartaruga, as ilhas e as outras praias ficam livres. Quando João Fernandes enche, o app orienta a lancha a seguir para Tartaruga ou outra praia.</p>
   ${PRAIAS.map(p=>{const o=ocupacao(p.id),c=corLot(o,p.max);return `<div class="card" data-praia="${p.id}" style="cursor:pointer"><div class="beach"><b>${esc(p.nome)}</b><b style="color:${c}">${o>=p.max?"Lotada":`${p.max-o} lugar${p.max-o>1?"es":""}`}</b><div class="bar" style="grid-column:1/-1"><i style="width:${Math.min(100,o/p.max*100)}%;background:${c}"></i></div><span class="mut">${o} de ${p.max} lanchas</span></div></div>`}).join("")}
   <p class="mut">Números de exemplo. A Prefeitura define o limite de cada área no painel.</p>
-  ${perfil.tipo==="pref"?`<h3>Lanchas em João Fernandes e Fernandinho agora</h3>${tabelaVagas()}`:""}`;
+  ${perfil.tipo==="pref"?tabelaVagas():""}`;
 }
-const tabelaVagas=()=>{const a=VAGAS.filter(v=>v.ocup);return `<p class="mut">Não são poitas: é o limite de lanchas paradas ao mesmo tempo na área desenhada no mapa. Com 25, quem chega é orientado a ir para outra praia.</p><table><tr><th>#</th><th>Lancha</th></tr>${a.map((v,i)=>`<tr><td>${i+1}</td><td>${esc(v.ocup)}</td></tr>`).join("")}</table><p class="mut">${25-a.length} lugares livres.</p>`;};
+const tabelaVagas=()=>PRAIAS.map(p=>{ const ord=ordemCheg(p.id), exc=ord.filter((x,i)=>i>=p.max);
+  return `<h3>Ordem de chegada · ${esc(p.nome)}</h3>
+  ${exc.length?`<div class="card" style="border-left:4px solid var(--bad);background:#fff5f5"><b style="color:var(--bad)">${exc.length===1?"1 lancha acima do limite":exc.length+" lanchas acima do limite"}:</b> ${exc.map(x=>`${esc(x.nome)} (chegou às ${hms(x.chegou)})`).join(", ")}. A ${p.max}ª chegou às ${hms(ord[p.max-1].chegou)}, então quem chegou depois é que está errada.</div>`:""}
+  <table class="cheg"><tr><th>#</th><th>Lancha</th><th>Chegou</th><th>Situação</th></tr>${ord.map((x,i)=>`<tr class="${i>=p.max?"exc":""}"><td>${i+1}ª</td><td>${esc(x.nome)}</td><td style="font-variant-numeric:tabular-nums">${hms(x.chegou)}</td><td>${i>=p.max?"<b>Acima do limite</b>":"Dentro do limite"}</td></tr>`).join("")}</table>
+  <p class="mut">${Math.max(0,p.max-ord.length)} lugares livres de ${p.max}. A hora vem do GPS do celular do marinheiro no momento em que a lancha para dentro da área.</p>`; }).join("");
 function abrirPraia(id){ aba="praias"; document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.a==="praias")); const p=PRAIAS.find(x=>x.id===id); map.setView(p.pin,id==="jf"?17:16); render(); }
 
 function vistaCadastro(){
@@ -807,7 +824,7 @@ modal.addEventListener("click",e=>{ if(e.target===modal) modal.classList.remove(
 
 /* ================= partida ================= */
 iniciarSim(); desenhaVagas(); desenhaPins(); desenhaBarcos();
-window.__nautica={map,W,passo,ROTAS,PERIGOS,CANAL_BR,POITAS,S,VAGAS,FAIXAS}; // usado nos testes e prints
+window.__nautica={map,W,passo,ROTAS,PERIGOS,CANAL_BR,POITAS,S,VAGAS,FAIXAS,CHEG,ZONA_JF}; // usado nos testes e prints
 setInterval(passo,1000);
 const h=location.hash.slice(1); if(h.startsWith("conferir=")) conferir(decodeURIComponent(h.slice(9))); else if(h==="prefeitura") entrar("pref"); else if(h==="dono") entrar("dono-mb");
 }
