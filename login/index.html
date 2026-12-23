@@ -3926,7 +3926,7 @@ function itemsHTML(){
   return `<div class="card itc"><h2>✨ ${t("itemsT")}</h2><p class="muted" style="margin-top:0">${t("itemsSub")}</p>
     <h3 style="font-size:15px;margin:14px 0 0">${t("itemsBasic")}</h3><div class="items">${BASIC_ITEMS.map(it=>`<span>${itemName(it)}</span>`).join("")}</div>
     <h3 style="font-size:15px;margin:16px 0 0">⭐ ${t("itemsGold")}</h3><div class="items gold" id="items">${ITEMS.filter(it=>GOLD_ITEMS.includes(it[0]) && !PESCA_ITS.includes(it[0])).sort((a,b)=>GOLD_ITEMS.indexOf(a[0])-GOLD_ITEMS.indexOf(b[0])).map(itBtn).join("")}</div>
-    <h3 style="font-size:15px;margin:16px 0 0">${t("itemsOpt")}</h3><div class="items" id="items2">${ITEMS.filter(it=>!GOLD_ITEMS.includes(it[0])).map(itBtn).join("")}</div>${cupDonoHTML()}${cartaoEmbHTML()}</div>`;
+    <h3 style="font-size:15px;margin:16px 0 0">${t("itemsOpt")}</h3><div class="items" id="items2">${ITEMS.filter(it=>!GOLD_ITEMS.includes(it[0])).map(itBtn).join("")}</div>${cupDonoHTML()}${cartaoEmbHTML()}${barmanOkHTML()}</div>`;
 }
 /* ============ lancha nova (só administrador): cadastrada aqui, entra no site sozinha ============
    Os dados ficam em lanchas.dados (rpc salvar_lancha); valores, itens e fotos usam as tabelas de sempre.
@@ -4011,6 +4011,18 @@ function cartaoEmbHTML(){
 document.addEventListener("change", async e=>{ const x=e.target; if(x.id!=="ceb-on") return; const ligado=x.checked, l=S.cur; x.disabled=true;
   try{ await db("rpc/definir_cartao_embarque",{method:"POST",body:{s:l,ligado}}); const b=boatRow(l); if(b) b.cartao_embarque=ligado; toast(t(ligado?"cebOnOk":"cebOffOk")); mainView(); }
   catch(err){ x.checked=!ligado; x.disabled=false; toast(t("saveErr")); } });
+/* "Aceita barman" (Rodrigo 2026-12-23): só o administrador escolhe em quais lanchas o barman aparece (lanchas.barman_ok; o banco confere) */
+function barmanOkHTML(){
+  const b=boatRow(S.cur); if(!b || !S.admin || !("barman_ok" in b)) return "";
+  const on=!!b.barman_ok;
+  return `<div class="ceb" style="margin-top:18px"><div class="cebx"><h3 style="font-size:15px;margin:0 0 4px">🍸 ${t("bokT")}</h3><p class="muted" style="margin:0">${t(on?"bokOn":"bokOff")}</p></div><label class="sw"><input type="checkbox" id="bok-on"${on?" checked":""} aria-label="${esc(t("bokT"))}"><span></span></label></div>`;
+}
+document.addEventListener("change", async e=>{ const x=e.target; if(x.id!=="bok-on") return; const ligado=x.checked, l=S.cur; x.disabled=true;
+  try{ await db("rpc/definir_barman_ok",{method:"POST",body:{s:l,ligado}}); const b=boatRow(l); if(b) b.barman_ok=ligado; toast(t(ligado?"bokOnOk":"bokOffOk")); mainView(); }
+  catch(err){ x.checked=!ligado; x.disabled=false; toast(t("saveErr")); } });
+Object.assign(T.pt, {bokT:"Aceita barman", bokOn:"Ligado: o cliente pode contratar o barman nesta lancha (só você vê este botão).", bokOff:"Desligado: o barman não aparece para esta lancha (só você vê este botão).", bokOnOk:"Pronto: o barman aparece nesta lancha.", bokOffOk:"Pronto: o barman não aparece mais nesta lancha."});
+Object.assign(T.en, {bokT:"Accepts bartender", bokOn:"On: clients can hire the bartender on this boat (only you see this switch).", bokOff:"Off: the bartender doesn't show for this boat (only you see this switch).", bokOnOk:"Done: the bartender shows on this boat.", bokOffOk:"Done: the bartender no longer shows on this boat."});
+Object.assign(T.es, {bokT:"Acepta barman", bokOn:"Activado: el cliente puede contratar el barman en esta lancha (solo tú ves este botón).", bokOff:"Desactivado: el barman no aparece para esta lancha (solo tú ves este botón).", bokOnOk:"Listo: el barman aparece en esta lancha.", bokOffOk:"Listo: el barman ya no aparece en esta lancha."});
 Object.assign(T.pt, {cebT:"Aceito cartão no embarque", cebOn:"Ligue se tiver máquina de cartão na embarcação.", cebOff:"Ligue se tiver máquina de cartão na embarcação.", cebOnOk:"Pronto: os clientes vão saber que você aceita cartão.", cebOffOk:"Pronto: os clientes vão levar Pix ou dinheiro."});
 Object.assign(T.en, {cebT:"I accept card at boarding", cebOn:"Turn on if you have a card machine on board.", cebOff:"Turn on if you have a card machine on board.", cebOnOk:"Done: clients will know you accept card.", cebOffOk:"Done: clients will bring Pix or cash."});
 Object.assign(T.es, {cebT:"Acepto tarjeta al embarcar", cebOn:"Actívalo si tienes máquina de tarjeta en la embarcación.", cebOff:"Actívalo si tienes máquina de tarjeta en la embarcación.", cebOnOk:"Listo: los clientes sabrán que aceptas tarjeta.", cebOffOk:"Listo: los clientes llevarán Pix o efectivo."});
@@ -10781,6 +10793,7 @@ async function boot(){
     S.admin = admin===true; S.all = all;
     /* ordem no site (posicao, 2026-11-14): busca à parte, para não derrubar a lista se a coluna ainda não existir */
     await db("lanchas?select=slug,cartao_embarque").then(r=>(r||[]).forEach(x=>{ const b=(S.all||[]).find(y=>y.slug===x.slug); if(b) b.cartao_embarque=!!x.cartao_embarque; }), ()=>{}); /* cartão no embarque (2026-12-07) */
+    if(S.admin) await db("lanchas?select=slug,barman_ok").then(r=>(r||[]).forEach(x=>{ const b=(S.all||[]).find(y=>y.slug===x.slug); if(b) b.barman_ok=!!x.barman_ok; }), ()=>{}); /* aceita barman (2026-12-23) */
     if(S.admin) await db("lanchas?select=slug,posicao").then(r=>(r||[]).forEach(x=>{ const b=(S.all||[]).find(y=>y.slug===x.slug); if(b) b.posicao=x.posicao; }), ()=>{});
     /* operador e auditor (2026-10-30): veem o painel do administrador, mas o banco só deixa ler (e o operador registrar o WhatsApp) */
     S.papel = null; if(!S.admin){ const pq=()=>db("rpc/papel_painel",{method:"POST",body:{}}).then(r=>r??null, ()=>undefined); let pp = await pq(); if(pp===undefined){ await fresh(true).catch(()=>{}); pp = await pq(); } if(pp===undefined) throw Object.assign(new Error("papel"),{status:0}); /* falha de rede ou login: tenta de novo em vez de abrir como cliente */ if(pp==="operador" || pp==="auditor"){ S.papel=pp; S.admin=true; if(pp==="operador" && !["lista","pedidos"].includes(S.tab)) S.tab="pedidos"; if(pp==="auditor" && !["lista","pedidos","usuarios"].includes(S.tab)) S.tab="lista"; } }
