@@ -26,3 +26,7 @@ Assim edge e SQL saem pelo PR, sem depender do conector Supabase nem de frase do
 # Permissão das funções do banco
 
 Ao recriar uma função (`drop function` + `create function` + `revoke ... from public, anon, authenticated`), devolva a permissão do servidor: `grant execute on function public.<nome>(<args>) to service_role;`. Sem isso a edge function quebra (caso 10/12/2026: `pedido_grupo` recriada no SQL de kits de pesca derrubou todas as páginas /pagar). O workflow `.github/workflows/permissoes-supabase.yml` confere de hora em hora e depois de cada SQL publicado, e devolve sozinho a permissão das funções que as edge chamam.
+
+# Fotos para o Storage
+
+Fotos que o Rodrigo manda (ex.: jet skis) ficam em `supabase/storage/lanchas/jetski-<uuid>/` e sobem sozinhas no push para o `main` pelo workflow `.github/workflows/fotos-storage.yml` (só bucket `lanchas`, pastas `jetski-<uuid>`). O SQL com `-- publicar: auto` grava as URLs públicas no banco.

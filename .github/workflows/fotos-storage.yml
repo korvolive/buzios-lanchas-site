@@ -1,0 +1,43 @@
+name: Enviar fotos ao Supabase
+
+# Fotos que o Claude prepara (ex.: jet skis que o Rodrigo mandou) ficam em supabase/storage/<bucket>/<pasta>/
+# e sobem sozinhas para o Storage no push para o main. Só bucket "lanchas", pastas jetski-<uuid>.
+# Segredo necessário: SUPABASE_ACCESS_TOKEN (o mesmo do "Publicar no Supabase").
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/storage/**"
+  workflow_dispatch:
+
+concurrency:
+  group: fotos-storage
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Enviar
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: sqoperylsqcbcjpcrlnp
+          ANTES: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ -n "$ANTES" ] && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            mapfile -t ARQS < <(git diff --name-only --diff-filter=AM "$ANTES" "$GITHUB_SHA" -- supabase/storage)
+          else
+            mapfile -t ARQS < <(git ls-files supabase/storage)
+          fi
+          if [ ${#ARQS[@]} -eq 0 ]; then echo "Nenhuma foto nova."; exit 0; fi
+          node scripts/fotos-storage.mjs "${ARQS[@]}"
