@@ -1336,6 +1336,41 @@ async function jetAvisos() {
       n++; await zap.enviar(tel, "jet_passeio_cancelado", "pt", [nomeE, lancha || "lancha", data || "", (faixa || "").replace(/ \((.*)\)$/, ", $1")]).then(log("cancel")).catch(e => console.error("wa_jet", e));
     }
   }
+  // cliente (Rodrigo 2026-12-23): jet ski adicionado depois e pago, e jet ski trocado pela empresa (quebrou) por um igual ou melhor, sem custo.
+  // Só marca depois de enviar (enquanto a Meta não aprova o modelo, tenta de novo na próxima rodada, até o dia do passeio)
+  const cliMsg = async (pid: number, modelo: (lg: string, ola: string, lancha: string, p: any) => [string, string[]]) => {
+    const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, bloqueio_id, status, jetski, jetski_ini, jetski_min").eq("id", pid).maybeSingle();
+    if (!p || p.status !== "aprovado" || !p.jetski || p.data < hoje) return "fora";
+    const { data: a } = await db.from("anotacoes").select("cliente, telefone").eq("bloqueio_id", p.bloqueio_id).maybeSingle();
+    const cl = p.cliente ? (await db.from("clientes").select("nome, whatsapp").eq("user_id", p.cliente).maybeSingle()).data : null;
+    const to = waNum(a?.telefone || cl?.whatsapp); if (!to) return "sem_numero";
+    const lg = langCli(p.cliente ? (await db.auth.admin.getUserById(p.cliente)).data?.user?.user_metadata?.lang : null, to);
+    const ola = primeiroNome(a?.cliente || cl?.nome) || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[lg];
+    const lancha = (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha;
+    const [nome, pars] = modelo(lg, ola, lancha, p);
+    return await zap.enviar(to, nome, lg, pars).catch(e => (console.error("wa_jet_cli", e), "erro"));
+  };
+  const faixaCli = (p: any, lg: string) => {
+    const [h0, m0] = String(p.jetski_ini).split(":").map(Number), a0 = h0 * 60 + (m0 || 0), b0 = a0 + Number(p.jetski_min || 0);
+    const f = (x: number) => lg === "en" ? `${((Math.floor(x / 60) + 11) % 12) + 1}${x % 60 ? ":" + String(x % 60).padStart(2, "0") : ""} ${x < 720 ? "am" : "pm"}` : hh(x);
+    return lg === "en" ? `${f(a0)} to ${f(b0)}` : lg === "es" ? `${f(a0)} a ${f(b0)}` : `${f(a0)} às ${f(b0)}`;
+  };
+  const { data: xps } = await db.from("jetski_extras").select("id, pedido, avisado").eq("status", "pago").gte("pago_em", new Date(Date.now() - 4 * 864e5).toISOString()).limit(30);
+  for (const x of (xps || []).filter((x: any) => !String(x.avisado || "").includes("c"))) {
+    const r = await cliMsg(x.pedido, (lg, ola, lancha, p) => ["jet_depois_cliente", [ola, lancha, dataBR(p.data), faixaCli(p, lg)]]);
+    if (r === "ok" || r === "fora" || r === "sem_numero") { await db.from("jetski_extras").update({ avisado: String(x.avisado || "") + "c" }).eq("id", x.id); if (r === "ok") n++; }
+    else log("cli_extra")(r);
+  }
+  const { data: tcs } = await db.from("jetski_trocas").select("id, pedido, para, superior").is("avisado_em", null).gte("em", new Date(Date.now() - 4 * 864e5).toISOString()).order("id").limit(30);
+  const ultima = new Map<number, any>(); for (const t of tcs || []) ultima.set(t.pedido, t); // trocou duas vezes: avisa só a última
+  for (const t of tcs || []) {
+    if (ultima.get(t.pedido) !== t) { await db.from("jetski_trocas").update({ avisado_em: new Date().toISOString() }).eq("id", t.id); continue; }
+    const jm = (await db.from("jetskis").select("nome, modelo").eq("id", t.para).maybeSingle()).data;
+    const nomeJ = [jm?.modelo, jm?.nome].filter(Boolean)[0] || "jet ski";
+    const r = await cliMsg(t.pedido, (lg, ola, lancha, p) => [t.superior ? "jet_trocado_superior" : "jet_trocado_cliente", [ola, lancha, dataBR(p.data), nomeJ, faixaCli(p, lg)]]);
+    if (r === "ok" || r === "fora" || r === "sem_numero") { await db.from("jetski_trocas").update({ avisado_em: new Date().toISOString() }).eq("id", t.id); if (r === "ok") n++; }
+    else log("cli_troca")(r);
+  }
   return n;
 }
 // perfil de fotógrafo incompleto (Rodrigo 2026-12-15, caso MIDVERSA): uma mensagem no WhatsApp com o que falta, das 9h às 21h,
