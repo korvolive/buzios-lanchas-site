@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `98bc388e`
+- Built from commit: `82ebb721`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -84,7 +84,7 @@
 - v
 - marca.js
 - 2026-11-16_convite-consulta-vencida.sql
-- public.adicionar_lancha_pre_reserva
+- b
 - central-auto/index.ts
 - env
 - aviso-aprovacao/index.ts
@@ -137,7 +137,7 @@
 - a
 - aviso-sinal/index.ts
 - public._ligar_passeio
-- public.meus_repasses_pp
+- public.adicionar_lancha_pre_reserva
 - public.pedidos
 - bordazul-meta.mjs
 - anotacoes
@@ -146,7 +146,7 @@
 - vendedores
 - convite_manual_marca_aviso
 - peso-semanal.mjs
-- aviso-equipe/index.ts
+- 2026-12-06_unificar-parceiros-vendedores.sql
 - ajustarGrupo
 - public._dono_libera_cartao
 - 2026-12-08_publicar-site-ao-salvar.sql
@@ -162,7 +162,7 @@
 - public.aprovar_foto
 - jd
 - whatsapp-webhook/index.ts
-- 2026-12-06_unificar-parceiros-vendedores.sql
+- acesso-link/index.ts
 - entrar-celular/index.ts
 - public.fotografos
 - wa_foto.ts
@@ -197,7 +197,7 @@
 - ny
 - i
 - fe
-- acesso-link/index.ts
+- aviso-equipe/index.ts
 - oi
 - 2026-12-16_barman.sql
 - pg_trigger
@@ -493,9 +493,9 @@ Nodes (22): public.jetski_cortesia(), public.fotografo_salvar(), public.mercado_
 Cohesion: 0.52
 Nodes (5): caminho(), no(), titulo(), troca(), zap()
 
-### Community 93 - "public.adicionar_lancha_pre_reserva"
-Cohesion: 0.24
-Nodes (6): public._ligar_passeio(), pagamentos_asaas_asaas_real_idx, public.adicionar_lancha_pre_reserva(), public.aprovar_pre_pedido(), public._ligar_passeio(), public.pedido_grupo()
+### Community 93 - "b"
+Cohesion: 0.10
+Nodes (10): public.mover_passeio_v2(), public.meus_repasses_pp(), public.repasses_feitos(), public.saude_checagens, public.tg_anotacao_neto_hora_extra(), a00_hora_extra_janela, public.tg_anotacao_neto_hora_extra(), public.tg_hora_extra_janela() (+2 more)
 
 ### Community 94 - "central-auto/index.ts"
 Cohesion: 0.22
@@ -669,9 +669,9 @@ Nodes (4): CORS, db, HOR, QUEM
 Cohesion: 0.14
 Nodes (5): public._ligar_passeio(), public._ligar_passeio(), public._prazo_curto_grupo(), public._consulta_ref_vendedor(), public._ligar_passeio()
 
-### Community 181 - "public.meus_repasses_pp"
-Cohesion: 0.10
-Nodes (10): public.mover_passeio_v2(), public.meus_repasses_pp(), public.repasses_feitos(), public.saude_checagens, public.tg_anotacao_neto_hora_extra(), a00_hora_extra_janela, public.tg_anotacao_neto_hora_extra(), public.tg_hora_extra_janela() (+2 more)
+### Community 181 - "public.adicionar_lancha_pre_reserva"
+Cohesion: 0.24
+Nodes (6): public._ligar_passeio(), pagamentos_asaas_asaas_real_idx, public.adicionar_lancha_pre_reserva(), public.aprovar_pre_pedido(), public._ligar_passeio(), public.pedido_grupo()
 
 ### Community 184 - "public.pedidos"
 Cohesion: 0.14
@@ -700,6 +700,10 @@ Nodes (30): public.minhas_vendas_v2(), public.salvar_netos_v2(), public.salvar_n
 ### Community 212 - "peso-semanal.mjs"
 Cohesion: 0.13
 Nodes (14): alertas, BASE, BASE_BZ, COLETOR(), curto(), kb(), LIM, linhas (+6 more)
+
+### Community 215 - "2026-12-06_unificar-parceiros-vendedores.sql"
+Cohesion: 0.15
+Nodes (7): public.convites_socio_pendentes(), public.criar_consulta(), public.aceitar_convite_socio(), public.criar_convite_socio(), public.definir_desconto_qr(), public.meus_clientes_venda(), public._pedido_google()
 
 ### Community 216 - "ajustarGrupo"
 Cohesion: 0.27
@@ -741,9 +745,9 @@ Nodes (23): bd(), cd(), dd(), Ed(), s(), fd(), gd(), hd() (+15 more)
 Cohesion: 0.29
 Nodes (6): db, ES_DDI, langOf(), PT_DDI, responder(), TXT
 
-### Community 246 - "2026-12-06_unificar-parceiros-vendedores.sql"
-Cohesion: 0.15
-Nodes (7): public.convites_socio_pendentes(), public.criar_consulta(), public.aceitar_convite_socio(), public.criar_convite_socio(), public.definir_desconto_qr(), public.meus_clientes_venda(), public._pedido_google()
+### Community 246 - "acesso-link/index.ts"
+Cohesion: 0.40
+Nodes (4): CORS, db, ehAdmin(), sidJwt()
 
 ### Community 247 - "entrar-celular/index.ts"
 Cohesion: 0.15
@@ -865,10 +869,6 @@ Nodes (6): ey(), iy(), m(), ny(), oy(), ry()
 Cohesion: 0.50
 Nodes (5): i(), Mi(), ne(), e(), zi()
 
-### Community 302 - "acesso-link/index.ts"
-Cohesion: 0.40
-Nodes (4): CORS, db, ehAdmin(), sidJwt()
-
 ### Community 306 - "oi"
 Cohesion: 0.67
 Nodes (4): Je(), ni(), oi(), si()
@@ -915,16 +915,16 @@ Nodes (3): asaas_validacoes_id, public.asaas_chaves, public.asaas_validacoes
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `a`, `registros-exportar.mjs`, `F`, `f`, `turf.min.js`, `I`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `f`, `turf.min.js`, `registros-exportar.mjs`, `aviso-aprovacao/index.ts`, `a`, `l`, `F`, `I`, `Jt`?**
+  _High betweenness centrality (0.129) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+  _High betweenness centrality (0.107) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09393939393939393 - nodes in this community are weakly interconnected._
 - **Why does `A()` connect `registros-exportar.mjs` to `oi`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.059233449477351915 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**

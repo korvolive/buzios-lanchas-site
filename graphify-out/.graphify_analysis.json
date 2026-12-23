@@ -1899,21 +1899,29 @@
       "supabase_sql_2026_11_16_convite_consulta_vencida_public_consulta_convites"
     ],
     "93": [
-      "em",
-      "lg",
-      "np",
-      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao",
-      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_public_ligar_passeio",
-      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_sql_public_anotacoes",
-      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_sql_public_bloqueios",
-      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_sql_public_passeio_preco_base",
-      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_sql_public_pedidos",
-      "supabase_sql_2026_11_19_grupo_pagamento_unico",
-      "supabase_sql_2026_11_19_grupo_pagamento_unico_pagamentos_asaas_asaas_real_idx",
-      "supabase_sql_2026_11_19_grupo_pagamento_unico_public_adicionar_lancha_pre_reserva",
-      "supabase_sql_2026_11_19_grupo_pagamento_unico_public_aprovar_pre_pedido",
-      "supabase_sql_2026_11_19_grupo_pagamento_unico_public_ligar_passeio",
-      "supabase_sql_2026_11_19_grupo_pagamento_unico_public_pedido_grupo"
+      "b",
+      "d_h",
+      "outro",
+      "public_repasses_pp",
+      "supabase_sql_2026_11_13_origem_da_reserva_sql_public_donos",
+      "supabase_sql_2026_11_13_origem_da_reserva_sql_public_pedidos",
+      "supabase_sql_2026_11_15_mover_passeio_marinheiro_da_tela",
+      "supabase_sql_2026_11_15_mover_passeio_marinheiro_da_tela_public_mover_passeio_v2",
+      "supabase_sql_2026_11_16_revisao_geral_dados",
+      "supabase_sql_2026_11_16_revisao_geral_dados_public_meus_repasses_pp",
+      "supabase_sql_2026_11_16_revisao_geral_dados_public_repasses_feitos",
+      "supabase_sql_2026_11_16_revisao_geral_dados_public_saude_checagens",
+      "supabase_sql_2026_12_18_neto_hora_extra",
+      "supabase_sql_2026_12_18_neto_hora_extra_public_neto_hora_extra",
+      "supabase_sql_2026_12_18_neto_hora_extra_public_tg_anotacao_neto_hora_extra",
+      "supabase_sql_2026_12_18_neto_hora_extra_v2",
+      "supabase_sql_2026_12_18_neto_hora_extra_v2_a00_hora_extra_janela",
+      "supabase_sql_2026_12_18_neto_hora_extra_v2_public_hora_extra_janela_ok",
+      "supabase_sql_2026_12_18_neto_hora_extra_v2_public_neto_hora_extra",
+      "supabase_sql_2026_12_18_neto_hora_extra_v2_public_tg_anotacao_neto_hora_extra",
+      "supabase_sql_2026_12_18_neto_hora_extra_v2_public_tg_hora_extra_janela",
+      "supabase_sql_2026_12_18_neto_hora_extra_v2_zz_anotacao_neto_hora_extra",
+      "supabase_sql_2026_12_18_neto_hora_extra_zz_anotacao_neto_hora_extra"
     ],
     "94": [
       "supabase_functions_central_auto_index",
@@ -2867,29 +2875,21 @@
       "vcod"
     ],
     "181": [
-      "b",
-      "d_h",
-      "outro",
-      "public_repasses_pp",
-      "supabase_sql_2026_11_13_origem_da_reserva_sql_public_donos",
-      "supabase_sql_2026_11_13_origem_da_reserva_sql_public_pedidos",
-      "supabase_sql_2026_11_15_mover_passeio_marinheiro_da_tela",
-      "supabase_sql_2026_11_15_mover_passeio_marinheiro_da_tela_public_mover_passeio_v2",
-      "supabase_sql_2026_11_16_revisao_geral_dados",
-      "supabase_sql_2026_11_16_revisao_geral_dados_public_meus_repasses_pp",
-      "supabase_sql_2026_11_16_revisao_geral_dados_public_repasses_feitos",
-      "supabase_sql_2026_11_16_revisao_geral_dados_public_saude_checagens",
-      "supabase_sql_2026_12_18_neto_hora_extra",
-      "supabase_sql_2026_12_18_neto_hora_extra_public_neto_hora_extra",
-      "supabase_sql_2026_12_18_neto_hora_extra_public_tg_anotacao_neto_hora_extra",
-      "supabase_sql_2026_12_18_neto_hora_extra_v2",
-      "supabase_sql_2026_12_18_neto_hora_extra_v2_a00_hora_extra_janela",
-      "supabase_sql_2026_12_18_neto_hora_extra_v2_public_hora_extra_janela_ok",
-      "supabase_sql_2026_12_18_neto_hora_extra_v2_public_neto_hora_extra",
-      "supabase_sql_2026_12_18_neto_hora_extra_v2_public_tg_anotacao_neto_hora_extra",
-      "supabase_sql_2026_12_18_neto_hora_extra_v2_public_tg_hora_extra_janela",
-      "supabase_sql_2026_12_18_neto_hora_extra_v2_zz_anotacao_neto_hora_extra",
-      "supabase_sql_2026_12_18_neto_hora_extra_zz_anotacao_neto_hora_extra"
+      "em",
+      "lg",
+      "np",
+      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao",
+      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_public_ligar_passeio",
+      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_sql_public_anotacoes",
+      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_sql_public_bloqueios",
+      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_sql_public_passeio_preco_base",
+      "supabase_sql_2026_11_19_grupo_ligar_passeio_correcao_sql_public_pedidos",
+      "supabase_sql_2026_11_19_grupo_pagamento_unico",
+      "supabase_sql_2026_11_19_grupo_pagamento_unico_pagamentos_asaas_asaas_real_idx",
+      "supabase_sql_2026_11_19_grupo_pagamento_unico_public_adicionar_lancha_pre_reserva",
+      "supabase_sql_2026_11_19_grupo_pagamento_unico_public_aprovar_pre_pedido",
+      "supabase_sql_2026_11_19_grupo_pagamento_unico_public_ligar_passeio",
+      "supabase_sql_2026_11_19_grupo_pagamento_unico_public_pedido_grupo"
     ],
     "182": [
       "supabase_sql_2026_12_04_cupom_boas_vindas_buziosdicas"
@@ -3183,11 +3183,20 @@
       "supabase_sql_2026_12_15_pedido_293_horario_e_libera"
     ],
     "215": [
-      "supabase_functions_aviso_equipe_index",
-      "supabase_functions_aviso_equipe_index_cors",
-      "supabase_functions_aviso_equipe_index_db",
-      "supabase_functions_aviso_equipe_index_json",
-      "supabase_functions_aviso_equipe_index_userbyemail"
+      "consultas",
+      "consultas_arquivo",
+      "convites_socio",
+      "supabase_sql_2026_11_05_socios_nome_completo_e_convites_pendentes",
+      "supabase_sql_2026_11_05_socios_nome_completo_e_convites_pendentes_public_convites_socio_pendentes",
+      "supabase_sql_2026_11_25_consulta_sem_email",
+      "supabase_sql_2026_11_25_consulta_sem_email_public_criar_consulta",
+      "supabase_sql_2026_12_06_unificar_parceiros_vendedores",
+      "supabase_sql_2026_12_06_unificar_parceiros_vendedores_public_aceitar_convite_socio",
+      "supabase_sql_2026_12_06_unificar_parceiros_vendedores_public_criar_convite_socio",
+      "supabase_sql_2026_12_06_unificar_parceiros_vendedores_public_definir_desconto_qr",
+      "supabase_sql_2026_12_06_unificar_parceiros_vendedores_public_meus_clientes_venda",
+      "supabase_sql_2026_12_15_pedido_google_rapido",
+      "supabase_sql_2026_12_15_pedido_google_rapido_public_pedido_google"
     ],
     "216": [
       "supabase_functions_paypal_checkout_index_ajustargrupo",
@@ -3465,20 +3474,12 @@
       "supabase_sql_2026_12_10_prazo_curto_1h"
     ],
     "246": [
-      "consultas",
-      "consultas_arquivo",
-      "convites_socio",
-      "supabase_sql_2026_11_05_socios_nome_completo_e_convites_pendentes",
-      "supabase_sql_2026_11_05_socios_nome_completo_e_convites_pendentes_public_convites_socio_pendentes",
-      "supabase_sql_2026_11_25_consulta_sem_email",
-      "supabase_sql_2026_11_25_consulta_sem_email_public_criar_consulta",
-      "supabase_sql_2026_12_06_unificar_parceiros_vendedores",
-      "supabase_sql_2026_12_06_unificar_parceiros_vendedores_public_aceitar_convite_socio",
-      "supabase_sql_2026_12_06_unificar_parceiros_vendedores_public_criar_convite_socio",
-      "supabase_sql_2026_12_06_unificar_parceiros_vendedores_public_definir_desconto_qr",
-      "supabase_sql_2026_12_06_unificar_parceiros_vendedores_public_meus_clientes_venda",
-      "supabase_sql_2026_12_15_pedido_google_rapido",
-      "supabase_sql_2026_12_15_pedido_google_rapido_public_pedido_google"
+      "supabase_functions_acesso_link_index",
+      "supabase_functions_acesso_link_index_cors",
+      "supabase_functions_acesso_link_index_db",
+      "supabase_functions_acesso_link_index_ehadmin",
+      "supabase_functions_acesso_link_index_json",
+      "supabase_functions_acesso_link_index_sidjwt"
     ],
     "247": [
       "supabase_functions_entrar_celular_index",
@@ -4216,12 +4217,11 @@
       "nautica_lib_turf_min_fe_p"
     ],
     "302": [
-      "supabase_functions_acesso_link_index",
-      "supabase_functions_acesso_link_index_cors",
-      "supabase_functions_acesso_link_index_db",
-      "supabase_functions_acesso_link_index_ehadmin",
-      "supabase_functions_acesso_link_index_json",
-      "supabase_functions_acesso_link_index_sidjwt"
+      "supabase_functions_aviso_equipe_index",
+      "supabase_functions_aviso_equipe_index_cors",
+      "supabase_functions_aviso_equipe_index_db",
+      "supabase_functions_aviso_equipe_index_json",
+      "supabase_functions_aviso_equipe_index_userbyemail"
     ],
     "303": [
       "supabase_sql_2026_12_23_jetski_comissao_20",
@@ -4593,7 +4593,7 @@
     "90": 1.0,
     "91": 0.5238095238095238,
     "92": 1.0,
-    "93": 0.23809523809523808,
+    "93": 0.09881422924901186,
     "94": 0.2222222222222222,
     "95": 0.08695652173913043,
     "96": 1.0,
@@ -4681,7 +4681,7 @@
     "178": 0.2222222222222222,
     "179": 1.0,
     "180": 0.14035087719298245,
-    "181": 0.09881422924901186,
+    "181": 0.23809523809523808,
     "182": 1.0,
     "183": 1.0,
     "184": 0.1396011396011396,
@@ -4715,7 +4715,7 @@
     "212": 0.12631578947368421,
     "213": 1.0,
     "214": 1.0,
-    "215": 0.4,
+    "215": 0.15384615384615385,
     "216": 0.2727272727272727,
     "217": 0.5,
     "218": 1.0,
@@ -4746,7 +4746,7 @@
     "243": 1.0,
     "244": 0.2857142857142857,
     "245": 1.0,
-    "246": 0.15384615384615385,
+    "246": 0.4,
     "247": 0.15384615384615385,
     "248": 0.047332185886402756,
     "249": 1.0,
@@ -4934,8 +4934,8 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `a`, `registros-exportar.mjs`, `F`, `f`, `turf.min.js`, `I`?",
-      "why": "High betweenness centrality (0.116) - this node is a cross-community bridge."
+      "question": "Why does `oi()` connect `oi` to `sortable.min.js`, `f`, `turf.min.js`, `registros-exportar.mjs`, `aviso-aprovacao/index.ts`, `a`, `l`, `F`, `I`, `Jt`?",
+      "why": "High betweenness centrality (0.129) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -4945,7 +4945,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?",
-      "why": "High betweenness centrality (0.101) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.107) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -4955,7 +4955,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `A()` connect `registros-exportar.mjs` to `oi`?",
-      "why": "High betweenness centrality (0.046) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.066) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
