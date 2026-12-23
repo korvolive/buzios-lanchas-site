@@ -193,6 +193,7 @@ const ILHAS = [
   ["Ilha do Caboclo",[[-22.75272,-41.88751],[-22.75296,-41.88744],[-22.75294,-41.88715],[-22.75281,-41.88702],[-22.75257,-41.88694],[-22.75242,-41.88703],[-22.75234,-41.88725],[-22.75241,-41.88745]]],
   ["Ponta do Cavalo Russo",[[-22.74083,-41.88249],[-22.74105,-41.88232],[-22.74119,-41.88245],[-22.7412,-41.88256],[-22.74099,-41.88262],[-22.74087,-41.88257]]],
   ["Ilha Rasa",[[-22.73777,-41.94491],[-22.7372,-41.94574],[-22.73716,-41.94638],[-22.73796,-41.94684],[-22.73913,-41.94686],[-22.74006,-41.94612],[-22.74036,-41.94488],[-22.74098,-41.94426],[-22.74087,-41.94344],[-22.74019,-41.94286],[-22.73932,-41.94189],[-22.7385,-41.94321],[-22.73874,-41.94447]]],
+  ["Ilha da Âncora",[[-22.77039,-41.79398],[-22.77122,-41.79379],[-22.7717,-41.79386],[-22.77175,-41.79372],[-22.77173,-41.79349],[-22.77106,-41.79292],[-22.77113,-41.79246],[-22.77083,-41.7923],[-22.77076,-41.79203],[-22.7712,-41.79161],[-22.7713,-41.79133],[-22.77125,-41.79051],[-22.77101,-41.78997],[-22.7713,-41.78823],[-22.77115,-41.78782],[-22.77056,-41.78739],[-22.77092,-41.7872],[-22.77116,-41.78683],[-22.77119,-41.78623],[-22.77088,-41.78578],[-22.77084,-41.78491],[-22.7703,-41.78416],[-22.77001,-41.78408],[-22.76955,-41.78433],[-22.76913,-41.78431],[-22.76899,-41.78445],[-22.7687,-41.78542],[-22.76902,-41.7864],[-22.76892,-41.7872],[-22.76858,-41.7878],[-22.76822,-41.788],[-22.76787,-41.78848],[-22.76738,-41.78937],[-22.76743,-41.78964],[-22.76826,-41.79029],[-22.76835,-41.79059],[-22.76894,-41.79104],[-22.7688,-41.79133],[-22.76882,-41.79165],[-22.76911,-41.79196],[-22.76931,-41.79291],[-22.76945,-41.79317],[-22.77001,-41.79311]]], // ~7 km a leste dos Ossos, ponto de pesca e mergulho (Rodrigo 23/12; contorno OpenStreetMap)
   ["Ilha do Boi",[[-22.77745,-41.87652],[-22.77661,-41.87694],[-22.77613,-41.87739],[-22.77608,-41.87798],[-22.77677,-41.87801],[-22.77754,-41.87745],[-22.77769,-41.87673]]]
 ];
 /* Lajes de exemplo: posições ilustrativas. As reais vêm da náutica da Prefeitura e da carta da Marinha, desenhadas no próprio painel */
@@ -323,7 +324,7 @@ for(const [id,pts] of Object.entries(PRAIAS_GEO)){
 }
 /* pedras: ilhas + 40 m de margem, e lajes de exemplo */
 const PERIGOS=[];
-let cartaLayer=null, cartaPasta=null, PEDRAS_CARTA=[]; // carta 1504 da Marinha (aberta para todos no protótipo, ver abrirCarta)
+let carta2Layer=null, cartaLayer=null, cartaPasta=null, PEDRAS_CARTA=[]; // carta 1504 da Marinha (aberta para todos no protótipo, ver abrirCarta)
 for(const [nome,pts] of ILHAS){
   const ring=pts.map(ll2); ring.push(ring[0]);
   const ilha=turf.polygon([ring]), margem=turf.buffer(ilha,0.04,{units:"kilometers"});
@@ -374,9 +375,12 @@ async function abrirCarta(pasta){
       return {nome:g.length>1?`Pedras submersas (carta 1504, ${g.length})`:"Pedra submersa (carta 1504)",poly,pts:g,carta:true}; });
     if(!cartaLayer){ cartaLayer=L.tileLayer(`./${pasta}/{z}/{x}/{y}.png`,{minZoom:14,maxNativeZoom:16,maxZoom:17,opacity:1,bounds:[[-22.78667,-41.96667],[-22.70666,-41.84999]],attribution:"Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação"});
       camadas.addOverlay(cartaLayer,"Carta náutica 1504 (Marinha, uso interno)"); }
+    /* carta 1505 (Cabo Búzios ao Cabo Frio, menos detalhada) só onde a 1504 não chega: Ilha da Âncora, costa leste e sul (Rodrigo 23/12) */
+    if(!carta2Layer){ carta2Layer=L.tileLayer(`./carta1505-v1/{z}/{x}/{y}.png`,{minZoom:14,maxNativeZoom:15,maxZoom:17,opacity:1,bounds:[[-22.805,-41.87],[-22.7087,-41.7835]],attribution:"Carta 1505 · Marinha do Brasil/DHN"}); }
+    carta2Layer.addTo(map);
     cartaLayer.addTo(map); document.getElementById("avisoCarta").hidden=false; desenhaLajes(); if(typeof render==="function") render(); if(typeof aba!=="undefined"&&aba==="areas") document.getElementById("painel").innerHTML=vistaAreas(); return true;
   }catch(e){ return false; } }
-map.on("overlayremove overlayadd",e=>{ if(e.layer===cartaLayer) document.getElementById("avisoCarta").hidden=e.type==="overlayremove"; });
+map.on("overlayremove overlayadd",e=>{ if(e.layer===cartaLayer){ document.getElementById("avisoCarta").hidden=e.type==="overlayremove"; if(carta2Layer){ e.type==="overlayremove"?map.removeLayer(carta2Layer):carta2Layer.addTo(map); } } });
 abrirCarta("carta1504-v3"); // aberta para todos no protótipo (Rodrigo 22/12: "libera público"); só não vai para o site principal
 
 for(const [nome,ll,lado] of MARINAS) L.circleMarker(ll,{radius:7,color:"#fff",weight:2,fillColor:"#08325f",fillOpacity:1}).bindTooltip(`⚓ ${esc(nome)}`,{permanent:true,direction:lado||"right",offset:[lado==="left"?-8:8,0],className:"nome pier"}).addTo(map);
