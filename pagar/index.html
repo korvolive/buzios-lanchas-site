@@ -537,7 +537,7 @@ function csBind(){ const g=document.getElementById("csg"); if(!g) return; const 
   g.onclick=async()=>{ const v=i.value; if(v.length<6){ csMsg=C.short; render(); return; } g.disabled=true;
     try{ const j=await fetch(FN,{method:"POST",headers:{apikey:KEY,"content-type":"application/json"},body:JSON.stringify({acao:"senha",p:P,k:K,senha:v})}).then(r=>r.json());
       if(j.ok){ csOk=j.tel||""; csMsg=""; csVal=""; csFoc=false; D.sem_senha=false; }
-      else if(j.erro==="ja_tem"){ csMsg=""; csFoc=false; D.sem_senha=false; } /* já tem senha: mostra só os botões das lojas */
+      else if(j.erro==="ja_tem" || j.erro==="expirou"){ csMsg=""; csFoc=false; D.sem_senha=false; } /* já tem senha: mostra só os botões das lojas */
       else csMsg = j.erro==="curta" ? C.short : j.erro==="fraca" ? C.fraca : C.err; }
     catch(x){ csMsg=C.err; }
     render(); }; }

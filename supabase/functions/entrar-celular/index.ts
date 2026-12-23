@@ -71,6 +71,11 @@ Deno.serve(async req => {
       return json({ ok: true, para: reais.map(mascara).join(", ") });
     }
     if (typeof senha !== "string" || !senha) return json({ erro: "senha" });
+    // segurança 23/12: no máximo 10 tentativas de senha por hora para o mesmo celular (contadas no banco, valem mesmo em paralelo).
+    // Se o banco não responder, o login segue como antes (não trava ninguém por falha nossa).
+    const { data: tent, error: et } = await db.rpc("login_cel_tentar", { t: d });
+    if (et) console.error("login_cel_tentar", et.message);
+    else if (tent === null) return json({ erro: "muitas" }, 429);
     const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
     for (const email of emails) {
       const r = await fetch(`${URL_SB}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: ANON, "content-type": "application/json", ...(ip ? { "x-forwarded-for": ip } : {}) }, body: JSON.stringify({ email, password: senha }) });
@@ -78,6 +83,7 @@ Deno.serve(async req => {
       if (r.ok && j.access_token) {
         // entrou com senha: a pessoa já escolheu uma (ex.: trocou no perfil), então a conta deixa de ser "sem senha"
         if (semSenha.has(email) && j.user?.id) await db.auth.admin.updateUserById(j.user.id, { user_metadata: { sem_senha: null } });
+        if (tent) await db.rpc("login_cel_acertou", { i: tent }).then(({ error }) => { if (error) console.error("login_cel_acertou", error.message); });
         return json(j);
       }
       if (/confirm/i.test(`${j.error_code || ""} ${j.msg || j.message || j.error_description || ""}`)) return json({ erro: "confirmar", email });
