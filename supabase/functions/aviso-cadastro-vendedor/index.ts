@@ -1,7 +1,8 @@
 // Búzios Lanchas: aviso ao administrador quando um cliente conclui o cadastro pelo QR code/link de um parceiro ou vendedor
 // (Rodrigo 2026-12-05: "pessoa tal concluiu um cadastro através do parceiro tal, horário tal", para ver se a parceria rende).
 // Fila public.avisos_cadastro_vendedor (trigger em cliente_vendedor, arquivo 2026-12-05_aviso-cadastro-parceiro.sql).
-// Manda só para os administradores: push (app e iPhone) e e-mail. Nada vai ao cliente nem ao vendedor. Sem emoji.
+// Administradores: push (app e iPhone) e e-mail. Vendedor/parceiro do link (Rodrigo 2026-12-23): push no idioma do aparelho, só com
+// o primeiro nome do cliente; o sininho do app e o WhatsApp (só dentro da janela de 24 h, pela VPS) leem a mesma fila. Nada vai ao cliente. Sem emoji.
 // POST {acao:"enviar"} com x-chave (resgate_config.chave): pg_net na hora e cron de 15 em 15 min se sobrou aviso.
 // POST {acao:"ver", id} ou {acao:"ver", cliente, vendedor} com x-chave: devolve os textos sem mandar nada (teste).
 import webpush from "npm:web-push@3.6.7";
@@ -76,6 +77,20 @@ async function montar(a: any) {
   return { push, linhas, assunto, cli, v: v.txt };
 }
 
+// aviso ao próprio vendedor/parceiro: só o primeiro nome do cliente
+const VEND: Record<string, (c: string, nova: boolean) => { title: string; body: string }> = {
+  pt: (c, nova) => ({ title: "Cadastro pelo seu link", body: nova ? `${c} concluiu o cadastro pelo seu link e agora é seu cliente.` : `${c} entrou pelo seu link e agora é seu cliente.` }),
+  en: (c, nova) => ({ title: "Sign-up through your link", body: nova ? `${c} completed sign-up through your link and is now your client.` : `${c} came in through your link and is now your client.` }),
+  es: (c, nova) => ({ title: "Registro por tu enlace", body: nova ? `${c} completó el registro por tu enlace y ahora es tu cliente.` : `${c} entró por tu enlace y ahora es tu cliente.` }),
+};
+async function montarVend(a: any) {
+  const { data: c } = await db.from("clientes").select("nome, criado_em").eq("user_id", a.cliente).maybeSingle();
+  const nome = String(c?.nome || (await db.from("perfis").select("nome").eq("user_id", a.cliente).maybeSingle()).data?.nome || "").trim();
+  const primeiro = nome.split(/\s+/)[0] || "Cliente";
+  const nova = !c?.criado_em || Date.parse(a.criado_em) - Date.parse(c.criado_em) < 6 * 3600e3;
+  return { primeiro, nova, msg: (l: string) => (VEND[l] || VEND.pt)(primeiro, nova) };
+}
+
 async function emailAdmins(m: any) {
   const { data: ads } = await db.from("admins").select("user_id");
   let n = 0;
@@ -111,7 +126,14 @@ async function enviar() {
       const m = await montar(a);
       if (ja.push === undefined) res.push = await push(subs || [], () => m.push, `cad-vend-${a.id}`);
       if (!(ja.email > 0)) res.email = await emailAdmins(m);
-      await db.from("avisos_cadastro_vendedor").update({ resultado: res, tentativas: a.tentativas + 1 }).eq("id", a.id);
+      const upd: any = { resultado: res, tentativas: a.tentativas + 1 };
+      if (a.vend_push == null) { // vendedor/parceiro: uma vez por aviso, nos aparelhos dele
+        const vm = await montarVend(a);
+        const { data: vs } = await db.from("push_subs").select("endpoint, p256dh, auth, lang").eq("user_id", a.vendedor);
+        upd.vend_push = await push(vs || [], vm.msg, `cad-vend-v-${a.id}`);
+        res.vend_push = upd.vend_push;
+      }
+      await db.from("avisos_cadastro_vendedor").update(upd).eq("id", a.id);
     } catch (e) {
       console.error("aviso", a.id, e);
       await db.from("avisos_cadastro_vendedor").update({ enviado_em: null, tentativas: a.tentativas + 1, resultado: { ...res, erro: String(e).slice(0, 200) } }).eq("id", a.id);
@@ -134,10 +156,14 @@ Deno.serve(async (req) => {
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (b.acao === "ver" && Number(b.id) > 0) {
       const { data: a } = await db.from("avisos_cadastro_vendedor").select("*").eq("id", Number(b.id)).maybeSingle();
-      return a ? json(await montar(a)) : json({ erro: "id" }, 404);
+      if (!a) return json({ erro: "id" }, 404);
+      const vm = await montarVend(a);
+      return json({ ...(await montar(a)), vendedor: { pt: vm.msg("pt"), en: vm.msg("en"), es: vm.msg("es") } });
     }
     if (b.acao === "ver" && UUID.test(String(b.cliente)) && UUID.test(String(b.vendedor))) {
-      return json(await montar({ cliente: b.cliente, vendedor: b.vendedor, criado_em: new Date().toISOString() }));
+      const a = { cliente: b.cliente, vendedor: b.vendedor, criado_em: new Date().toISOString() };
+      const vm = await montarVend(a);
+      return json({ ...(await montar(a)), vendedor: { pt: vm.msg("pt"), en: vm.msg("en"), es: vm.msg("es") } });
     }
     return json({ erro: "acao" }, 400);
   } catch (e) {
