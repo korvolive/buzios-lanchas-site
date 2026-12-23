@@ -933,7 +933,7 @@ Nodes (4): a_msg_expirou_pre_reserva, a_pre_reserva_prazo_vale, public.tg_msg_ex
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `a`, `registros-exportar.mjs`, `f`, `F`, `turf.min.js`, `I`?**
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `turf.min.js`, `aviso-aprovacao/index.ts`, `registros-exportar.mjs`, `f`, `a`, `l`, `F`, `I`, `Jt`?**
   _High betweenness centrality (0.124) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
