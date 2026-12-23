@@ -70,7 +70,7 @@ const CIDADES: Record<string, string> = {
   salvador: "Salvador (BA)", morro: "Morro de São Paulo (BA)", "porto-seguro": "Porto Seguro (BA)", maragogi: "Maragogi (AL)", "porto-galinhas": "Porto de Galinhas (PE)",
   noronha: "Fernando de Noronha (PE)", capitolio: "Capitólio (MG)", paranoa: "Lago Paranoá, Brasília (DF)", manaus: "Rio Negro, Manaus (AM)", outra: "Outra cidade",
 };
-const TIPOS = ["lancha", "veleiro", "catamara", "iate", "escuna", "jetski", "outro"];
+const TIPOS = ["lancha", "veleiro", "catamara", "iate", "escuna", "outro"]; /* jet ski avulso saiu: os jet skis são só da Búzios Jet Ski (Rodrigo 2026-12-23) */;
 const ITENS = ["banheiro", "ar", "som", "gerador", "geladeira", "churrasqueira", "tapete", "snorkel", "stand-up", "toldo", "cozinha", "cabine"];
 const CATEG = ["arrais", "mestre", "capitao", "profissional"];
 const ARQ_TIPOS: Record<string, number> = { tie: 3, dpem: 3, habilitacao: 3, foto: 15 };
