@@ -1,6 +1,6 @@
 -- publicar: auto
 -- Rodrigo 23/12: os 4 jet skis do Joel, com os nomes exatos dele, na ordem 1, 2, 3, 4 (painel e site ordenam por criado_em).
--- Fotos enquadradas 16:10 pelo Claude (repetidas descartadas, capa = a melhor), sobem pelo workflow fotos-storage.
+-- Fotos enquadradas 16:10 pelo Claude (repetidas descartadas, capa = a melhor), publicadas no site em img/jetski/ e copiadas ao Storage pela VPS.
 -- Continuam OCULTOS: o Rodrigo liga no painel. O quinto espaço (Jet ski 5) fica escondido e por último.
 update public.jetskis set nome = 'Passeio 1 GTI', modelo = 'Sea-Doo GTI SE', criado_em = '2026-12-23 14:50:01+00',
   fotos = array['https://sqoperylsqcbcjpcrlnp.supabase.co/storage/v1/object/public/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio1-gti-1.jpg','https://sqoperylsqcbcjpcrlnp.supabase.co/storage/v1/object/public/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio1-gti-2.jpg','https://sqoperylsqcbcjpcrlnp.supabase.co/storage/v1/object/public/lanchas/jetski-618cc918-e462-494b-9b2d-42b9427328ae/2026-12-23_passeio1-gti-3.jpg'] where id = '618cc918-e462-494b-9b2d-42b9427328ae';
