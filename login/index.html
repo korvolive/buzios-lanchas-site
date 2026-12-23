@@ -3230,8 +3230,11 @@ function tripGroups(rows, desc){
 /* o passeio já terminou? (hora de fim combinada, senão o fim do horário; o noturno só no dia seguinte) */
 const SLOT_END = {manha:14, tarde:18, dia:17, noite:99};
 function tripEnded(data, horario, n, folga){ /* folga: horas a mais depois do fim */
-  const today=todayISO(); if(data<today) return true; if(data>today) return false;
-  const d=new Date(), h=d.getHours()+d.getMinutes()/60, [fh,fm]=String(n?.hora_fim||"").split(":").map(Number);
+  const today=todayISO(), d=new Date(), h=d.getHours()+d.getMinutes()/60, [fh,fm]=String(n?.hora_fim||"").split(":").map(Number);
+  /* noturno que volta de madrugada (22h às 5h, 22h às 8h45): termina no dia seguinte, não às 5h do próprio dia */
+  if(horario==="noite" && n?.hora_fim && fh<12){ const ontem=iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1));
+    if(data>ontem) return false; if(data<ontem) return true; return h >= fh+(fm||0)/60+(folga||0); }
+  if(data<today) return true; if(data>today) return false;
   return h >= (n?.hora_fim ? fh+(fm||0)/60 : SLOT_END[horario] ?? 99) + (folga||0);
 }
 /* administrador: passeios da Búzios Lanchas que já passaram, para confirmar se aconteceram (libera a avaliação do cliente) */
@@ -4818,14 +4821,15 @@ function bpCalHTML(){ const ag=S.barAg||[], m=S.barMes || (S.barMes=new Date(new
 /* drinks (Rodrigo 2026-12-21): nome, o que vem, rendimento, valor e sabores; o cliente escolhe quantos de cada */
 const bkF = (id, k, v, x="") => `<label class="fq-fld"><span>${t(k)}</span><input class="in" id="${id}" value="${esc(v??"")}" autocomplete="off" ${x}></label>`;
 /* valor digitado do jeito brasileiro: "R$ 1.250,50", "120,5", "120" (Rodrigo 22/12: o Patrick salvou e perdeu os valores) */
-const bkNum = x => { let s=String(x||"").replace(/R\$|\s/g,""); if(s.includes(",")) s=s.replace(/\./g,"").replace(",","."); return s; };
+/* "1.250,50" e "1250,5" viram 1250.5; "1.250" sem vírgula é milhar (não R$ 1,25) */
+const bkNum = x => { let s=String(x||"").replace(/R\$|\s/g,""); if(s.includes(",")) s=s.replace(/\./g,"").replace(",","."); else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,""); return s; };
 const bkBr = n => (+n).toFixed(2).replace(".",",").replace(/,00$/,"");
 /* salvar ou ligar um drink redesenha a tela: guarda o que foi digitado nos OUTROS drinks e quais estavam abertos */
 const bkKeep = (fn, pula) => { const v={}, ck={}, op=[...document.querySelectorAll("details[data-bkd][open]")].map(x=>x.dataset.bkd);
-  document.querySelectorAll("[id^=bk-]").forEach(el=>{ if(!pula || !el.id.startsWith(pula)) v[el.id]=el.value; });
+  document.querySelectorAll("[id^=bk-],[id^=bka-]").forEach(el=>{ if(!pula || !el.id.startsWith(pula)) v[el.id]=el.value; });
   document.querySelectorAll('input[type=checkbox][name^="bk-"]').forEach(el=>{ if(!pula || !el.name.startsWith(pula)) ck[el.name+"|"+el.value]=el.checked; });
   fn();
-  document.querySelectorAll("[id^=bk-]").forEach(el=>{ if(el.id in v && el.value!==v[el.id]) el.value=v[el.id]; });
+  document.querySelectorAll("[id^=bk-],[id^=bka-]").forEach(el=>{ if(el.id in v && el.value!==v[el.id]) el.value=v[el.id]; });
   document.querySelectorAll('input[type=checkbox][name^="bk-"]').forEach(el=>{ const k=el.name+"|"+el.value; if(k in ck) el.checked=ck[k]; });
   op.forEach(id=>{ if(pula!==`bk-${id}-`){ const d=document.querySelector(`details[data-bkd="${id}"]`); if(d) d.open=true; } }); };
 const bkCli = (v, pct) => +v + Math.round(+v*(+pct||0)/100/5)*5; /* igual ao barman_valor do banco; só o administrador vê */
@@ -4835,7 +4839,7 @@ const bkForm = (k, adm) => { const p=`bk-${k?k.id:"novo"}`; return `${bkF(p+"-n"
     <label class="fq-fld"><span>${t("bkInc")}</span><textarea class="in" id="${p}-c" maxlength="200" rows="3" style="display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.4;color:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);resize:vertical" placeholder="${esc(t("bkIncPh"))}">${esc(k?.contem||"")}</textarea></label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">${bkF(p+"-v","bkNeto",k?.neto!=null?bkBr(k.neto):"",'inputmode="decimal" maxlength="12" placeholder="0,00"')}${bkF(p+"-r","bkRd",k?+k.rende:15,'type="number" inputmode="numeric" min="1" max="100" step="1"')}</div>${adm&&+k?.neto>0?`<p class="muted" style="margin:-4px 0 12px;font-size:13px">${t("bkCliP",{v:brl(bkCli(k.neto, adm.comissao_pct))})}</p>`:""}
     <p class="muted" style="margin:-4px 0 12px;font-size:13px">${t("bkRdH")}</p>
-    ${k&&!k.sabores?.length?"":`<details class="bk-sabd"${k?" open":""}><summary>${t("bkSabQ")}</summary><fieldset class="bk-sab"><legend>${t("bkSab")}</legend>${[...new Set([...BK_SAB, ...(k?.sabores||[])])].map(z=>`<label><input type="checkbox" name="${p}-s" value="${esc(z)}"${(k?.sabores||[]).includes(z)?" checked":""}><span>${esc(z)}</span></label>`).join("")}<p class="muted">${t("bkSabH")}</p></fieldset></details>`}
+    ${`<details class="bk-sabd"${k?.sabores?.length?" open":""}><summary>${t("bkSabQ")}</summary><fieldset class="bk-sab"><legend>${t("bkSab")}</legend>${[...new Set([...BK_SAB, ...(k?.sabores||[])])].map(z=>`<label><input type="checkbox" name="${p}-s" value="${esc(z)}"${(k?.sabores||[]).includes(z)?" checked":""}><span>${esc(z)}</span></label>`).join("")}<p class="muted">${t("bkSabH")}</p></fieldset></details>`}
     <fieldset class="bk-mar"><legend>${t("bkMar")}</legend>${[0,1].map(j=>{ const m=(k?.marcas||[])[j]||{}; return `<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;align-items:end"><label class="fq-fld"><span>${t("bkMarN",{n:j+1})}</span><input class="in" id="${p}-m${j}n" value="${esc(m.nome||"")}" autocomplete="off" maxlength="24" placeholder="${j?"Absolut":"Smirnoff"}"></label>${bkF(`${p}-m${j}v`,"bkMarV",m.neto!=null?bkBr(m.neto):"",'inputmode="decimal" maxlength="12" placeholder="0,00"')}</div>`; }).join("")}<p class="muted">${t("bkMarH")}</p></fieldset>
     <div class="fq-addb">${k?`<button type="button" class="btn sec" data-bkrm="${k.id}">${t("bkRm")}</button>`:""}<button type="button" class="btn" data-bksv="${k?k.id:"novo"}">${t(k?"bkEd":"bkAdd")}</button></div>`; };
 function bpKitsHTML(adm){ const L=(adm?adm.kits:S.barKits)||[], on=L.filter(k=>k.no_site).length;
@@ -4863,7 +4867,7 @@ document.addEventListener("click", async e=>{ const x=e.target.closest("[data-bk
   const v7=Math.round(+document.getElementById("bka-7").value), s4=document.getElementById("bka-4").value.trim(), v4=s4?Math.round(+s4):null;
   if(!(v7>=150 && v7<=2000) || (v4!==null && !(v4>=150 && v4<=2000))) return toast(t("bpErrDiaria")); if(v4!==null && v4>v7) return toast(t("bpErrOrdem"), 5000);
   const lm=Math.round(+document.getElementById("bka-l").value); if(!(lm>=2 && lm<=30)) return toast(t("bkLimE"));
-  x.disabled=true; try{ await RPC("barman_salvar",{p:{id:S.bkAdm.id, diaria:v7, diaria_4h:v4, drinks_pessoa:lm}}); await bkAdmLoad(); toast(t("badSalvo")); }catch(err){ toast(bpErr(err), 5000); } bkAdmDraw(); });
+  x.disabled=true; try{ await RPC("barman_salvar",{p:{id:S.bkAdm.id, diaria:v7, diaria_4h:v4, drinks_pessoa:lm}}); await bkAdmLoad(); toast(t("badSalvo")); }catch(err){ toast(bpErr(err), 5000); } bkKeep(()=>bkAdmDraw()); });
 /* ligar e desligar o kit no site */
 document.addEventListener("change", async e=>{ const x=e.target; if(!x.dataset?.bkon || !(S.bar||S.bkAdm)) return; const adm=!!x.closest("#bk-dlg"), id=+x.dataset.bkon, on=x.checked, k=((adm?S.bkAdm?.kits:S.barKits)||[]).find(z=>+z.id===id); if(!k) return;
   if(on && !(+k.neto>0) && !(k.marcas||[]).some(m=>+m.neto>0)){ x.checked=false; return toast(t("bkVz"), 5000); }
@@ -4908,19 +4912,19 @@ document.addEventListener("change", async e=>{ const x=e.target; if(!S.bar) retu
     const name=`barman-${S.bar.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
     const r=await fetch(`${SB}/storage/v1/object/lanchas/${name}`,{method:"POST", headers:{apikey:KEY, authorization:"Bearer "+await fresh(), "content-type":"image/jpeg", "cache-control":"max-age=31536000"}, body:b});
     if(!r.ok) return toast(t("saveErr"));
-    try{ await RPC("barman_salvar",{p:{foto:phBase+name}}); S.bar.foto=phBase+name; toast(t("bpSalvo")); }catch(err){ toast(bpErr(err)); } return barRedraw(); }
+    try{ await RPC("barman_salvar",{p:{foto:phBase+name}}); S.bar.foto=phBase+name; toast(t("bpSalvo")); }catch(err){ toast(bpErr(err)); } return bkKeep(()=>barRedraw()); }
 });
 document.addEventListener("click", async e=>{ const x=e.target.closest("[data-bpq],[data-bped],[data-bprm],#bp-eqadd,#bp-eqx,[data-barday],[data-barmes],#bp-save"); if(!x || !S.bar || x.disabled) return;
   if(x.dataset.bpq){ const pid=+x.dataset.bpq, mid=+x.dataset.bpm, r=bpPas().find(a=>+a.pedido===pid), v=r && +r.membro===mid ? null : mid; /* tocar de novo no escolhido tira */
     x.closest(".fq-pick")?.querySelectorAll("button").forEach(b=>b.disabled=true);
     try{ await RPC("barman_quem_definir",{p_pedido:pid, p_membro:v}); (S.barAg||[]).forEach(a=>{ if(+a.pedido===pid) a.membro=v; }); toast(v?t("bpSalvoN",{n:(S.barEq||[]).find(m=>+m.id===v)?.nome||""}):t("bpTirado")); }
-    catch(err){ toast(bpErr(err), 5000); } return barRedraw(); }
-  if(x.dataset.bped){ S.bpEd=+x.dataset.bped; barRedraw(); setTimeout(()=>{ const n=document.getElementById("bp-nome"); n?.scrollIntoView({block:"center"}); n?.focus(); },50); return; }
-  if(x.id==="bp-eqx"){ S.bpEd=null; return barRedraw(); }
-  if(x.dataset.bprm){ if(!confirm(t("bpEqRmQ"))) return; x.disabled=true; try{ await RPC("barman_equipe_salvar",{p_id:+x.dataset.bprm, p_nome:null, p_wa:null, p_ativo:false}); }catch(err){ toast(bpErr(err)); } await loadBar(); return barRedraw(); }
+    catch(err){ toast(bpErr(err), 5000); } return bkKeep(()=>barRedraw()); }
+  if(x.dataset.bped){ S.bpEd=+x.dataset.bped; bkKeep(()=>barRedraw()); setTimeout(()=>{ const n=document.getElementById("bp-nome"); n?.scrollIntoView({block:"center"}); n?.focus(); },50); return; }
+  if(x.id==="bp-eqx"){ S.bpEd=null; return bkKeep(()=>barRedraw()); }
+  if(x.dataset.bprm){ if(!confirm(t("bpEqRmQ"))) return; x.disabled=true; try{ await RPC("barman_equipe_salvar",{p_id:+x.dataset.bprm, p_nome:null, p_wa:null, p_ativo:false}); }catch(err){ toast(bpErr(err)); } await loadBar(); return bkKeep(()=>barRedraw()); }
   if(x.id==="bp-eqadd"){ const nome=document.getElementById("bp-nome").value.trim(), wa=document.getElementById("bp-wa").value.trim(); if(nome.length<2) return toast(t("bpEqNomeErr")); x.disabled=true;
     try{ await RPC("barman_equipe_salvar",{p_id:S.bpEd||null, p_nome:nome, p_wa:wa||null, p_ativo:true}); S.bpEd=null; toast(t("bpSalvo")); }catch(err){ x.disabled=false; return toast(bpErr(err)); }
-    await loadBar(); return barRedraw(); }
+    await loadBar(); return bkKeep(()=>barRedraw()); }
   if(x.dataset.barmes){ const m=S.barMes; S.barMes=new Date(m.getFullYear(), m.getMonth()+(+x.dataset.barmes), 1); return barRedraw(true); }
   if(x.dataset.barday){ const d=x.dataset.barday, cur=(S.barAg||[]).some(r=>r.data===d && r.tipo==="bloqueio");
     if(!cur && (S.barAg||[]).some(r=>r.data===d && r.tipo==="passeio")) return toast(t("bpTemPasseio"), 5000);
@@ -4929,7 +4933,7 @@ document.addEventListener("click", async e=>{ const x=e.target.closest("[data-bp
     const d4s=document.getElementById("bp-diaria4").value.trim(), d4=d4s?Math.round(+d4s):null;
     if(!(dv>=150 && dv<=2000) || (d4!==null && !(d4>=150 && d4<=2000))) return toast(t("bpErrDiaria")); if(d4!==null && d4>dv) return toast(t("bpErrOrdem"), 5000); if(!(vg>=1 && vg<=20)) return toast(t("bpErrVagas"));
     const p={nome:document.getElementById("bp-pn").value.trim(), bio:document.getElementById("bp-bio").value.trim(), diaria:dv, diaria_4h:d4, vagas:vg, whatsapp:document.getElementById("bp-pwa").value.trim(), instagram:document.getElementById("bp-ig").value.trim()};
-    x.disabled=true; try{ await RPC("barman_salvar",{p}); await loadBar(); toast(t("bpSalvo")); }catch(err){ x.disabled=false; return toast(bpErr(err), 5000); } return barRedraw(); }
+    x.disabled=true; try{ await RPC("barman_salvar",{p}); await loadBar(); toast(t("bpSalvo")); }catch(err){ x.disabled=false; return toast(bpErr(err), 5000); } return bkKeep(()=>barRedraw()); }
 });
 /* administrador: papel "Barman" em Usuários (igual fotógrafo), liga "No site" e a taxa da Búzios (padrão 15% em cima, Rodrigo 2026-12-16) */
 const loadBarAdm = () => S.admin ? RPC("barmans_admin",{}).then(r=>{ S.barAdm=r||[]; }, e=>{ S.barAdm = e.status===404 ? false : []; }) : Promise.resolve();

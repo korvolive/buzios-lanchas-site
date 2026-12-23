@@ -2429,7 +2429,7 @@ const barMarSel = (ks, k, it, mapa) => mapa[k.key] || ks.filter(x=>x.key===k.key
 const barMarTroca = (ks, key, nova, it) => { ks.filter(x=>x.key===key).forEach(x=>x.itens.forEach(i=>{ const q=+it[i.id]||0; if(!q || i.marca===nova) return;
   const a=x.itens.find(j=>j.marca===nova && (j.sabor||"")===(i.sabor||"")); delete it[i.id]; if(a) it[a.id]=Math.min(20,(+it[a.id]||0)+q); })); };
 const barMarHTML = (ks, k, mc, val) => `<div class="bar-mc" role="radiogroup">${k.marcas.map(m=>`<button type="button" role="radio" class="bar-mcb${m===mc?" on":""}" aria-checked="${m===mc}" data-bmar="${esc(k.key)}" data-m="${esc(m)}">${esc(m)}<small>${val(+(k.itens.find(i=>i.marca===m)?.valor)||0)}</small></button>`).join("")}</div>`
-  + (ks.filter(x=>x.key===k.key).length>1 && ks.find(x=>x.key===k.key)===k ? `<small class="bar-rd">${t("barMarT",{m:k.marcas.join(" / ")})}</small>` : "");
+  + (ks.filter(x=>x.key===k.key).length>1 && ks.find(x=>x.key===k.key)===k ? `<small class="bar-rd">${t("barMarT",{m:esc(k.marcas.join(" / "))})}</small>` : "");
 const barUn = (e, it) => barItensSel(e, it).reduce((a,i)=>a+i.qtd,0), barRende = (e, it) => barItensSel(e, it).reduce((a,i)=>a+i.qtd*(+i.rende||0),0);
 const barMaxD = (e, gente) => Math.max(1, +gente||1)*(+(e?.itens||[])[0]?.lim||5);
 const barCabe = (e, it, gente) => barUn(e, it)<=2 || barRende(e, it)<=barMaxD(e, gente);
@@ -3702,8 +3702,8 @@ async function showBoatStatus(b){
   const boards=boardsFor(b,pick.slot,pick.date), bx=document.getElementById("pk-board");
   if(!boards.includes(pick.board)) pick.board=boards[0]||"";
   bx.innerHTML = !b.boarding && !boards.length ? `<p>${t("boardingTbd")}</p>` : !pick.slot ? `<p>${t("boardingPickSlot")}</p>`
-    : boards.length>1 ? `<div class="pk-boards" role="radiogroup" aria-label="${t("boardingTitle")}">${boards.map(x=>`<button type="button" role="radio" aria-checked="${x===pick.board}">${x}</button>`).join("")}</div>`
-    : `<p><strong>${boards[0]||t("boardingTbd")}</strong></p>`;
+    : boards.length>1 ? `<div class="pk-boards" role="radiogroup" aria-label="${t("boardingTitle")}">${boards.map(x=>`<button type="button" role="radio" aria-checked="${x===pick.board}">${esc(x)}</button>`).join("")}</div>`
+    : `<p><strong>${boards[0]?esc(boards[0]):t("boardingTbd")}</strong></p>`;
   const fee = boardFee(pick.board); if(fee) bx.insertAdjacentHTML("beforeend",`<p class="pk-fee">${t("boardFee",{v:fee})}</p>`);
   bx.querySelectorAll("button").forEach((x,i)=>x.onclick=()=>{ pick.board=boards[i]; showBoatStatus(b); });
   btn.href="#"; delete btn.dataset.ready;

@@ -1,4 +1,4 @@
-# Graph Report - buzios-lanchas-site  (2026-12-22)
+# Graph Report - buzios-lanchas-site  (2026-12-23)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `24689942`
+- Built from commit: `a880b0db`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -867,7 +867,7 @@ Nodes (17): public.tirar_jetski(), public.painel_sinais_desde(), public.painel_s
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `f`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `a`, `registros-exportar.mjs`, `F`, `turf.min.js`, `I`?**
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `f`, `turf.min.js`, `aviso-aprovacao/index.ts`, `registros-exportar.mjs`, `a`, `l`, `F`, `I`, `Jt`?**
   _High betweenness centrality (0.115) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
