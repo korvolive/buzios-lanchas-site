@@ -29,6 +29,18 @@ async function fechar(txt: string, k: CryptoKey) {
   return `v1:${b64(iv)}:${b64(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(txt))))}`;
 }
 
+// Segunda etapa da conta de administrador (2026-12-23): com a trava ligada (admin_2fa_cfg), só vale como administrador o login
+// confirmado pelo código do e-mail ou pelo aparelho de confiança. A regra mora no banco (admin_passa). O token já foi conferido
+// pelo getUser antes; aqui só se lê o session_id de dentro dele.
+function sidJwt(tok: string): string | null {
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))).session_id || null; } catch { return null; }
+}
+async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boolean> {
+  if (!uid) return false;
+  const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
+  if (!error) return data === true;
+  return !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data; // banco sem a função ainda: regra antiga
+}
 Deno.serve(async req => {
   if (req.method !== "POST") return json({ erro: "método" }, 405);
   try {
@@ -36,7 +48,7 @@ Deno.serve(async req => {
     const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const igual = (a: string, b: string) => a.length === b.length && [...a].reduce((d, c, i) => d | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
     let ok_ = !!srk && !!tok && igual(tok, srk);
-    if (!ok_ && tok) { const uid = (await db.auth.getUser(tok)).data?.user?.id; ok_ = !!uid && !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data; }
+    if (!ok_ && tok) { const uid = (await db.auth.getUser(tok)).data?.user?.id; ok_ = await ehAdmin(uid, tok); }
     if (!ok_) return json({ erro: "chave" }, 403);
     const b = await req.json().catch(() => ({}));
     const atual = await chave("ASAAS_CHAVES_SEGREDO"), novo = await chave("ASAAS_CHAVES_SEGREDO_NOVO");

@@ -70,6 +70,18 @@ async function avisar(uid: string, valor: number, motivo: string) {
   }
 }
 
+// Segunda etapa da conta de administrador (2026-12-23): com a trava ligada (admin_2fa_cfg), só vale como administrador o login
+// confirmado pelo código do e-mail ou pelo aparelho de confiança. A regra mora no banco (admin_passa). O token já foi conferido
+// pelo getUser antes; aqui só se lê o session_id de dentro dele.
+function sidJwt(tok: string): string | null {
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))).session_id || null; } catch { return null; }
+}
+async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boolean> {
+  if (!uid) return false;
+  const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
+  if (!error) return data === true;
+  return !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data; // banco sem a função ainda: regra antiga
+}
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ erro: "metodo" }, 405);
@@ -77,7 +89,7 @@ Deno.serve(async req => {
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const uid = (await db.auth.getUser(token)).data?.user?.id;
     if (!uid) return json({ erro: "sessao" }, 401);
-    if (!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data) return json({ erro: "acesso" }, 403);
+    if (!(await ehAdmin(uid, token))) return json({ erro: "acesso" }, 403);
     const b = await req.json().catch(() => ({}));
     const alvo = String(b.user_id || "");
     if (!/^[0-9a-f-]{36}$/.test(alvo) || alvo === uid) return json({ erro: "pessoa" }, 400);

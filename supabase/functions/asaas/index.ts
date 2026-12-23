@@ -932,9 +932,25 @@ async function conferirFoto(asaasId: string) {
   return true;
 }
 
+// Segunda etapa da conta de administrador (2026-12-23): com a trava ligada (admin_2fa_cfg), só vale como administrador o login
+// confirmado pelo código do e-mail ou pelo aparelho de confiança. A regra mora no banco (admin_passa). O token já foi conferido
+// pelo getUser antes; aqui só se lê o session_id de dentro dele.
+function sidJwt(tok: string): string | null {
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))).session_id || null; } catch { return null; }
+}
+async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boolean> {
+  if (!uid) return false;
+  const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
+  if (!error) return data === true;
+  return !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data; // banco sem a função ainda: regra antiga
+}
+const TOK_DE = new WeakMap<object, string>(); // token de cada usuário já conferido, para o ehAdmin
+const souAdmin = (u: any) => ehAdmin(u?.id, TOK_DE.get(u) || "");
 async function quem(req: Request) {
   const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  return (await db.auth.getUser(auth)).data?.user || null;
+  const u = (await db.auth.getUser(auth)).data?.user || null;
+  if (u) TOK_DE.set(u, auth);
+  return u;
 }
 
 // saldo a receber (Rodrigo 2026-10-28): a parte do dono (pago online sem divisão) e a comissão do vendedor/parceiro ficam na conta
@@ -2286,7 +2302,7 @@ Deno.serve(async req => {
       const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
       const eu = !!srk && tok === srk ? null : await quem(req);
       const lista = (Array.isArray(b.pids) ? b.pids : [b.pid]).map(Number).filter(Boolean).slice(0, 50);
-      if (!(!!srk && tok === srk) && !(eu && (await db.from("admins").select("user_id").eq("user_id", eu.id).maybeSingle()).data)) {
+      if (!(!!srk && tok === srk) && !(eu && (await souAdmin(eu)))) {
         // teste diário do grupo (Rodrigo 2026-12-17): o operador da VPS cancela só as cobranças de pedidos da CONTA DE TESTE, nunca fecha nada
         const CONTA_TESTE = "a82d0149-8041-4a18-8928-b7c4267fb99e";
         const op = eu && (await db.from("papeis_painel").select("papel").eq("user_id", eu.id).maybeSingle()).data?.papel === "operador";
@@ -2308,7 +2324,7 @@ Deno.serve(async req => {
     // status da conta na ficha da pessoa (Rodrigo 2026-11-16): só administrador. Conta criada/aprovada, chave Pix, saldo para sacar e último saque,
     // para ele responder "não consigo sacar" sem perguntar a ninguém. Não devolve a chave da API nem o documento.
     if (b.acao === "status_conta") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const alvo = String(b.user_id || "");
       if (!/^[0-9a-f-]{36}$/i.test(alvo)) return json({ erro: "user_id" }, 400);
       const { data: ct } = await db.from("asaas_contas").select("aprovada_em, wallet_id").eq("user_id", alvo).maybeSingle();
@@ -2356,7 +2372,7 @@ Deno.serve(async req => {
       const hojeBr = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
       const { count: nDia } = await db.from("saques").select("id", { count: "exact", head: true }).eq("user_id", u.id).neq("status", "falhou").gte("criado_em", hojeBr + "T03:00:00Z");
       // o administrador não tem limite (Rodrigo 2026-11-21)
-      if ((nDia || 0) >= 3 && !(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "limite_dia" }, 409);
+      if ((nDia || 0) >= 3 && !(await souAdmin(u))) return json({ erro: "limite_dia" }, 409);
       // trava: um saque por vez (índice único em saques com status "enviando")
       const { data: sq, error: es } = await db.from("saques").insert({ user_id: u.id, valor, chave: px.pix_chave, tipo: px.pix_tipo, status: "enviando" }).select("id").single();
       if (es || !sq) return json({ erro: /limite_dia/.test(es?.message || "") ? "limite_dia" : /espera_troca/.test(es?.message || "") ? "espera_troca" : "andamento" }, 409); // espera_troca: telefone ou chave Pix trocados há menos de 24 h (Rodrigo 2026-11-22)
@@ -2379,7 +2395,7 @@ Deno.serve(async req => {
 
     // administrador: transferências que o Asaas segura até o Rodrigo aprovar (token do app ou SMS), para o app mostrar o botão de aprovar
     if (b.acao === "aprovar") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       // chave sem permissão de transferência (403): responde zero em vez de erro (revisão 2026-11-11)
       const l = (await asaas("/transfers?limit=100").catch((e: any) => { if (e?.status === 403) return { data: [] }; throw e; })).data || [];
       const pend = l.filter((x: any) => x.status === "PENDING" && x.authorized === false);
@@ -2388,7 +2404,7 @@ Deno.serve(async req => {
 
     // administrador: lanchas cujos donos ainda não têm conta Asaas (a parte deles cai na Búzios e é repassada por fora)
     if (b.acao === "faltam") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const { data: ds } = await db.from("donos").select("lancha, user_id");
       const { data: cs } = await db.from("asaas_contas").select("user_id");
       const tem = new Set((cs || []).map((c: any) => c.user_id)), com = new Set((ds || []).filter((d: any) => tem.has(d.user_id)).map((d: any) => d.lancha));
@@ -2496,7 +2512,7 @@ Deno.serve(async req => {
 
     // comissão do vendedor pelo Asaas, depois do passeio, com um toque do administrador (Rodrigo 2026-10-25)
     if (b.acao === "comissao") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const pid = Number(b.pid);
       const { data: p } = await db.from("pedidos").select("id, vendedor, status, data, horario, bloqueio_id, preco_cliente, preco_base, comissao_paga").eq("id", pid).maybeSingle();
       if (!p?.vendedor || p.status !== "aprovado") return json({ erro: "pedido" }, 409);
@@ -2544,7 +2560,7 @@ Deno.serve(async req => {
     // repasse do PayPal (Rodrigo 2026-10-25): o Rodrigo saca o PayPal para a conta Asaas (mesmo CNPJ) e toca em "O PayPal caiu".
     // O saque chega somado, sem dizer de qual reserva é; por isso o envio é pelo toque, e só enquanto o saldo do Asaas cobre.
     if (b.acao === "repasses") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const { data: gs } = await db.from("pagamentos_pp").select("pedido").not("pago_em", "is", null).not("captura", "is", null);
       let ids = (gs || []).map((g: any) => +g.pedido);
       if (Array.isArray(b.pids)) { const so = new Set(b.pids.map(Number)); ids = ids.filter(i => so.has(i)); }
@@ -2588,7 +2604,7 @@ Deno.serve(async req => {
       const { data: p } = await db.from("pedidos").select("id, lancha").eq("id", pid).maybeSingle();
       if (!p) return json({ erro: "pedido" }, 404);
       const dono = !!(await db.from("donos").select("user_id").eq("user_id", u.id).eq("lancha", p.lancha).maybeSingle()).data;
-      if (!dono && !(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!dono && !(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const c = String((await db.from("repasses_pp").select("comprovante").eq("pedido", pid).maybeSingle()).data?.comprovante || "");
       if (c.startsWith("asaas:") && c.length > 6 && c !== "asaas:enviando") {
         const tr = await asaas("/transfers/" + encodeURIComponent(c.slice(6)));
@@ -2602,7 +2618,7 @@ Deno.serve(async req => {
       const pid = Number(b.pid);
       const { data: p } = await db.from("pedidos").select("id, vendedor, comissao_paga, comissao_comprovante").eq("id", pid).maybeSingle();
       if (!p) return json({ erro: "pedido" }, 404);
-      if (p.vendedor !== u.id && !(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (p.vendedor !== u.id && !(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const c = String(p.comissao_comprovante || "");
       if (!c) return json({ erro: "sem" }, 404);
       if (c === "asaas:enviando" || c === "asaas:") return json({ erro: "pendente" }, 409);
@@ -2618,7 +2634,7 @@ Deno.serve(async req => {
     // (cartão: data de liberação de cada parcela, atualizada aqui direto no Asaas) e para quem saiu cada parte (dono, vendedor),
     // com o comprovante. Mais as transferências avulsas do saldo (diárias etc.). Não devolve CPF, telefone, chave nem Pix copia e cola.
     if (b.acao === "planilha") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       // aba Vendas lenta (Rodrigo 2026-12-15, 5 a 10 s): as consultas eram uma depois da outra. Agora vão juntas, o saldo do
       // Asaas já sai buscando, e a conferência dos cartões no Asaas espera no máximo 1,5 s (o resto termina por trás e
       // aparece na próxima vez que abrir).
@@ -2722,7 +2738,7 @@ Deno.serve(async req => {
     // busca de quem recebe no Transferir (Rodrigo 2026-11-20: "lista vai ser uma loucura; quero digitar nome ou qualquer informação").
     // Só quem tem conta Asaas aprovada. Procura no servidor (nome, e-mail, telefone, CPF/CNPJ); devolve só nome, documento mascarado e papel.
     if (b.acao === "buscar_recebedor") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const q = String(b.q || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 60), dq = q.replace(/\D/g, "");
       if (q.length < 2) return json({ lista: [] });
       const { data: cs } = await db.from("asaas_contas").select("user_id, nome, email, cpf_cnpj").not("wallet_id", "is", null).not("aprovada_em", "is", null).neq("user_id", u.id).limit(2000);
@@ -2750,7 +2766,7 @@ Deno.serve(async req => {
     // no CNPJ da própria Búzios: chave CPF ou CNPJ de outro recusada aqui; e-mail/telefone/aleatória de outro dono é recusada pela
     // validação de saques do Asaas (asaas-saques só aprova saída sem registro para o próprio CNPJ). Só até a parte da Búzios.
     if (b.acao === "sacar_buzios") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const valor = Math.round(+b.valor * 100) / 100, chave = String(b.chave || "").trim().slice(0, 80), pedido = String(b.req || "").slice(0, 64);
       if (!(valor >= 1) || valor > 50000) return json({ erro: "valor" }, 400);
       if (pedido.length < 8) return json({ erro: "req" }, 400);
@@ -2794,7 +2810,7 @@ Deno.serve(async req => {
     // transferir do card do administrador (Rodrigo 2026-11-20): só até a parte que é da Búzios; o dinheiro de donos, vendedores
     // e jet skis fica. Confere a conta na hora (mesma conta do card) e usa a mesma transferência do "Transferir Saldo".
     if (b.acao === "transferir_buzios") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const valor = Math.round(+b.valor * 100) / 100;
       if (!(valor >= 1) || valor > 50000) return json({ erro: "valor" }, 400);
       const h = { authorization: req.headers.get("authorization") || "", apikey: Deno.env.get("SUPABASE_ANON_KEY") || "", "content-type": "application/json" };
@@ -2812,7 +2828,7 @@ Deno.serve(async req => {
     // (Rodrigo 2026-11-17). Pagamento do cliente, repasse ao dono, comissão do vendedor ou transferência avulsa do saldo.
     // Transferência pelo Asaas: dados lidos direto no Asaas (+ link do comprovante oficial). Pix por fora: link assinado do arquivo anexado.
     if (b.acao === "recibo") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const brl2 = (v: any) => (+v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       const dt = (s: any) => s ? String(s).slice(0, 10).split("-").reverse().join("/") : null;
       const ST: Record<string, string> = { DONE: "Concluída", PENDING: "Aguardando", BANK_PROCESSING: "Em processamento no banco", CANCELLED: "Cancelada", FAILED: "Falhou", RECEIVED: "Recebido", CONFIRMED: "Confirmado (cartão a cair)", REFUNDED: "Estornado", RECEIVED_IN_CASH: "Recebido" };
@@ -2883,7 +2899,7 @@ Deno.serve(async req => {
     }
 
     if (b.acao === "webhook") {
-      if (!(await db.from("admins").select("user_id").eq("user_id", u.id).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!(await souAdmin(u))) return json({ erro: "admin" }, 403);
       const lista = await asaas("/webhooks");
       const ja = (lista?.data || []).find((w: any) => w.url === FN_URL);
       const corpo = { name: "Site Búzios Lanchas", url: FN_URL, email: await contato(), enabled: true, interrupted: false, apiVersion: 3, sendType: "SEQUENTIALLY", events: WEBHOOK_EVENTOS };

@@ -1470,6 +1470,7 @@ function show(){
   if(view==="convpw" && !ses) return convPwView();
   if(view==="login"){ loginView(); return gTap(); }
   if(view==="newpw") return newPwView();
+  if(view==="a2") return a2View();
   if(view==="signup"){ signupView(); return gTap(); }
   if(view==="code") return codeView();
   if(view==="wacode") return waFlow ? waCodeView() : (view="login", loginView());
@@ -2982,6 +2983,7 @@ function openFace(){
       <button type="button" class="btn sec" id="avtel" style="margin:10px 0 0">📱 ${t("chTel")}</button>
       ${S.pushWho && (pushOk() || isIOS()) ? `<button type="button" class="btn sec" id="avpt" style="margin:10px 0 0">🔔 ${t("pushTest")}</button>` : ""}
       ${IOS_APP && bioX() ? `<button type="button" class="btn sec" id="avbio" style="margin:10px 0 0">🙂 ${store.get("bio-on") ? bioX().on : bioX().enable}</button>` : ""}
+      ${S.a2?.admin ? `<button type="button" class="btn sec" id="ava2" style="margin:10px 0 0">🛡 ${a2X().btn}</button>` : ""}
       ${S.admin ? "" : `<button type="button" class="link danger" id="avdel" style="margin-top:14px">${t("delMe")}</button>`}</div>
     <button type="button" class="btn sec" id="avclose" style="margin-top:10px">${t("close")}</button>`;
   sheet.classList.add("on"); sheetBg.classList.add("on");
@@ -2999,6 +3001,7 @@ function openFace(){
   const rm=document.getElementById("avrm"); if(rm) rm.onclick=()=>run(async()=>{ await avStore({method:"DELETE"}).catch(e=>{ if(e.status!==404 && e.status!==400) throw e; }); await setFoto(0); }, t("avRemoved"));
   document.getElementById("avclose").onclick=closeDay;
   const pwb=document.getElementById("avpw"); if(pwb) pwb.onclick=()=>openPw();
+  const a2b=document.getElementById("ava2"); if(a2b) a2b.onclick=()=>openA2();
   document.getElementById("avem").onclick=()=>openEmail(); document.getElementById("avtel").onclick=()=>openTel();
   const pt=document.getElementById("avpt"); if(pt) pt.onclick=()=>pushTest();
   const pbio=document.getElementById("avbio"); if(pbio) pbio.onclick=async()=>{ closeDay(); const X=bioX(); if(store.get("bio-on")){ await credDel(); toast(X.off); } else { store.set("bio-no", null); toast(X.later); } };
@@ -5532,6 +5535,91 @@ async function bioOffer(email, pw){
     ov.querySelector("#bioNo").onclick = () => { store.set("bio-no", 1); ov.remove(); };
     ov.querySelector("#bioYes").onclick = async () => { try{ await bioAuth(X.why); await credSave({email, pw}); store.set("bio-on", 1); store.set("bio-no", null); toast(X.ok); }catch(e){} ov.remove(); };
   }catch(e){}
+}
+/* Segunda etapa da conta de administrador (Rodrigo 2026-12-23): no computador, código de 6 dígitos no e-mail; no app do iPhone,
+   o aparelho fica de confiança e passa só com o Face ID. Quem barra de verdade é o servidor (e_admin no banco e admin_passa nas
+   funções): sem confirmar, o login não tem poder de administrador, mesmo com a senha certa. Esta tela só pede a confirmação.
+   A trava nasce desligada; liga em Minha conta > Proteção da conta, e só de um login já confirmado. */
+const A2_KEY = "bz_adm2";
+const a2X = () => { const o = {
+  pt:{t:"Confirme que é você", sub:"Para entrar como administrador, digite o código de 6 dígitos que enviamos para {e}.", sub0:"Para entrar como administrador, confirme com o código enviado ao seu e-mail.", code:"Código", go:"Confirmar", re:"Enviar outro código", out:"Sair da conta", why:"Entrar como administrador", sent:"Código enviado.", wait:"Espere 1 minuto para pedir outro código.", many:"Muitas tentativas. Espere 1 hora ou peça um código novo.", bad:"Código errado. Confira e tente de novo.", exp:"O código venceu. Peça outro.", mail:"Não conseguimos enviar o e-mail agora. Tente de novo em 1 minuto.", mailCh:"O e-mail da conta mudou depois que a proteção foi ligada. Fale com o suporte técnico.", net:"Sem conexão. Tente de novo.",
+      btn:"Proteção da conta", h:"Proteção da conta de administrador", on:"A proteção está ligada. Cada login novo precisa do código enviado ao e-mail. No app do iPhone, depois da primeira vez, basta o Face ID.", off:"A proteção está desligada: hoje só a senha protege a conta.", dev1:"Este aparelho já está confirmado.", dev0:"Primeiro confirme este aparelho com o código do e-mail. Assim você testa que o código chega antes de ligar.", send:"Enviar código para o meu e-mail", turnOn:"Ligar proteção", turnOff:"Desligar proteção", offQ:"Desligar a proteção? A conta volta a depender só da senha.", others:"Sair dos outros aparelhos", othersOk:"Pronto. Os outros aparelhos vão precisar confirmar de novo.", onOk:"Proteção ligada.", offOk:"Proteção desligada.", devOk:"Aparelho confirmado."},
+  en:{t:"Confirm it is you", sub:"To sign in as administrator, type the 6-digit code we sent to {e}.", sub0:"To sign in as administrator, confirm with the code sent to your email.", code:"Code", go:"Confirm", re:"Send another code", out:"Sign out", why:"Sign in as administrator", sent:"Code sent.", wait:"Wait 1 minute before asking for another code.", many:"Too many attempts. Wait 1 hour or ask for a new code.", bad:"Wrong code. Check it and try again.", exp:"The code expired. Ask for another.", mail:"We could not send the email now. Try again in 1 minute.", mailCh:"The account email changed after protection was turned on. Contact technical support.", net:"No connection. Try again.",
+      btn:"Account protection", h:"Administrator account protection", on:"Protection is on. Every new sign-in needs the code sent by email. In the iPhone app, after the first time, Face ID is enough.", off:"Protection is off: today only the password protects the account.", dev1:"This device is already confirmed.", dev0:"First confirm this device with the email code. That way you test that the code arrives before turning it on.", send:"Send code to my email", turnOn:"Turn on protection", turnOff:"Turn off protection", offQ:"Turn off protection? The account will depend on the password alone again.", others:"Sign out of other devices", othersOk:"Done. Other devices will need to confirm again.", onOk:"Protection is on.", offOk:"Protection is off.", devOk:"Device confirmed."},
+  es:{t:"Confirma que eres tú", sub:"Para entrar como administrador, escribe el código de 6 dígitos que enviamos a {e}.", sub0:"Para entrar como administrador, confirma con el código enviado a tu correo.", code:"Código", go:"Confirmar", re:"Enviar otro código", out:"Salir de la cuenta", why:"Entrar como administrador", sent:"Código enviado.", wait:"Espera 1 minuto para pedir otro código.", many:"Demasiados intentos. Espera 1 hora o pide un código nuevo.", bad:"Código incorrecto. Revísalo e inténtalo de nuevo.", exp:"El código venció. Pide otro.", mail:"No pudimos enviar el correo ahora. Inténtalo de nuevo en 1 minuto.", mailCh:"El correo de la cuenta cambió después de activar la protección. Habla con el soporte técnico.", net:"Sin conexión. Inténtalo de nuevo.",
+      btn:"Protección de la cuenta", h:"Protección de la cuenta de administrador", on:"La protección está activada. Cada inicio de sesión nuevo necesita el código enviado al correo. En la app del iPhone, después de la primera vez, basta el Face ID.", off:"La protección está desactivada: hoy solo la contraseña protege la cuenta.", dev1:"Este dispositivo ya está confirmado.", dev0:"Primero confirma este dispositivo con el código del correo. Así pruebas que el código llega antes de activarla.", send:"Enviar código a mi correo", turnOn:"Activar protección", turnOff:"Desactivar protección", offQ:"¿Desactivar la protección? La cuenta volverá a depender solo de la contraseña.", others:"Salir de los otros dispositivos", othersOk:"Listo. Los otros dispositivos tendrán que confirmar de nuevo.", onOk:"Protección activada.", offOk:"Protección desactivada.", devOk:"Dispositivo confirmado."}
+}; return o[lang] || o.pt; };
+const a2Call = async body => { try{ const r=await fetch(SB+"/functions/v1/admin-2fa",{method:"POST",headers:{apikey:KEY,authorization:"Bearer "+await fresh(),"content-type":"application/json"},body:JSON.stringify(body)}); return await r.json(); }catch(e){ return {erro:"rede"}; } };
+const a2Estado = () => db("rpc/admin_2fa_estado",{method:"POST",body:{}}).catch(()=>null);
+const a2Err = e => { const X=a2X(); return e==="espere" ? X.wait : e==="muitas" ? X.many : e==="expirou" ? X.exp : e==="codigo" ? X.bad : (e==="email_falhou"||e==="sem_email") ? X.mail : e==="email_trocado" ? X.mailCh : X.net; };
+const a2SegGet = async () => { const S_=secNP(); if(!S_) return null; try{ const r=await S_.internalGetItem({prefixedKey:A2_KEY, sync:false}); return r?.data||null; }catch(e){ return null; } };
+const a2SegSet = async v => { const S_=secNP(); if(!S_) return; try{ if(v) await S_.internalSetItem({prefixedKey:A2_KEY, data:v, sync:false}); else await S_.internalRemoveItem({prefixedKey:A2_KEY, sync:false}); }catch(e){} };
+/* aparelho de confiança (só no app do iPhone): Face ID libera o segredo guardado no chaveiro e o servidor confirma o login */
+async function a2Aparelho(){
+  if(!IOS_APP || !(await bioReady())) return false;
+  const seg = await a2SegGet(); if(!seg) return false;
+  try{ await bioAuth(a2X().why); }catch(e){ return false; }
+  const j = await a2Call({acao:"aparelho", segredo:seg});
+  if(j.erro==="aparelho") await a2SegSet(null); /* aparelho esquecido pelo servidor: volta ao código do e-mail */
+  return j.ok===true;
+}
+/* confirma o código; no app do iPhone com Face ID, o aparelho fica de confiança */
+async function a2Confirma(codigo){
+  const lembrar = IOS_APP && await bioReady();
+  const j = await a2Call({acao:"confirmar", codigo, lembrar, nome:lembrar?"iPhone":""});
+  if(j.ok && j.segredo) await a2SegSet(j.segredo);
+  return j;
+}
+let a2Msg="", a2Bad=false, a2Para="", a2Auto=false;
+async function a2Envia(){ const j=await a2Call({acao:"enviar"}); if(j.ok){ a2Para=j.para||a2Para; a2Bad=false; a2Msg=a2X().sent; } else { a2Bad=true; a2Msg=a2Err(j.erro); } return j; }
+/* tela que segura a entrada do administrador até confirmar (trava ligada e login ainda não confirmado) */
+async function a2View(){
+  const X=a2X(); top_.hidden = true;
+  if(!a2Auto){ a2Auto=true; app.innerHTML = `<p class="loading">…</p>`;
+    if(await a2Aparelho()){ a2Auto=false; view="main"; return boot(); }
+    await a2Envia(); }
+  app.innerHTML = `<div class="login"><img class="logo" src="/login/icon-192.png" alt="">
+    <h1>${X.t}</h1><p class="muted">${a2Para ? X.sub.replace("{e}", `<b>${esc(a2Para)}</b>`) : X.sub0}</p>
+    <form class="card" id="a2f" novalidate>${a2Msg?`<p class="msg ${a2Bad?"err":"ok"}">${esc(a2Msg)}</p>`:""}
+      <label class="f"><span>${X.code}</span><input type="text" id="a2c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="font-size:22px;letter-spacing:5px;text-align:center"></label>
+      <button class="btn" id="a2go">${X.go}</button>
+      <p style="margin:12px 0 0;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><button type="button" class="link" id="a2re">${X.re}</button><button type="button" class="link danger" id="a2out">${X.out}</button></p></form></div>`;
+  const c=document.getElementById("a2c"), go=document.getElementById("a2go"); c.focus();
+  c.oninput=()=>{ c.value=c.value.replace(/\D/g,"").slice(0,6); };
+  document.getElementById("a2re").onclick = async e => { e.target.disabled=true; await a2Envia(); a2View(); };
+  document.getElementById("a2out").onclick = () => { a2Auto=false; a2Msg=""; logout(); };
+  document.getElementById("a2f").onsubmit = async e => { e.preventDefault();
+    if(c.value.length!==6){ a2Bad=true; a2Msg=X.bad; return a2View(); }
+    go.disabled=true; const j=await a2Confirma(c.value);
+    if(j.ok){ a2Auto=false; a2Msg=""; view="main"; return boot(); }
+    a2Bad=true; a2Msg=a2Err(j.erro); a2View(); };
+}
+/* Minha conta > Proteção da conta (só o administrador): confirmar este aparelho, ligar, desligar, sair dos outros */
+async function openA2(msg="", bad=false, pedindo=false){
+  const X=a2X();
+  sheet.innerHTML = `<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button><h2>🛡 ${X.h}</h2><p class="loading">…</p>`;
+  sheet.classList.add("on"); sheetBg.classList.add("on");
+  const st = await a2Estado(); if(!st?.admin){ closeDay(); return toast(t("netErr")); }
+  S.a2 = st;
+  sheet.innerHTML = `<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button><h2>🛡 ${X.h}</h2>
+    <p class="muted" style="margin-top:0">${st.ligado ? X.on : X.off}</p><p style="margin:0 0 12px">${st.ok ? "✅ "+X.dev1 : X.dev0}</p>
+    ${msg?`<p class="msg ${bad?"err":"ok"}">${esc(msg)}</p>`:""}
+    ${st.ok ? (st.ligado
+        ? `<button type="button" class="btn sec" id="a2oth" style="margin:0 0 10px">${X.others}</button><button type="button" class="link danger" id="a2off">${X.turnOff}</button>`
+        : `<button type="button" class="btn" id="a2on" style="margin:0 0 10px">${X.turnOn}</button>`)
+      : pedindo
+        ? `<form id="a2sf" class="nform" novalidate><label class="f"><span>${X.code}</span><input type="text" id="a2sc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="font-size:22px;letter-spacing:5px;text-align:center"></label><button class="btn" id="a2sgo">${X.go}</button></form><p style="margin:10px 0 0"><button type="button" class="link" id="a2send">${X.re}</button></p>`
+        : `<button type="button" class="btn" id="a2send" style="margin:0 0 10px">${X.send}</button>`}
+    <button type="button" class="btn sec" id="a2close" style="margin-top:10px">${t("close")}</button>`;
+  document.getElementById("a2close").onclick = closeDay;
+  const on_ = (id, fn) => { const b=document.getElementById(id); if(b) b.onclick = async () => { b.disabled=true; await fn(); }; };
+  on_("a2send", async () => { const j=await a2Call({acao:"enviar"}); openA2(j.ok ? X.sent : a2Err(j.erro), !j.ok, j.ok || pedindo); });
+  on_("a2on", async () => { const j=await a2Call({acao:"ligar"}); openA2(j.ok ? X.onOk : a2Err(j.erro), !j.ok); });
+  on_("a2off", async () => { if(!confirm(X.offQ)) return openA2(); const j=await a2Call({acao:"desligar"}); openA2(j.ok ? X.offOk : a2Err(j.erro), !j.ok); });
+  on_("a2oth", async () => { const j=await a2Call({acao:"sair_outros"}); if(j.ok) await a2SegSet(null); openA2(j.ok ? X.othersOk : a2Err(j.erro), !j.ok); });
+  const f=document.getElementById("a2sf"); if(f){ const c=document.getElementById("a2sc"); c.focus(); c.oninput=()=>{ c.value=c.value.replace(/\D/g,"").slice(0,6); };
+    f.onsubmit = async e => { e.preventDefault(); if(c.value.length!==6) return openA2(X.bad, true, true);
+      document.getElementById("a2sgo").disabled=true; const j=await a2Confirma(c.value); openA2(j.ok ? X.devOk : a2Err(j.erro), !j.ok, !j.ok); }; }
 }
 /* tela de login: botão Entrar com Face ID (e já abre sozinho na 1ª vez que a tela aparece) */
 let bioAutoDone = false, bioTry = false;
@@ -10451,7 +10539,10 @@ async function boot(){
       try{ await sendVerify(); }catch(err){ codeErr=true; codeMsg = err.status===429 ? t("codeWait") : t("netErr"); }
       view="code"; return codeView(); }
     if(ses.user.user_metadata?.verificar) authCall("user",{data:{verificar:null}},"PUT",await fresh()).catch(()=>{});
-    const [admin, all, mine] = await Promise.all([db("rpc/e_admin",{method:"POST",body:{}}), db("lanchas?select=slug,nome,dados,ativa,oculta,reserva_auto&order=nome").catch(e=>e.status===400 ? db("lanchas?select=slug,nome,dados,ativa,oculta&order=nome") : Promise.reject(e)).catch(e=>e.status===400 ? db("lanchas?select=slug,nome,dados,ativa&order=nome").catch(x=>x.status===400 ? db("lanchas?select=slug,nome&order=nome") : Promise.reject(x)) : Promise.reject(e)), db(`donos?select=lancha&user_id=eq.${ses.user.id}`)]);
+    const [admin, all, mine, a2] = await Promise.all([db("rpc/e_admin",{method:"POST",body:{}}), db("lanchas?select=slug,nome,dados,ativa,oculta,reserva_auto&order=nome").catch(e=>e.status===400 ? db("lanchas?select=slug,nome,dados,ativa,oculta&order=nome") : Promise.reject(e)).catch(e=>e.status===400 ? db("lanchas?select=slug,nome,dados,ativa&order=nome").catch(x=>x.status===400 ? db("lanchas?select=slug,nome&order=nome") : Promise.reject(x)) : Promise.reject(e)), db(`donos?select=lancha&user_id=eq.${ses.user.id}`), a2Estado()]);
+    S.a2 = a2;
+    /* administrador com a trava ligada e este login ainda sem confirmar: o servidor já não o trata como administrador; pede a confirmação antes de abrir */
+    if(a2?.admin && a2.ligado && !a2.ok){ view="a2"; return a2View(); }
     S.admin = admin===true; S.all = all;
     /* ordem no site (posicao, 2026-11-14): busca à parte, para não derrubar a lista se a coluna ainda não existir */
     await db("lanchas?select=slug,cartao_embarque").then(r=>(r||[]).forEach(x=>{ const b=(S.all||[]).find(y=>y.slug===x.slug); if(b) b.cartao_embarque=!!x.cartao_embarque; }), ()=>{}); /* cartão no embarque (2026-12-07) */
