@@ -85,6 +85,23 @@ export const MODELOS: Record<string, Modelo> = {
     },
     ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "(21) 99999-0000"], en: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "+55 21 99999-0000"], es: ["Ana", "Miss Bardot", "20/12/2026", "Cocktail & Dreams", "+55 21 99999-0000"] },
   },
+  // Búzios Jet Ski (Rodrigo 2026-12-23): a empresa fica sabendo pelo WhatsApp de cada jet ski reservado, mudado, cancelado e na véspera
+  jet_passeio_confirmado: {
+    txt: { pt_BR: "Olá, {{1}}! Jet ski reservado no passeio da {{2}}: {{3}}, jet ski das {{4}}. Embarque da lancha: {{5}}. Pessoas no passeio: {{6}}. Leve o jet ski até a lancha nesse horário. Os detalhes estão no app." },
+    ex: { pt_BR: ["Búzios Jet Ski", "Miss Bardot", "20/12/2026", "11h às 12h (Jet ski 2)", "Porto Veleiro", "10"] }, botao: BT_APP,
+  },
+  jet_passeio_alterado: {
+    txt: { pt_BR: "Olá, {{1}}. O jet ski reservado no passeio da {{2}} mudou. Agora é {{3}}, jet ski das {{4}}, embarque {{5}}. Confira no app." },
+    ex: { pt_BR: ["Búzios Jet Ski", "Miss Bardot", "21/12/2026", "15h às 16h (Jet ski 2)", "Píer do Golfinho"] }, botao: BT_APP,
+  },
+  jet_passeio_amanha: {
+    txt: { pt_BR: "Olá, {{1}}! Amanhã tem jet ski no passeio da {{2}}, das {{3}}. Embarque da lancha: {{4}}. Chegue uns minutos antes." },
+    ex: { pt_BR: ["Búzios Jet Ski", "Miss Bardot", "11h às 12h (Jet ski 2)", "Porto Veleiro"] }, botao: BT_APP,
+  },
+  jet_passeio_cancelado: {
+    txt: { pt_BR: "Olá, {{1}}. O jet ski do passeio da {{2}} em {{3}} ({{4}}) foi cancelado. Não precisa levar. Confira no app." },
+    ex: { pt_BR: ["Búzios Jet Ski", "Miss Bardot", "20/12/2026", "11h às 12h, Jet ski 2"] }, botao: BT_APP,
+  },
   bar_contato_cliente_sem: {
     txt: {
       pt_BR: "Olá, {{1}}! O barman do seu passeio na {{2}} em {{3}} vem da {{4}}. WhatsApp: {{5}}. Nenhuma bebida está incluída: levem as bebidas que quiserem. O barman ocupa um lugar na lancha.",

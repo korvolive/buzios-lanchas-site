@@ -1278,6 +1278,66 @@ async function barAvisos() {
   }
   return n;
 }
+// Búzios Jet Ski (Rodrigo 2026-12-23): WhatsApp para a empresa de cada jet ski reservado (pedido aprovado), mudado, cancelado e na véspera.
+// O push "Jetski reservado" continua saindo na aprovação; aqui é o WhatsApp, que a empresa vê mesmo sem o app aberto. Marca em jetski_avisos (uma vez cada).
+async function jetAvisos() {
+  const agora = new Date(Date.now() - 3 * 3600 * 1000), hoje = agora.toISOString().slice(0, 10), hora = agora.getUTCHours() + agora.getUTCMinutes() / 60;
+  if (hora < 7 || hora >= 23) return 0;
+  const amanha = new Date(agora.getTime() + 864e5).toISOString().slice(0, 10), ate = new Date(agora.getTime() + 400 * 864e5).toISOString().slice(0, 10);
+  const { data: emp, error: ee } = await db.from("jetski_empresa").select("nome, dono, whatsapp").eq("id", 1).maybeSingle();
+  if (ee) { if (!/jetski_empresa/.test(ee.message)) console.error("jet_avisos", ee.message); return 0; }
+  if (!emp?.dono) return 0;
+  const tel = (await db.from("clientes").select("whatsapp").eq("user_id", emp.dono).maybeSingle()).data?.whatsapp || emp.whatsapp;
+  const nomeE = String(emp.nome || "Búzios Jet Ski");
+  const { data: ps, error } = await db.from("pedidos").select("id, lancha, data, horario, hora_ini, hora_fim, pessoas, embarque, bloqueio_id, motivo, jetski, jetski_min, jetski_ini")
+    .eq("status", "aprovado").not("jetski", "is", null).not("jetski_ini", "is", null).gte("data", hoje).lte("data", ate).limit(300);
+  if (error) { console.error("jet_avisos", error.message); return 0; }
+  const L = (ps || []).filter(p => p.motivo !== "credito" && p.jetski_min);
+  const { data: ja } = await db.from("jetski_avisos").select("pedido_id, tipo, assinatura, info").gte("data", hoje);
+  const feito = new Map((ja || []).map(x => [`${x.pedido_id}|${x.tipo}`, x]));
+  const zap = criarWa(db);
+  const log = (o: string) => (r: string) => { if (r !== "ok") console.log("wa_jet", o, r); };
+  const hh = (x: number) => `${Math.floor(x / 60)}h${x % 60 ? String(x % 60).padStart(2, "0") : ""}`;
+  const nomes = new Map<string, string>();
+  const jNome = async (id: string) => { if (!nomes.has(id)) nomes.set(id, (await db.from("jetskis").select("nome").eq("id", id).maybeSingle()).data?.nome || "jet ski"); return nomes.get(id)!; };
+  const marca = async (p: any, tipo: string, assinatura: string | null, info: string) => {
+    const { data: ok } = await db.from("jetski_avisos").upsert({ pedido_id: p.id, tipo, assinatura, info, data: p.data, em: new Date().toISOString() }, { onConflict: "pedido_id,tipo", ignoreDuplicates: true }).select("tipo");
+    return !!ok?.length;
+  };
+  let n = 0;
+  const ativos = new Set<number>();
+  for (const p of L) {
+    ativos.add(p.id);
+    const { data: a } = await db.from("anotacoes").select("pessoas, embarque").eq("bloqueio_id", p.bloqueio_id).maybeSingle();
+    const [h0, m0] = String(p.jetski_ini).split(":").map(Number), a0 = h0 * 60 + (m0 || 0);
+    const jn = await jNome(p.jetski), faixa = `${hh(a0)} às ${hh(a0 + Number(p.jetski_min))} (${jn})`;
+    const emb = a?.embarque || p.embarque || "a confirmar", pessoas = String(a?.pessoas || p.pessoas || "-");
+    const lancha = (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha;
+    const ass = [p.lancha, p.data, p.jetski, p.jetski_ini, p.jetski_min, emb].join("|");
+    const info = `${lancha}|${dataBR(p.data)}|${faixa}`;
+    const conf = feito.get(`${p.id}|conf`);
+    if (!conf) {
+      if (await marca(p, "conf", ass, info)) { n++; await zap.enviar(tel, "jet_passeio_confirmado", "pt", [nomeE, lancha, dataBR(p.data), faixa, emb, pessoas]).then(log("conf")).catch(e => console.error("wa_jet", e)); }
+    } else if (conf.assinatura !== ass) {
+      const { data: up } = await db.from("jetski_avisos").update({ assinatura: ass, info, data: p.data, em: new Date().toISOString() }).eq("pedido_id", p.id).eq("tipo", "conf").eq("assinatura", conf.assinatura || "").select("tipo");
+      if (up?.length) { n++; await zap.enviar(tel, "jet_passeio_alterado", "pt", [nomeE, lancha, dataBR(p.data), faixa, emb]).then(log("alt")).catch(e => console.error("wa_jet", e)); }
+    }
+    if (p.data === amanha && hora >= 18 && hora < 22 && !feito.has(`${p.id}|vespera`) && await marca(p, "vespera", null, info)) {
+      n++; await zap.enviar(tel, "jet_passeio_amanha", "pt", [nomeE, lancha, faixa, emb]).then(log("vespera")).catch(e => console.error("wa_jet", e));
+    }
+  }
+  // avisado e não está mais de pé (pedido cancelado ou jet ski tirado): avisa o cancelamento uma vez
+  for (const x of ja || []) {
+    if (x.tipo !== "conf" || ativos.has(x.pedido_id) || feito.has(`${x.pedido_id}|cancel`)) continue;
+    const { data: p } = await db.from("pedidos").select("id, data, status, jetski").eq("id", x.pedido_id).maybeSingle();
+    if (p && p.status === "aprovado" && p.jetski) continue; /* ainda de pé (fora da lista por outro motivo) */
+    const [lancha, data, faixa] = String(x.info || "").split("|");
+    if (await marca({ id: x.pedido_id, data: p?.data || hoje }, "cancel", null, x.info || "")) {
+      n++; await zap.enviar(tel, "jet_passeio_cancelado", "pt", [nomeE, lancha || "lancha", data || "", (faixa || "").replace(/ \((.*)\)$/, ", $1")]).then(log("cancel")).catch(e => console.error("wa_jet", e));
+    }
+  }
+  return n;
+}
 // perfil de fotógrafo incompleto (Rodrigo 2026-12-15, caso MIDVERSA): uma mensagem no WhatsApp com o que falta, das 9h às 21h,
 // para quem está ativo e ainda escondido do site. Só marca depois de enviar (enquanto a Meta não aprova o modelo, tenta na próxima rodada).
 async function fotoPerfil() {
@@ -1526,7 +1586,7 @@ Deno.serve(async req => {
     if (corpo.tipo === "fim") { const ch = req.headers.get("x-chave") || "";
       const cfg = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
       if (!(cfg?.chave && ch === cfg.chave)) return json({ erro: "chave" }, 403); }
-    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), fotografo: await fotoAvisos().catch(e => (console.error("foto_avisos", e), 0)), barman: await barAvisos().catch(e => (console.error("bar_avisos", e), 0)), mercado: await mercAvisos().catch(e => (console.error("merc_avisos", e), 0)), foto_perfil: await fotoPerfil().catch(e => (console.error("foto_perfil", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
+    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), fotografo: await fotoAvisos().catch(e => (console.error("foto_avisos", e), 0)), barman: await barAvisos().catch(e => (console.error("bar_avisos", e), 0)), jetski: await jetAvisos().catch(e => (console.error("jet_avisos", e), 0)), mercado: await mercAvisos().catch(e => (console.error("merc_avisos", e), 0)), foto_perfil: await fotoPerfil().catch(e => (console.error("foto_perfil", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     // o próprio servidor (pagamento automático confirmou a reserva, função asaas/paypal-checkout) entra como administrador
     const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", sistema = !!srk && token === srk;
