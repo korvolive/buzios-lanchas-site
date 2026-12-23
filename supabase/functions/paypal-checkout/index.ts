@@ -217,7 +217,7 @@ async function moedaDoCliente(c: any, p: any, g: any[] = []) {
   console.log("central em moeda do cliente", p.id, moeda);
 }
 
-const COLS_P = "id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, status, sinal_valor, jetski_valor, jetski_min, jetski_ini, jetski_cortesia, fotografo, fotografo_valor, foto_uso, pesca_kits, pesca_valor, barman, barman_valor, barman_itens, mercado, mercado_valor, mercado_itens, sinal_liberado_em, comprovante_em, vendedor, bloqueio_id, preco_base, preco_cliente, cupom_valor, politica_aceita_em, politica_versao, prazo_vencido_em, pp_excecao";
+const COLS_P = "id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, status, sinal_valor, jetski_valor, jetski_min, jetski_ini, jetski_cortesia, jetski_solo, fotografo, fotografo_valor, foto_uso, pesca_kits, pesca_valor, barman, barman_valor, barman_itens, mercado, mercado_valor, mercado_itens, sinal_liberado_em, comprovante_em, vendedor, bloqueio_id, preco_base, preco_cliente, cupom_valor, politica_aceita_em, politica_versao, prazo_vencido_em, pp_excecao";
 const semSenha = async (uid: string | null) => !!uid && (await db.auth.admin.getUserById(uid)).data?.user?.user_metadata?.sem_senha === true;
 // criar a senha pelo link de pagamento só vale nas 24 h depois de pago (segurança 23/12): "nao_pago", "ok" ou "passou".
 // Reserva confirmada à mão, sem hora de pagamento gravada: conta da última mudança do pedido.
@@ -768,7 +768,7 @@ Deno.serve(async req => {
           }
           itens.push({ lancha: (await db.from("lanchas").select("nome").eq("slug", m.lancha).maybeSingle()).data?.nome || m.lancha, pessoas: m.pessoas,
             sinal: +m.sinal_valor || 0, resto: rm,
-            jetski: (+m.jetski_valor > 0 || +m.jetski_cortesia > 0) && m.jetski_ini ? { min: +m.jetski_min || 0, cort: +m.jetski_cortesia || 0, ini: String(m.jetski_ini || "").slice(0, 5), valor: +m.jetski_valor || 0 } : null });
+            jetski: (+m.jetski_valor > 0 || +m.jetski_cortesia > 0) && m.jetski_ini ? { min: +m.jetski_min || 0, cort: +m.jetski_cortesia || 0, ini: String(m.jetski_ini || "").slice(0, 5), valor: +m.jetski_valor || 0, solo: !!m.jetski_solo } : null });
         }
         resto = itens.every((i: any) => typeof i.resto === "number") ? itens.reduce((a: number, i: any) => a + i.resto, 0) : null;
       }
@@ -820,7 +820,7 @@ Deno.serve(async req => {
         sinal_brl: g.length ? (g.reduce((a: number, m: any) => a + sinalDe(m), 0) || null) : +p.sinal_valor > 0 ? +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0) + (+p.barman_valor || 0) + (+p.mercado_valor || 0) : null, resto_brl: resto, itens,
         // jetski (Rodrigo 2026-11-15): a central mostra a lancha e o jetski em linhas separadas; o sinal da lancha é só da lancha; cort = minutos de cortesia (opcional)
         lancha_sinal: g.length ? null : +p.sinal_valor || null, lancha_total: !g.length && resto !== null && +p.sinal_valor > 0 ? resto + +p.sinal_valor : null,
-        jetski: !g.length && (+p.jetski_valor > 0 || +p.jetski_cortesia > 0) && p.jetski_ini ? { min: +p.jetski_min || 0, cort: +p.jetski_cortesia || 0, ini: String(p.jetski_ini || "").slice(0, 5), valor: +p.jetski_valor || 0 } : null,
+        jetski: !g.length && (+p.jetski_valor > 0 || +p.jetski_cortesia > 0) && p.jetski_ini ? { min: +p.jetski_min || 0, cort: +p.jetski_cortesia || 0, ini: String(p.jetski_ini || "").slice(0, 5), valor: +p.jetski_valor || 0, solo: !!p.jetski_solo } : null,
         // kits de pesca (Rodrigo 2026-12-10): pagos inteiros junto com o sinal; o líquido do dono vai no repasse dele
         pesca: !g.length && +p.pesca_valor > 0 ? { kits: +p.pesca_kits || 0, valor: +p.pesca_valor } : null, pago_em: c.pago_em, pago_valor: c.pago_valor, comprovante_em: p.comprovante_em, status: p.status,
         confirmada: p.status === "aprovado" && !!p.bloqueio_id, indisponivel: vg === "ocupada" || (p.status === "recusado" && !c.pago_em), pagando: vg === "pagando", jetski_fora: vg === "jetski" /* prazo vencido e o jetski foi para outro (2026-11-15) */, chat: sup, chat_vendedor: vc, vendedor: p.vendedor ? vn || "—" : null, aceite: p.politica_versao === TERMO_VERSAO ? p.politica_aceita_em || null : null });
