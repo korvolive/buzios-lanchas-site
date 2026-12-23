@@ -1,3 +1,4 @@
 {
-  "password_hibp_enabled": false
+  "password_hibp_enabled": false,
+  "security_update_password_require_reauthentication": true
 }
