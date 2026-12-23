@@ -23,7 +23,7 @@
 .jetal{list-style:none;margin:0 0 6px;padding:0}.jetal li{padding:8px 0;border-bottom:1px solid var(--line,#ddd)}.jetal li:last-child{border-bottom:0}
 .jetday{margin:10px 0 0;padding:10px;border:1px solid var(--line,#ddd);border-radius:10px}.jetday ul{margin:6px 0 10px;padding-left:18px}.jetnew{margin-top:14px}.jetnew summary{cursor:pointer;margin-bottom:8px}
 .jxh{font-size:13px;margin:0 0 8px}.jetc h3{margin:18px 0 6px}
-.jethd{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:10px;margin:-4px -4px 6px;padding:8px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#e5e5e5)}
+.jethd{position:sticky;top:var(--toph,0px);z-index:4;display:flex;align-items:center;gap:10px;margin:-4px -4px 6px;padding:8px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#e5e5e5)}
 .jethd img,.jethd .jpi{width:52px;height:40px;border-radius:8px;object-fit:cover;flex:none}.jpi{display:flex;align-items:center;justify-content:center;background:var(--line,#eee);font-size:20px}
 .jethd>div{flex:1;min-width:0;line-height:1.2}.jethd small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}.jethd strong{font-size:17px;margin-right:6px}.jethd .muted{font-size:13px}
 .jst{flex:none;font-size:12px;padding:3px 8px;border-radius:99px;background:var(--line,#eee);color:var(--muted)}.jst-on{background:var(--cfree);color:var(--cfree-ink)}.jst-m{background:#fde2e1;color:#8a1c14}
@@ -4115,6 +4115,7 @@ function jetHTML(){
     <div class="card jetc">${head}${fotos}${valores}${cal}${jetAlugHTML(j)}${jetManutHTML(j)}${dados}<p class="muted jxh" style="margin-top:14px">${t("jetHelp")}</p></div>`;
 }
 /* topo do jet ski aberto: foto, nome, modelo e situação; fica preso no alto enquanto rola */
+try{ const tp=document.getElementById("top"); if(tp && window.ResizeObserver) new ResizeObserver(()=>document.documentElement.style.setProperty("--toph",(tp.hidden?0:tp.offsetHeight)+"px")).observe(tp); }catch(e){} /* abaixo da barra do app, que também fica presa no alto */
 function jetHeadHTML(j){
   const st = jetEmManut(j, todayISO()) ? `<span class="jst jst-m">🔧 ${t("jagManut")}</span>` : j.oculto ? `<span class="jst">${t("jxFora")}</span>` : `<span class="jst jst-on">${t("jxNoSite")}</span>`;
   return `<div class="jethd">${j.fotos?.[0]?`<img src="${esc(j.fotos[0])}" alt="">`:`<span class="jpi">🚤</span>`}<div><small>${t("jxAberto")}</small><strong>${esc(j.nome)}</strong>${j.modelo?`<span class="muted">${esc(j.modelo)}</span>`:""}</div>${st}</div>`;
