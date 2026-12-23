@@ -47,7 +47,13 @@ async function emailCodigo(u: any, cod: string) {
   const meta = { ...(u.user_metadata || {}) };
   const lang = ["pt", "en", "es"].includes(meta.lang) ? meta.lang : "pt";
   await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: { lang, ...MAIL[lang](cod) }, assunto: ASSUNTO[lang] } });
-  const { error } = await db.auth.signInWithOtp({ email: u.email, options: { shouldCreateUser: false, emailRedirectTo: "https://www.lanchaembuzios.com.br/login/" } });
+  // 2026-12-23: o envio falhou uma vez por queda passageira do provedor de e-mail (DNS). Tenta até 3 vezes antes de desistir.
+  let error: any = null;
+  for (let i = 0; i < 3; i++) {
+    ({ error } = await db.auth.signInWithOtp({ email: u.email, options: { shouldCreateUser: false, emailRedirectTo: "https://www.lanchaembuzios.com.br/login/" } }));
+    if (!error || /rate limit|security purposes/i.test(error.message || "")) break; // limite de envio: repetir não ajuda
+    await new Promise(r => setTimeout(r, 1500));
+  }
   await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: null, assunto: null } });
   if (error) { console.error("admin-2fa email", error.message); return false; }
   return true;
@@ -93,7 +99,10 @@ Deno.serve(async (req) => {
       const cod = codigoNovo();
       const { error } = await db.from("admin_2fa_codigos").upsert({ user_id: u.id, hash: await sha(cod + ":" + u.id), expira: new Date(agora + MIN_CODIGO * 60_000).toISOString(), tentativas: 0, enviado_em: new Date(agora).toISOString(), envios, janela_em: janela }, { onConflict: "user_id" });
       if (error) throw new Error(error.message);
-      if (!(await emailCodigo(u, cod))) return json({ erro: "email_falhou" }, 502);
+      if (!(await emailCodigo(u, cod))) {
+        await db.from("admin_2fa_codigos").delete().eq("user_id", u.id); // não saiu: pode pedir outro na hora, sem esperar 1 minuto
+        return json({ erro: "email_falhou" }, 502);
+      }
       const [a, d] = u.email.split("@");
       return json({ ok: true, para: `${a.slice(0, 2)}***@${d}` });
     }

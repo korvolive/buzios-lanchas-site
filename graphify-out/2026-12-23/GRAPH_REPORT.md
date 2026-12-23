@@ -1,9 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-23)
 
 ## Corpus Check
-- 517 files · ~828,515 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 12 file(s) not represented in the graph (top: (none) 3, .xml 3, .tflite 2)
+- cluster-only mode — file stats not available
 
 ## Summary
 - 3762 nodes · 7831 edges · 312 communities (164 shown, 148 thin omitted)
@@ -211,8 +209,8 @@
 ## God Nodes (most connected - your core abstractions)
 1. `public.mercado_produtos` - 56 edges
 2. `public.mercados` - 54 edges
-3. `public.jetskis` - 36 edges
-4. `public.fotografos` - 36 edges
+3. `public.fotografos` - 36 edges
+4. `public.jetskis` - 36 edges
 5. `a()` - 34 edges
 6. `l()` - 33 edges
 7. `f()` - 31 edges
@@ -899,16 +897,16 @@ Nodes (62): public._desc_parceiro(), public._trava_segunda_pre_reserva(), lancha
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `jd`, `f`, `a`, `registros-exportar.mjs`, `F`, `turf.min.js`, `I`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `turf.min.js`, `a`, `aviso-aprovacao/index.ts`, `registros-exportar.mjs`, `f`, `jd`, `l`, `F`, `I`, `Jt`?**
+  _High betweenness centrality (0.111) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.104) - this node is a cross-community bridge._
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09393939393939393 - nodes in this community are weakly interconnected._
 - **Why does `A()` connect `registros-exportar.mjs` to `oi`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05893719806763285 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
