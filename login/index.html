@@ -855,7 +855,7 @@ const T = {
     slot_manha:"Manhã", slot_tarde:"Tarde", slot_dia:"Dia todo", slot_noite:"Réveillon noturno", hours_noite:"passeio noturno de 7 horas", c_noite:"Noite",
     hours_manha:"10h às 14h", hours_tarde:"14h às 18h", hours_dia:"10h às 17h",
     sheetSub:"Toque no horário que já está alugado. Toque de novo para liberar.",
-    rented:"Alugada", inDay:"já incluída no dia todo", close:"Pronto", pctMaxT:"O máximo aqui é {n}%", dpPick:"Escolher data", dpToday:"Hoje", dpClear:"Limpar",
+    rented:"Alugada", inDay:"já incluída no dia todo", dayPart:"Ocupado ({s} alugada)", close:"Pronto", pctMaxT:"O máximo aqui é {n}%", dpPick:"Escolher data", dpToday:"Hoje", dpClear:"Limpar",
     saved:"Salvo! O site já mostra como indisponível.", freed:"Liberado! O site já mostra como disponível.", saveErr:"Não foi possível salvar. Confira a internet e tente de novo.",
     upcoming:"Próximos aluguéis", noneUp:"Nenhum dia alugado marcado ainda.",
     addNote:"+ Anotar dados do cliente", client:"Cliente", phone:"WhatsApp do cliente", country:"País", maxPeople:"até {n}", people:"Pessoas", value:"Valor do passeio (R$)", deposit:"Sinal já pago (R$)", obs:"Observações",
@@ -890,7 +890,7 @@ const T = {
     slot_manha:"Morning", slot_tarde:"Afternoon", slot_dia:"Full day", slot_noite:"New Year's Eve night", hours_noite:"7-hour night tour", c_noite:"Night",
     hours_manha:"10am to 2pm", hours_tarde:"2pm to 6pm", hours_dia:"10am to 5pm",
     sheetSub:"Tap the slot that is already rented. Tap again to free it.",
-    rented:"Rented", inDay:"already part of the full day", close:"Done", pctMaxT:"The maximum here is {n}%", dpPick:"Choose a date", dpToday:"Today", dpClear:"Clear",
+    rented:"Rented", inDay:"already part of the full day", dayPart:"Busy ({s} rented)", close:"Done", pctMaxT:"The maximum here is {n}%", dpPick:"Choose a date", dpToday:"Today", dpClear:"Clear",
     saved:"Saved! The website now shows it as unavailable.", freed:"Freed! The website now shows it as available.", saveErr:"Couldn't save. Check your internet and try again.",
     upcoming:"Upcoming rentals", noneUp:"No rented days marked yet.",
     addNote:"+ Add client details", client:"Client", phone:"Client's WhatsApp", country:"Country", maxPeople:"up to {n}", people:"People", value:"Tour price (R$)", deposit:"Deposit paid (R$)", obs:"Notes",
@@ -925,7 +925,7 @@ const T = {
     slot_manha:"Mañana", slot_tarde:"Tarde", slot_dia:"Día completo", slot_noite:"Noche de Nochevieja", hours_noite:"paseo nocturno de 7 horas", c_noite:"Noche",
     hours_manha:"10h a 14h", hours_tarde:"14h a 18h", hours_dia:"10h a 17h",
     sheetSub:"Toca el horario que ya está alquilado. Toca de nuevo para liberarlo.",
-    rented:"Alquilada", inDay:"ya incluida en el día completo", close:"Listo", pctMaxT:"El máximo aquí es {n}%", dpPick:"Elegir fecha", dpToday:"Hoy", dpClear:"Borrar",
+    rented:"Alquilada", inDay:"ya incluida en el día completo", dayPart:"Ocupado ({s} alquilada)", close:"Listo", pctMaxT:"El máximo aquí es {n}%", dpPick:"Elegir fecha", dpToday:"Hoy", dpClear:"Borrar",
     saved:"¡Guardado! El sitio ya lo muestra como no disponible.", freed:"¡Liberado! El sitio ya lo muestra como disponible.", saveErr:"No se pudo guardar. Revisa internet e inténtalo de nuevo.",
     upcoming:"Próximos alquileres", noneUp:"Todavía no hay días alquilados marcados.",
     addNote:"+ Anotar datos del cliente", client:"Cliente", phone:"WhatsApp del cliente", country:"País", maxPeople:"hasta {n}", people:"Personas", value:"Valor del paseo (R$)", deposit:"Seña ya pagada (R$)", obs:"Observaciones",
@@ -10242,9 +10242,10 @@ function renderSheet(busy){
   if(!sheetDay) return;
   const d=sheetDay, s=S.blocks.get(d)||new Map(), dia=s.has("dia");
   sheet.innerHTML = `<div class="grab"></div><button type="button" class="shx" aria-label="${t("close")}">✕</button><h2>${fmtLong(d)}</h2><p class="muted" style="margin-top:0">${t(isRO()?"roSheetSub":"sheetSub")}</p>${mntOn(d)?`<p class="msg err">${t("mntDay")}</p>`:""}
-    ${["manha","tarde","dia",...(hasNight(d)?["noite"]:[])].map(k=>{ const r=s.get(k), on=!!r, inc = (k==="manha"||k==="tarde") && dia && !on, mt = !on && !!mntOn(d);
-      return `<button type="button" class="opt${busy===k?" saving":""}" role="checkbox" aria-checked="${on}" data-s="${k}"${inc||busy||isRO()?" disabled":""}>
-        <span class="box"></span><div><strong>${t("slot_"+k)}</strong><span>${on && r.nota?.hora_ini ? slotHours(k, r.nota) : t("hours_"+k)}</span></div>${on && preOf(r) ? `<em class="pre">⏳ ${t("preLeg")}${(h=>h?" · "+t("preAte",{h}):"")(preHora(preAte(r)))}</em>` : `<em>${on?t("rented"):inc?t("inDay"):mt?t("mntLeg"):t("free")}</em>`}</button>`
+    ${["manha","tarde","dia",...(hasNight(d)?["noite"]:[])].map(k=>{ const r=s.get(k), on=!!r, inc = (k==="manha"||k==="tarde") && dia && !on, mt = !on && !!mntOn(d),
+        part = k==="dia" && !on ? ["manha","tarde"].find(h=>s.has(h)) : null; /* manhã ou tarde alugada: o dia todo não está livre (Rodrigo 24/12, MB 31/12 mostrava "Livre") */
+      return `<button type="button" class="opt${busy===k?" saving":""}" role="checkbox" aria-checked="${on}" data-s="${k}"${inc||part||busy||isRO()?" disabled":""}>
+        <span class="box"></span><div><strong>${t("slot_"+k)}</strong><span>${on && r.nota?.hora_ini ? slotHours(k, r.nota) : t("hours_"+k)}</span></div>${on && preOf(r) ? `<em class="pre">⏳ ${t("preLeg")}${(h=>h?" · "+t("preAte",{h}):"")(preHora(preAte(r)))}</em>` : `<em>${on?t("rented"):inc?t("inDay"):part?t("dayPart",{s:t("slot_"+part).toLowerCase()}):mt?t("mntLeg"):t("free")}</em>`}</button>`
         + (on && S.notes && !(isRO() && !noteLine(r.nota)) ? `<button type="button" class="note-btn" data-n="${k}">${r.nota&&noteLine(r.nota) ? `<span>${noteLine(r.nota)}</span><b>${isRO()?"›":"✎"}</b>` : t("addNote")}</button>` : ""); }).join("")}
     <button class="btn" id="sheetx" style="margin-top:6px">${t("close")}</button>`;
   document.getElementById("sheetx").onclick = closeDay;
