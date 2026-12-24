@@ -2004,7 +2004,7 @@ let BZ = null;
 const BZX = new Map(), BZP = new Map();
 const bzVend = () => VEND || ME;
 const bzOff = (v,b) => !BZ || !v || BZ.cod!==v.codigo || !!v.parceiro || !b || b.slug==="miss-bardot" || ownBoat(v,b);
-const bzFixa = (b,iso,slot) => ofMatch(b.slug,iso,slot) && +OFERTA.valor>0 && !OFERTA.vcod; /* valor combinado no link pela Búzios: fica como está */
+const bzFixa = (b,iso,slot) => ofMatch(b.slug,iso,slot) && +OFERTA.valor>0; /* valor combinado no link (pela Búzios, ou pelo vendedor com horas a mais, 2026-12-24: a redução da Búzios já está no valor): fica como está */
 const bzMapa = (b,k,h7,v=bzVend()) => bzOff(v,b) ? 0 : Math.max(+BZ.red?.[b.slug]?.[k+(h7?"7":"")]||0, 0);
 const bzMapaD = (b,iso,slot,v) => { const s=slotOf(slot); return bzMapa(b,seasonOf(iso,b).key,!!(s.night||s.hours===7),v); };
 const bzBusca = (b,iso,slot,v) => { const k=[b.slug,iso,slot].join("|"); if(BZP.has(k)) return BZP.get(k);
