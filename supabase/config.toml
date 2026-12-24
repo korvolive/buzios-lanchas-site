@@ -125,6 +125,9 @@ verify_jwt = false
 [functions.aviso-cadastro-vendedor]
 verify_jwt = false
 
+[functions.aviso-navio]
+verify_jwt = false
+
 [functions.publicar-site]
 verify_jwt = false
 
