@@ -90,7 +90,7 @@ function montar(cs: any[]) {
   const um = cs.length === 1 ? cs[0] : null;
   const push = um
     ? { title: `Navio no ${PIER[um.pier]} dia ${diaCurto(um.data)}`, body: `${passeio(um)} embarca no ${PIER[um.pier]}. ${nv(um.navio)} lá das ${h(um.chegada)} às ${h(um.partida)}. Livre: ${um.livre}.` }
-    : { title: `${cs.length} reservas em píer com navio`, body: cs.slice(0, 4).map((c) => `${diaCurto(c.data)} ${c.lancha_nome} no ${PIER[c.pier]}`).join("; ") + (cs.length > 4 ? "..." : "") + ". Detalhes no e-mail." };
+    : { title: `${cs.length} reservas em píer com navio`, body: cs.slice(0, 4).map((c) => `${diaCurto(c.data)} ${c.lancha_nome} no ${PIER[c.pier]}`).join("; ") + (cs.length > 4 ? ` e mais ${cs.length - 4}` : "") + ". Detalhes no e-mail." };
   const texto = um ? "Uma reserva está marcada para embarcar num píer que vai ter navio no mesmo dia." : `${cs.length} reservas estão marcadas para embarcar num píer que vai ter navio no mesmo dia.`;
   const assunto = um ? `Navio no ${PIER[um.pier]} dia ${diaCurto(um.data)}: ${um.lancha_nome}` : `${cs.length} reservas em píer com navio`;
   return { push, texto, linhas: cs.map(linha), assunto };
@@ -100,7 +100,7 @@ const chave = (c: any) => `${c.bloqueio_id}|${c.data}|${c.pier}|${c.navio}`;
 async function conflitos() {
   const { data, error } = await db.rpc("_navio_conflitos");
   if (error) throw new Error(error.message);
-  return (data || []) as any[];
+  return ((data || []) as any[]).sort((x, y) => String(x.data).localeCompare(String(y.data)));
 }
 
 async function enviar() {
