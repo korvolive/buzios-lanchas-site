@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cc9bc74b`
+- Built from commit: `79de8d59`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -938,7 +938,7 @@ Nodes (13): public._capacidade(), public._confere_valor_op(), public._confere_va
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `f`, `sortable.min.js`, `registros-exportar.mjs`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `a`, `F`, `turf.min.js`, `I`?**
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `f`, `turf.min.js`, `aviso-aprovacao/index.ts`, `a`, `registros-exportar.mjs`, `l`, `F`, `I`, `Jt`?**
   _High betweenness centrality (0.118) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
