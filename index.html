@@ -2359,7 +2359,7 @@ async function fotoRender(b){
   box.innerHTML=`<button type="button" class="foto-row${s?" on":""}${lot?" off":""}" role="checkbox" aria-checked="${!!s}"${lot?" disabled":""} data-flista>
       <span class="foto-ck" aria-hidden="true">${s?"✓":""}</span><span class="foto-rt">${s?`${t("fotoEsc",{n:esc(s.nome)})}<small>${pick.fotoUrg?t("fotoUrgC")+" · ":""}${t(pick.fotoUso===false?"fuNaoC":"fuSimC")}</small>`:pick.fotoUrg?`${t("fotoUrgAdd")}<small>${t("fotoUrgC")}</small>`:`📷 ${t("fotoAdd")}<small>${t("fotoIsca")}</small>`}</span>
       <span class="foto-rv">${s?money(fotoPreco(s))+(pick.fotoUrg?`<small style="display:block;font-weight:500;font-size:11px">${t("fotoUrgDepois")}</small>`:""):`<span class="foto-vo">${t("fotoVerOp")} ›</span>`}</span></button>
-    ${s?`<button type="button" class="foto-x" data-ftira>${t("fotoTirarX")}</button>`:""}${lot?`<p class="foto-nt">${t("fotoLot",{n:cap-1})}</p>`:""}`;
+    ${s?`<button type="button" class="foto-x" data-ftira>${t("fotoTirarX")}</button>`:""}${lot?`<p class="foto-nt">${t("fotoLot",{n:Math.max(cap-1-(pick.bar?1:0),0)})}</p>`:""}`;
   box.hidden=false;
   box.querySelector("[data-flista]").onclick=()=>{ if(!lot) fotoLista(b, livres, cap); };
   const tx=box.querySelector("[data-ftira]"); if(tx) tx.onclick=()=>{ pick.foto=null; pick.fotoUso=null; fotoRender(b).then(()=>jetTouch(b)); };
@@ -2389,7 +2389,7 @@ function fotoLista(b, livres, cap){
     ${fuHTML(livres.length===1?livres[0]:null)}
     <div class="foto-cs" role="radiogroup" aria-label="${t("fotoT")}">${livres.map(card).join("")}
       <button type="button" class="foto-no" role="radio" aria-checked="${!pick.foto}" data-fsel="">${t("fotoNone")}</button></div>
-    <p class="foto-nt">${cap?t("fotoNoteN",{n:cap-1}):t("fotoNote")}</p>`;
+    <p class="foto-nt">${cap?t("fotoNoteN",{n:cap-1-(pick.bar?1:0)}):t("fotoNote")}</p>`;
   document.body.appendChild(dl); dl.querySelector(".jet-x").onclick=()=>dl.close(); dl.onclick=e=>{ if(e.target===dl) dl.close(); };
   fuBind(dl, ()=>{ const y=dl.scrollTop; dl.close(); dl.remove(); fotoLista(b, livres, cap); const n=document.getElementById("jet-dlg"); if(n) n.scrollTop=y; });
   const go=id=>{ if(id && fuFalta(dl)) return; dl.close(); pick.foto=id||null; if(!id) pick.fotoUso=null; fotoRender(b).then(()=>jetTouch(b)); };
@@ -2412,7 +2412,7 @@ function fotoInfo(f, b, lot){
     ${f.obs?`<p class="jet-inote">${esc(f.obs)}</p>`:""}
     ${port.length||(f.videos||[]).length?`<p class="jet-q">${t("fotoPort")}</p>`:""}${port.length?`<div class="jet-gal jet-galh">${port.map(u=>`<img src="${esc(u)}" alt="${esc(f.nome)}" loading="lazy">`).join("")}</div>`:""}${fVidHTML(f.videos, t("fotoVidVer"))}
     ${lot?"":fuHTML(f)}
-    <p class="jet-inote">${lot?t("fotoLot",{n:(+b.capacity||1)-1}):+b.capacity?t("fotoNoteN",{n:+b.capacity-1}):t("fotoNote")}</p>
+    <p class="jet-inote">${lot?t("fotoLot",{n:Math.max((+b.capacity||1)-1-(pick.bar?1:0),0)}):+b.capacity?t("fotoNoteN",{n:+b.capacity-1-(pick.bar?1:0)}):t("fotoNote")}</p>
     ${lot?"":`<button type="button" class="btn jet-add${on?" sec":""}">${t(on?"fotoTirar":"fotoQuero")}</button>`}`;
   document.body.appendChild(dl); dl.querySelector(".jet-x").onclick=()=>dl.close(); dl.onclick=e=>{ if(e.target===dl) dl.close(); };
   fuBind(dl, ()=>{ const y=dl.scrollTop; dl.close(); dl.remove(); fotoInfo(f, b, lot); const n=document.getElementById("jet-dlg"); if(n) n.scrollTop=y; });
@@ -2492,7 +2492,7 @@ async function barRender(b){
   box.innerHTML=`<button type="button" class="foto-row${s?" on":""}${lot?" off":""}" role="checkbox" aria-checked="${!!s}"${lot?" disabled":""} data-blista>
       <span class="foto-ck" aria-hidden="true">${s?"✓":""}</span><span class="foto-rt">${s?`${t("barEsc",{n:esc(s.nome)})}<small>${its.length?esc([...new Set(its.map(i=>i.kit_nome).filter(Boolean))].join(", ")||barItensTxt(its))+(barRende(s, pick.bar.itens)?" · "+t("barTt",{n:barRende(s, pick.bar.itens)}):""):t("barSoC")}</small>`:`🍸 ${t("barAdd")}<small>${t("barIsca")}</small>`}</span>
       <span class="foto-rv">${s?money(barValor(s, pick.bar.itens)):`<span class="foto-vo">${t("fotoVerOp")} ›</span>`}</span></button>
-    ${s?`<button type="button" class="foto-x" data-btira>${t("fotoTirarX")}</button>`:""}${s&&pick.bar.aj?`<p class="foto-nt">${t("barAj")}</p>`:""}${lot?`<p class="foto-nt">${t("barLot",{n:cap-1})}</p>`:""}`;
+    ${s?`<button type="button" class="foto-x" data-btira>${t("fotoTirarX")}</button>`:""}${s&&pick.bar.aj?`<p class="foto-nt">${t("barAj")}</p>`:""}${lot?`<p class="foto-nt">${t("barLot",{n:Math.max(cap-1-(pick.foto?1:0),0)})}</p>`:""}`;
   box.hidden=false;
   box.querySelector("[data-blista]").onclick=()=>{ if(!lot) barLista(b, livres, cap); };
   const tx=box.querySelector("[data-btira]"); if(tx) tx.onclick=()=>{ pick.bar=null; barRender(b).then(()=>jetTouch(b)); };
