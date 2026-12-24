@@ -2,6 +2,7 @@
 // para o saldo de uma pessoa que já tem conta Asaas aprovada (vendedor, marinheiro, dono, parceiro), para ela sacar.
 // POST { acao: "info", user_id }                         -> { pode, nome, doc } (doc mascarado; pode = conta aprovada)
 // POST { acao: "transferir", user_id, valor, motivo, req } -> { ok, valor }   (req: chave do clique, evita mandar duas vezes)
+// POST { acao: "conferir", req }                         -> { status: enviado|falhou|enviando|nenhum, valor }
 // Só administrador (sessão + tabela admins). Confere o saldo antes. A validação de saques (asaas-saques) aprova porque
 // a transferência fica registrada em transferencias_saldo com o mesmo id e valor. Tudo fica na auditoria.
 import webpush from "npm:web-push@3.6.7";
@@ -91,6 +92,15 @@ Deno.serve(async req => {
     if (!uid) return json({ erro: "sessao" }, 401);
     if (!(await ehAdmin(uid, token))) return json({ erro: "acesso" }, 403);
     const b = await req.json().catch(() => ({}));
+    // conferir (Rodrigo 24/12/2026): a resposta da transferência pode não chegar ao celular (rede caiu no meio) e a tela dizia
+    // "Nada foi enviado" com o dinheiro já no marinheiro. A tela pergunta pela chave do clique o que de fato aconteceu. Só leitura.
+    if (b.acao === "conferir") {
+      const chave = String(b.req || "").slice(0, 64);
+      if (chave.length < 8) return json({ erro: "req" }, 400);
+      const r = (await db.from("transferencias_saldo").select("status, valor, comprovante").eq("req", chave).maybeSingle()).data;
+      const status = !r ? "nenhum" : r.status === "falhou" ? "falhou" : String(r.comprovante || "").startsWith("asaas:") && r.comprovante !== "asaas:enviando" ? "enviado" : "enviando";
+      return json({ status, valor: r ? +r.valor : null });
+    }
     const alvo = String(b.user_id || "");
     if (!/^[0-9a-f-]{36}$/.test(alvo) || alvo === uid) return json({ erro: "pessoa" }, 400);
     const { data: ct } = await db.from("asaas_contas").select("wallet_id, aprovada_em, cpf_cnpj, nome").eq("user_id", alvo).maybeSingle();
