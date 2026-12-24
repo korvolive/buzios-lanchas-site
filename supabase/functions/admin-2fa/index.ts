@@ -55,7 +55,12 @@ async function emailCodigo(u: any, cod: string) {
     await new Promise(r => setTimeout(r, 1500));
   }
   await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: null, assunto: null } });
-  if (error) { console.error("admin-2fa email", error.message); return false; }
+  if (error) {
+    console.error("admin-2fa email", error.message);
+    // o serviço de e-mail só manda 1 por minuto para a mesma conta: não é falha, é só esperar os segundos que ele diz
+    const m = /after (\d+) seconds?/i.exec(error.message || "");
+    return m ? { espere: Math.min(60, +m[1] || 60) } : false;
+  }
   return true;
 }
 
@@ -99,8 +104,10 @@ Deno.serve(async (req) => {
       const cod = codigoNovo();
       const { error } = await db.from("admin_2fa_codigos").upsert({ user_id: u.id, hash: await sha(cod + ":" + u.id), expira: new Date(agora + MIN_CODIGO * 60_000).toISOString(), tentativas: 0, enviado_em: new Date(agora).toISOString(), envios, janela_em: janela }, { onConflict: "user_id" });
       if (error) throw new Error(error.message);
-      if (!(await emailCodigo(u, cod))) {
-        await db.from("admin_2fa_codigos").delete().eq("user_id", u.id); // não saiu: pode pedir outro na hora, sem esperar 1 minuto
+      const env = await emailCodigo(u, cod);
+      if (env !== true) {
+        await db.from("admin_2fa_codigos").delete().eq("user_id", u.id); // não saiu: o pedido não conta
+        if (env) return json({ erro: "espere", seg: env.espere }, 429);
         return json({ erro: "email_falhou" }, 502);
       }
       const [a, d] = u.email.split("@");
