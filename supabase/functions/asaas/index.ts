@@ -963,6 +963,8 @@ async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boo
   if (!uid) return false;
   const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
   if (!error) return data === true;
+  const cod = String((error as any)?.code || "");
+  if (cod !== "42883" && cod !== "PGRST202") return false; // erro passageiro do banco: nega (não volta para a regra sem a segunda etapa)
   return !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data; // banco sem a função ainda: regra antiga
 }
 const TOK_DE = new WeakMap<object, string>(); // token de cada usuário já conferido, para o ehAdmin

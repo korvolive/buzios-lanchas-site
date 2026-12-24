@@ -4266,7 +4266,7 @@ const jxPode = p => p.status==="aprovado" && !p.grpM && !p.jetski && p.bloqueio_
   && (()=>{ const hi=/^\d{1,2}:\d{2}/.test(p.hora_ini||"") ? String(p.hora_ini).slice(0,5) : p.horario==="tarde" ? "14:00" : "10:00"; return Date.parse(`${p.data}T${hi.padStart(5,"0")}:00-03:00`) - 3*36e5 > Date.now(); })();
 const jxBtnHTML = p => S.jetOn && jxPode(p) ? `<span class="reqbtns"><button type="button" class="btn sec" data-jxadd="${p.id}">🚤 ${t("jxAdd")}</button></span>` : "";
 document.addEventListener("click", async e=>{ const x=e.target.closest("[data-jxadd]"); if(!x) return; x.disabled=true;
-  try{ const l=await RPC("meu_link_pagar",{p_pedido:+x.dataset.jxadd}); if(l) location.href=l; else { x.disabled=false; toast(t("saveErr")); } }catch(err){ x.disabled=false; toast(t("saveErr")); } });
+  try{ const l=await RPC("meu_link_pagar",{p_pedido:+x.dataset.jxadd}); if(l) location.href=String(l).split("#")[0]+"#jx"; else { x.disabled=false; toast(t("saveErr")); } }catch(err){ x.disabled=false; toast(t("saveErr")); } });
 /* agenda única (Rodrigo 2026-12-23): o dia de todos os jet skis numa tela só */
 function jetEmManut(j, d){ return !!j.manut_desde && d>=j.manut_desde && (!j.manut_ate || d<=j.manut_ate); }
 function jetAgHTML(){
