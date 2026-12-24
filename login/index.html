@@ -2157,7 +2157,7 @@ async function loadCond(){ if(!S.admin || S.condOff) return;
     .then(r=>r.map(rowOf), e=>{ if(e.status===400) S.condOff=true; return null; }); }
 /* alterações pedidas pelo suporte (2026-10-30): o administrador aprova num toque; o cliente é avisado com o antes e o depois */
 async function loadAlts(){ if(!S.admin) return;
-  S.alts = await db("alteracoes_pedidas?select=*,bloqueios(id,lancha,data,horario,anotacoes(cliente,telefone,pessoas,valor,sinal,hora_ini,hora_fim,embarque,cond_ate,cond_valor,cond_resultado))&or=(status.eq.pendente,and(status.eq.aprovada,wa_em.is.null))&order=criado_em&limit=200")
+  S.alts = await db("alteracoes_pedidas?select=*,bloqueios(id,lancha,data,horario,anotacoes(origem,cliente,telefone,pessoas,valor,sinal,hora_ini,hora_fim,embarque,cond_ate,cond_valor,cond_resultado))&or=(status.eq.pendente,and(status.eq.aprovada,wa_em.is.null))&order=criado_em&limit=200")
     .catch(()=>null); }
 const altTrip = a => { const b=a.bloqueios||{}, n=Array.isArray(b.anotacoes)?b.anotacoes[0]:b.anotacoes; return {id:b.id, lancha:b.lancha, data:b.data||"", horario:b.horario, nota:n||{}}; };
 const altPendOf = bid => (S.alts||[]).find(a=>a.status==="pendente" && a.bloqueio_id===bid);
@@ -2588,7 +2588,7 @@ function waPendHTML(){
   const ci=(S.cond||[]).filter(c=>c.data>=today && condIniPend(c) && condIniWa(c));
   /* uma linha por passeio (2026-11-23): várias alterações do mesmo passeio viram uma só, com o "antes" da primeira; a mensagem já mostra o passeio como está agora */
   const altVelha=a=>Date.now()-Date.parse(a.resolvido_em||new Date().toISOString())>15*60e3; /* o aviso automático tem 15 min para sair antes de virar pendente (2026-12-14) */
-  const al=Object.values((S.alts||[]).filter(a=>a.status==="aprovada" && !a.wa_em && !waAt("alteracao",a.id) && !a.condicional && altTrip(a).data>=today && altVelha(a))
+  const al=Object.values((S.alts||[]).filter(a=>a.status==="aprovada" && !a.wa_em && !waAt("alteracao",a.id) && !a.condicional && altTrip(a).nota.origem!=="fora" && altTrip(a).data>=today && altVelha(a)) /* cliente trazido pelo dono (origem fora): só o dono é avisado, o cliente é dele (Rodrigo 24/12/2026) */
     .reduce((g,a)=>{ const k=a.bloqueio_id, f=g[k]; g[k]=f ? {...a, antes:f.antes||a.antes} : a; return g; },{})).filter(a=>altWa(a)); /* condicional: o aviso é o da meia diária (ci) */
   if(!ps.length && !cs.length && !cd.length && !ci.length && !al.length) return "";
   const li=(l,d,h,nome,btn)=>`<li><span class="who">${avatar(l,"bav")}<span><strong>${esc(boatName(l))}</strong><br><small class="muted">${fmtLong(d)} · ${t("slot_"+h)}${nome?" · "+esc(nome):""}</small></span></span><span class="cfb">${btn}</span></li>`;
