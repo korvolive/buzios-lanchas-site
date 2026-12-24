@@ -1494,13 +1494,13 @@ async function revendasRodada() {
     else if (e.estorno.startsWith("manual")) { out.manuais++; await pushAdmins({ title: "Revenda vendida: devolva à mão", body: `${base}. Outro cliente pagou a mesma data e o crédito foi encerrado. ${e.estorno === "manual:conferir_comprador" ? `Não achei pagamento conferido do cliente novo (passeio lançado à mão ou pago por fora), então não devolvi sozinho: confira se ele pagou mesmo e devolva ${brlR(e.valor ?? +r.valor)} ao primeiro cliente` : `O pagamento dele não foi pelo Asaas (${e.estorno.slice(7)}): devolva ${brlR(e.valor ?? +r.valor)} ao cliente`}${e.estorno === "manual:varios_pagamentos" || e.estorno === "manual:paypal" ? " (confira o total pago, pode haver parte fora do Asaas)" : ""}.${avWa} ${r.repasse_ajuste || ""}`.trim() }, `rv-${r.id}`); }
     else { out.erros++; if (primeiraFalha || (r.estorno_tentativas || 0) + 1 >= 30) await pushAdmins({ title: "Revenda vendida: estorno falhou", body: `${base}. O Asaas recusou o estorno de ${brlR(e.valor ?? +r.valor)} (${e.estorno.slice(5)}). ${(r.estorno_tentativas || 0) + 1 >= 30 ? "Parei de tentar: devolva à mão." : "Tento de novo a cada 10 minutos."}` }, `rv-err-${r.id}`); }
   }
-  // não vendeu até 2 dias antes: o cliente fica com o crédito (política normal); avisa o Rodrigo uma vez
+  // não vendeu até o fim do dia do passeio: o cliente fica com o crédito (política normal); avisa o Rodrigo uma vez
   const { data: exp } = await db.from("revendas").select("*").eq("status", "expirada").is("avisado_em", null).limit(20);
   for (const r of diaCli ? exp || [] : []) {
     if (!await pegar(r.id, "avisado_em")) continue;
     const semApp = await semConta(r.credito_id);
     if (!semApp && !await avisar(r.credito_id, "revenda_fim")) console.error("revenda_fim aviso falhou", r.id);
-    await pushAdmins({ title: "Revenda não vendeu", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: ninguém comprou a data até 2 dias antes. O cliente continua com o crédito de ${brlR(+r.valor)} (política normal)${semApp ? "; ele não tem conta no app, avise pelo WhatsApp" : " e foi avisado"}.` }, `rv-exp-${r.id}`);
+    await pushAdmins({ title: "Revenda não vendeu", body: `${await nomeC(r.credito_id)} · ${await nomeL(r.lancha)} ${dataBR(r.data)}: ninguém comprou a data até o dia do passeio. O cliente continua com o crédito de ${brlR(+r.valor)} (política normal)${semApp ? "; ele não tem conta no app, avise pelo WhatsApp" : " e foi avisado"}.` }, `rv-exp-${r.id}`);
   }
   // revisão 21/12: o cliente novo saiu depois da venda (cancelou, estornou, passeio apagado): o primeiro já foi devolvido e o dono
   // pode já ter recebido. Avisa o administrador uma vez (coluna comprador_saiu_em; passeio já realizado não entra)
