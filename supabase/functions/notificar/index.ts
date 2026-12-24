@@ -1673,7 +1673,11 @@ Deno.serve(async req => {
       const nomes = Object.fromEntries((ps || []).map(x => [x.user_id, x.nome]));
       const p = { b, a: an, lancha, data: dataBR(b.data), pessoas: an?.pessoas ? String(an.pessoas) : "", embarque: an?.embarque || "", cliente: an?.cliente || "", semMar: !an?.marinheiro, nomes };
       const emails = { donos: 0, cliente: false };
-      for (const d of alvo) if (await mandarEmail(d, "dono", p).catch(e => (console.error(e), false))) emails.donos++;
+      // dia de navio (Rodrigo 2026-12-24): a venda caiu no Golfinho porque o píer do cadastro tem navio; o dono vê o porquê
+      // ("Píer do Golfinho (tem navio no Píer do Centro nesse dia)"). Só na mensagem do dono; o cliente vê só o local.
+      const nav = p.embarque ? (await db.rpc("embarque_navio_nota", { p_bloqueio: b.id, p_lang: "pt" }).then(r => r.data, () => null)) : null;
+      const pDono = nav ? { ...p, embarque: `${p.embarque} (${nav})` } : p;
+      for (const d of alvo) if (await mandarEmail(d, "dono", pDono).catch(e => (console.error(e), false))) emails.donos++;
       if (an?.cliente_conta) {
         const { data: c } = await db.from("clientes").select("nome").eq("user_id", an.cliente_conta).maybeSingle();
         // nome e WhatsApp de todos os donos da lancha, para o cliente combinar o passeio direto com eles

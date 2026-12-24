@@ -2120,11 +2120,17 @@ const peopleLabel = n => +n===1 ? t("person1") : t("peopleN",{n});
 /* taxa cobrada pelo píer particular, paga pelo cliente no local (mesmos valores de TAXA no app e nos e-mails) */
 const boardFee = x => /porto veleiro/i.test(x||"") ? 10 : /golfinho/i.test(x||"") ? 5 : 0;
 /* exceção de embarque por lancha + data (Rodrigo 2026-12-22: Les Zuzu só na BR Marina em 30/12/2026); vence o cadastro naquele dia */
-let EMB_EXC=null, EMB_EXC_P=null;
-const loadEmbExc = () => EMB_EXC_P ||= fetch(`${AGENDA_URL.replace("bloqueios","embarque_excecao")}?select=lancha,data,embarque&data=gte.${todayISO()}`, {headers:{apikey:AGENDA_KEY}})
-  .then(r=>r.ok ? r.json() : []).catch(()=>[]).then(a=>EMB_EXC=new Map((Array.isArray(a)?a:[]).map(x=>[x.lancha+"|"+x.data, x.embarque])));
-const boardsFor = (b,slot,date) => { const exc = slot && date && EMB_EXC?.get(b.slug+"|"+date); if(exc) return [exc];
-  return (b.boarding && slot && (b.boarding[slot] || b.boarding[slotOf(slot).hours])) || []; }; /* período (manha/tarde) vence a duração (Rodrigo 2026-11-21) */
+let EMB_EXC=null, EMB_EXC_P=null, NAVIOS=new Set();
+const GOLFINHO="Píer do Golfinho (Praia dos Ossos)", pierNavio = e => /p[ií]er\s+do\s+centro/i.test(e||"") ? "centro" : /porto\s+veleiro/i.test(e||"") ? "porto_veleiro" : "";
+/* mesmo que o banco (_embarque_navio): local num píer com navio nesse dia vira o Golfinho, sem repetir */
+const semNavio = (L,date) => [...new Set(L.map(x=>{ const p=pierNavio(x); return p && date && NAVIOS.has(date+"|"+p) ? GOLFINHO : x; }))];
+const loadEmbExc = () => EMB_EXC_P ||= Promise.all([fetch(`${AGENDA_URL.replace("bloqueios","embarque_excecao")}?select=lancha,data,embarque&data=gte.${todayISO()}`, {headers:{apikey:AGENDA_KEY}})
+  .then(r=>r.ok ? r.json() : []).catch(()=>[]).then(a=>new Map((Array.isArray(a)?a:[]).map(x=>[x.lancha+"|"+x.data, x.embarque]))),
+  /* navio de cruzeiro (Rodrigo 2026-12-24): píer com navio fica bloqueado o dia todo; a venda já sai no Píer do Golfinho */
+  CIDADE!=="buzios" ? [] : fetch(`${AGENDA_URL.replace("bloqueios","navios_escala")}?select=data,pier&data=gte.${todayISO()}`, {headers:{apikey:AGENDA_KEY}})
+  .then(r=>r.ok ? r.json() : []).catch(()=>[])]).then(([m,nv])=>{ NAVIOS=new Set((Array.isArray(nv)?nv:[]).map(x=>x.data+"|"+x.pier)); return EMB_EXC=m; });
+const boardsFor = (b,slot,date) => { const exc = slot && date && EMB_EXC?.get(b.slug+"|"+date); if(exc) return semNavio([exc],date);
+  return semNavio((b.boarding && slot && (b.boarding[slot] || b.boarding[slotOf(slot).hours])) || [], date); }; /* período (manha/tarde) vence a duração (Rodrigo 2026-11-21) */
 const embOf = e => { const e4=e?.["4"]||[], e7=e?.["7"]||[]; if(!e4.length && !e7.length) return null; const o={4:e4.length?e4:e7, 7:e7.length?e7:e4}; for(const k of ["manha","tarde"]) if(Array.isArray(e?.[k]) && e[k].length) o[k]=e[k]; return o; };
 const waBook = (b,iso,slot,n,bd) => { const v=VEND && cliPrice(bzBase(b,iso,slot,priceFor(b,iso,slot)), pctKey(seasonOf(iso,b).key,iso), VEND, b);
   return wa(t(slotOf(slot).night?"waNight":"waAvail",{name:b.name, date:fmtDate(iso), slot:slotLabel(slot), h:slotOf(slot).hours, people:peopleLabel(n)}) + (v?t("waPrice",{p:brl(v)}):"") + jetWaTxt()+fotoWaTxt()+barWaTxt()+mcWaTxt()+pescaWaTxt(b) + (VEND?` (ref. ${VEND.codigo})`:"")); }; /* jetski escolhido vai junto (2026-11-15) */
