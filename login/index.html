@@ -7896,7 +7896,7 @@ async function roleRm(u, k, l){ const e=u.email;
 }
 const roleOpts = (skipFree) => [["dono"],["fixo"],...(skipFree?[]:[["free"]]),...(S.ajIdOk?[["ajud"]]:[])].map(([k])=>`<option value="${k}">${t("role_"+k)}</option>`).join("");
 const boatOpts = () => catOpts(S.all, b=>`<option value="${b.slug}">${esc(b.nome)}</option>`);
-const errMsg = x => x.code==="P0001" ? String(x.message||"").replace(/^(JETSKI_[A-Z_]+|JA_PAGO): /,"") : /* texto puro: o toast usa textContent e mostrava &#39; no lugar do apóstrofo; quem põe em innerHTML escapa (revisão 2026-12-21) */ x.status ? t("saveErr") : t("netErr"); /* erros do jetski vêm com código na frente (revisão 2026-11-15) */
+const errMsg = x => x.code==="P0001" ? String(x.message||"").replace(/^(JETSKI_[A-Z_]+|JA_PAGO|FOTOGRAFO_LOTACAO|BARMAN_LOTACAO): /,"") : /* texto puro: o toast usa textContent e mostrava &#39; no lugar do apóstrofo; quem põe em innerHTML escapa (revisão 2026-12-21) */ x.status ? t("saveErr") : t("netErr"); /* erros do jetski vêm com código na frente (revisão 2026-11-15) */
 async function afterUser(uid, msg=""){ await reloadPeople(); mainView(); if(S.users?.some(u=>u.user_id===uid)) openUser(uid, msg); else closeDay(); }
 function openUser(uid, msg=""){
   const u=S.users?.find(x=>x.user_id===uid); if(!u) return;
@@ -10740,7 +10740,7 @@ function renderTrip(){
       if(fromDay){ row.nota=nota; noteFor=null; await loadBlocks(); renderSheet(); } else { closeDay(); loadBlocks(); }
     }catch(err){ b.disabled=false;
       if(created) await db(`bloqueios?id=eq.${created}`,{method:"DELETE"}).catch(()=>{}); /* não deixa horário marcado sem os dados */
-      out.innerHTML=`<p class="msg err">${err.code==="23505"?t("slotTaken"):err.code==="P0001"||err.code==="23P01"||/marinheiro/i.test(err.message||"")?esc(err.message):t("saveErr")}</p>`; }
+      out.innerHTML=`<p class="msg err">${err.code==="23505"?t("slotTaken"):err.code==="P0001"||err.code==="23P01"||/marinheiro/i.test(err.message||"")?esc(String(err.message||"").replace(/^(FOTOGRAFO|BARMAN)_LOTACAO: /,"")):t("saveErr")}</p>`; }
   };
 }
 async function toggle(d,k){
