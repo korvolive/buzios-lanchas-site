@@ -1,17 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-25)
 
 ## Corpus Check
-- 557 files · ~877,457 words
+- 557 files · ~876,661 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 4, .xml 3, .tflite 2)
 
 ## Summary
-- 3968 nodes · 8445 edges · 331 communities (168 shown, 163 thin omitted)
+- 3969 nodes · 8445 edges · 332 communities (168 shown, 164 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 219 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4a5a941f`
+- Built from commit: `5f87485d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -228,8 +228,8 @@
 6. `a()` - 34 edges
 7. `l()` - 33 edges
 8. `public.barmans` - 32 edges
-9. `o()` - 31 edges
-10. `f()` - 31 edges
+9. `f()` - 31 edges
+10. `o()` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `oi()` --indirect_call--> `A()`  [INFERRED]
@@ -246,7 +246,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (331 total, 163 thin omitted)
+## Communities (332 total, 164 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.11
@@ -921,21 +921,21 @@ Cohesion: 0.07
 Nodes (32): public.liberar_sinal(), public.mb_libera_sinal_sozinho(), public._preco_vendedor(), public._aprovar_consulta(), public.alternativas_livres(), public.aprovacoes_dono, public.dono_aprovacao_ver(), public.dono_aprovar() (+24 more)
 
 ## Knowledge Gaps
-- **163 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **164 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `jd`, `l`, `F`, `I`, `Jt`?**
-  _High betweenness centrality (0.123) - this node is a cross-community bridge._
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `registros-exportar.mjs`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `jd`, `f`, `a`, `F`, `turf.min.js`, `I`?**
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09393939393939393 - nodes in this community are weakly interconnected._
 - **Why does `A()` connect `registros-exportar.mjs` to `oi`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.059233449477351915 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
