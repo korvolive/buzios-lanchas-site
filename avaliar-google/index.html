@@ -81,14 +81,14 @@ const rpc=(n,b)=>fetch(SB+n,{method:"POST",keepalive:true,headers:{apikey:KEY,"c
 let contou=false; const conta=()=>{ if(contou) return Promise.resolve(); contou=true; try{ return rpc("clique_google",{r}).catch(()=>{}); }catch(e){ return Promise.resolve(); } };
 let foi=false; const ir=()=>{ if(foi) return; foi=true; location.replace(G); };
 /* fluxo antigo: conta o clique e abre o Google */
-const direto=()=>{ $("vai").hidden=false; $("nota").hidden=true; conta().then(ir,ir); setTimeout(ir,1200); };
+let desistiu=false; const direto=()=>{ desistiu=true; $("vai").hidden=false; $("nota").hidden=true; conta().then(ir,ir); setTimeout(ir,1200); };
 if(!r || !k){ direto(); }
 else {
   $("vai").hidden=true;
   let info=null, nota=0;
   const espera=setTimeout(direto,4000); /* banco lento: não prende o cliente, segue para o Google */
   rpc("avaliacao_info",{r,k}).then(a=>a.ok?a.json():[]).then(a=>{
-    clearTimeout(espera); if(foi) return;
+    clearTimeout(espera); if(foi || desistiu) return; /* revisão 25/12: o banco respondeu depois dos 4 s: já está indo para o Google, não mostra as estrelas por cima */
     info=Array.isArray(a)&&a[0]; if(!info){ direto(); return; }
     const lan=info.nome_lancha||"", nome=(info.cliente||"").trim();
     $("nt").textContent=lan?f(x.nt,{l:lan}):x.nt0; $("ns").textContent=nome?f(x.ns1,{n:nome}):x.ns;
