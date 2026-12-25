@@ -945,7 +945,7 @@ Nodes (20): public.jetski_do_passeio(), public.virar_credito(), public.cotacoes_
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `I`, `l`, `jd`, `f`, `a`, `F`, `registros-exportar.mjs`, `turf.min.js`?**
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `I`, `a`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `jd`, `l`, `F`, `Jt`?**
   _High betweenness centrality (0.110) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
