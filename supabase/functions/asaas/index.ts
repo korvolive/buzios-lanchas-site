@@ -191,6 +191,15 @@ async function derrubarTomadas(lancha: string | null) {
       const { data: est } = await db.from("pix_estatico").select("qr_id, pago_asaas").eq("pedido", pid).maybeSingle();
       let qr = false;
       if (est && !est.pago_asaas && !String(est.qr_id).startsWith("local-")) {
+        // revisão 25/12: o cliente pode ter pago este QR segundos antes e o aviso do Asaas ainda não chegou. Antes de apagar, procura
+        // o pagamento pelo QR; achando, liga ao pedido (sai o aviso "sinal pago, mas a data está ocupada") em vez de apagar o registro
+        // e deixar o dinheiro sem pedido. Sem resposta do Asaas: não apaga agora, o robô de 10 em 10 min tenta de novo.
+        const pgs = await asaas(`/payments?pixQrCodeId=${encodeURIComponent(String(est.qr_id))}&limit=5`).catch(() => null);
+        if (!pgs) continue;
+        if ((pgs.data || []).length) {
+          for (const y of pgs.data) { await ligarEstatico(String(y.id)).catch(e => console.error("vaga tomada estatico", e?.message)); await conferir(String(y.id)).catch(() => false); }
+          pagas++; continue;
+        }
         qr = await asaas(`/pix/qrCodes/static/${encodeURIComponent(String(est.qr_id))}`, undefined, "DELETE").then(() => true, (e: any) => { console.error("apagar QR vaga tomada", pid, e?.message); return e?.status === 404; });
         if (qr) await db.from("pix_estatico").delete().eq("pedido", pid).is("pago_asaas", null);
       }
@@ -2114,6 +2123,25 @@ Deno.serve(async req => {
         const ruim = !p || p.status !== "pendente" || (abertas || []).some((r: any) => r.pedido === pid && +r.sinal !== esperado);
         if (ruim) fora += await cancelarAbertas(pid).catch(e => (console.error("fora", pid, e), 0));
       }
+      // revisão 25/12: Pix sem vencimento (QR estático) pago com o aviso do Asaas perdido. Só a página /pagar aberta recuperava;
+      // se o cliente fechasse a página, o dinheiro entrava e a reserva nunca confirmava. O robô agora procura o pagamento pelo QR
+      // dos pedidos ainda pendentes (QR dos últimos 3 dias, no máximo 20 por rodada).
+      let estRec = 0;
+      try {
+        const { data: ests } = await db.from("pix_estatico").select("pedido, qr_id").is("pago_asaas", null).not("qr_id", "like", "local-%")
+          .gte("criado_em", new Date(Date.now() - 3 * 864e5).toISOString()).order("criado_em", { ascending: false }).limit(20);
+        const pe = (ests || []).map((e: any) => e.pedido);
+        const { data: pp } = pe.length ? await db.from("pedidos").select("id").in("id", pe).eq("status", "pendente") : { data: [] };
+        const vivos = new Set((pp || []).map((x: any) => x.id));
+        for (const e of ests || []) {
+          if (!vivos.has(e.pedido)) continue;
+          const pgs = await asaas(`/payments?pixQrCodeId=${encodeURIComponent(String(e.qr_id))}&limit=5`).catch(() => null);
+          for (const y of pgs?.data || []) {
+            await ligarEstatico(String(y.id)).catch(er => console.error("expirar estatico", er?.message));
+            if (await conferir(String(y.id)).catch(() => false)) estRec++;
+          }
+        }
+      } catch (e) { console.error("expirar estatico", e); }
       // horário tomado com cobrança aberta (25/12): o gatilho do banco já chama na hora; aqui é a rede de segurança
       const tomadas = await derrubarTomadas(null).catch(e => (console.error("vaga tomada", e), null));
       // revisão 21/12: pagamento marcado nas últimas 2 horas e pedido ainda pendente (a confirmação falhou na hora, por exemplo o banco
