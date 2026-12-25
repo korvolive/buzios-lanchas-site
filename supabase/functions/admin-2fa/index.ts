@@ -29,24 +29,18 @@ function sidJwt(tok: string): string | null {
     return typeof s === "string" && UUID.test(s) ? s : null;
   } catch { return null; }
 }
-function codigoNovo(): string {
-  const a = new Uint32Array(1);
-  for (;;) { crypto.getRandomValues(a); if (a[0] < 4_000_000_000) return String(a[0] % 1_000_000).padStart(6, "0"); } // sem viés
-}
 const ate = () => new Date(Date.now() + DIAS * 864e5).toISOString();
 
-const MAIL: Record<string, (c: string) => any> = {
-  pt: c => ({ oi: "Olá!", texto: "Use este código para confirmar a entrada na conta de administrador da Búzios Lanchas.", linhas: [`Código: ${c}`, `Vale por ${MIN_CODIGO} minutos.`], nota: "Se não foi você que tentou entrar, troque a senha da conta agora. Ninguém da Búzios Lanchas pede este código.", botao: "Abrir o painel" }),
-  en: c => ({ oi: "Hi!", texto: "Use this code to confirm sign-in to the Búzios Lanchas administrator account.", linhas: [`Code: ${c}`, `Valid for ${MIN_CODIGO} minutes.`], nota: "If you did not try to sign in, change the account password now. Nobody at Búzios Lanchas asks for this code.", botao: "Open the panel" }),
-  es: c => ({ oi: "¡Hola!", texto: "Usa este código para confirmar la entrada en la cuenta de administrador de Búzios Lanchas.", linhas: [`Código: ${c}`, `Vale por ${MIN_CODIGO} minutos.`], nota: "Si no fuiste tú quien intentó entrar, cambia la contraseña de la cuenta ahora. Nadie de Búzios Lanchas pide este código.", botao: "Abrir el panel" }),
-};
 const ASSUNTO: Record<string, string> = { pt: "Código de acesso do administrador", en: "Administrator access code", es: "Código de acceso del administrador" };
+const MARCA = (uid: string) => sha("otp:" + uid); // a coluna hash continua preenchida; o código em si fica só no Supabase Auth
 
-// mesmo caminho dos avisos de segurança: o modelo "Magic Link" mostra user_metadata.msg
-async function emailCodigo(u: any, cod: string) {
+// 2026-12-25 (revisão Fable): o código é o {{ .Token }} do próprio Supabase (modelo "Magic Link", trecho adm2fa em
+// supabase/auth-config.json). Antes o código ia em user_metadata.msg durante o envio e quem já tinha a senha
+// conseguia ler ali. Agora user_metadata só leva o idioma; o código nunca passa pela conta.
+async function emailCodigo(u: any) {
   const meta = { ...(u.user_metadata || {}) };
   const lang = ["pt", "en", "es"].includes(meta.lang) ? meta.lang : "pt";
-  await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: { lang, ...MAIL[lang](cod) }, assunto: ASSUNTO[lang] } });
+  await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, adm2fa: { lang }, assunto: ASSUNTO[lang] } });
   // 2026-12-23: o envio falhou uma vez por queda passageira do provedor de e-mail (DNS). Tenta até 3 vezes antes de desistir.
   let error: any = null;
   for (let i = 0; i < 3; i++) {
@@ -54,13 +48,22 @@ async function emailCodigo(u: any, cod: string) {
     if (!error || /rate limit|security purposes/i.test(error.message || "")) break; // limite de envio: repetir não ajuda
     await new Promise(r => setTimeout(r, 1500));
   }
-  await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, msg: null, assunto: null } });
+  await db.auth.admin.updateUserById(u.id, { user_metadata: { ...meta, adm2fa: null, assunto: null } });
   if (error) {
     console.error("admin-2fa email", error.message);
     // o serviço de e-mail só manda 1 por minuto para a mesma conta: não é falha, é só esperar os segundos que ele diz
     const m = /after (\d+) seconds?/i.exec(error.message || "");
     return m ? { espere: Math.min(60, +m[1] || 60) } : false;
   }
+  return true;
+}
+
+// confere o código no Supabase Auth com um cliente à parte (o login que a conferência abre não pode trocar a chave do cliente db)
+async function codigoConfere(email: string, cod: string): Promise<boolean> {
+  const c = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await c.auth.verifyOtp({ email, token: cod, type: "email" });
+  if (error || !data?.session) return false;
+  await c.auth.signOut({ scope: "local" }).catch(() => {}); // o login aberto pela conferência não é usado
   return true;
 }
 
@@ -101,10 +104,9 @@ Deno.serve(async (req) => {
           envios = ant.envios + 1; janela = ant.janela_em;
         }
       }
-      const cod = codigoNovo();
-      const { error } = await db.from("admin_2fa_codigos").upsert({ user_id: u.id, hash: await sha(cod + ":" + u.id), expira: new Date(agora + MIN_CODIGO * 60_000).toISOString(), tentativas: 0, enviado_em: new Date(agora).toISOString(), envios, janela_em: janela }, { onConflict: "user_id" });
+      const { error } = await db.from("admin_2fa_codigos").upsert({ user_id: u.id, hash: await MARCA(u.id), expira: new Date(agora + MIN_CODIGO * 60_000).toISOString(), tentativas: 0, enviado_em: new Date(agora).toISOString(), envios, janela_em: janela }, { onConflict: "user_id" });
       if (error) throw new Error(error.message);
-      const env = await emailCodigo(u, cod);
+      const env = await emailCodigo(u);
       if (env !== true) {
         await db.from("admin_2fa_codigos").delete().eq("user_id", u.id); // não saiu: o pedido não conta
         if (env) return json({ erro: "espere", seg: env.espere }, 429);
@@ -117,13 +119,13 @@ Deno.serve(async (req) => {
     if (acao === "confirmar") {
       const cod = String(b?.codigo || "").replace(/\D/g, "");
       if (cod.length !== 6) return json({ erro: "codigo" }, 400);
-      const { data: c } = await db.from("admin_2fa_codigos").select("hash, expira, tentativas").eq("user_id", u.id).maybeSingle();
+      const { data: c } = await db.from("admin_2fa_codigos").select("expira, tentativas").eq("user_id", u.id).maybeSingle();
       if (!c || Date.parse(c.expira) < Date.now()) return json({ erro: "expirou" }, 410);
       if (c.tentativas >= MAX_TENT) return json({ erro: "muitas" }, 429);
       // conta a tentativa antes de conferir (duas tentativas ao mesmo tempo não passam do limite)
       const { data: t } = await db.from("admin_2fa_codigos").update({ tentativas: c.tentativas + 1 }).eq("user_id", u.id).eq("tentativas", c.tentativas).select("user_id").maybeSingle();
       if (!t) return json({ erro: "codigo" }, 400);
-      if ((await sha(cod + ":" + u.id)) !== c.hash) return json({ erro: "codigo", restam: MAX_TENT - c.tentativas - 1 }, 400);
+      if (!u.email || !(await codigoConfere(u.email, cod))) return json({ erro: "codigo", restam: MAX_TENT - c.tentativas - 1 }, 400);
       await db.from("admin_2fa_codigos").delete().eq("user_id", u.id);
       await confirmaSessao(u.id, sid, "email");
       let segredo: string | undefined;

@@ -730,20 +730,12 @@
       "supabase_sql_2026_12_24_vendedor_escolhe_horas_public_tg_repasse_auto"
     ],
     "25": [
-      "ref_npm_supabase",
       "ref_npm_web_push_3_6_7",
       "supabase_functions_alerta_equipe_index",
       "supabase_functions_alerta_equipe_index_cat",
       "supabase_functions_alerta_equipe_index_cors",
       "supabase_functions_alerta_equipe_index_db",
       "supabase_functions_alerta_equipe_index_json",
-      "supabase_functions_aviso_comprovante_index",
-      "supabase_functions_aviso_comprovante_index_cors",
-      "supabase_functions_aviso_comprovante_index_databr",
-      "supabase_functions_aviso_comprovante_index_db",
-      "supabase_functions_aviso_comprovante_index_json",
-      "supabase_functions_aviso_comprovante_index_slot",
-      "supabase_functions_aviso_comprovante_index_txt",
       "supabase_functions_aviso_lucas_index",
       "supabase_functions_aviso_lucas_index_brl",
       "supabase_functions_aviso_lucas_index_cors",
@@ -759,15 +751,7 @@
       "supabase_functions_chat_inativo_index",
       "supabase_functions_chat_inativo_index_db",
       "supabase_functions_chat_inativo_index_lang",
-      "supabase_functions_chat_inativo_index_t",
-      "supabase_functions_pedido_vendedor_index",
-      "supabase_functions_pedido_vendedor_index_cors",
-      "supabase_functions_pedido_vendedor_index_db",
-      "supabase_functions_pedido_vendedor_index_json",
-      "supabase_functions_pedido_vendedor_index_t",
-      "supabase_functions_publicar_site_index",
-      "supabase_functions_publicar_site_index_db",
-      "supabase_functions_publicar_site_index_json"
+      "supabase_functions_chat_inativo_index_t"
     ],
     "26": [
       "supabase_functions_aviso_seguranca_index",
@@ -1178,6 +1162,20 @@
       "vn"
     ],
     "38": [
+      "supabase_functions_admin_2fa_index",
+      "supabase_functions_admin_2fa_index_assunto",
+      "supabase_functions_admin_2fa_index_ate",
+      "supabase_functions_admin_2fa_index_codigoconfere",
+      "supabase_functions_admin_2fa_index_confirmasessao",
+      "supabase_functions_admin_2fa_index_cors",
+      "supabase_functions_admin_2fa_index_db",
+      "supabase_functions_admin_2fa_index_emailcodigo",
+      "supabase_functions_admin_2fa_index_hex",
+      "supabase_functions_admin_2fa_index_json",
+      "supabase_functions_admin_2fa_index_marca",
+      "supabase_functions_admin_2fa_index_sessaook",
+      "supabase_functions_admin_2fa_index_sha",
+      "supabase_functions_admin_2fa_index_sidjwt",
       "supabase_functions_asaas_saques_index",
       "supabase_functions_asaas_saques_index_achado",
       "supabase_functions_asaas_saques_index_api",
@@ -3480,20 +3478,13 @@
       "scripts_registros_exportar_storage"
     ],
     "221": [
-      "supabase_functions_admin_2fa_index",
-      "supabase_functions_admin_2fa_index_assunto",
-      "supabase_functions_admin_2fa_index_ate",
-      "supabase_functions_admin_2fa_index_codigonovo",
-      "supabase_functions_admin_2fa_index_confirmasessao",
-      "supabase_functions_admin_2fa_index_cors",
-      "supabase_functions_admin_2fa_index_db",
-      "supabase_functions_admin_2fa_index_emailcodigo",
-      "supabase_functions_admin_2fa_index_hex",
-      "supabase_functions_admin_2fa_index_json",
-      "supabase_functions_admin_2fa_index_mail",
-      "supabase_functions_admin_2fa_index_sessaook",
-      "supabase_functions_admin_2fa_index_sha",
-      "supabase_functions_admin_2fa_index_sidjwt"
+      "supabase_functions_aviso_comprovante_index",
+      "supabase_functions_aviso_comprovante_index_cors",
+      "supabase_functions_aviso_comprovante_index_databr",
+      "supabase_functions_aviso_comprovante_index_db",
+      "supabase_functions_aviso_comprovante_index_json",
+      "supabase_functions_aviso_comprovante_index_slot",
+      "supabase_functions_aviso_comprovante_index_txt"
     ],
     "222": [
       "supabase_sql_2026_12_15_mb_libera_reveillon_feriadao"
@@ -4379,17 +4370,6 @@
       "supabase_sql_2026_11_21_reserva_fica_com_nome_do_whatsapp_public_ligar_passeio"
     ],
     "309": [
-      "supabase_functions_acesso_link_index",
-      "supabase_functions_acesso_link_index_cors",
-      "supabase_functions_acesso_link_index_db",
-      "supabase_functions_acesso_link_index_ehadmin",
-      "supabase_functions_acesso_link_index_json",
-      "supabase_functions_acesso_link_index_sidjwt",
-      "supabase_functions_aviso_equipe_index",
-      "supabase_functions_aviso_equipe_index_cors",
-      "supabase_functions_aviso_equipe_index_db",
-      "supabase_functions_aviso_equipe_index_json",
-      "supabase_functions_aviso_equipe_index_userbyemail",
       "supabase_functions_whatsapp_codigo_index",
       "supabase_functions_whatsapp_codigo_index_codigode",
       "supabase_functions_whatsapp_codigo_index_cors",
@@ -4612,6 +4592,20 @@
       "supabase_sql_2026_12_25_vaga_tomada_cancela_pix_zz_vaga_tomada_cobranca"
     ],
     "329": [
+      "ref_npm_supabase",
+      "supabase_functions_aviso_equipe_index",
+      "supabase_functions_aviso_equipe_index_cors",
+      "supabase_functions_aviso_equipe_index_db",
+      "supabase_functions_aviso_equipe_index_json",
+      "supabase_functions_aviso_equipe_index_userbyemail",
+      "supabase_functions_pedido_vendedor_index",
+      "supabase_functions_pedido_vendedor_index_cors",
+      "supabase_functions_pedido_vendedor_index_db",
+      "supabase_functions_pedido_vendedor_index_json",
+      "supabase_functions_pedido_vendedor_index_t",
+      "supabase_functions_publicar_site_index",
+      "supabase_functions_publicar_site_index_db",
+      "supabase_functions_publicar_site_index_json",
       "supabase_functions_traduzir_chat_index",
       "supabase_functions_traduzir_chat_index_cors",
       "supabase_functions_traduzir_chat_index_db",
@@ -4703,6 +4697,14 @@
     "342": [
       "supabase_sql_2026_12_18_mercado_prazo_madrugada",
       "supabase_sql_2026_12_18_mercado_prazo_madrugada_public_mercado_tarde"
+    ],
+    "343": [
+      "supabase_functions_acesso_link_index",
+      "supabase_functions_acesso_link_index_cors",
+      "supabase_functions_acesso_link_index_db",
+      "supabase_functions_acesso_link_index_ehadmin",
+      "supabase_functions_acesso_link_index_json",
+      "supabase_functions_acesso_link_index_sidjwt"
     ]
   },
   "cohesion": {
@@ -4731,7 +4733,7 @@
     "22": 0.15384615384615385,
     "23": 0.15384615384615385,
     "24": 0.11764705882352941,
-    "25": 0.059743954480796585,
+    "25": 0.09090909090909091,
     "26": 0.15151515151515152,
     "27": 0.26666666666666666,
     "28": 0.26666666666666666,
@@ -4744,7 +4746,7 @@
     "35": 0.06666666666666667,
     "36": 0.13063063063063063,
     "37": 0.14619883040935672,
-    "38": 0.1871345029239766,
+    "38": 0.09090909090909091,
     "39": 0.5,
     "40": 0.12857142857142856,
     "41": 0.07184325108853411,
@@ -4927,7 +4929,7 @@
     "218": 1.0,
     "219": 0.10241820768136557,
     "220": 0.20588235294117646,
-    "221": 0.16483516483516483,
+    "221": 0.2857142857142857,
     "222": 1.0,
     "223": 0.4,
     "224": 1.0,
@@ -5015,7 +5017,7 @@
     "306": 0.6666666666666666,
     "307": 0.05006839945280438,
     "308": 0.2857142857142857,
-    "309": 0.09941520467836257,
+    "309": 0.25,
     "310": 0.5,
     "311": 1.0,
     "312": 1.0,
@@ -5035,7 +5037,7 @@
     "326": 0.11205073995771671,
     "327": 0.2857142857142857,
     "328": 0.07258064516129033,
-    "329": 0.3333333333333333,
+    "329": 0.1,
     "330": 1.0,
     "331": 1.0,
     "332": 0.5,
@@ -5048,7 +5050,8 @@
     "339": 1.0,
     "340": 0.6666666666666666,
     "341": 1.0,
-    "342": 1.0
+    "342": 1.0,
+    "343": 0.4
   },
   "gods": [
     {
@@ -5163,7 +5166,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `oi()` connect `oi` to `sortable.min.js`, `I`, `a`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `jd`, `l`, `F`, `Jt`?",
-      "why": "High betweenness centrality (0.107) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.110) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -5173,7 +5176,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?",
-      "why": "High betweenness centrality (0.094) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.096) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -5183,7 +5186,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `A()` connect `registros-exportar.mjs` to `oi`?",
-      "why": "High betweenness centrality (0.045) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.043) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
