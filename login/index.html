@@ -10878,7 +10878,7 @@ async function toggle(d,k){
       if(d>=todayISO()) S.upcoming = [...S.upcoming.filter(x=>x.id!==row.id), row].sort((x,z)=>x.data<z.data?-1:x.data>z.data?1:SLOT_ORDER[x.horario]-SLOT_ORDER[z.horario]);
     }
     toast(on?t("freed"):t("saved"));
-  }catch(e){ toast(e.code==="P0001" && /manuten/i.test(e.message||"") ? e.message : t("saveErr")); } /* trava do servidor: dia em manutenção (2026-11-15) */
+  }catch(e){ toast(e.code==="P0001" && /manuten/i.test(e.message||"") ? e.message : e.code==="23P01" ? t("slotTaken") : t("saveErr")); } /* trava do servidor: dia em manutenção (2026-11-15); horário por cima de outro, com a tela desatualizada (2026-12-25) */
   const keep=sheetDay; mainView(); sheetDay=keep;
   if(sheetDay===d) renderSheet();
 }

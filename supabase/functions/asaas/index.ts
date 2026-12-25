@@ -21,6 +21,7 @@
 // POST {acao:"planilha"} / {acao:"recibo", tipo, pid|id} (login admin)  planilha de vendas: pagamentos, quando caem, repasses e comprovantes
 // POST {acao:"webhook"} (login admin)         registra o aviso de pagamento no Asaas apontando para esta função
 // POST {event, payment} (do Asaas)           aviso de pagamento: confere a cobrança direto no Asaas antes de marcar como paga
+// POST {acao:"vaga_tomada", lancha} (gatilho do banco, 25/12/2026) horário marcado na agenda com cliente pagando: cancela a cobrança aberta e avisa
 // POST {acao:"expirar"} (cron a cada 10 min) cancela no Asaas as cobranças com mais de 2 horas sem pagamento (a data volta para o site); pré-reserva com pagar_ate só depois desse prazo
 // Pagou: a reserva se confirma sozinha (rpc confirmar_pago), sem o administrador aprovar (Rodrigo, 2026-10-25).
 // Gerou o Pix ou o cartão: a data fica segurada por 2 horas para esse cliente (pp_vaga e datas_seguradas).
@@ -171,6 +172,36 @@ async function qrPix(id: string) {
       await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
     }
   }
+}
+// Overbooking de última hora (Rodrigo 25/12/2026): o dono (ou o painel) marcou o horário enquanto um cliente estava com o Pix ou o
+// cartão aberto e a data ainda não estava segura na agenda. Cancela na hora a cobrança no Asaas (o QR do Pix deixa de valer, o banco
+// recusa) e o QR estático, e avisa o administrador. Só pedidos que o banco diz tomados (rpc cobrancas_vaga_tomada = mesmas condições
+// do confirmar_pago). Pix pago no mesmo segundo: fica registrado (conferir) e sai o aviso "Sinal pago, mas a data está ocupada".
+async function derrubarTomadas(lancha: string | null) {
+  const { data: rs, error } = await db.rpc("cobrancas_vaga_tomada", { p_lancha: lancha });
+  if (error) { console.error("cobrancas_vaga_tomada", error.message); return { pedidos: 0, canceladas: 0, pagas: 0 }; }
+  let canceladas = 0, pagas = 0, n = 0;
+  for (const r of rs || []) {
+    const pid = Number(r?.pedido ?? r);
+    if (!(pid > 0)) continue;
+    n++;
+    try {
+      const f = await fecharAbertas(pid);
+      canceladas += f.canceladas; pagas += f.pagas;
+      const { data: est } = await db.from("pix_estatico").select("qr_id, pago_asaas").eq("pedido", pid).maybeSingle();
+      let qr = false;
+      if (est && !est.pago_asaas && !String(est.qr_id).startsWith("local-")) {
+        qr = await asaas(`/pix/qrCodes/static/${encodeURIComponent(String(est.qr_id))}`, undefined, "DELETE").then(() => true, (e: any) => { console.error("apagar QR vaga tomada", pid, e?.message); return e?.status === 404; });
+        if (qr) await db.from("pix_estatico").delete().eq("pedido", pid).is("pago_asaas", null);
+      }
+      if (f.pagas) continue; // pagou em cima da hora: o aviso de sinal pago com data ocupada já sai pelo confirmar
+      if (!f.canceladas && !qr) continue; // não deu para cancelar agora: o robô de 10 em 10 min tenta de novo (sem aviso repetido)
+      const { data: p } = await db.from("pedidos").select("lancha, data").eq("id", pid).maybeSingle();
+      const nome = p ? (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha : "";
+      await pushAdmins({ title: "Horário ocupado: pagamento do cliente cancelado", body: `Pedido ${pid}${p ? ` (${nome}, ${dataBR(p.data)})` : ""}: o horário foi marcado na agenda enquanto o cliente estava pagando. A cobrança aberta foi cancelada e ninguém pagou nada. Ofereça outra lancha ou horário ao cliente.` }, `vaga-tomada-${pid}`).catch(e => console.error("push vaga tomada", e));
+    } catch (e) { console.error("vaga tomada", pid, e); }
+  }
+  return { pedidos: n, canceladas, pagas };
 }
 // cancela no Asaas as cobranças ainda não pagas de um pedido (menos a que foi paga): pedido recusado, sinal trocado, ou o cliente já pagou pela outra forma
 async function cancelarAbertas(pid: number, menos?: number) {
@@ -2026,6 +2057,14 @@ Deno.serve(async req => {
       const r = await asaas(`/customers/${ja.customer_id}`, { name: nome });
       return json({ ok: true, nome: r?.name || null });
     }
+    if (b.acao === "vaga_tomada") {
+      // só o banco (gatilho dos horários, chave interna do resgate_config) ou a chave de serviço
+      const ch = req.headers.get("x-chave") || "", tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+      const cfg = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
+      if (!((cfg?.chave && ch === cfg.chave) || (srk && tok === srk))) return json({ erro: "chave" }, 403);
+      const l = typeof b.lancha === "string" && /^[a-z0-9-]{1,60}$/.test(b.lancha) ? b.lancha : null;
+      return json({ ok: true, ...(await derrubarTomadas(l)) });
+    }
     if (b.acao === "expirar") {
       // só o robô (chave interna do resgate_config) ou a chave de serviço
       const ch = req.headers.get("x-chave") || "", tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""), srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -2075,6 +2114,8 @@ Deno.serve(async req => {
         const ruim = !p || p.status !== "pendente" || (abertas || []).some((r: any) => r.pedido === pid && +r.sinal !== esperado);
         if (ruim) fora += await cancelarAbertas(pid).catch(e => (console.error("fora", pid, e), 0));
       }
+      // horário tomado com cobrança aberta (25/12): o gatilho do banco já chama na hora; aqui é a rede de segurança
+      const tomadas = await derrubarTomadas(null).catch(e => (console.error("vaga tomada", e), null));
       // revisão 21/12: pagamento marcado nas últimas 2 horas e pedido ainda pendente (a confirmação falhou na hora, por exemplo o banco
       // não respondeu): tenta confirmar de novo, com os mesmos avisos. Antes ficava pago e sem reserva até alguém ver no painel.
       let reconf = 0;
@@ -2119,7 +2160,7 @@ Deno.serve(async req => {
       await avisarCartaoAtrasado().catch(e => console.error("cartao atrasado", e));
       await avisarAcertosJetski().catch(e => console.error("acertos jetski", e));
       const entradas = await avisarEntradas().catch(e => (console.error("entradas", e), null));
-      return json({ expiradas: n, vencidos: (venc || []).length, prazo_vencido: (semPg || []).length, canceladas: fora, reconfirmadas: reconf, paypal: ppr, saldos, entradas, revendas });
+      return json({ expiradas: n, vencidos: (venc || []).length, prazo_vencido: (semPg || []).length, canceladas: fora, tomadas, reconfirmadas: reconf, paypal: ppr, saldos, entradas, revendas });
     }
 
     // fotógrafo de última hora (Rodrigo 2026-12-09): situação do pedido urgente e, depois do aceite, o Pix só do fotógrafo
@@ -2212,6 +2253,8 @@ Deno.serve(async req => {
       if (c.pago_em) return json({ pago: true });
       if (p.status !== "pendente" || !p.sinal_liberado_em || p.prazo_vencido_em) return json({ erro: "status" }, 409);
       if (await tardeCombinado(p)) return json({ erro: "passou" }, 409);
+      // horário tomado na agenda (dono marcou, outro cliente fechou): não entrega QR nenhum (25/12/2026)
+      for (const m of x.g.length > 1 ? x.g : [p]) if ((await vaga(+m.id)) === "ocupada") return json({ erro: "ocupada" }, 409);
       const s = onlineTotal(p, x.g);
       if (!(s > 0)) return json({ erro: "status" }, 409);
       const tot = (await totais(s)).pix; // mesmo valor do Pix com vencimento
