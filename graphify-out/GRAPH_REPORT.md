@@ -937,7 +937,7 @@ Nodes (13): CORS, db, ehAdmin(), sidJwt(), CORS, db, db, CORS (+5 more)
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `registros-exportar.mjs`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `a`, `R`, `ye`, `F`, `turf.min.js`?**
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `ye`, `turf.min.js`, `aviso-aprovacao/index.ts`, `a`, `registros-exportar.mjs`, `l`, `R`, `F`, `Jt`?**
   _High betweenness centrality (0.109) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
