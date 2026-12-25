@@ -1325,6 +1325,7 @@ async function jetAvisos() {
     const { data: ok } = await db.from("jetski_avisos").upsert({ pedido_id: p.id, tipo, assinatura, info, data: p.data, em: new Date().toISOString() }, { onConflict: "pedido_id,tipo", ignoreDuplicates: true }).select("tipo");
     return !!ok?.length;
   };
+  const desmarca = (p: any, tipo: string) => db.from("jetski_avisos").delete().eq("pedido_id", p.id).eq("tipo", tipo);
   let n = 0;
   const ativos = new Set<number>();
   for (const p of L) {
@@ -1338,13 +1339,16 @@ async function jetAvisos() {
     const info = `${lancha}|${dataBR(p.data)}|${faixa}`;
     const conf = feito.get(`${p.id}|conf`);
     if (!conf) {
-      if (await marca(p, "conf", ass, info)) { n++; await zap.enviar(tel, "jet_passeio_confirmado", "pt", [nomeE, lancha, dataBR(p.data), faixa, emb, pessoas]).then(log("conf")).catch(e => console.error("wa_jet", e)); }
+      if (await marca(p, "conf", ass, info)) { n++; const r = await zap.enviar(tel, "jet_passeio_confirmado", "pt", [nomeE, lancha, dataBR(p.data), faixa, emb, pessoas]).catch(e => (console.error("wa_jet", e), "erro")); log("conf")(r);
+        if (r !== "ok") await desmarca(p, "conf"); } /* não saiu (modelo ainda não aprovado, falha): tenta de novo na próxima rodada */
     } else if (conf.assinatura !== ass) {
       const { data: up } = await db.from("jetski_avisos").update({ assinatura: ass, info, data: p.data, em: new Date().toISOString() }).eq("pedido_id", p.id).eq("tipo", "conf").eq("assinatura", conf.assinatura || "").select("tipo");
-      if (up?.length) { n++; await zap.enviar(tel, "jet_passeio_alterado", "pt", [nomeE, lancha, dataBR(p.data), faixa, emb]).then(log("alt")).catch(e => console.error("wa_jet", e)); }
+      if (up?.length) { n++; const r = await zap.enviar(tel, "jet_passeio_alterado", "pt", [nomeE, lancha, dataBR(p.data), faixa, emb]).catch(e => (console.error("wa_jet", e), "erro")); log("alt")(r);
+        if (r !== "ok") await db.from("jetski_avisos").update({ assinatura: conf.assinatura, info: conf.info }).eq("pedido_id", p.id).eq("tipo", "conf").eq("assinatura", ass); }
     }
     if (p.data === amanha && hora >= 18 && hora < 22 && !feito.has(`${p.id}|vespera`) && await marca(p, "vespera", null, info)) {
-      n++; await zap.enviar(tel, "jet_passeio_amanha", "pt", [nomeE, lancha, faixa, emb]).then(log("vespera")).catch(e => console.error("wa_jet", e));
+      n++; const r = await zap.enviar(tel, "jet_passeio_amanha", "pt", [nomeE, lancha, faixa, emb]).catch(e => (console.error("wa_jet", e), "erro")); log("vespera")(r);
+      if (r !== "ok") await desmarca(p, "vespera");
     }
   }
   // avisado e não está mais de pé (pedido cancelado ou jet ski tirado): avisa o cancelamento uma vez
@@ -1376,6 +1380,33 @@ async function jetAvisos() {
     const f = (x: number) => lg === "en" ? `${((Math.floor(x / 60) + 11) % 12) + 1}${x % 60 ? ":" + String(x % 60).padStart(2, "0") : ""} ${x < 720 ? "am" : "pm"}` : hh(x);
     return lg === "en" ? `${f(a0)} to ${f(b0)}` : lg === "es" ? `${f(a0)} a ${f(b0)}` : `${f(a0)} às ${f(b0)}`;
   };
+  // contatos (Rodrigo 2026-12-25): o cliente recebe o WhatsApp da Búzios Jet Ski e a empresa recebe o do cliente e o do marinheiro,
+  // para combinarem em que praia a lancha vai estar. Uma vez cada; só marca depois de enviar (enquanto a Meta não aprova, tenta na próxima rodada).
+  const waE = telLeg(String(tel || "")) || String(tel || "");
+  for (const p of L) {
+    if (!feito.has(`${p.id}|conf`) && !ativos.has(p.id)) continue;
+    const info = feito.get(`${p.id}|conf`)?.info || "";
+    if (!feito.has(`${p.id}|cli`) && waE) {
+      const r = await cliMsg(p.id, (lg, ola, lancha, q) => ["jet_contato_cliente", [ola, lancha, dataBR(q.data), faixaCli(q, lg), waE]]);
+      if (r === "ok" || r === "fora" || r === "sem_numero") { if (await marca(p, "cli", null, info) && r === "ok") n++; } else log("cli_contato")(r);
+    }
+    if (!feito.has(`${p.id}|contatos`)) {
+      const { data: a } = await db.from("anotacoes").select("cliente, telefone, marinheiro").eq("bloqueio_id", p.bloqueio_id).maybeSingle();
+      const { data: pc } = await db.from("pedidos").select("cliente").eq("id", p.id).maybeSingle();
+      const cl = pc?.cliente ? (await db.from("clientes").select("nome, whatsapp").eq("user_id", pc.cliente).maybeSingle()).data : null;
+      const cNome = String(a?.cliente || cl?.nome || "").trim() || "-", cTelR = String(a?.telefone || cl?.whatsapp || "").trim();
+      const cTel = (telLeg(cTelR) || cTelR) || "-";
+      let mx: any = null;
+      if (a?.marinheiro) mx = (await db.from("marinheiros").select("nome, telefone").eq("user_id", a.marinheiro).eq("lancha", p.lancha).maybeSingle()).data
+        || (await db.from("freelancers").select("nome, telefone").eq("user_id", a.marinheiro).maybeSingle()).data;
+      if (!mx) mx = (await db.from("marinheiros").select("nome, telefone").eq("lancha", p.lancha).eq("fixo", true).limit(1).maybeSingle()).data;
+      const mar = mx ? [mx.nome, telLeg(String(mx.telefone || "")) || mx.telefone].filter(Boolean).join(" · ") : "a Búzios Lanchas informa no dia";
+      const lancha = (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha;
+      const [h0, m0] = String(p.jetski_ini).split(":").map(Number), a0 = h0 * 60 + (m0 || 0);
+      const r = await zap.enviar(tel, "jet_contatos_empresa", "pt", [nomeE, lancha, dataBR(p.data), `${hh(a0)} às ${hh(a0 + Number(p.jetski_min))}`, cNome, cTel, mar]).catch(e => (console.error("wa_jet", e), "erro"));
+      if (r === "ok") { if (await marca(p, "contatos", null, info)) n++; } else log("contatos")(r);
+    }
+  }
   const { data: xps } = await db.from("jetski_extras").select("id, pedido, avisado").eq("status", "pago").gte("pago_em", new Date(Date.now() - 4 * 864e5).toISOString()).limit(30);
   for (const x of (xps || []).filter((x: any) => !String(x.avisado || "").includes("c"))) {
     const r = await cliMsg(x.pedido, (lg, ola, lancha, p) => ["jet_depois_cliente", [ola, lancha, dataBR(p.data), faixaCli(p, lg)]]);

@@ -2199,8 +2199,8 @@ async function jetRender(b){
   const c=pick.jetC && cj && j.id===cj.id ? cort : 0; /* minutos de cortesia que o cliente quis (Rodrigo 2026-11-15: é opcional) */
   const w=JET_HORAS[pick.slot], night=pick.slot==="noite";
   let corpo="";
-  if(!pick.date || !pick.slot) corpo=`<p class="pk-hint jet-hint">${t("jetPick")}</p>`;
-  else if(night || !w){ pick.jet=null; /* trocou para o noturno: o jetski escolhido antes não vai junto (revisão 2026-12-21) */ corpo=`<p class="pk-hint jet-hint">${t("jetNight")}</p>`; }
+  if(!pick.date || !pick.slot){ box.hidden=true; return; } /* só aparece depois de escolher a data e o horário (Rodrigo 2026-12-25) */
+  else if(night || !w){ pick.jet=null; box.hidden=true; return; } /* noturno: sem jet ski, a caixa some (Rodrigo 2026-12-25) */
   else{
     const d0=pick.date, s0=pick.slot, oc=await jetOcup(d0), max=w[1]-w[0]-120;
     if(d0!==pick.date || s0!==pick.slot || !box.isConnected) return; /* trocou a data enquanto carregava: a próxima chamada desenha (revisão 2026-12-21) */
@@ -2212,8 +2212,7 @@ async function jetRender(b){
     const temSo=ops.some(o=>o.so), sel=pick.jet;
     if(sel && (sel.id!==j.id || (sel.c||0)!==c || !ops.some(o=>o.min===sel.min && o.so===!!sel.so))) pick.jet=null;
     else if(sel && sel.ini!=null && !jetInicios(j,b,sel.min+c,oc).includes(sel.ini)) pick.jet={...sel, ini:null}; /* trocou o horário da lancha: mantém o jet ski e o tempo, só pede o novo horário (Rodrigo 2026-12-23) */
-    if(!ops.length && jetCorte()>0){ pick.jet=null; box.hidden=true; return; } /* menos de 3 h: o jet ski nem aparece (Rodrigo 2026-12-23) */
-    if(!ops.length) corpo=`<p class="pk-hint jet-hint">${t("jetNoTime")}</p>`;
+    if(!ops.length){ pick.jet=null; box.hidden=true; return; } /* nenhum livre (ocupado ou menos de 3 h): a caixa some (Rodrigo 2026-12-25) */
     else{ const sl=pick.jet, so=!!sl?.so;
       const btn=(k,on,big,sm)=>`<button type="button" role="radio" data-jdur="${k}" aria-checked="${on}"><strong>${big}</strong>${sm?`<small>${sm}</small>`:""}</button>`;
       const lab=o=>!o.min ? [t("jetOnly",{m:jDur(c)}), t("jetFree")] : c ? [t("jetPlus",{d:jDur(o.min)}), brl(o.v)]
