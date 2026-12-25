@@ -3,35 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Avaliar no Google · Búzios Lanchas</title>
+<title>Avaliar o passeio · Búzios Lanchas</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/login/icon-192.png">
-<!-- link do pedido de avaliação (Rodrigo 2026-11-23): conta o clique (rpc clique_google, sem dado pessoal) e abre a avaliação no Google.
-     ?r=<id do passeio> opcional. Se o registro falhar ou demorar, abre o Google do mesmo jeito -->
+<!-- link do pedido de avaliação.
+     2026-11-23: conta o clique (rpc clique_google, sem dado pessoal) e abre a avaliação no Google.
+     2026-12-25 (Rodrigo): com ?r=<passeio>&k=<chave> pede primeiro as estrelas da lancha do passeio (1 toque, sem login),
+     grava na lancha certa (rpc avaliar_passeio, aparece na página da lancha) e em seguida leva TODO MUNDO ao Google,
+     dê a nota que der (o Google proíbe filtrar quem vai avaliar lá). O comentário escrito é copiado para colar no Google.
+     Sem chave válida (link antigo, lembrete g.page) continua como antes: conta o clique e abre o Google. -->
 <style>html{touch-action:manipulation}
-:root{--ink:#10262e;--muted:#5b6f76;--bg:#f3f6f7;--go:#1a73e8}
-@media (prefers-color-scheme:dark){:root{--ink:#e8f0f2;--muted:#9fb3ba;--bg:#0c1a1f}}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:0 16px}
+:root{--ink:#10262e;--muted:#5b6f76;--bg:#f3f6f7;--card:#fff;--line:#d9e2e5;--go:#1a73e8;--star:#f5b82e;--off:#c9d3d6}
+@media (prefers-color-scheme:dark){:root{--ink:#e8f0f2;--muted:#9fb3ba;--bg:#0c1a1f;--card:#13262d;--line:#24404a;--off:#3b5560}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px 16px}
+main{width:100%;max-width:420px}
 img{width:72px;height:72px;border-radius:18px}
-h1{font-size:20px;margin:14px 0 6px}
+h1{font-size:21px;line-height:1.3;margin:14px 0 6px}
 p{color:var(--muted);margin:0 0 18px}
-a.b{display:inline-block;background:var(--go);color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:999px}
+a.b,button.b{display:inline-block;border:0;cursor:pointer;background:var(--go);color:#fff;text-decoration:none;font:inherit;font-weight:700;padding:14px 24px;border-radius:999px;min-width:220px}
+button.b:disabled{opacity:.45;cursor:default}
+.stars{display:flex;justify-content:center;gap:6px;margin:6px 0 16px}
+.stars button{background:none;border:0;padding:4px;cursor:pointer;font-size:44px;line-height:1;color:var(--off);transition:transform .12s}
+.stars button.on{color:var(--star)}
+.stars button:active{transform:scale(.9)}
+.stars button:focus-visible{outline:2px solid var(--go);border-radius:8px}
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;padding:12px 14px;margin:0 0 16px}
+textarea:focus{outline:2px solid var(--go);border-color:transparent}
+.skip{display:block;margin-top:16px;color:var(--muted);font-size:14px}
+.ok{font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 18px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main><img src="/login/icon-192.png" alt=""><h1 id="t">Abrindo o Google…</h1><p id="s">Se não abrir sozinho, toque no botão.</p><a class="b" id="go" href="https://g.page/r/CeyZTdN08ml_ECE/review">Avaliar no Google</a></main>
+<main>
+  <img src="/login/icon-192.png" alt="">
+  <!-- tela 1: abrindo o Google (sem chave) -->
+  <section id="vai"><h1 id="t">Abrindo o Google…</h1><p id="s">Se não abrir sozinho, toque no botão.</p><a class="b" id="go" href="https://g.page/r/CeyZTdN08ml_ECE/review">Avaliar no Google</a></section>
+  <!-- tela 2: estrelas da lancha -->
+  <section id="nota" hidden>
+    <h1 id="nt"></h1><p id="ns"></p>
+    <div class="stars" id="st" role="radiogroup"></div>
+    <textarea id="tx" maxlength="600"></textarea>
+    <button class="b" id="env" type="button" disabled></button>
+    <a class="skip" id="pula" href="#"></a>
+  </section>
+  <!-- tela 3: obrigado + Google -->
+  <section id="fim" hidden>
+    <h1 id="ft"></h1><p id="fs"></p><p class="ok" id="fc" hidden></p>
+    <a class="b" id="fg" href="https://g.page/r/CeyZTdN08ml_ECE/review"></a>
+  </section>
+</main>
 <script>
-const G="https://g.page/r/CeyZTdN08ml_ECE/review";
-const L={pt:["Abrindo o Google…","Se não abrir sozinho, toque no botão.","Avaliar no Google"],en:["Opening Google…","If it doesn't open, tap the button.","Review on Google"],es:["Abriendo Google…","Si no se abre solo, toca el botón.","Opinar en Google"]};
-const n=(navigator.language||"pt").slice(0,2).toLowerCase(), x=L[n]||L.pt;
-document.getElementById("t").textContent=x[0]; document.getElementById("s").textContent=x[1]; document.getElementById("go").textContent=x[2];
-const rq=new URLSearchParams(location.search).get("r"), r=/^\d{1,10}$/.test(rq||"")?+rq:null;
+const G="https://g.page/r/CeyZTdN08ml_ECE/review", SB="https://sqoperylsqcbcjpcrlnp.supabase.co/rest/v1/rpc/", KEY="sb_publishable_Dvz6L37Nn7kTKyPmh0_CHw_5CJnQIuJ";
+const L={
+ pt:{t:"Abrindo o Google…",s:"Se não abrir sozinho, toque no botão.",g:"Avaliar no Google",
+   nt:"Como foi o passeio na {l}?",nt0:"Como foi o seu passeio?",ns:"Toque nas estrelas. Leva 10 segundos.",ns1:"Oi, {n}! Toque nas estrelas. Leva 10 segundos.",
+   tx:"Conta em uma frase o que você mais gostou (opcional)",env:"Enviar avaliação",pula:"Ir direto para o Google",
+   ft:"Obrigado, {n}!",ft0:"Obrigado!",fs:"Sua nota já aparece na página da {l}. Agora, se puder, deixe também no Google: é lá que outras pessoas encontram a gente.",
+   fc:"Copiamos o seu comentário. No Google, é só colar e citar a {l}.",fg:"Avaliar no Google",star:"{n} de 5 estrelas",err:"Não deu para salvar agora. Toque de novo."},
+ en:{t:"Opening Google…",s:"If it doesn't open, tap the button.",g:"Review on Google",
+   nt:"How was your trip on {l}?",nt0:"How was your trip?",ns:"Tap the stars. It takes 10 seconds.",ns1:"Hi {n}! Tap the stars. It takes 10 seconds.",
+   tx:"Tell us in one sentence what you liked most (optional)",env:"Send review",pula:"Go straight to Google",
+   ft:"Thank you, {n}!",ft0:"Thank you!",fs:"Your rating is already on the {l} page. If you can, please also leave it on Google: that's where other people find us.",
+   fc:"We copied your comment. On Google, just paste it and mention {l}.",fg:"Review on Google",star:"{n} out of 5 stars",err:"Couldn't save right now. Tap again."},
+ es:{t:"Abriendo Google…",s:"Si no se abre solo, toca el botón.",g:"Opinar en Google",
+   nt:"¿Cómo fue el paseo en la {l}?",nt0:"¿Cómo fue tu paseo?",ns:"Toca las estrellas. Lleva 10 segundos.",ns1:"¡Hola, {n}! Toca las estrellas. Lleva 10 segundos.",
+   tx:"Cuéntanos en una frase lo que más te gustó (opcional)",env:"Enviar reseña",pula:"Ir directo a Google",
+   ft:"¡Gracias, {n}!",ft0:"¡Gracias!",fs:"Tu nota ya aparece en la página de la {l}. Si puedes, déjala también en Google: es allí donde otras personas nos encuentran.",
+   fc:"Copiamos tu comentario. En Google, solo pégalo y menciona la {l}.",fg:"Opinar en Google",star:"{n} de 5 estrellas",err:"No se pudo guardar ahora. Toca de nuevo."}};
+const q=new URLSearchParams(location.search), lq=(q.get("l")||navigator.language||"pt").slice(0,2).toLowerCase(), x=L[lq]||L.pt;
+const f=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]??""), $=id=>document.getElementById(id);
+document.documentElement.lang = lq==="en"?"en":lq==="es"?"es":"pt-BR";
+$("t").textContent=x.t; $("s").textContent=x.s; $("go").textContent=x.g;
+const rq=q.get("r"), r=/^\d{1,10}$/.test(rq||"")?+rq:null, kq=q.get("k"), k=/^[0-9a-f]{18}$/.test(kq||"")?kq:null;
+const rpc=(n,b)=>fetch(SB+n,{method:"POST",keepalive:true,headers:{apikey:KEY,"content-type":"application/json"},body:JSON.stringify(b)});
+let contou=false; const conta=()=>{ if(contou) return Promise.resolve(); contou=true; try{ return rpc("clique_google",{r}).catch(()=>{}); }catch(e){ return Promise.resolve(); } };
 let foi=false; const ir=()=>{ if(foi) return; foi=true; location.replace(G); };
-try{
-  fetch("https://sqoperylsqcbcjpcrlnp.supabase.co/rest/v1/rpc/clique_google",{method:"POST",keepalive:true,
-    headers:{apikey:"sb_publishable_Dvz6L37Nn7kTKyPmh0_CHw_5CJnQIuJ","content-type":"application/json"},body:JSON.stringify({r})}).then(ir,ir);
-}catch(e){ ir(); }
-setTimeout(ir,1200);
+/* fluxo antigo: conta o clique e abre o Google */
+const direto=()=>{ $("vai").hidden=false; $("nota").hidden=true; conta().then(ir,ir); setTimeout(ir,1200); };
+if(!r || !k){ direto(); }
+else {
+  $("vai").hidden=true;
+  let info=null, nota=0;
+  const espera=setTimeout(direto,4000); /* banco lento: não prende o cliente, segue para o Google */
+  rpc("avaliacao_info",{r,k}).then(a=>a.ok?a.json():[]).then(a=>{
+    clearTimeout(espera); if(foi) return;
+    info=Array.isArray(a)&&a[0]; if(!info){ direto(); return; }
+    const lan=info.nome_lancha||"", nome=(info.cliente||"").trim();
+    $("nt").textContent=lan?f(x.nt,{l:lan}):x.nt0; $("ns").textContent=nome?f(x.ns1,{n:nome}):x.ns;
+    $("tx").placeholder=x.tx; $("env").textContent=x.env; $("pula").textContent=x.pula;
+    const st=$("st"); st.setAttribute("aria-label",$("nt").textContent);
+    const pinta=n=>st.querySelectorAll("button").forEach((b,i)=>{ b.classList.toggle("on",i<n); b.setAttribute("aria-checked",String(i+1===nota)); });
+    for(let i=1;i<=5;i++){ const b=document.createElement("button"); b.type="button"; b.textContent="★"; b.setAttribute("role","radio"); b.setAttribute("aria-label",f(x.star,{n:i}));
+      b.addEventListener("click",()=>{ nota=i; pinta(i); $("env").disabled=false; });
+      b.addEventListener("mouseenter",()=>pinta(i)); b.addEventListener("mouseleave",()=>pinta(nota)); st.appendChild(b); }
+    if(info.nota){ nota=info.nota; pinta(nota); $("env").disabled=false; if(info.texto) $("tx").value=info.texto; }
+    $("nota").hidden=false;
+    $("pula").addEventListener("click",e=>{ e.preventDefault(); conta(); location.href=G; });
+    $("env").addEventListener("click",()=>{
+      if(!nota) return; const tx=$("tx").value.trim(); $("env").disabled=true;
+      /* copia o comentário já no toque (o navegador só deixa copiar durante o toque) */
+      let copiou=false; if(tx && navigator.clipboard){ navigator.clipboard.writeText(tx).then(()=>{ copiou=true; $("fc").hidden=false; }).catch(()=>{}); }
+      rpc("avaliar_passeio",{r,k,nota,texto:tx||null}).then(a=>a.ok?a.json():false).then(ok=>{
+        if(!ok){ $("env").disabled=false; $("ns").textContent=x.err; return; }
+        $("nota").hidden=true; $("fim").hidden=false;
+        $("ft").textContent=nome?f(x.ft,{n:nome}):x.ft0; $("fs").textContent=f(x.fs,{l:lan||"lancha"});
+        $("fc").textContent=f(x.fc,{l:lan||"lancha"}); $("fc").hidden=!copiou; $("fg").textContent=x.fg;
+        $("fg").addEventListener("click",()=>{ conta(); });
+      }).catch(()=>{ $("env").disabled=false; $("ns").textContent=x.err; });
+    });
+  }).catch(()=>{ clearTimeout(espera); direto(); });
+}
 </script>
 </body>
 </html>
