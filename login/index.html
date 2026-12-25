@@ -2439,11 +2439,10 @@ function credSheet(r){
   sheet.classList.add("on"); sheetBg.classList.add("on");
   sheet.querySelector(".shx").onclick = closeDay; document.getElementById("cr-x").onclick = ()=>{ renderTrip(); };
   /* jetski pago junto com o sinal e ainda não repassado ao dono do jetski também vira crédito (revisão 2026-11-15) */
-  db(`pedidos?select=jetski_valor,jetski_repasse&bloqueio_id=eq.${r.id}&status=in.(aprovado,pendente)&jetski_valor=gt.0`).then(L=>{
-    const jv=(L||[]).filter(x=>!x.jetski_repasse).reduce((a,x)=>a+(+x.jetski_valor||0),0), el=document.getElementById("cr-v");
-    if(jv>0 && el && +el.value===(+n.sinal||0)) el.value=(+n.sinal||0)+jv; }).catch(()=>{})
-    .then(()=>db(`pedidos?select=fotografo_valor,fotografo_repasse&bloqueio_id=eq.${r.id}&status=in.(aprovado,pendente)&fotografo_valor=gt.0`)).then(L=>{ /* fotógrafo ainda não pago também vira crédito (2026-12-09) */
-      const fv=(L||[]).filter(x=>!x.fotografo_repasse).reduce((a,x)=>a+(+x.fotografo_valor||0),0), el=document.getElementById("cr-v"); if(fv>0 && el) el.value=+el.value+fv; }).catch(()=>{});
+  /* revisão 25/12: barman, bebidas e kits de pesca pagos junto também entram (mesma conta do banco em virar_credito; antes o crédito nascia sem eles) */
+  db(`pedidos?select=jetski_valor,jetski_repasse,fotografo_valor,fotografo_repasse,barman_valor,barman_repasse,mercado_valor,mercado_repasse,pesca_valor&bloqueio_id=eq.${r.id}&status=in.(aprovado,pendente)`).then(L=>{
+    const ex=(L||[]).reduce((a,x)=>a+(x.jetski_repasse?0:+x.jetski_valor||0)+(x.fotografo_repasse?0:+x.fotografo_valor||0)+(x.barman_repasse?0:+x.barman_valor||0)+(x.mercado_repasse?0:+x.mercado_valor||0)+(+x.pesca_valor||0),0), el=document.getElementById("cr-v");
+    if(ex>0 && el && +el.value===(+n.sinal||0)) el.value=(+n.sinal||0)+ex; }).catch(()=>{});
   const out=document.getElementById("crmsg"), go=document.getElementById("cr-go"), rvBox=document.getElementById("cr-rv");
   if(rvBox) rvBox.onchange = () => { go.textContent = t(rvBox.checked ? "crRvGo" : "crGo"); };
   go.onclick = async () => { const v=+String(document.getElementById("cr-v").value).replace(",","."), ate=document.getElementById("cr-ate").value, rv=!!rvBox?.checked;
@@ -6442,7 +6441,7 @@ document.addEventListener("click", async e=>{
   catch(x){ if(x.message==="ja" || x.status===409 && /ja|exist/i.test(x.message||"")) return ok(); b.disabled=false; const ER={doc:"asDocBad", sem_chaves:"asNoKey", nascimento:"asErrNasc", renda:"asErrRenda", endereco:"asErrEnd", dados:"asErrDados", cpf:"asDocBad"};
     msg.innerHTML=`<p class="msg err">${x.message==="asaas"?esc(x.det||t("asErrRede")):t(ER[x.message]||"asErrRede")}</p>`; msg.scrollIntoView({block:"center"}); } }); /* erro de rede ou do servidor não diz mais "preencha todos os campos" (2026-11-11) */
 /* parte do sinal que vai direto para o dono no Asaas: neto do dono − o que o cliente paga no embarque (igual ao "Para onde vai o dinheiro") */
-function saveRep(p){ try{ const c=pedCalc(p), s=+p.sinal_valor||0; if(!c.tot||!c.net||!(s>0)) return; RPC("definir_repasse",{pid:p.id, v:SEM_REPASSE.includes(p.lancha) ? 0 : Math.max(0, Math.round((c.net-(c.tot-s))*100)/100)}).catch(()=>toast(t("repErr"))); }catch(e){} }
+function saveRep(p){ try{ const c=pedCalc(p), s=+p.sinal_valor||0; if(!c.tot||!c.net||!(s>0)) return; /* revisão 25/12: quem calcula é o banco (líquido combinado, hora extra e kits de pesca entram; a conta da tela só sabia o líquido da tabela e o dono recebia a mais ou a menos). A conta da tela fica de reserva para quando o banco não souber calcular */ const velho=()=>RPC("definir_repasse",{pid:p.id, v:SEM_REPASSE.includes(p.lancha) ? 0 : Math.max(0, Math.round((c.net-(c.tot-s))*100)/100)}); RPC("recalcular_repasse",{pid:p.id}).then(r=>{ if(r==null) return velho(); p.repasse_dono=r; }, velho).catch(()=>toast(t("repErr"))); }catch(e){} }
 /* diária do marinheiro freelancer (2026-10-24): ele mesmo define no perfil, de R$ 200 a R$ 500; o dono vê na hora de chamar */
 const DR_MIN = 200, DR_MAX = 500;
 const listFree = () => db("rpc/lista_freelancers_v2",{method:"POST",body:{}}).catch(()=>db("rpc/lista_freelancers",{method:"POST",body:{}}));

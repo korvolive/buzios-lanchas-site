@@ -110,7 +110,8 @@ async function avisarRecusa(uid: string, valor: number) {
   }
 }
 
-type Achado = { origem: "repasse" | "comissao" | "saque" | "saldo"; valor?: number; saque?: any };
+type Achado = { origem: "repasse" | "comissao" | "saque" | "saldo" | "extra"; valor?: number; saque?: any };
+const EXTRAS = ["jetski_repasse", "jetski_repasse2", "fotografo_repasse", "barman_repasse", "mercado_repasse"];
 // procura a transferência nos nossos registros. O id só é gravado depois que o Asaas responde à criação,
 // então, se algum envio ainda está "enviando", espera um pouco (o Asaas pergunta uns 5 s depois de criar).
 async function procurar(id: string): Promise<Achado | null> {
@@ -123,11 +124,25 @@ async function procurar(id: string): Promise<Achado | null> {
     if (s) return { origem: "saque", valor: +s.valor, saque: s };
     const { data: ts } = await db.from("transferencias_saldo").select("valor").eq("comprovante", "asaas:" + id).maybeSingle(); // "Transferir Saldo" do administrador (2026-11-13)
     if (ts) return { origem: "saldo", valor: +ts.valor };
+    // revisão 25/12: repasses de jet ski, fotógrafo, barman e mercado também saem por transferência e ficam gravados no pedido.
+    // Sem isto a primeira transferência dessas seria recusada aqui ("não reconhecida") e o pedido ficaria marcado como repassado.
+    // o id entra num filtro composto: só letras, números, "_" e "-" (qualquer outra coisa não é id do Asaas)
+    const { data: ex } = !/^[A-Za-z0-9_-]{1,80}$/.test(id) ? { data: null } : await db.from("pedidos").select("jetski_repasse, jetski_repasse2, jetski_neto, jetski_metade1, fotografo_repasse, fotografo_neto, barman_repasse, barman_neto, mercado_repasse, mercado_neto")
+      .or(EXTRAS.map((c) => `${c}.eq."asaas:${id}"`).join(",")).limit(1).maybeSingle();
+    if (ex) {
+      const m = "asaas:" + id;
+      if (ex.jetski_repasse === m) return { origem: "extra", valor: ex.jetski_metade1 == null ? +ex.jetski_neto : +ex.jetski_metade1 };
+      if (ex.jetski_repasse2 === m) return { origem: "extra", valor: +ex.jetski_neto - (+ex.jetski_metade1 || 0) };
+      if (ex.fotografo_repasse === m) return { origem: "extra", valor: +ex.fotografo_neto };
+      if (ex.barman_repasse === m) return { origem: "extra", valor: +ex.barman_neto };
+      return { origem: "extra", valor: +ex.mercado_neto };
+    }
     const pend = await Promise.all([
       db.from("repasses_pp").select("pedido", { count: "exact", head: true }).eq("comprovante", "asaas:enviando"),
       db.from("pedidos").select("id", { count: "exact", head: true }).eq("comissao_comprovante", "asaas:enviando"),
       db.from("saques").select("id", { count: "exact", head: true }).eq("status", "enviando"),
       db.from("transferencias_saldo").select("id", { count: "exact", head: true }).eq("comprovante", "asaas:enviando"),
+      db.from("pedidos").select("id", { count: "exact", head: true }).or(EXTRAS.map((c) => `${c}.eq."asaas:enviando"`).join(",")),
     ]);
     if (!pend.some((p) => (p.count || 0) > 0)) return null;
     await espera(1000);
