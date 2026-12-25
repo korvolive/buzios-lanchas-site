@@ -4506,6 +4506,9 @@
       "supabase_sql_2026_11_22_revisao_minuciosa_3_pedido_servidor_a1_preco_base_servidor",
       "supabase_sql_2026_11_22_revisao_minuciosa_3_pedido_servidor_public_preco_base_servidor"
     ],
+    "319": [
+      "supabase_sql_2026_12_25_jetski_ligar_no_site"
+    ],
     "320": [
       "supabase_sql_2026_10_30_asaas_validacao_saques",
       "supabase_sql_2026_10_30_asaas_validacao_saques_asaas_validacoes_id",
@@ -4937,6 +4940,7 @@
     "316": 1.0,
     "317": 1.0,
     "318": 1.0,
+    "319": 1.0,
     "320": 0.6666666666666666,
     "321": 0.4,
     "322": 0.6666666666666666,
@@ -5060,7 +5064,7 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `jd`, `l`, `F`, `I`, `Jt`?",
+      "question": "Why does `oi()` connect `oi` to `a`, `sortable.min.js`, `registros-exportar.mjs`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `jd`, `f`, `F`, `turf.min.js`, `I`?",
       "why": "High betweenness centrality (0.112) - this node is a cross-community bridge."
     },
     {
