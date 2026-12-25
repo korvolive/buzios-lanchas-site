@@ -111,6 +111,19 @@ export const MODELOS: Record<string, Modelo> = {
     },
     ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "11h às 12h"], en: ["Ana", "Miss Bardot", "20/12/2026", "11 am to 12 pm"], es: ["Ana", "Miss Bardot", "20/12/2026", "11h a 12h"] },
   },
+  // contatos (Rodrigo 2026-12-25): cliente e Búzios Jet Ski combinam em que praia a lancha vai estar
+  jet_contato_cliente: {
+    txt: {
+      pt_BR: "Olá, {{1}}! O jet ski do seu passeio na {{2}} em {{3}}, das {{4}}, é da Búzios Jet Ski. WhatsApp deles: {{5}}. Fale com eles no dia para combinar em que praia a lancha vai estar, assim o instrutor encosta no lugar certo.",
+      en: "Hi {{1}}! The jet ski for your tour on {{2}} on {{3}}, from {{4}}, is from Búzios Jet Ski. Their WhatsApp: {{5}}. Message them on the day to tell them which beach the boat is at, so the instructor meets you in the right place.",
+      es: "¡Hola, {{1}}! La moto de agua de tu paseo en {{2}} el {{3}}, de {{4}}, es de Búzios Jet Ski. Su WhatsApp: {{5}}. Escríbeles el día del paseo para decirles en qué playa está la lancha, así el instructor llega al lugar correcto.",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "11h às 12h", "(22) 99999-0000"], en: ["Ana", "Miss Bardot", "20/12/2026", "11 am to 12 pm", "+55 22 99999-0000"], es: ["Ana", "Miss Bardot", "20/12/2026", "11h a 12h", "+55 22 99999-0000"] },
+  },
+  jet_contatos_empresa: {
+    txt: { pt_BR: "Olá, {{1}}! Contatos do jet ski no passeio da {{2}} em {{3}}, das {{4}}. Cliente: {{5}}, WhatsApp {{6}}. Marinheiro da lancha: {{7}}. Combine com eles em que praia a lancha vai estar para encostar." },
+    ex: { pt_BR: ["Búzios Jet Ski", "Miss Bardot", "20/12/2026", "11h às 12h", "Ana Souza", "(21) 99999-0000", "Carlos · (22) 98888-0000"] }, botao: BT_APP,
+  },
   jet_trocado_superior: {
     txt: {
       pt_BR: "Olá, {{1}}! Uma boa notícia sobre o seu passeio na {{2}} em {{3}}: trocamos o seu jet ski por um modelo superior, o {{4}}, sem nenhum custo a mais. O horário continua o mesmo, das {{5}}. Bom passeio!",
