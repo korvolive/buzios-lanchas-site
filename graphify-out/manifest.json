@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/avaliacao/index.ts": {
-    "mtime": 1798214712.631908,
-    "seen": 1798216054.4158638,
-    "ast_hash": "2dadc8e5649fe9229d6b5c7c7ab6ab68",
+    "mtime": 1798216191.3069553,
+    "seen": 1798216214.4117908,
+    "ast_hash": "1716d24c787d2b3937219c8ed2209c72",
     "semantic_hash": ""
   },
   "supabase/functions/aviso-chat/index.ts": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/consulta-resgate/index.ts": {
-    "mtime": 1798214712.633477,
-    "seen": 1798216054.4160497,
-    "ast_hash": "dda8d6543ff7bafad7a901fba40d9c7d",
+    "mtime": 1798216191.3069553,
+    "seen": 1798216214.412151,
+    "ast_hash": "fef82966c5623770baaac1cf7bad8563",
     "semantic_hash": ""
   },
   "supabase/functions/convite-email/index.ts": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/notificar/index.ts": {
-    "mtime": 1798214712.634127,
-    "seen": 1798216054.4160674,
-    "ast_hash": "01d8274bc8f5f88722ffbf2a5a88246e",
+    "mtime": 1798216191.3069553,
+    "seen": 1798216214.41222,
+    "ast_hash": "261f1c4f65ddbfb23423d137852c698e",
     "semantic_hash": ""
   },
   "supabase/functions/paypal-checkout/index.ts": {
@@ -264,20 +264,20 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798216022.5440583,
-    "seen": 1798216054.4169052,
+    "mtime": 1798216191.2552621,
+    "seen": 1798216214.4202447,
     "ast_hash": "5f11c54634fa47451af9792f18fa1fc5",
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1798216022.555252,
-    "seen": 1798216054.4169078,
+    "mtime": 1798216191.2672622,
+    "seen": 1798216214.4202466,
     "ast_hash": "d1476eaeb4e849a2dc4ad372d78a136f",
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1798216022.559252,
-    "seen": 1798216054.416915,
+    "mtime": 1798216191.2712622,
+    "seen": 1798216214.420301,
     "ast_hash": "6d47d134185bdcfcf322e570527e4777",
     "semantic_hash": ""
   },
@@ -2148,9 +2148,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/bordazul-anunciar/index.ts": {
-    "mtime": 1798214712.631908,
-    "seen": 1798216054.4160216,
-    "ast_hash": "0bda51ab2438e2f54c3789924ebe5cf7",
+    "mtime": 1798216191.3069553,
+    "seen": 1798216214.4120145,
+    "ast_hash": "5319e9cb28d36a6c36f9ca7957c74f73",
     "semantic_hash": ""
   },
   "supabase/functions/bordazul-anunciar/termo.ts": {
@@ -2256,9 +2256,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/acesso-link/index.ts": {
-    "mtime": 1798214712.6298444,
-    "seen": 1798216054.4157922,
-    "ast_hash": "3c8c7f3d4ca789e66b012698b81bd6e6",
+    "mtime": 1798216191.3069553,
+    "seen": 1798216214.4115999,
+    "ast_hash": "1ffaa66525f238017a5ea316d623538c",
     "semantic_hash": ""
   },
   "supabase/sql/2026-11-16_telefone-padrao.sql": {
@@ -3120,8 +3120,8 @@
     "semantic_hash": ""
   },
   "avaliar-google/index.html": {
-    "mtime": 1798216022.5440583,
-    "seen": 1798216054.41688,
+    "mtime": 1798216191.2352622,
+    "seen": 1798216214.4200635,
     "ast_hash": "3a7da67f7fa9180431fd415c9d6d45de",
     "semantic_hash": ""
   },

@@ -38,7 +38,8 @@ const MES: Record<string, string[]> = {
 const dataLonga = (d: string, l: string) => { const [a, m, dd] = d.split("-").map(Number); const lg = MES[l] ? l : "pt"; return lg === "en" ? `${MES.en[m - 1]} ${dd}, ${a}` : `${dd} de ${MES[lg][m - 1]} de ${a}`; };
 // primeiro nome digitado por outra pessoa: só letras (o número oficial não manda texto livre; revisão de segurança 2026-10-28)
 const nomeOk = (v: unknown) => { const n = String(v || "").trim().split(/\s+/)[0] || ""; return /^[\p{L}'-]{2,20}$/u.test(n) ? n : "-"; };
-const dataFmt = (d: string, l: string) => { const [y, m, dd] = d.split("-"); return l === "en" ? `${m}/${dd}/${y}` : `${dd}/${m}/${y}`; };
+// revisão 25/12: em inglês a data ia como mm/dd/aaaa aqui e dd/mm/aaaa no e-mail (05/01 x 01/05: ambíguo de 1 a 12 de cada mês). Em inglês vai por extenso.
+const dataFmt = (d: string, l: string) => { const [y, m, dd] = d.split("-"); return l === "en" ? dataLonga(d, "en") : `${dd}/${m}/${y}`; };
 
 // lead do link do vendedor sem cadastro: 1 lembrete entre 1 e 24 horas depois; quem já tem conta não recebe
 async function lembrarLeads(modelo: string) {
@@ -131,8 +132,9 @@ async function avisarPasseios(modelo: string) {
     if (!cv?.codigo || cv.resgatado_em) continue;
     const { data: pv, error: pe } = await db.from("wa_provas").insert({ tel_dig: to, origem: "passeio" }).select("token").single();
     if (pe || !pv) { console.error("prova", pe?.message); continue; }
-    const cc = (String(x.telefone).trim().match(/^\+(\d{1,3})\s/) || [])[1] || to.slice(0, 2);
-    const l = (cc === "55" || PT_DDI.includes(cc)) ? "pt" : ES_DDI.includes(cc) ? "es" : "en";
+    // revisão 25/12: o DDI era lido só com espaço depois dele ("+351 912..."); número colado ("+351912...") virava "35" e a mensagem
+    // saía em inglês para Portugal, Paraguai e outros DDI de 3 dígitos. Agora pelo começo dos dígitos, igual ao notificar (langCli).
+    const l = (to.startsWith("55") || PT_DDI.some(d => to.startsWith(d))) ? "pt" : ES_DDI.some(d => to.startsWith(d)) ? "es" : "en";
     ja.add(to); livre--; porL.set(b.lancha, (porL.get(b.lancha) || 0) + 1);
     const p = [nomeOk(x.cliente), nomeL(b.lancha), `${dataLonga(b.data, l)} (${horaTxt(l, b.horario, x.hora_ini, x.hora_fim)})`];
     const r = await fetch(`https://graph.facebook.com/v21.0/${PHONE}/messages`, {
@@ -144,7 +146,11 @@ async function avisarPasseios(modelo: string) {
         ] } }),
     });
     if (r.ok) { n++; console.log("passeio ok", b.id); }
-    else console.error("passeio falhou", b.id, r.status, (await r.text()).slice(0, 400));
+    else {
+      console.error("passeio falhou", b.id, r.status, (await r.text()).slice(0, 400));
+      // revisão 25/12: falha passageira da Meta (429 ou 5xx) ficava marcada como enviada e o cliente nunca recebia o link; desfaz a marca para o próximo ciclo
+      if (r.status === 429 || r.status >= 500) await db.from("anotacoes").update({ aviso_wa_em: null }).eq("bloqueio_id", b.id);
+    }
   }
   return n;
 }
@@ -304,7 +310,10 @@ Deno.serve(async req => {
           template: { name: cfg.modelo || "consulta_recebida", language: { code: LANG[l] }, components: [{ type: "body", parameters: p.map(text => ({ type: "text", text })) }] } }),
       });
       if (r.ok) { enviados++; console.log("resgate ok", c.id); }
-      else console.error("resgate falhou", c.id, r.status, (await r.text()).slice(0, 400));
+      else {
+        console.error("resgate falhou", c.id, r.status, (await r.text()).slice(0, 400));
+        if (r.status === 429 || r.status >= 500) await db.from("consultas").update({ wa_enviado_em: null }).eq("id", c.id); // revisão 25/12: falha passageira tenta de novo
+      }
     }
     return json({ ok: true, enviados, leads, passeios, convites });
   } catch (e) {

@@ -43,6 +43,16 @@ async function userByEmail(email: string) {
   return null;
 }
 
+// segunda etapa do administrador (revisão 25/12): mesma conferência do acesso-link; login de administrador sem o código confirmado não passa
+function sidJwt(tok: string): string | null {
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))).session_id || null; } catch { return null; }
+}
+async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boolean> {
+  if (!uid) return false;
+  const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
+  if (error) { console.error("admin_passa", error.message); return false; }
+  return data === true;
+}
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   try {
@@ -50,7 +60,7 @@ Deno.serve(async req => {
     const { data: me } = await db.auth.getUser(token);
     const uid = me?.user?.id;
     if (!uid) return json({ erro: "login" }, 401);
-    if (!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data) return json({ erro: "só o administrador" }, 403);
+    if (!(await ehAdmin(uid, token))) return json({ erro: "só o administrador" }, 403);
     const { bid, lang: l0 } = await req.json().catch(() => ({}));
     const { data: b } = await db.from("bloqueios").select("id, lancha, data, horario").eq("id", bid).maybeSingle();
     if (!b) return json({ erro: "passeio" }, 404);

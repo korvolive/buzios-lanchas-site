@@ -215,6 +215,16 @@ async function avisarAdmin(c: any) {
   } catch (e) { console.error("aviso", e); }
 }
 
+// segunda etapa do administrador (revisão 25/12): mesma conferência do acesso-link; login de administrador sem o código confirmado não passa
+function sidJwt(tok: string): string | null {
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4))).session_id || null; } catch { return null; }
+}
+async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boolean> {
+  if (!uid) return false;
+  const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
+  if (error) { console.error("admin_passa", error.message); return false; }
+  return data === true;
+}
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ erro: "metodo" }, 405);
@@ -251,7 +261,7 @@ Deno.serve(async req => {
     if (acao === "admin_links") {
       const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       const uid = jwt && jwt !== CHAVE ? (await db.auth.getUser(jwt)).data?.user?.id : null;
-      if (!uid || !(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data) return json({ erro: "admin" }, 403);
+      if (!uid || !(await ehAdmin(uid, jwt))) return json({ erro: "admin" }, 403);
       const { data: ca } = await db.from("bz_cadastros").select("arquivos").eq("id", String(body.id || "")).maybeSingle();
       return json({ links: await links(ca?.arquivos || [], 1800) });
     }
