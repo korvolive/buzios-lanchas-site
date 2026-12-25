@@ -4629,6 +4629,9 @@
       "supabase_sql_2026_12_24_embarque_ultima_troca_vale",
       "supabase_sql_2026_12_24_embarque_ultima_troca_vale_public_tg_embarque_agenda_segue",
       "supabase_sql_2026_12_24_embarque_ultima_troca_vale_z_embarque_agenda_segue"
+    ],
+    "331": [
+      "supabase_sql_2026_12_25_jetski_contatos_modelos"
     ]
   },
   "cohesion": {
@@ -4962,7 +4965,8 @@
     "327": 0.0689484126984127,
     "328": 1.0,
     "329": 1.0,
-    "330": 1.0
+    "330": 1.0,
+    "331": 1.0
   },
   "gods": [
     {
