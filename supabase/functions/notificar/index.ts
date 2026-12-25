@@ -1202,6 +1202,27 @@ async function mercAvisos() {
 // o embarque, as pessoas, o cliente e o que levar (itens do cardápio ou "só o serviço"). Também avisa se mudar, na véspera (18h-22h, com
 // lembrete de escolher quem da equipe vai) e ~2 h antes. O cliente recebe o contato da empresa. Tabela barman_avisos (uma vez cada).
 const barItens = (L: any) => (Array.isArray(L) ? L : []).map((x: any) => `${Number(x.qtd) || 1}x ${x.nome}${x.detalhe ? ` (${x.detalhe})` : ""}`).join(", ");
+// tradução do que a empresa de barman escreve (Rodrigo 25/12/2026): nome do drink, sabores e "o que vem no kit" aparecem
+// em inglês e espanhol no site. Texto novo sem tradução é traduzido aqui (tradutor público do Google, igual ao traduzir)
+// e guardado em textos_traduzidos; sem tradução o site mostra o português.
+async function barTraduz() {
+  const { data: L, error } = await db.rpc("textos_barman_sem_traducao");
+  if (error) { console.error("bar_traduz", error.message); return 0; }
+  const tr = async (q: string, to: string) => {
+    const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=${to}&dt=t&q=${encodeURIComponent(q)}`);
+    if (!r.ok) throw new Error("google " + r.status);
+    const j = await r.json();
+    return String((j?.[0] || []).map((x: any) => x?.[0] || "").join("")).trim();
+  };
+  let n = 0;
+  for (const t of (Array.isArray(L) ? L : []).map(String).filter(x => x && x.length <= 300).slice(0, 30)) {
+    const [en, es] = await Promise.all([tr(t, "en"), tr(t, "es")]).catch(e => (console.error("bar_traduz", e?.message || e), ["", ""]));
+    if (!en || !es) continue;
+    const { error: e2 } = await db.from("textos_traduzidos").upsert({ pt: t, en, es, auto: true, em: new Date().toISOString() }, { onConflict: "pt" });
+    if (e2) console.error("bar_traduz grava", e2.message); else n++;
+  }
+  return n;
+}
 async function barAvisos() {
   const agora = new Date(Date.now() - 3 * 3600 * 1000), hoje = agora.toISOString().slice(0, 10), hora = agora.getUTCHours() + agora.getUTCMinutes() / 60;
   const amanha = new Date(agora.getTime() + 864e5).toISOString().slice(0, 10), ate = new Date(agora.getTime() + 400 * 864e5).toISOString().slice(0, 10);
@@ -1621,7 +1642,7 @@ Deno.serve(async req => {
     if (corpo.tipo === "fim") { const ch = req.headers.get("x-chave") || "";
       const cfg = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
       if (!(cfg?.chave && ch === cfg.chave)) return json({ erro: "chave" }, 403); }
-    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), fotografo: await fotoAvisos().catch(e => (console.error("foto_avisos", e), 0)), barman: await barAvisos().catch(e => (console.error("bar_avisos", e), 0)), jetski: await jetAvisos().catch(e => (console.error("jet_avisos", e), 0)), mercado: await mercAvisos().catch(e => (console.error("merc_avisos", e), 0)), foto_perfil: await fotoPerfil().catch(e => (console.error("foto_perfil", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
+    if (corpo.tipo === "fim") return json({ enviados: await fins(), inicio: await inicios().catch(e => (console.error("inicio", e), 0)), dono_inicio: await donoInicios().catch(e => (console.error("dono_inicio", e), 0)), marinheiro: await marAvisos().catch(e => (console.error("mar_avisos", e), 0)), fotografo: await fotoAvisos().catch(e => (console.error("foto_avisos", e), 0)), barman: await barAvisos().catch(e => (console.error("bar_avisos", e), 0)), bar_traduz: await barTraduz().catch(e => (console.error("bar_traduz", e), 0)), jetski: await jetAvisos().catch(e => (console.error("jet_avisos", e), 0)), mercado: await mercAvisos().catch(e => (console.error("merc_avisos", e), 0)), foto_perfil: await fotoPerfil().catch(e => (console.error("foto_perfil", e), 0)), vencidas: await vencerPre().catch(e => (console.error("vencer", e), 0)), creditos: await creditosAviso().catch(e => (console.error("creditos", e), 0)), condicionais: await condAviso().catch(e => (console.error("condicional", e), 0)) });
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     // o próprio servidor (pagamento automático confirmou a reserva, função asaas/paypal-checkout) entra como administrador
     const srk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", sistema = !!srk && token === srk;
