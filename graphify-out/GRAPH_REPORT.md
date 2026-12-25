@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 4018 nodes · 8586 edges · 343 communities (178 shown, 165 thin omitted)
+- 4018 nodes · 8587 edges · 344 communities (180 shown, 164 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 219 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4be819a1`
+- Built from commit: `a868b028`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -152,7 +152,7 @@
 - 2026-12-08_publicar-site-ao-salvar.sql
 - public.bloqueios
 - registros-exportar.mjs
-- admin-2fa/index.ts
+- aviso-comprovante/index.ts
 - vencerPre
 - public.pedidos
 - 2026-10-30_operador-um-toque.sql
@@ -214,7 +214,7 @@
 - public.anotacoes
 - 2026-11-21_bordazul-dono-confirma.sql
 - public.bloqueios
-- traduzir-chat/index.ts
+- ref_npm_supabase
 - a0_embarque_periodo
 - public.lancar_grupo_operador
 - public.fotografo_pedido
@@ -225,6 +225,7 @@
 - 2026-11-13_origem-da-reserva.sql
 - a00_embarque_nome
 - public.tg_troca_lancha_solta_dono_antigo
+- acesso-link/index.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `public.jetskis` - 61 edges
@@ -253,7 +254,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (343 total, 165 thin omitted)
+## Communities (344 total, 164 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.10
@@ -356,8 +357,8 @@ Cohesion: 0.12
 Nodes (12): public._preco_vendedor(), public._desc_parceiro(), public.tg_donos_cortesia_jetski(), public.definir_cartao_embarque(), public.definir_pesca_kits(), public._desc_parceiro(), public._parc_bz_total(), public._desc_parceiro() (+4 more)
 
 ### Community 25 - "ref_npm_supabase"
-Cohesion: 0.06
-Nodes (19): CAT, CORS, db, CORS, db, SLOT, TXT, CORS (+11 more)
+Cohesion: 0.09
+Nodes (11): CAT, CORS, db, CORS, db, TXT, CORS, db (+3 more)
 
 ### Community 26 - "aviso-seguranca/index.ts"
 Cohesion: 0.15
@@ -408,8 +409,8 @@ Cohesion: 0.15
 Nodes (13): public._teto_cheio(), public._valor_na_data(), jetski_0_empresa, jetski_empresa_dono, public.jetski_empresa, public.tg_jetski_empresa(), public.tg_jetski_empresa_dono(), jetski_empresa_dono_depois (+5 more)
 
 ### Community 38 - "asaas-saques/index.ts"
-Cohesion: 0.19
-Nodes (15): Achado, API(), avisarRecusa(), brl(), db, decidir(), dig(), espera() (+7 more)
+Cohesion: 0.09
+Nodes (23): ASSUNTO, ate(), confirmaSessao(), CORS, db, hex(), MARCA(), sha() (+15 more)
 
 ### Community 40 - "public.cupons"
 Cohesion: 0.13
@@ -735,9 +736,9 @@ Nodes (20): public.consulta_respondeu(), public.consultas_limpeza(), public.recu
 Cohesion: 0.21
 Nodes (13): A(), api(), chamar(), chaveServidor(), dormir(), exportarFonte(), feitos, FONTES (+5 more)
 
-### Community 221 - "admin-2fa/index.ts"
-Cohesion: 0.16
-Nodes (8): ASSUNTO, ate(), confirmaSessao(), CORS, db, hex(), MAIL, sha()
+### Community 221 - "aviso-comprovante/index.ts"
+Cohesion: 0.29
+Nodes (4): CORS, db, SLOT, TXT
 
 ### Community 223 - "vencerPre"
 Cohesion: 0.40
@@ -908,8 +909,8 @@ Cohesion: 0.29
 Nodes (3): public._ligar_passeio(), public._ligar_passeio(), public._ligar_passeio()
 
 ### Community 309 - "whatsapp-codigo/index.ts"
-Cohesion: 0.10
-Nodes (9): CORS, db, ehAdmin(), sidJwt(), CORS, db, CORS, db (+1 more)
+Cohesion: 0.25
+Nodes (3): CORS, db, LANG
 
 ### Community 313 - "public.relatorio_lucro"
 Cohesion: 0.17
@@ -947,6 +948,10 @@ Nodes (6): a_consulta_origem, public.atendimento_origem, public.lancha_confirma_
 Cohesion: 0.07
 Nodes (17): public.mover_passeio_v2(), passeio_sem_manutencao, public._passeio_sem_manutencao(), public.avaliacao_pausada, public.pausar_avaliacao(), public.dono_inicio_avisos, public._embarque_padrao(), public.tg_embarque_periodo() (+9 more)
 
+### Community 329 - "ref_npm_supabase"
+Cohesion: 0.10
+Nodes (8): CORS, db, CORS, db, T, db, CORS, db
+
 ### Community 332 - "a0_embarque_periodo"
 Cohesion: 0.50
 Nodes (3): a0_embarque_periodo, public._embarque_periodo(), public.tg_embarque_periodo()
@@ -967,22 +972,26 @@ Nodes (13): public.dono_aprovacao_ver(), public.alternativas_livres(), public.ap
 Cohesion: 0.67
 Nodes (3): a2_bloqueio_navio, public.tg_embarque_pedido_segue(), z_embarque_pedido_segue
 
+### Community 343 - "acesso-link/index.ts"
+Cohesion: 0.40
+Nodes (4): CORS, db, ehAdmin(), sidJwt()
+
 ## Knowledge Gaps
-- **165 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **164 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `oi()` connect `oi` to `sortable.min.js`, `I`, `a`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `jd`, `l`, `F`, `Jt`?**
-  _High betweenness centrality (0.107) - this node is a cross-community bridge._
+  _High betweenness centrality (0.110) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09393939393939393 - nodes in this community are weakly interconnected._
 - **Why does `A()` connect `registros-exportar.mjs` to `oi`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05673758865248227 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
