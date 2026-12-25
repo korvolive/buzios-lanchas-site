@@ -7805,10 +7805,13 @@ function rppHTML(){ const L=S.rpp||[]; if(!L.length) return ""; /* só o adminis
    quando a conta do dono for aprovada; se a Búzios já pagou por fora, marca aqui com o comprovante e o envio automático não acontece */
 function rpaHTML(){ const L=(S.rpa||[]).filter(r=>!r.enviando); if(!L.length) return "";
   /* visual compacto (Rodrigo 2026-11-16): uma etiqueta de situação por item, letras menores e espaço interno */
-  const util=(d,n)=>{ const x=new Date(d); while(n>0){ x.setDate(x.getDate()+1); if(x.getDay()%6) n--; } return x; };
+  /* dias úteis sem fim de semana e sem feriado nacional fixo; previsão que já passou vira o próximo dia útil (revisão 2026-12-24: mostrava "prev. 25/12", feriado e já vencido) */
+  const FER=["01-01","04-21","05-01","09-07","10-12","11-02","11-15","11-20","12-25"], du=x=>x.getDay()%6 && !FER.includes(String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"));
+  const util=(d,n)=>{ const x=new Date(d); while(n>0){ x.setDate(x.getDate()+1); if(du(x)) n--; } return x; };
+  const prev=r=>{ let x=r.previsto?new Date(r.previsto+"T12:00:00"):util(r.pago_em,2); const h=new Date(); h.setHours(0,0,0,0); if(x<h) x=util(new Date(h.getTime()-864e5),1); return x; };
   const dm=x=>String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0");
   const chip=(c,txt)=>`<span class="rpachip rpa-${c}">${txt}</span>`;
-  const st=r=>[r.recebido===false?chip("esp",t("rpaStCartao",{d:r.previsto?dm(new Date(r.previsto+"T12:00:00")):dm(util(r.pago_em,2))})):"", !r.dono?chip("esp",t("rpaSemDono")):!r.tem_conta?chip("esp",t("rpaStConta")):r.recebido!==false?chip("ok",t("rpaStPronto")):""].join("");
+  const st=r=>[r.recebido===false?chip("esp",t("rpaStCartao",{d:dm(prev(r))})):"", !r.dono?chip("esp",t("rpaSemDono")):!r.tem_conta?chip("esp",t("rpaStConta")):r.recebido!==false?chip("ok",t("rpaStPronto")):""].join("");
   return `<div class="card" id="rpa"><style>
     #rpa h2{font-size:17px;margin:0 0 4px} #rpa .rpasub{font-size:13px;line-height:1.45;margin:0 0 12px}
     .rpai{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
@@ -10695,7 +10698,7 @@ function renderTrip(){
     const ajSel=document.getElementById("n-ajid"); if(ajSel){ nota.ajudante_id = ajSel.value || null; if(ajSel.value) nota.ajudante = ajSel.selectedOptions[0].dataset.nm || nota.ajudante; }
     if(document.getElementById("n-hi")){ nota.hora_ini = g("hi").slice(0,5) || null; nota.hora_fim = g("hf").slice(0,5) || null; }
     if(embOther) emb = document.getElementById("n-embo")?.value.trim() || null;
-    { const nvs = S.embOk && sheet.querySelector("[data-emb]") && navioEm(nboat,nd,emb); if(nvs){ toast(t("embNavioBloq",{p:nvs}), 4000); sheet.querySelector("fieldset.emb")?.classList.add("miss"); return; } } /* dia de navio: não salva nesse píer */
+    { const nvs = S.embOk && sheet.querySelector("[data-emb]") && (tripNew || emb!==(n.embarque||null) || nd!==tripRow?.data || nboat!==tripRow?.lancha) && navioEm(nboat,nd,emb); if(nvs){ /* reserva antiga já nesse píer, sem trocar local/data/lancha: salva (o banco aceita; revisão 2026-12-24) */ toast(t("embNavioBloq",{p:nvs}), 4000); sheet.querySelector("fieldset.emb")?.classList.add("miss"); return; } } /* dia de navio: não salva nesse píer */
     if(S.embOk && sheet.querySelector("[data-emb]")) nota.embarque = emb;
     const hasNote = Object.values(nota).some(v=>v!=null && v!=="");
     if(S.admin && origem==="buzios" && nota.valor>0 && nota.valor!==+(tripRow?.nota?.valor||0) && !SEM_REPASSE.includes(nboat) && S.avNet){ const row={lancha:nboat, data:nd, horario:nslot}, N=pedCalc(row).net;
