@@ -1440,7 +1440,9 @@ async function antecipacaoMudou(creditou: boolean) {
 async function estornoRevenda(r: any): Promise<RevEst> {
   const pid = r.pedido_orig ? Number(r.pedido_orig) : null;
   const { data: rs } = pid ? await db.from("pagamentos_asaas").select(COLS_PG).eq("pedido", pid).not("pago_em", "is", null) : { data: [] as any[] };
-  const { data: pp } = pid ? await db.from("pagamentos_pp").select("pedido").eq("pedido", pid).or("pago_em.not.is.null,captura.not.is.null").limit(1) : { data: [] as any[] };
+  // PayPal de verdade = captura gravada. pago_em sozinho não serve: o webhook do Asaas também marca pago_em na linha do checkout
+  // (pago_valor "Pix · Asaas"), e isso mandava toda revenda paga só pelo Asaas para "devolva à mão" (caso Maurício 25/12/2026)
+  const { data: pp } = pid ? await db.from("pagamentos_pp").select("pedido").eq("pedido", pid).not("captura", "is", null).limit(1) : { data: [] as any[] };
   const um: any = (rs || [])[0];
   const real = um ? (um.asaas_real || um.asaas_id) : null;
   const { data: irm } = real ? await db.from("pagamentos_asaas").select("pedido").eq("asaas_real", real).neq("pedido", pid) : { data: [] as any[] };
@@ -1451,7 +1453,7 @@ async function estornoRevenda(r: any): Promise<RevEst> {
   // com sinal (ou pago por fora) não devolve sozinho: o estorno não tem volta, então o administrador confere antes
   const cp = r.comprador_pedido ? Number(r.comprador_pedido) : null;
   const { data: ca } = cp ? await db.from("pagamentos_asaas").select("pedido").eq("pedido", cp).not("pago_em", "is", null).limit(1) : { data: [] as any[] };
-  const { data: cpp } = cp && !ca?.length ? await db.from("pagamentos_pp").select("pedido").eq("pedido", cp).or("pago_em.not.is.null,captura.not.is.null").limit(1) : { data: [] as any[] };
+  const { data: cpp } = cp && !ca?.length ? await db.from("pagamentos_pp").select("pedido").eq("pedido", cp).not("captura", "is", null).limit(1) : { data: [] as any[] };
   if (!ca?.length && !cpp?.length) return { estorno: "manual:conferir_comprador", valor: Math.max(pagoAsaas, +r.valor || 0) };
   const d0 = decidirEstornoRevenda({ pedido: pid, pagos: rs || [], grupo: !!um?.asaas_real || !!irm?.length, paypal: !!pp?.length, auto: cfg?.revenda_estorno_auto !== false, credito: +r.valor });
   // vários pagamentos (ou Asaas + PayPal): o aviso leva pelo menos o que entrou pelo Asaas, nunca menos que o crédito
