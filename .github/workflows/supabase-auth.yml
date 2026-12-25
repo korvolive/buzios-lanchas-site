@@ -33,3 +33,12 @@ jobs:
           DEPOIS="$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API" | jq -c --argjson k "$CHAVES" 'with_entries(select(.key as $x | $k | index($x)))')"
           echo "Depois: $DEPOIS"
           [ "$(echo "$DEPOIS" | jq -S -c .)" = "$(jq -S -c . supabase/auth-config.json)" ] || { echo "::error::A configuração não ficou igual ao arquivo."; exit 1; }
+      # 2026-12-25 (revisão Fable): mostra os modelos de e-mail no log (não são segredo) para poderem
+      # ser versionados em supabase/auth-config.json. Só leitura; roda apenas quando disparado à mão.
+      - name: Mostrar modelos de e-mail (só leitura)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ]; then exit 0; fi
+          curl -fsS -H "Authorization: Bearer $TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF/config/auth" \
+            | jq '{mailer_subjects_magic_link, mailer_templates_magic_link_content, mailer_otp_length, mailer_otp_exp}'
