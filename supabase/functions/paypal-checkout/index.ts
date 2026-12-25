@@ -338,8 +338,14 @@ async function barmanInfo(p: any, c: any, g: any[]) {
   const confirmada = p.status === "aprovado" && !!p.bloqueio_id;
   if (p.barman) {
     const { data: b } = await db.from("barmans").select("id, nome, foto, instagram, whatsapp").eq("id", p.barman).maybeSingle();
+    // nome do drink e sabor traduzidos para a página em inglês/espanhol (25/12/2026; sem tradução fica o português)
+    const its = Array.isArray(p.barman_itens) ? p.barman_itens : [];
+    const txs = [...new Set(its.flatMap((x: any) => [x.kit_nome, x.sabor]).filter((t: any) => typeof t === "string" && t.trim()).map((t: string) => t.trim()))];
+    const { data: trs } = txs.length ? await db.from("textos_traduzidos").select("pt, en, es").in("pt", txs) : { data: [] };
+    const tr = (t: any, l: string) => (trs || []).find((r: any) => r.pt === String(t || "").trim())?.[l] || null;
     if (b) barman = { id: b.id, nome: b.nome, foto: b.foto, valor: +p.barman_valor || 0,
-      itens: (Array.isArray(p.barman_itens) ? p.barman_itens : []).map((x: any) => ({ id: x.id, nome: x.nome, detalhe: x.detalhe, qtd: x.qtd, valor: x.valor, rende: x.rende, sabor: x.sabor, marca: x.marca, kit_nome: x.kit_nome })),
+      itens: its.map((x: any) => ({ id: x.id, nome: x.nome, detalhe: x.detalhe, qtd: x.qtd, valor: x.valor, rende: x.rende, sabor: x.sabor, marca: x.marca, kit_nome: x.kit_nome,
+        kit_nome_en: tr(x.kit_nome, "en"), kit_nome_es: tr(x.kit_nome, "es"), sabor_en: tr(x.sabor, "en"), sabor_es: tr(x.sabor, "es") })),
       instagram: confirmada ? b.instagram || null : null, whatsapp: confirmada ? b.whatsapp || null : null };
   }
   const aberto = p.status === "pendente" && !c.pago_em && !c.captura && !p.comprovante_em && !g.length;

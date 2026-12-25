@@ -378,7 +378,9 @@ function barRow(){ const B=D.barman, W=BW(); if(!B || !(+B.valor>0)) return ""; 
   return `<li><span>${tf(W.row,{n:esc(B.nome)})} · ${n?(n===1?W.rowIt1:tf(W.rowIt,{n})):W.rowSo}</span><b>${brl(+B.valor)}</b></li>`; }
 const bKitOk=()=>!D.horario || D.horario==="dia"; /* kit só na diária completa; só o barman vale nas 4 horas */
 /* drinks (Rodrigo 2026-12-21): um cartão por drink, sabores dentro. Limite = pessoas x lim (o banco confere); 2 unidades sempre passam */
-const bDrinks=e=>{ const m=new Map(); (e?.itens||[]).forEach(i=>{ const k=String(i.kit??i.id); if(!m.has(k)) m.set(k,{id:k, nome:i.kit_nome||i.nome, contem:i.kit_incluso, rende:+i.rende||0, valor:+i.valor||0, itens:[]}); const d=m.get(k); d.itens.push(i); d.valor=Math.min(d.valor, +i.valor||0); });
+/* textos da empresa traduzidos (25/12/2026): campos _en/_es vêm do servidor; sem tradução fica o português */
+const bL=(i,c)=>(lg!=="pt"&&i?.[c+"_"+lg])||i?.[c];
+const bDrinks=e=>{ const m=new Map(); (e?.itens||[]).forEach(i=>{ const k=String(i.kit??i.id); if(!m.has(k)) m.set(k,{id:k, nome:bL(i,"kit_nome")||i.nome, contem:bL(i,"kit_incluso"), rende:+i.rende||0, valor:+i.valor||0, itens:[]}); const d=m.get(k); d.itens.push(i); d.valor=Math.min(d.valor, +i.valor||0); });
   return [...m.values()].map(d=>{ const mc=[...new Set(d.itens.map(i=>i.marca).filter(Boolean))]; return {...d, sab:d.itens.some(i=>i.sabor), mar:mc.length>0, marcas:mc, key:mc.join("|")}; }); };
 /* marcas (Rodrigo 2026-12-22): o cliente escolhe a garrafa uma vez e ela vale para todos os drinks com as mesmas marcas; sabores uma vez só */
 const bMarSel=(ks,k,it,mapa)=>mapa[k.key] || ks.filter(x=>x.key===k.key).flatMap(x=>x.itens).find(i=>+it[i.id]>0)?.marca || k.marcas[0];
@@ -389,7 +391,7 @@ const bMarHTML=(ks,k,mc)=>`<div style="flex:1 0 100%;display:flex;gap:8px;margin
 const bSoma=(e,it,r)=>(e?.itens||[]).reduce((a,i)=>a+(+it[i.id]||0)*(r?+i.rende||0:1),0);
 const bMaxD=e=>(+D.pessoas||99)*(+(e?.itens||[])[0]?.lim||5);
 const bCabe=(e,it)=>bSoma(e,it)<=2 || bSoma(e,it,1)<=bMaxD(e);
-const bTxt=i=>`${+i.qtd}x ${esc(i.nome)}${+i.rende?` (≈${+i.qtd*+i.rende} drinks)`:""}`;
+const bTxt=i=>`${+i.qtd}x ${esc(lg!=="pt"&&i.kit_nome?[bL(i,"kit_nome"),[bL(i,"sabor"),i.marca].filter(Boolean).join(", ")].filter(Boolean).join(" (")+(i.sabor||i.marca?")":""):i.nome)}${+i.rende?` (≈${+i.qtd*+i.rende} drinks)`:""}`;
 /* kit a mais do mesmo drink (Rodrigo 2026-12-23): o 1º de cada drink + sabor paga cheio (item de menor id), os outros pagam valor_mais. Mesma conta do banco */
 const bSomaIt=L=>{ const g=new Map(); let s=0; L.forEach(i=>{ const k=(i.kit??i.id)+"|"+(i.sabor||""), v=+i.valor||0, vm=+(i.valor_mais??i.valor)||0, c=g.get(k); s+=i.qtd*vm; if(!c || +i.id<+c.id) g.set(k,{id:i.id, d:v-vm}); }); g.forEach(c=>{ s+=c.d; }); return s; };
 let BST=null, bMsg="", bBusy=false;
@@ -412,7 +414,7 @@ function barCard(ok){ const W=BW(), Lb=(D.barmans||[]).filter(x=>bBase(x)>0); if
       n=vis.reduce((a,i)=>a+(+BST.itens[i.id]||0),0), sab=k.sab, ab=sab&&(BST.ab===k.id||n>0);
       const passo=i=>{ const q=+BST.itens[i.id]||0, mais=q<20&&bCabe(e,{...BST.itens,[i.id]:q+1}); return `<span class="b-st"><button type="button" data-bq="${i.id}" data-d="-1" aria-label="${W.menos}"${q<=0?" disabled":""}>−</button><b>${q}</b><button type="button" data-bq="${i.id}" data-d="1" aria-label="${W.mais}"${mais?"":" disabled"}>+</button></span>`; };
       return `<div class="f-it b-it${n?" on":""}" style="flex-wrap:wrap"><span class="f-tx" style="flex:1 1 60%"><b>${esc(k.nome)}</b><b>${brl(pr)}</b>${+vis[0]?.valor_mais<+vis[0]?.valor?`<small>${tf(W.maisV,{v:brl(+vis[0].valor_mais)})}</small>`:""}${k.rende&&!ab?`<small><b>${sab?tf(W.rd,{n:k.rende}):tf(W.q,{q:n||1,n:(n||1)*k.rende})}</b></small>`:""}${k.contem?`<small>${esc(k.contem)}</small>`:""}</span>${sab?"":passo(vis[0])}${k.mar?bMarHTML(ks,k,mc):""}
-      ${sab&&!ab?`<button type="button" class="f-bt" style="flex:1 0 100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0 2px;text-align:left;color:inherit;font-weight:600;cursor:pointer" data-bsab="${esc(k.id)}">${W.sab} ›</button>`:""}${ab?vis.map(i=>`<div style="flex:1 0 100%;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0 0"><span>${esc(i.sabor||i.nome)}${k.rende?`<small style="display:block" class="muted">${tf(W.q,{q:+BST.itens[i.id]||1,n:(+BST.itens[i.id]||1)*k.rende})}</small>`:""}</span>${passo(i)}</div>`).join(""):""}</div>`; }).join(""))(bDrinks(e))}
+      ${sab&&!ab?`<button type="button" class="f-bt" style="flex:1 0 100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0 2px;text-align:left;color:inherit;font-weight:600;cursor:pointer" data-bsab="${esc(k.id)}">${W.sab} ›</button>`:""}${ab?vis.map(i=>`<div style="flex:1 0 100%;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0 0"><span>${esc(bL(i,"sabor")||i.nome)}${k.rende?`<small style="display:block" class="muted">${tf(W.q,{q:+BST.itens[i.id]||1,n:(+BST.itens[i.id]||1)*k.rende})}</small>`:""}</span>${passo(i)}</div>`).join(""):""}</div>`; }).join(""))(bDrinks(e))}
       ${bSoma(e,BST.itens)?`<p class="muted f-note">${tf(W.tt,{n:bSoma(e,BST.itens,1)})}</p>`:""}${bSoma(e,BST.itens)>=2&&(e.itens||[]).some(i=>!bCabe(e,{...BST.itens,[i.id]:(+BST.itens[i.id]||0)+1}))?`<p class="muted f-note">${tf(W.lim,{n:bMaxD(e)})}</p>`:""}<p class="muted f-note">${W.m18}</p>`:""}
     ${BST.modo?`<p class="f-l1" style="display:flex;justify-content:space-between;margin:10px 0"><span>${W.tot}</span><b>${brl(tot)}</b></p>`:""}
     <button type="button" class="btn f-bt" data-bok>${cur?W.save:W.add}</button>${cur?`<button type="button" class="btn sec f-bt" data-bno>${W.rem}</button>`:""}`}
