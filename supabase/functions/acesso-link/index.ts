@@ -19,8 +19,8 @@ function sidJwt(tok: string): string | null {
 async function ehAdmin(uid: string | null | undefined, tok: string): Promise<boolean> {
   if (!uid) return false;
   const { data, error } = await db.rpc("admin_passa", { u: uid, s: sidJwt(tok) });
-  if (!error) return data === true;
-  return !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data; // banco sem a função ainda: regra antiga
+  if (error) { console.error("admin_passa", error.message); return false; } // revisão 25/12: erro do banco não volta mais à regra antiga (sem segunda etapa)
+  return data === true;
 }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });

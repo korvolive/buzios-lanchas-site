@@ -1957,7 +1957,7 @@ async function loadMyReq(){
   let vs=null; try{ vs=JSON.parse(localStorage.getItem("vend")); }catch(e){}
   if(vs?.n && vs.cod && !(vs.t && Date.now()-vs.t>864e5)) /* só até 24 h depois de abrir o link: depois disso o cliente desistiu e o vendedor não ganha (2026-10-25) */ await db("rpc/vincular_vendedor",{method:"POST",body:{cod:vs.cod, novo:true}}).then(k=>{ try{ localStorage.setItem("vend",JSON.stringify(typeof k==="string"&&k ? {cod:k, t:vs.t} : {})); }catch(e){} }).catch(()=>0); /* veio pelo convite do vendedor */ /* passeios que a Búzios Lanchas colocou para este e-mail */
   const sel="id,lancha,data,horario,pessoas,embarque,status,criado_em,bloqueio_id,vendedor,motivo";
-  S.myReq = await db(`pedidos?select=${sel},sinal_valor,sinal_liberado_em,comprovante,comprovante_em${S.ppCol===false?"":",paypal_link,paypal_valor,preco_base,preco_cliente,cupom_valor"}&order=data.desc&limit=100`).then(r=>(S.cpOk=true,r)).catch(()=>db(`pedidos?select=${sel},sinal_valor,sinal_liberado_em,comprovante,comprovante_em&order=data.desc&limit=100`).then(r=>(S.cpOk=true,S.ppCol=false,r))).catch(()=>(S.cpOk=false, db(`pedidos?select=${sel}&order=data.desc&limit=100`))).catch(()=>[]);
+  S.myReq = await db(`pedidos?select=${sel},sinal_valor,sinal_liberado_em,comprovante,comprovante_em${S.ppCol===false?"":",paypal_link,paypal_valor,preco_base,preco_cliente,cupom_valor"}&order=data.desc&limit=100`).then(r=>(S.cpOk=true,r)).catch(e=>e?.status!==400 ? Promise.reject(e) : db(`pedidos?select=${sel},sinal_valor,sinal_liberado_em,comprovante,comprovante_em&order=data.desc&limit=100`).then(r=>(S.cpOk=true,S.ppCol=false,r)).catch(e2=>e2?.status!==400 ? Promise.reject(e2) : (S.cpOk=false, db(`pedidos?select=${sel}&order=data.desc&limit=100`)))).catch(()=>S.myReq||[]); /* revisão 25/12: o plano B (sem as colunas novas) só vale quando o banco diz que a coluna não existe (400). Antes uma falha de rede passageira gravava S.ppCol=false e o cliente ficava com o Pix manual no lugar do botão de pagar até recarregar; agora a lista anterior fica na tela */
   S.myReq.forEach(p=>{ if(p.status==="aprovado" && !p.bloqueio_id) p.status="cancelado"; }); await Promise.all([pedHrs(S.myReq), pedJet(S.myReq), pedFoto(S.myReq), pedBar(S.myReq), pedMerc(S.myReq), pedPesca(S.myReq)]);
   /* jet ski depois (Rodrigo 2026-12-23): só mostra o botão se a Búzios Jet Ski tem jet ski no site */
   S.jetOn = S.myReq.some(jxPode) ? await RPC("jetskis_site_v2",{}).then(r=>Array.isArray(r) && r.length>0).catch(()=>false) : false;
@@ -2227,7 +2227,7 @@ function openAltReq(r){
     const nv=k=>{ const x=String(document.getElementById(k).value).replace(",",".").trim(); return x===""?null:+x; };
     const hi=document.getElementById("alhi").value.slice(0,5), hf=document.getElementById("alhf").value.slice(0,5), d=dIn.value, np=+pes.value||null, cond=cb.checked;
     const mudaH = (hi||"")!==(n.hora_ini||"").slice(0,5) || (hf||"")!==(n.hora_fim||"").slice(0,5);
-    const body={bid:r.id, p_lancha:sel.value!==r.lancha?sel.value:null, p_data:d&&d!==r.data?d:null, p_horario:h!==r.horario?h:null, p_pessoas:np!==+n.pessoas?np:null, p_valor:nv("alv"),
+    const body={bid:r.id, p_lancha:sel.value!==r.lancha?sel.value:null, p_data:d&&d!==r.data?d:null, p_horario:h!==r.horario?h:null, p_pessoas:n.pessoas!=null&&np!==+n.pessoas?np:null, p_valor:nv("alv"),
       p_hora_ini:mudaH&&hi?hi:null, p_hora_fim:mudaH&&hf?hf:null, p_condicional:cond, p_cond_valor_dia:cond?nv("alcv"):null, p_motivo:document.getElementById("alm").value.trim()||null};
     if(cond && !(body.p_cond_valor_dia>0)){ out.innerHTML=`<p class="msg err">${t("altCondBad")}</p>`; return; }
     if(!cond && !body.p_lancha && !body.p_data && !body.p_horario && !body.p_pessoas && body.p_valor==null && !body.p_hora_ini){ out.innerHTML=`<p class="msg err">${t("altNada")}</p>`; return; }
@@ -2239,7 +2239,7 @@ function openAltReq(r){
 const nome2 = x => { const p=String(x||"").trim().split(/\s+/).filter(Boolean); return p.length>2 ? p[0]+" "+p[p.length-1] : p.join(" "); };
 /* aviso de que o passeio ficou condicional (ao ativar), no idioma do cliente */
 function condIniWa(c, full){ const n=c?.nota||{}, w=waOf(n.telefone); if(!c || w.length<8 || n.cond_resultado) return "";
-  const msg=inLang(cliLang(n.telefone), ()=>{ const dt=fmtLong(c.data), at=new Date(n.cond_ate).toLocaleDateString(t("locale"),{weekday:"long",day:"numeric",month:"long",timeZone:"America/Sao_Paulo"});
+  const msg=inLang(cliLang(n.telefone), ()=>{ const dt=fmtLong(c.data), at=new Date(n.cond_ate).toLocaleDateString(t("locale"),{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"America/Sao_Paulo"});
     return t("waCondIni",{name:(n.cliente||"").split(" ")[0]||"", boat:boatName(c.lancha), date:lang==="en"?dt:dt.toLowerCase(), slot:slotLine(c.horario,{}), ate:lang==="en"?at:at.toLowerCase(), v4:brl(+n.valor||0), vd:brl(+n.cond_valor||0)}); });
   const nm=esc((n.cliente||"").split(" ")[0]);
   return `<a class="btn wa"${waAttr("cond_inicio",c.id)} href="https://wa.me/${w}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${WA_ICON} ${full?t("condIniBtn",{name:nm}):"WhatsApp"}${waTag("cond_inicio",c.id)}</a>`; }
@@ -2507,7 +2507,7 @@ document.addEventListener("click", async e=>{ const b=e.target.closest("[data-lb
    pré-reserva. Só funciona com o e-mail do convite; o cliente entra com a senha que ele mesmo criou */
 document.addEventListener("click", async e=>{ const b=e.target.closest("[data-ativar]"); if(!b) return; b.disabled=true;
   try{ const r=await RPC("ativar_conta_cliente",{p_bloqueio:+b.dataset.ativar}); const st=r?.estado;
-    if(r?.link){ const msg=t("acWa",{name:r.nome?" "+r.nome:"",url:r.link});
+    if(r?.link){ const msg=inLang(r.telefone?cliLang("+"+String(r.telefone).replace(/\D/g,"")):lang, ()=>t("acWa",{name:r.nome?" "+r.nome:"",url:r.link})); /* revisão 25/12: no idioma do cliente, não no da tela da equipe */
       try{ await navigator.clipboard.writeText(msg); }catch{}
       toast(t("acOk")); if(r.telefone) window.open("https://wa.me/"+r.telefone+"?text="+encodeURIComponent(msg),"_blank","noopener"); }
     else toast(t(st==="sem_conta"?"acSem":st==="sem_convite"?"acNo":st==="conferir"?"acConf":"acSemLink",{e:r?.email||""})); }
@@ -3288,9 +3288,9 @@ function tripGroups(rows, desc){
 /* o passeio já terminou? (hora de fim combinada, senão o fim do horário; o noturno só no dia seguinte) */
 const SLOT_END = {manha:14, tarde:18, dia:17, noite:99};
 function tripEnded(data, horario, n, folga){ /* folga: horas a mais depois do fim */
-  const today=todayISO(), d=new Date(), h=d.getHours()+d.getMinutes()/60, [fh,fm]=String(n?.hora_fim||"").split(":").map(Number);
+  const today=todayISO(), d=new Date(), h=d.getHours()+d.getMinutes()/60, [fh,fm]=String(n?.hora_fim||(horario==="noite"?"05:00":"")).split(":").map(Number); /* revisão 25/12: noturno sem hora combinada vale o padrão 22h-5h (antes "terminava" à meia-noite, no meio do Réveillon) */
   /* noturno que volta de madrugada (22h às 5h, 22h às 8h45): termina no dia seguinte, não às 5h do próprio dia */
-  if(horario==="noite" && n?.hora_fim && fh<12){ const ontem=iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1));
+  if(horario==="noite" && fh<12){ const ontem=iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1));
     if(data>ontem) return false; if(data<ontem) return true; return h >= fh+(fm||0)/60+(folga||0); }
   if(data<today) return true; if(data>today) return false;
   return h >= (n?.hora_fim ? fh+(fm||0)/60 : SLOT_END[horario] ?? 99) + (folga||0);
@@ -5337,11 +5337,11 @@ const mpQtd = i => i.categoria==="fruta" ? mpKg(+i.qtd||1) : `${+i.qtd||1} ${t("
 const mpPk = i => { const p=+i.pacote||1, q=+i.qtd||1; return p>1 && i.categoria!=="fruta" ? t(q/p>1?"mpPks":"mpPk1",{n:q/p,p}) : ""; };
 const mpItens = L => { L=L||[]; const cats=MP_CATS.filter(c=>L.some(i=>(i.categoria||"outro")===c));
   return `<div class="mp-lista"><p class="mp-lt">${esc(t(L.length===1?"mpItens1":"mpItensN",{n:L.length}))}</p>`+cats.map(c=>`<div class="mp-cat"><small class="muted">${esc(mpCatN(c))}</small>${L.filter(i=>(i.categoria||"outro")===c).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR")).map(i=>`<div class="mp-it"><b>${esc(mpQtd(i))}</b><span>${esc(i.nome)}${i.detalhe?` <small class="muted">${esc(i.detalhe)}</small>`:""}${mpPk(i)?` <small class="mp-pk">${esc(mpPk(i))}</small>`:""}</span></div>`).join("")}</div>`).join("")+`</div>`; };
-const mpWa = (num, msg="") => { const w=String(num||"").replace(/\D/g,""); if(w.length<10) return ""; const n=w.length<=11?"55"+w:w;
+const mpWa = (num, msg="") => { const s0=String(num||"").trim(), w=s0.replace(/\D/g,""); if(w.length<10) return ""; const n=!s0.startsWith("+") && w.length<=11?"55"+w:w; /* revisão 25/12: número com +DDI de 11 dígitos (EUA, Chile) ganhava "55" na frente e a mensagem ia para um desconhecido no Brasil */
   return `<a class="twa wam" href="https://wa.me/${n}${msg?"?text="+encodeURIComponent(msg):""}" target="_blank" rel="noopener" aria-label="WhatsApp">${WA_ICON}</a>`; };
 const mpRep = r => { const rp=String(r.repasse||""); return rp.startsWith("asaas:") ? (rp==="asaas:enviando" ? t("mpRepEnv") : "✓ "+t("mpRepOk")) : t("mpRepAg"); };
 function mpEntCard(r){ const hj=todayISO(), cedo=r.data>iso(new Date(Date.now()+864e5)), comecou=r.inicio && Date.parse(r.inicio)<Date.now();
-  const msg=r.cliente ? t("mpWaMsg",{n:String(r.cliente).split(/\s+/)[0], m:S.merc?.nome||"", d:dateOf(r.data).toLocaleDateString(t("locale"),{day:"2-digit",month:"2-digit"}), l:r.lancha||""}) : "";
+  const msg=r.cliente ? inLang(cliLang(r.whatsapp), ()=>t("mpWaMsg",{n:String(r.cliente).split(/\s+/)[0], m:S.merc?.nome||"", d:dateOf(r.data).toLocaleDateString(t("locale"),{day:"2-digit",month:"2-digit",year:"numeric"}), l:r.lancha||""})) : ""; /* revisão 25/12: data com ano e no idioma do cliente */
   return `<div class="fq-trip mp-trip${comecou?" falta":""}"><div class="fq-tt"><div><strong>${esc(mpDia(r.data))} · ${esc(t("mpAteE",{h:mpAte(r)}))}</strong><span class="muted">⛵ ${esc(r.lancha||"")} · ${esc(t("mpIni",{h:mpHora(r)}))}</span>
       ${r.embarque?`<span class="muted">${t("mpEmb")}: ${esc(r.embarque)} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.embarque+", Búzios RJ")}" target="_blank" rel="noopener">${t("mpMapa")}</a></span>`:""}</div>
       <div class="fq-tags">${r.pessoas?`<i>${t("mpPes",{n:r.pessoas})}</i>`:""}<i>💵 ${t("mpRec",{v:brl(+r.neto||0)})}</i></div></div>
