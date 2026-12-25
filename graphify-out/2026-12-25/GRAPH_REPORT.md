@@ -1,7 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-25)
 
 ## Corpus Check
-- 554 files · ~874,251 words
+- 555 files · ~875,324 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 4, .xml 3, .tflite 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8c23c186`
+- Built from commit: `7b3fe10c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -945,16 +945,16 @@ Nodes (3): pedido_barman_lancha, public.barman_lancha_ok(), public.tg_pedido_bar
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `a`, `sortable.min.js`, `registros-exportar.mjs`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `jd`, `f`, `F`, `turf.min.js`, `I`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `jd`, `l`, `F`, `I`, `Jt`?**
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+  _High betweenness centrality (0.098) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09393939393939393 - nodes in this community are weakly interconnected._
 - **Why does `A()` connect `registros-exportar.mjs` to `oi`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.059233449477351915 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**

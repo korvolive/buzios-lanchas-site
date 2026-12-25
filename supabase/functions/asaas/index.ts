@@ -2947,7 +2947,7 @@ Deno.serve(async req => {
         const d = dt(tr.effectiveDate || tr.scheduleDate || tr.dateCreated); if (d) linhas.push(["Data", d]);
         linhas.push(["Forma", tr.operationType === "PIX" ? "Pix" : tr.walletId || tr.operationType === "INTERNAL" ? "Transferência entre contas Asaas" : "Transferência bancária"]);
         if (tr.endToEndIdentifier) linhas.push(["Identificador Pix", String(tr.endToEndIdentifier)]);
-        linhas.push(["Nº no Asaas", String(tr.id)]);
+        linhas.push(["Código no Asaas", String(tr.id)]);
         return json({ titulo, linhas, url: tr.transactionReceiptUrl || null });
       };
       const nomeDe = async (uid: string | null) => uid ? ((await nomes([uid], new Map((await db.from("asaas_contas").select("user_id, nome").eq("user_id", uid)).data?.map((c: any) => [c.user_id, c]) || []))).get(uid) || null) : null;
@@ -2966,7 +2966,7 @@ Deno.serve(async req => {
         linhas.push(["Situação", ST[pg.status] || String(pg.status || "—")]);
         const d = dt(pg.clientPaymentDate || pg.paymentDate || pg.confirmedDate); if (d) linhas.push(["Pago em", d]);
         linhas.push(["Pedido", `#${pid}`]);
-        linhas.push(["Nº no Asaas", String(pg.id)]);
+        linhas.push(["Código no Asaas", String(pg.id)]);
         return json({ titulo: "Pagamento do cliente", linhas, url: pg.transactionReceiptUrl || pg.invoiceUrl || null });
       }
       if (b.tipo === "transf") {
