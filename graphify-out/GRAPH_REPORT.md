@@ -910,7 +910,7 @@ Nodes (10): public.apagar_avaliacao_google(), public.avaliacoes_google, public.p
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `o`, `ie`, `a`, `F`, `registros-exportar.mjs`, `turf.min.js`?**
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `turf.min.js`, `ie`, `aviso-aprovacao/index.ts`, `o`, `registros-exportar.mjs`, `l`, `F`, `Jt`?**
   _High betweenness centrality (0.102) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
