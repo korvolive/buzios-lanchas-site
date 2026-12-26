@@ -1550,6 +1550,7 @@ async function marAvisos() {
 // 2026-11-18: dias contados da criação e, com passeio a 2+ dias, o prazo nunca vence entre 23h e 10h (vai para as 10h; era 9h até 2026-12-10), igual ao _prazo_pre_fim do banco.
 // Véspera aqui fica em 2 h; a trava a0_pre_prazo_segura do banco segura até o prazo certo (3 h na baixa/média).
 const PRAZO6 = Date.parse("2026-12-08T21:00:00Z");
+const VESP2 = Date.parse("2026-12-26T18:00:00Z"); // véspera 2 h do lançamento (Rodrigo 2026-12-26), igual ao _prazo_pre_fim
 const VESP = Date.parse("2026-12-11T00:00:00Z"); // véspera vence no mesmo dia (Rodrigo 2026-12-11) // pré-reservas criadas daqui em diante: 2+ dias = 6 h (Rodrigo 2026-12-08)
 const spHora = (ms: number) => new Date(ms - 3 * 3600e3).getUTCHours();
 const prazoFim = (criado: string, data: string) => {
@@ -1558,6 +1559,11 @@ const prazoFim = (criado: string, data: string) => {
   const novo = ini >= PRAZO6, fim = ini + (n >= 7 && !novo ? 12 : n >= 2 ? 6 : n === 1 ? 2 : 1) * 3600e3;
   if (n < 1) return fim;
   // véspera (Rodrigo 2026-12-11, igual ao _prazo_pre_fim): vence sempre no mesmo dia em que foi lançada (até 23h59), com pelo menos 2 h
+  // véspera 2 h (Rodrigo 2026-12-26): 2 h do lançamento, nunca antes das 8h; passando das 23h vai para as 8h do dia do passeio
+  if (n === 1 && ini >= VESP2) {
+    const d0 = Date.parse(dl + "T03:00:00Z"), r = Math.max(ini + 2 * 3600e3, d0 + 8 * 3600e3);
+    return r >= d0 + 23 * 3600e3 ? d0 + 32 * 3600e3 : r;
+  }
   if (n === 1 && ini >= VESP) {
     const d0 = Date.parse(dl + "T03:00:00Z"), f8 = fim < d0 + 8 * 3600e3 ? d0 + 8 * 3600e3 : fim;
     const r = Math.max(Math.min(f8, d0 + (23 * 60 + 59) * 60e3), ini + 2 * 3600e3);
