@@ -4708,6 +4708,9 @@
     ],
     "344": [
       "supabase_sql_2026_12_26_revisao_diaria_sinal_com_permissao"
+    ],
+    "345": [
+      "supabase_sql_2026_12_26_sinal_com_devolve_permissao"
     ]
   },
   "cohesion": {
@@ -5055,7 +5058,8 @@
     "341": 1.0,
     "342": 1.0,
     "343": 0.4,
-    "344": 1.0
+    "344": 1.0,
+    "345": 1.0
   },
   "gods": [
     {

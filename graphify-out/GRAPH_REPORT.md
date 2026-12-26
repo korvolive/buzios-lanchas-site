@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 4019 nodes · 8587 edges · 345 communities (180 shown, 165 thin omitted)
+- 4020 nodes · 8587 edges · 346 communities (180 shown, 166 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 219 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `eeb90b7b`
+- Built from commit: `07e9bd30`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -254,7 +254,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (345 total, 165 thin omitted)
+## Communities (346 total, 166 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.10
@@ -977,7 +977,7 @@ Cohesion: 0.40
 Nodes (4): CORS, db, ehAdmin(), sidJwt()
 
 ## Knowledge Gaps
-- **165 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **166 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
