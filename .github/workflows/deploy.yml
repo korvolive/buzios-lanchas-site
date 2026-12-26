@@ -86,7 +86,14 @@ jobs:
       # Plano B (2026-12-20): o FTP da HostGator recusou envios com a conta quase vazia; a API do cPanel grava normalmente.
       # Usa o mesmo controle do FTP (só o que mudou). Sem o segredo CPANEL_TOKEN, falha e o envio fica vermelho como antes.
       - name: Enviar pelo cPanel (só se o FTP falhou)
+        id: cpanel
         if: steps.ftp.outcome == 'failure'
         env:
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: node scripts/enviar-cpanel.mjs
+      # Cloudflare na frente do site (2026-12-26): depois de enviar, limpa a cópia guardada para ninguém ver página velha
+      - name: Limpar o cache da Cloudflare
+        if: steps.ftp.outcome == 'success' || steps.cpanel.outcome == 'success'
+        env:
+          CF_PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+        run: bash scripts/cloudflare-limpar.sh
