@@ -2889,7 +2889,8 @@ function loadGRevs(b){
     /* média e total em todas as lanchas (2026-11-04); o link da Miss Bardot vai para o perfil dela no Google */
     const mb = b.slug==="miss-bardot", gUrl = mb ? GOOGLE_REVIEWS : GOOGLE_BL, media = list.reduce((a,x)=>a+x.k,0)/list.length, mtxt = (Math.round(media*10)/10).toFixed(1).replace(".", lang==="en"?".":",");
     const ini = n => (String(n).replace(/<[^>]*>/g,"").trim()[0]||"?").toUpperCase(), cores = ["#1a73e8","#0b8043","#c5221f","#8e24aa","#e37400","#00796b"];
-    box.className="block b-reviews b-google"; box.innerHTML = `<h2>${t("reviewsTitle")}</h2><div class="gcard">
+    /* sem avaliação o bloco fica oculto (Rodrigo 2026-12-26: "não possui avaliações" passa impressão de lancha nova); aparece com pelo menos uma */
+    box.hidden = false; box.className="block b-reviews b-google"; box.innerHTML = `<h2>${t("reviewsTitle")}</h2><div class="gcard">
       <div class="gsum"><div class="gscore"><strong>${mtxt}</strong><span class="stars" aria-hidden="true">${st(Math.round(media))}</span><small>${t(list.length===1?"gRevCnt1":"gRevCnt",{n:list.length})}</small></div>
         <a class="gbtn" href="${gUrl}" target="_blank" rel="noopener"><b class="gbadge">G</b>${t("gRevAll")}</a></div>${iaTx(b.ia?.resumo) ? `<p class="gresumo"><b>${{pt:"Em resumo:",en:"In short:",es:"En resumen:"}[lang]||"Em resumo:"}</b> ${esc(iaTx(b.ia.resumo))}</p>` : ""}
       <ul class="reviews">${list.slice(0,40).map((x,i)=>`<li><div class="gwho"><span class="gav" style="background:${cores[x.n.length%cores.length]}" aria-hidden="true">${ini(x.n)}</span><span><b>${x.n}</b>${x.d?`<small>${mes(x.d)}</small>`:""}</span><b class="gbadge" title="Google">G</b></div><span class="stars" aria-label="${t("siteRevStars",{n:x.k})}">${st(x.k)}</span>${x.q?`<q>${x.q}</q><button type="button" class="gmore" data-gk="${b.slug}:${i}" hidden>${t("gMore")}</button>`:""}</li>`).join("")}</ul></div>`;
@@ -2916,8 +2917,6 @@ function loadSiteRevs(b){
     box.hidden = false; if(location.hash==="#site-revs") setTimeout(()=>box.scrollIntoView({block:"start"}),50);
     box.querySelectorAll(".gcard q").forEach(q=>{ const bt=q.nextElementSibling, k=bt.dataset.gk; if(gAbertas.has(k)){ q.classList.add("full"); bt.textContent=t("gLess"); }
       if(q.scrollHeight>q.clientHeight+2 || gAbertas.has(k)){ bt.hidden=false; bt.onclick=()=>{ const o=q.classList.toggle("full"); if(o) gAbertas.add(k); else gAbertas.delete(k); bt.textContent=t(o?"gLess":"gMore"); }; } });
-    /* lancha ainda sem Google: some o aviso "ainda não possui avaliações", que ficaria errado ao lado destas */
-    fetchGRevs(b.slug).then(g=>{ const gb=document.getElementById("g-revs"); if(gb && route.slug===b.slug && !(g||[]).length) gb.hidden=true; });
   });
 }
 var gAbertas = new Set(); /* "Ler mais" abertos nas avaliações do Google */
@@ -4248,7 +4247,7 @@ function boatPage(b){ if(VEND) setTimeout(()=>funil("lancha"),0); /* abriu a pá
         <div class="block b-bring"><h2>${t("bring")}</h2><ul class="bring">${((isEsc(b)?UI[lang].escBringList:UI[lang].bringList)||UI.pt.bringList).map(x=>`<li><span aria-hidden="true">✅</span>${x}</li>`).join("")}</ul></div>${b.video?"</div>":""}
         
         <div class="block b-reviews b-site" id="site-revs" hidden></div>
-        <div class="block b-reviews b-google" id="g-revs"><h2>${t("reviewsTitle")}</h2><div class="gcard"><p class="gempty"><span class="stars" aria-hidden="true">☆☆☆☆☆</span>${t(isEsc(b)?"gRevNoneEsc":"gRevNone")}</p></div></div>
+        <div class="block b-reviews b-google" id="g-revs" hidden></div>
       </div>
       <aside class="pricebox" aria-label="${t("pricesAria")}">
         ${b.reviews?`<a class="pr-grev" href="${GOOGLE_REVIEWS}" target="_blank" rel="noopener"><span aria-hidden="true">★★★★★</span> ${t("heroRev")}</a>`:""}
