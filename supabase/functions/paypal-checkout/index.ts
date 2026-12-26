@@ -546,6 +546,19 @@ const FORMA: Record<string, { p: string; pc: string; x: string; xc: string }> = 
 };
 // dias até o passeio contados pelo dia de São Paulo (igual ao cartaoOk da função asaas e ao painel)
 const diasAte = (d: string) => (Date.parse(`${d}T00:00:00Z`) - Date.parse(new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) + "T00:00:00Z")) / 864e5;
+// cartão (Rodrigo 2026-12-26): 4 dias úteis de banco entre hoje e o passeio, sem contar os dois (igual ao cartaoOk da função asaas)
+function feriadosBancarios(ano: number) {
+  const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  const p = Date.UTC(ano, mes - 1, dia), D = (n: number) => new Date(p + n * 864e5).toISOString().slice(0, 10);
+  return new Set([`${ano}-01-01`, `${ano}-04-21`, `${ano}-05-01`, `${ano}-09-07`, `${ano}-10-12`, `${ano}-11-02`, `${ano}-11-15`, `${ano}-11-20`, `${ano}-12-24`, `${ano}-12-25`, `${ano}-12-31`, D(-48), D(-47), D(-2), D(60)]);
+}
+const uteisAte = (d: string) => {
+  let t = Date.parse(new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) + "T12:00:00Z"), n = 0;
+  for (let i = 0; i < 60; i++) { t += 864e5; const s = new Date(t).toISOString().slice(0, 10); if (s >= d) break; const w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6 && !feriadosBancarios(+s.slice(0, 4)).has(s)) n++; }
+  return n;
+};
 // grupo (Rodrigo 2026-12-14, caso pedido 288): o WhatsApp do link cita todas as lanchas do grupo, não só a principal
 const listaLanchas = (ns: string[], l: string) => ns.length < 2 ? (ns[0] || "") : ns.slice(0, -1).join(", ") + (({ pt: " e ", en: " and ", es: " y " } as Record<string, string>)[l] || " e ") + ns[ns.length - 1];
 // parâmetros do pagamento_sinal_v2: lancha, urgência, data, horário, sinal, forma de pagamento, link
@@ -553,7 +566,7 @@ async function paramsV2(p: { id: number; lancha?: string; data: string; horario?
   const { data: pd } = await db.from("pedidos").select("lancha, bloqueio_id, pp_excecao, pagar_ate").eq("id", p.id).maybeSingle();
   const slug = String(p.lancha || pd?.lancha || ""), dias = diasAte(p.data), mb = slug === "miss-bardot", fora = cc !== "55";
   // cartão para estrangeiro só na Miss Bardot (igual ao cartaoOk da função asaas); antes o texto prometia cartão que a página não mostra
-  const c = mb || (!fora && dias >= 5), pp = mb || !!pd?.pp_excecao || dias >= 3, F = FORMA[l] || FORMA.pt;
+  const c = mb || (!fora && uteisAte(p.data) >= 4), pp = mb || !!pd?.pp_excecao || dias >= 3, F = FORMA[l] || FORMA.pt;
   // grupo: só Pix (Rodrigo 2026-12-10/14; a página do grupo só aceita Pix)
   const forma = ehGrupo ? F.p : fora ? (c ? F.xc : pp ? F.x : F.p) : (c ? F.pc : F.p);
   const U = URG[l] || URG.pt;

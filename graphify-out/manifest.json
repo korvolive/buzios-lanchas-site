@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/asaas/index.ts": {
-    "mtime": 1798291853.5134711,
-    "seen": 1798291869.7380445,
-    "ast_hash": "3f8bab588c9b9bc7282dccbf7cb3bd2e",
+    "mtime": 1798292328.832483,
+    "seen": 1798292377.404994,
+    "ast_hash": "b0624a0eeb2acae42499afb6c5060a0a",
     "semantic_hash": ""
   },
   "supabase/functions/avaliacao/index.ts": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/paypal-checkout/index.ts": {
-    "mtime": 1798291725.9022758,
-    "seen": 1798291869.7381077,
-    "ast_hash": "8849ef3404a98d53ed1bc7e717a455f0",
+    "mtime": 1798292313.9399219,
+    "seen": 1798292377.4050634,
+    "ast_hash": "ab26d7e6b5dbf529f0127d5c5d57732f",
     "semantic_hash": ""
   },
   "supabase/functions/paypal-fatura/index.ts": {
@@ -270,15 +270,15 @@
     "semantic_hash": ""
   },
   "login/index.html": {
-    "mtime": 1798291725.779887,
-    "seen": 1798291869.738764,
-    "ast_hash": "c6f93d407a91a26cca4957bbc37d81f5",
+    "mtime": 1798292328.8239229,
+    "seen": 1798292377.405783,
+    "ast_hash": "c72cccba8cb3abb1507370410b2c620d",
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1798291725.8884718,
-    "seen": 1798291869.7387707,
-    "ast_hash": "6d47d134185bdcfcf322e570527e4777",
+    "mtime": 1798292300.7714543,
+    "seen": 1798292377.40579,
+    "ast_hash": "db5b0297ebeb372d3a302a8bea17b4f5",
     "semantic_hash": ""
   },
   "privacidade/index.html": {
@@ -1968,27 +1968,27 @@
     "semantic_hash": ""
   },
   "scripts/bordazul-gerar.py": {
-    "mtime": 1798291725.894559,
-    "seen": 1798291869.7379684,
-    "ast_hash": "55303ad132a7dd33db4c155b2b160d75",
+    "mtime": 1798292336.5415323,
+    "seen": 1798292377.4049134,
+    "ast_hash": "76e8ef6db722d4b3ac407d741ef0303a",
     "semantic_hash": ""
   },
   "bordazul/en/index.html": {
-    "mtime": 1798291725.5168042,
-    "seen": 1798291869.7387455,
-    "ast_hash": "d687b0110a2267ff50a3f84499eda72b",
+    "mtime": 1798292330.583058,
+    "seen": 1798292377.405765,
+    "ast_hash": "7b762ba821044fca08292e387b22fa9d",
     "semantic_hash": ""
   },
   "bordazul/es/index.html": {
-    "mtime": 1798291725.5168042,
-    "seen": 1798291869.7387466,
-    "ast_hash": "fb292f2adc3bda403a353c471ee5654a",
+    "mtime": 1798292328.7977455,
+    "seen": 1798292377.4057667,
+    "ast_hash": "5486e6fef4ba315440b2a4c32e997c36",
     "semantic_hash": ""
   },
   "bordazul/index.html": {
-    "mtime": 1798291725.5176017,
-    "seen": 1798291869.7387502,
-    "ast_hash": "1dfce97e25d4dfdad1de7a22902abcad",
+    "mtime": 1798292328.7962048,
+    "seen": 1798292377.4057703,
+    "ast_hash": "09f4fa86c8ead6df6c230443c00b425b",
     "semantic_hash": ""
   },
   "bordazul/robots.txt": {

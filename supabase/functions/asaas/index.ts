@@ -108,16 +108,20 @@ function jetskiAcabou(p: any) {
   const t = Date.parse(`${p.data}T${ini}:00-03:00`) + ((+p.jetski_min || 0) + (+p.jetski_cortesia || 0)) * 60e3;
   return !isNaN(t) && t <= Date.now();
 }
-// cartão só com 5 dias ou mais até o passeio (Rodrigo 2026-10-25; era 7, mudou para 5 em 2026-10-29): o cartão cai em cerca de 2 dias mesmo com antecipação,
+// cartão só com antecedência até o passeio (Rodrigo 2026-10-25; era 7, mudou para 5 em 2026-10-29, 4 dias úteis em 2026-12-26): o cartão cai em cerca de 2 dias mesmo com antecipação,
 // e o dono está acostumado a receber a parte dele antes do passeio; mais em cima da hora, só Pix (cai na hora)
-const CARTAO_DIAS = 5;
+// Rodrigo 2026-12-26 (pedido 395, antecipação presa no 24/25/12): agora são 4 DIAS ÚTEIS de banco entre o dia do pagamento e o passeio
+// (sem contar os dois; sábado, domingo e feriado bancário não contam). Ex.: pagou sexta -> cartão só para passeio a partir da sexta seguinte.
+const CARTAO_DIAS = 4;
+// dias úteis de banco entre hoje (São Paulo) e o passeio, sem contar os dois
+const uteisAte = (d: string) => { let x = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), n = 0; while (n < 30) { x = diaUtilDepois(x, 1); if (x >= d) break; n++; } return n; };
 // cartão estrangeiro (central em dólar/euro, cartão internacional sem CPF): nunca antecipável no Asaas (risco de chargeback) e
 // compensa em 8 dias úteis (Mayara/Asaas 2026-11-19). Lancha parceira: o dono quer receber rápido, antes do passeio, então
 // estrangeiro NUNCA paga cartão pelo Asaas em parceira (Rodrigo 2026-11-19); fica Pix e PayPal. Só a Miss Bardot aceita
 // Miss Bardot (lancha da Búzios): cartão a qualquer prazo, sem a regra dos dias (Rodrigo 2026-11-17); o fechamento 40 min antes continua
 // cartaoDias: dias antes do passeio para o aviso da página (estrangeiro em parceira: -1 = nunca)
 const cartaoDias = (lancha?: string, fora = false) => lancha === "miss-bardot" ? 0 : fora ? -1 : CARTAO_DIAS;
-const cartaoOk = (d: string, lancha?: string, fora = false) => lancha === "miss-bardot" || (!fora && (Date.parse(`${d}T00:00:00Z`) - Date.parse(new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) + "T00:00:00Z")) / 864e5 >= CARTAO_DIAS);
+const cartaoOk = (d: string, lancha?: string, fora = false) => lancha === "miss-bardot" || (!fora && uteisAte(d) >= CARTAO_DIAS);
 // chave da subconta cifrada (revisão de segurança 2026-10-28): no banco só fica "v1:<iv>:<cifra>"
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
 const de64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
