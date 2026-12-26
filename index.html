@@ -143,6 +143,7 @@ html.ga-on:not(.is-app) body{padding-bottom:var(--ga-h,84px)}
 .ckbar[hidden]{display:none}.ckbar p{margin:0;flex:1}.ckbar a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .ckbar button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--brass);color:#0c2430;font:700 14px/1 var(--body);cursor:pointer}
 html.ga-on:not(.is-app) .ckbar{bottom:calc(var(--ga-h,84px) + 10px)}
+@media (max-width:760px){html:not(.is-app) .barra.on ~ .ckbar{bottom:calc(86px + env(safe-area-inset-bottom,0px))}html.ga-on:not(.is-app) .barra.on ~ .ckbar{bottom:calc(var(--ga-h,84px) + 86px)}} /* não cobre a barra "Ver lanchas" do celular (revisão 26/12) */
 @media (min-width:761px){.gapill{display:none!important}html.ga-on body{padding-bottom:0}}
 .gamodal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .gabox{background:var(--surface);color:var(--ink);border-radius:20px;width:100%;max-width:440px;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;position:relative}
@@ -958,7 +959,7 @@ html:not(.on-boat) .faq details{border-radius:16px}
   html:not(.on-boat) .hero.hero-foto::after{left:50%;right:auto;top:0;bottom:0;width:auto;aspect-ratio:2048/880;transform:translateX(-50%);background:linear-gradient(90deg,rgba(4,33,44,.72) 0%,rgba(4,33,44,.35) 40%,rgba(4,33,44,.08) 65%,rgba(4,33,44,.3) 100%),url(/img/capa-festa.webp) center/100% 100% no-repeat;--m:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-image:var(--m);mask-image:var(--m)}
   @media (min-width:1400px){html:not(.on-boat) .hero.hero-foto .wrap.hero-grid{grid-template-columns:minmax(0,640px)}}
 }
-html:not(.on-boat) .when-top{position:relative;z-index:3;margin-top:-52px}
+html:not(.on-boat) .when-top{position:relative;z-index:8;margin-top:-52px} /* acima das notas dos cards quando o calendário abre (26/12) */
 html:not(.on-boat) .when-top .when{max-width:880px;margin:0 auto;box-shadow:0 18px 40px -22px rgba(4,33,44,.45);flex-wrap:nowrap;align-items:flex-end;gap:14px 18px;padding:16px 18px 16px 24px;border-radius:999px}
 html:not(.on-boat) .when-top .when > strong{width:auto;flex:0 0 auto;max-width:150px;align-self:center;font-size:16px;line-height:1.2}
 html:not(.on-boat) .when-top .when-range{flex:1 1 360px;max-width:none}
@@ -984,6 +985,8 @@ html:not(.on-boat) .when-top .when-range .pk-dbtn.ph{color:#55707b}
 html:not(.on-boat) .when-top .when-pesca{background:transparent;border-color:rgba(234,244,246,.4);color:#eaf4f6}
 html:not(.on-boat) .when-top .when-pesca[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#0c2430}
 html:not(.on-boat) .when-top .when-clear{color:#f3cf6e}
+html:not(.on-boat) .when-top .when .cal{color:var(--ink)} /* calendário branco dentro da caixa escura: mês legível (revisão 26/12) */
+@media (min-width:761px) and (max-width:1060px){html:not(.on-boat) .when-top .when{flex-wrap:wrap;border-radius:28px}html:not(.on-boat) .when-top .when > strong{max-width:none;width:100%}html:not(.on-boat) .when-top .when-go{margin-left:auto}} /* tablet: o botão não espreme as datas (revisão 26/12) */
 .when-go{flex:0 0 auto;align-self:flex-end;min-height:44px;padding:0 24px;border:0;border-radius:999px;background:var(--brass);color:#0c2430;font:800 16px/1 var(--body);white-space:nowrap;cursor:pointer;box-shadow:0 8px 20px -8px rgba(201,154,46,.8)}
 .when-go:hover{filter:brightness(1.06)}.when-go:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .guar-cel{display:none}
