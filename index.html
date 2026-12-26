@@ -1624,7 +1624,8 @@ document.addEventListener("click", async e=>{ const btn=e.target.closest("[data-
   const b={name:btn.closest(".b-title")?.querySelector("h1")?.textContent||""}, u=new URL(SITE+pathSemBase());
   if(ME?.codigo) u.searchParams.set("v", ME.codigo);
   const url=u.toString(), title=b?.name ? `${b.name} · ${BRAND}` : document.title;
-  if(navigator.share){ try{ await navigator.share({title, text:t("shareTxt",{boat:b?.name||""}), url}); return; }catch(err){ if(err?.name==="AbortError") return; } }
+  /* link dentro do texto e sem o campo url: no iPhone, com text+url juntos, o "Copiar" da folha de compartilhar copia só o texto (Rodrigo 26/12) */
+  if(navigator.share){ try{ await navigator.share({title, text:`${t("shareTxt",{boat:b?.name||""})}\n${url}`}); return; }catch(err){ if(err?.name==="AbortError") return; } }
   const lb=btn.querySelector("span"), old=lb.textContent;
   try{ await navigator.clipboard.writeText(url); lb.textContent=t("shareOk"); }catch(err){ prompt(t("shareL"), url); }
   setTimeout(()=>{ lb.textContent=old; }, 2200); });
