@@ -23,6 +23,8 @@ fi
 sed '/^# BEGIN buzios-velocidade$/,/^# END buzios-velocidade$/d' .htaccess.servidor > .htaccess
 cat >> .htaccess <<'BLOCO'
 # BEGIN buzios-velocidade
+# Página de erro própria (diagnóstico 26/12/2026): endereço errado mostrava a página da HostGator, sem caminho de volta
+ErrorDocument 404 /404.html
 <IfModule mod_mime.c>
 AddType image/webp .webp
 </IfModule>
