@@ -1811,6 +1811,7 @@ async function convAuto(n=0){
   if(j.erro==="ja_tem"){ convMsg=t("cvJa"); view="login"; loginMsg=t("cvJa"); return show(); }
   if(j.erro==="link"){ convMsg=t("cvLink"); }
   else if(j.erro) convMsg=t(j.erro==="x"?"netErr":"cvFail2");
+  else convMsg=t("cvFail2"); /* revisão diária 25/12: resposta sem sessão, sem link e sem erro deixava o "abrindo o pagamento" girando para sempre; agora mostra Tentar de novo */
   if(view==="convpw") convPwView();
 }
 /* link da pré-reserva NUNCA pede senha (Rodrigo 2026-12-25, caso Samira): enquanto a conta é criada sozinha a tela só diz
