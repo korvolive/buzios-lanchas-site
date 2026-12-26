@@ -1,9 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-26)
 
 ## Corpus Check
-- 568 files · ~890,594 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 13 file(s) not represented in the graph (top: (none) 4, .xml 3, .tflite 2)
+- cluster-only mode — file stats not available
 
 ## Summary
 - 4032 nodes · 8608 edges · 338 communities (170 shown, 168 thin omitted)
@@ -935,16 +933,16 @@ Nodes (11): public.apagar_avaliacao_google(), public.avaliacoes_google, public.p
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `o`, `ie`, `a`, `F`, `registros-exportar.mjs`, `turf.min.js`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `turf.min.js`, `ie`, `aviso-aprovacao/index.ts`, `o`, `registros-exportar.mjs`, `l`, `F`, `Jt`?**
+  _High betweenness centrality (0.112) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+  _High betweenness centrality (0.094) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `A()` connect `registros-exportar.mjs` to `oi`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05603864734299517 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**

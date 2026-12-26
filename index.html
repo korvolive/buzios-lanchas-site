@@ -3689,7 +3689,18 @@ function openContaValor(op){
       <button type="button" class="btn" id="cv-go">${t("cvGo")}</button>
       <p class="lrow"><button type="button" class="lacc" id="cv-re" disabled></button><button type="button" class="lacc" id="cv-back">${t("vcBack")}</button></p>
       <small>${t("cvTerms")}</small>`;
-    dl.querySelector(".lx").onclick=()=>dl.close();
+    /* pop-up do cupom (Rodrigo 26/12): quem pediu o código e tenta fechar ouve que perde o cupom se não concluir; pode voltar e terminar */
+    const sair=()=>{
+      if(!CUPM) return dl.close();
+      const kv=$("cv-k")?.value||"", pv=$("cv-p")?.value||"";
+      dl.innerHTML=`<h3 id="cv-t">${cupTx("sairT")}</h3><p>${cupTx("sairP")}</p>
+        <button type="button" class="btn" id="cv-fica">${cupTx("sairFica")}</button>
+        <p class="lrow"><button type="button" class="lacc" id="cv-sai">${cupTx("sairSai")}</button></p>`;
+      $("cv-sai").onclick=()=>dl.close();
+      $("cv-fica").onclick=()=>{ codigo(); $("cv-k").value=kv; $("cv-p").value=pv; (kv.length===6?$("cv-p"):$("cv-k")).focus(); };
+      $("cv-fica").focus(); };
+    dl.oncancel=e=>{ if(CUPM && $("cv-k")){ e.preventDefault(); sair(); } };
+    dl.querySelector(".lx").onclick=sair;
     const err=$("cv-err"), re=$("cv-re"), k=$("cv-k");
     let n=60; const tick=()=>{ if(!dl.isConnected || !re.isConnected) return; if(n>0){ re.disabled=true; re.textContent=t("vcWait",{s:n}); n--; setTimeout(tick,1000); } else { re.disabled=false; re.textContent=t("vcRe"); } }; tick();
     re.onclick=async()=>{ re.disabled=true; const r=await cw({acao:"enviar", tel, para:"cadastro"}); if(r.ok){ err.textContent=""; n=60; tick(); } else { err.textContent=t(r.erro==="limite"?"vcLim":r.erro==="espere"?"vcEsp":"vcNet"); re.disabled=false; } };
@@ -3766,7 +3777,7 @@ function openContaValor(op){
     $(st.nome && st.nome.includes(" ") ? "cv-p" : "cv-n").focus();
   }
   dl.addEventListener("close",()=>{ dl.remove(); if(tok) pronto(); /* fechou tocando fora já com a conta criada: a página atualiza como logada (revisão 2026-12-21) */ },{once:true});
-  dl.onclick=e=>{ if(e.target===dl) dl.close(); };
+  dl.onclick=e=>{ if(e.target!==dl) return; if(CUPM && $("cv-k")) return dl.oncancel({preventDefault(){}}); dl.close(); };
   const pv = op?.reserva ? vendProva() : null;
   if(pv){ st.ddi=pv.ddi; st.tel=pv.d; dl.showModal(); return rapida(pv); }
   cadastro(); dl.showModal(); if(st.nome) $("cv-w").focus();
@@ -4666,14 +4677,17 @@ const CUP_TXT={
   pt:{k:"Espera aí!", s:"Crie sua conta e garanta seu", t:"Cupom de desconto", go:"Garantir meu cupom", f:"Oferta por tempo limitado", x:"Fechar",
       cvT:"Garanta seu cupom de desconto", cvSub:"Crie sua conta grátis, só com nome e WhatsApp. O cupom fica guardado na sua conta.",
       ja:"Esse WhatsApp já tem conta. Entre com ela (o cupom de boas-vindas é só para conta nova).",
+      sairT:"Você vai perder seu cupom", sairP:"Seu cupom só fica guardado quando o cadastro termina. Falta pouco: digite o código que mandamos no seu WhatsApp e crie uma senha.", sairFica:"Concluir cadastro", sairSai:"Sair sem o cupom",
       okT:"Seu cupom está guardado!", okP:"{mb} de desconto na Miss Bardot ou {ou} em qualquer outra lancha. Ele aparece sozinho na hora de reservar, até {d}.", okB:"Ver as lanchas"},
   en:{k:"Wait!", s:"Create your account and get your", t:"Discount coupon", go:"Get my coupon", f:"Limited-time offer", x:"Close",
       cvT:"Get your discount coupon", cvSub:"Create a free account with just your name and WhatsApp. The coupon is saved in your account.",
       ja:"This WhatsApp already has an account. Log in with it (the welcome coupon is for new accounts only).",
+      sairT:"You will lose your coupon", sairP:"Your coupon is only saved once sign-up is finished. Almost there: enter the code we sent to your WhatsApp and create a password.", sairFica:"Finish sign-up", sairSai:"Leave without the coupon",
       okT:"Your coupon is saved!", okP:"{mb} off on Miss Bardot or {ou} off on any other boat. It shows up by itself when you book, until {d}.", okB:"See the boats"},
   es:{k:"¡Espera!", s:"Crea tu cuenta y asegura tu", t:"Cupón de descuento", go:"Quiero mi cupón", f:"Oferta por tiempo limitado", x:"Cerrar",
       cvT:"Asegura tu cupón de descuento", cvSub:"Crea tu cuenta gratis, solo con nombre y WhatsApp. El cupón queda guardado en tu cuenta.",
       ja:"Ese WhatsApp ya tiene cuenta. Entra con ella (el cupón de bienvenida es solo para cuentas nuevas).",
+      sairT:"Vas a perder tu cupón", sairP:"Tu cupón solo queda guardado cuando terminas el registro. Falta poco: escribe el código que enviamos a tu WhatsApp y crea una contraseña.", sairFica:"Terminar registro", sairSai:"Salir sin el cupón",
       okT:"¡Tu cupón está guardado!", okP:"{mb} de descuento en la Miss Bardot o {ou} en cualquier otra lancha. Aparece solo al reservar, hasta el {d}.", okB:"Ver las lanchas"}};
 const cupTx=(k,v)=>{ let s=(CUP_TXT[lang]||CUP_TXT.pt)[k]||CUP_TXT.pt[k]||""; if(v) for(const x in v) s=s.split("{"+x+"}").join(v[x]); return s; };
 const CUP_FLAG="cupom-site"; /* tocou no botão do pop-up: o cupom é pedido ao banco assim que a conta nova existir (até 3 dias) */
