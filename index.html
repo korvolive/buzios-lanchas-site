@@ -2190,7 +2190,9 @@ function jetCardHTML(j, on, many, cm){
       <button type="button" class="jet-info" data-jinfo="${esc(j.id)}">${t("jetInfo")}</button>
       <label class="pk-cup jet-cup jet-addc"><input type="checkbox" data-jadd="${esc(j.id)}"${on?" checked":""}><span>${t("jetAddThis")}</span></label></div></div>`;
 }
-async function jetRender(b){
+/* revisão diária 25/12: quando o desenho corrige a escolha (menos pessoas, noturno, horário sem jet ski livre), o total, o pé da tela e o WhatsApp acompanham */
+async function jetRender(b){ const a=JSON.stringify(pick.jet||null); await jetRender0(b); if(JSON.stringify(pick.jet||null)!==a) jetTouch(b); }
+async function jetRender0(b){
   /* Rodrigo 2026-12-25: o cliente não escolhe o modelo. Os jet skis da Búzios Jet Ski têm o mesmo valor e são parecidos:
      ele marca "jet ski", escolhe o tempo, como vai andar e o horário, e o site reserva um que esteja livre nesse horário. */
   const box=document.getElementById("jet-box"); if(!box || isEsc(b)) return; if(CIDADE!=="buzios"){ box.hidden=true; return; } /* extras de Búzios só em Búzios (Rodrigo 2026-12-25) */
@@ -2205,8 +2207,11 @@ async function jetRender(b){
   const qMax = (+pick.people||0)>=2 ? 2 : 1, Q = () => Math.min(pick.jet?.q||1, qMax); /* 1 ou 2 jet skis (Rodrigo 2026-12-25); 2 só com 2 pessoas ou mais */
   const inis = (m,q=Q()) => { const c=new Map(); L.forEach(x=>jetInicios(x,b,m,oc).forEach(s=>c.set(s,(c.get(s)||0)+1))); return [...c].filter(([,k])=>k>=q).map(([s])=>s).sort((p,q)=>p-q); }; /* horários com q jet skis livres */
   const livre = (m,ini) => L.find(x=>jetInicios(x,b,m,oc).includes(ini)); /* o primeiro jet ski livre nesse horário */
-  const ops=[]; tab.forEach(x=>{ if(x.min<=max && inis(x.min).length){ ops.push({min:x.min, v:x.valor, so:false}); const vs=jSolo(j0,x.min); if(vs) ops.push({min:x.min, v:vs, so:true}); } });
-  if(!ops.length){ pick.jet=null; box.hidden=true; return; } /* nenhum livre (ocupado ou menos de 3 h): a caixa some (Rodrigo 2026-12-25) */
+  const mkOps = q => { const r=[]; tab.forEach(x=>{ if(x.min<=max && inis(x.min,q).length){ r.push({min:x.min, v:x.valor, so:false}); const vs=jSolo(j0,x.min); if(vs) r.push({min:x.min, v:vs, so:true}); } }); return r; };
+  let ops=mkOps(Q());
+  if(!ops.length && Q()===2){ pick.jet.q=1; ops=mkOps(1); } /* revisão 25/12: com 2 escolhidos e só 1 livre, volta para 1 em vez de sumir a caixa */
+  if(!ops.length){ pick.jet=null; box.hidden=true; return; }
+  if(JET_ON && !pick.jet) pick.jet={min:null, so:false, ini:null, q:1}; /* revisão 25/12: caixinha marcada sem jet ski no pedido (depois de "ocupado" ou troca de horário); assim o site pede o tempo e o horário de novo */ /* nenhum livre (ocupado ou menos de 3 h): a caixa some (Rodrigo 2026-12-25) */
   let sl=pick.jet;
   if(sl && sl.min && !ops.some(o=>o.min===sl.min && o.so===!!sl.so)) sl=pick.jet={min:null, so:false, ini:null, q:sl.q||1};
   if(sl && sl.min && sl.ini!=null){ const x=livre(sl.min, sl.ini); sl=pick.jet = x ? {...sl, id:x.id} : {...sl, ini:null, id:null}; } /* trocou o horário da lancha: mantém o tempo e pede o novo horário (Rodrigo 2026-12-23) */

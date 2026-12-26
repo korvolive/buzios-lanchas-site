@@ -119,6 +119,8 @@ Deno.serve(async (req) => {
     if (acao === "confirmar") {
       const cod = String(b?.codigo || "").replace(/\D/g, "");
       if (cod.length !== 6) return json({ erro: "codigo" }, 400);
+      // revisão diária 25/12: com a trava ligada, só confirma pelo e-mail travado (igual ao "enviar"); trocar o e-mail da conta não abre a segunda etapa
+      if (cfg.ligado && cfg.email && cfg.email.toLowerCase() !== String(u.email || "").toLowerCase()) return json({ erro: "email_trocado" }, 409);
       const { data: c } = await db.from("admin_2fa_codigos").select("expira, tentativas").eq("user_id", u.id).maybeSingle();
       if (!c || Date.parse(c.expira) < Date.now()) return json({ erro: "expirou" }, 410);
       if (c.tentativas >= MAX_TENT) return json({ erro: "muitas" }, 429);
