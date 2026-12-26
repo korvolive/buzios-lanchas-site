@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Página não encontrada | Búzios Lanchas</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<!-- Página de erro própria (diagnóstico 26/12/2026): antes aparecia a página padrão da HostGator, sem caminho de volta.
+     Serve todos os domínios desta pasta (ErrorDocument no .htaccess): a marca troca para Bordazul em bordazul.com.br. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#06394a;color:#e6f1f4;font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+main{max-width:420px}
+img{width:72px;height:72px;border-radius:16px}
+h1{margin:18px 0 8px;font-size:26px;line-height:1.2}
+p{margin:0 0 24px;color:#b9d0d8}
+a{display:block;padding:14px 18px;border-radius:999px;font-weight:700;text-decoration:none;margin-top:10px}
+.home{background:#c99a2e;color:#0c2430}
+.wa{background:#1fa855;color:#fff}
+a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<img src="/apple-touch-icon.png" alt="" width="72" height="72">
+<h1 id="t">Esta página não existe</h1>
+<p id="s">O endereço pode ter mudado. Veja as lanchas disponíveis ou fale com a gente no WhatsApp.</p>
+<a class="home" id="h" href="/">Ver as lanchas</a>
+<a class="wa" id="w" href="https://wa.me/5521999272550" rel="noopener">Falar no WhatsApp</a>
+</main>
+<script>
+(function(){
+  var p=location.pathname, n=(navigator.language||"").toLowerCase();
+  var l=/^\/en(\/|$)/.test(p)?"en":/^\/es(\/|$)/.test(p)?"es":/^\/(buzios\/)?en\//.test(p)?"en":/^\/(buzios\/)?es\//.test(p)?"es":n.indexOf("pt")===0?"pt":n.indexOf("es")===0?"es":n?"en":"pt";
+  var bz=/(^|\.)bordazul\.com\.br$/i.test(location.hostname), marca=bz?"Bordazul":"Búzios Lanchas";
+  var T={pt:["Esta página não existe","O endereço pode ter mudado. Veja as lanchas disponíveis ou fale com a gente no WhatsApp.","Ver as lanchas","Falar no WhatsApp","Página não encontrada","/"],
+         en:["This page doesn't exist","The address may have changed. See the available boats or message us on WhatsApp.","See the boats","Message us on WhatsApp","Page not found","/en/"],
+         es:["Esta página no existe","La dirección puede haber cambiado. Mira las lanchas disponibles o escríbenos por WhatsApp.","Ver las lanchas","Escribir por WhatsApp","Página no encontrada","/es/"]}[l];
+  document.documentElement.lang=l==="pt"?"pt-BR":l;
+  document.getElementById("t").textContent=T[0];
+  document.getElementById("s").textContent=T[1];
+  var h=document.getElementById("h"); h.textContent=T[2]; h.href=T[5];
+  document.getElementById("w").textContent=T[3];
+  document.title=T[4]+" | "+marca;
+})();
+</script>
+</body>
+</html>
