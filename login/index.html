@@ -6500,10 +6500,13 @@ function startMsg(row, q0, cupV){
    abriu o WhatsApp, a mensagem não foi e o aviso oficial ficou bloqueado). Se o link já estiver no chat, o envio automático não repete. */
 /* estrangeiro (DDI diferente de 55): o sinal pode ser pago por PayPal ou Pix (2026-11-10) */
 /* só as formas que valem para ESTA reserva (Rodrigo 2026-11-14): Pix sempre (estrangeiro que já está no Brasil também paga),
-   cartão só com 5 dias ou mais (mesma conta do cartaoOk da função asaas, dia de São Paulo), PayPal só para estrangeiro; sem "Olá {nome}" no começo */
+   cartão só com 4 dias úteis de banco (mesma conta do cartaoOk da função asaas, dia de São Paulo), PayPal só para estrangeiro; sem "Olá {nome}" no começo */
 const preKey = tel => { const cc=splitPhone(tel).cc; return cc && cc!=="55" ? "waPreX" : "waPre"; };
 /* estrangeiro em lancha parceira: nunca cartão pelo Asaas (não antecipável, 8 dias úteis; Rodrigo 2026-11-19), só Pix e PayPal. Mesma regra do cartaoOk da função asaas */
-const cardOk = (d, fora) => !fora && (Date.parse(`${d}T00:00:00Z`) - Date.parse(new Date(Date.now()-3*36e5).toISOString().slice(0,10)+"T00:00:00Z"))/864e5 >= 5;
+/* cartão (Rodrigo 26/12/2026): 4 dias úteis de banco entre hoje e o passeio, sem contar os dois; sábado, domingo e feriado bancário não contam (igual à função asaas) */
+const feriadosBanco = ano => { const a=ano%19,b=Math.floor(ano/100),c=ano%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1,p=Date.UTC(ano,mes-1,dia),D=n=>new Date(p+n*864e5).toISOString().slice(0,10); return new Set([`${ano}-01-01`,`${ano}-04-21`,`${ano}-05-01`,`${ano}-09-07`,`${ano}-10-12`,`${ano}-11-02`,`${ano}-11-15`,`${ano}-11-20`,`${ano}-12-24`,`${ano}-12-25`,`${ano}-12-31`,D(-48),D(-47),D(-2),D(60)]); };
+const uteisAte = d => { let t=Date.parse(new Date(Date.now()-3*36e5).toISOString().slice(0,10)+"T12:00:00Z"), n=0; for(let i=0;i<60;i++){ t+=864e5; const s=new Date(t).toISOString().slice(0,10); if(s>=d) break; const w=new Date(t).getUTCDay(); if(w!==0&&w!==6&&!feriadosBanco(+s.slice(0,4)).has(s)) n++; } return n; };
+const cardOk = (d, fora) => !fora && uteisAte(d) >= 4;
 /* PayPal: Miss Bardot sempre; outras lanchas só com 3 dias ou mais, senão só Pix (Rodrigo 2026-11-17) */
 /* Miss Bardot (lancha da Búzios): cartão e PayPal a qualquer prazo (Rodrigo 2026-11-17). Outras lanchas: cartão com 5+ dias, PayPal com 3+ dias */
 const ppDiasOk = d => (Date.parse(`${d}T00:00:00Z`) - Date.parse(new Date(Date.now()-3*36e5).toISOString().slice(0,10)+"T00:00:00Z"))/864e5 >= 3;
