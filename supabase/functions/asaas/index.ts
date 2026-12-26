@@ -538,7 +538,10 @@ async function atualizarCredito(r: any) {
       // 16/12 (Rodrigo: "sem data até aprovar tá foda"): a pedida também ganha data. Histórico 67/84/162/168: o Asaas creditou no mesmo dia
       // útil do pedido ou no seguinte, nunca depois. "ate" = 1º dia útil depois do pedido (ou a anticipationDate do Asaas, se for mais tarde).
       let ate: string | null = null;
-      if (!cr) { const pd = String(a?.requestDate || "").slice(0, 10) || diaSP(Date.now()); ate = diaUtilDepois(pd, 1); const ad = String(a?.anticipationDate || "").slice(0, 10); if (ad > ate) ate = ad; }
+      if (!cr) { const pd = String(a?.requestDate || "").slice(0, 10) || diaSP(Date.now()); ate = diaUtilDepois(pd, 1); const ad = String(a?.anticipationDate || "").slice(0, 10); if (ad > ate) ate = ad;
+        // Rodrigo 26/12 (pedido 395 mostrava "previsto 24/12" no dia 26): histórico 08-23/12 = o Asaas credita no mesmo dia ou no dia útil
+        // seguinte ao pedido. Se a data passou e ainda não creditou, a previsão anda para hoje (se for dia útil e antes das 18h) ou o próximo dia útil
+        const hj = diaSP(Date.now()); if (ate < hj) ate = +new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }) < 18 ? diaUtilDesde(hj) : diaUtilDepois(hj, 1); }
       return a ? { st: cr ? "creditada" : "pedida", data: cr ? (cr.anticipationDate || null) : null, ate, liquido: +a.netValue || null } : null;
     } catch (_) { return null; }
   };
@@ -1265,14 +1268,16 @@ function feriadosBancarios(ano: number) {
   const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
   const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
   const p = Date.UTC(ano, mes - 1, dia), D = (n: number) => new Date(p + n * 864e5).toISOString().slice(0, 10);
-  return new Set([`${ano}-01-01`, `${ano}-04-21`, `${ano}-05-01`, `${ano}-09-07`, `${ano}-10-12`, `${ano}-11-02`, `${ano}-11-15`, `${ano}-11-20`, `${ano}-12-25`,
-    D(-48), D(-47), D(-2), D(60)]); // carnaval (seg e ter), sexta-feira santa, Corpus Christi
+  return new Set([`${ano}-01-01`, `${ano}-04-21`, `${ano}-05-01`, `${ano}-09-07`, `${ano}-10-12`, `${ano}-11-02`, `${ano}-11-15`, `${ano}-11-20`, `${ano}-12-24`, `${ano}-12-25`, `${ano}-12-31`,
+    D(-48), D(-47), D(-2), D(60)]); // carnaval (seg e ter), sexta-feira santa, Corpus Christi; 24 e 31/12 sem expediente bancário (o Asaas não credita)
 }
 function diaUtilDepois(dia: string, n: number) {
   let t = Date.parse(dia + "T12:00:00Z");
   while (n > 0) { t += 864e5; const s = new Date(t).toISOString().slice(0, 10), w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6 && !feriadosBancarios(+s.slice(0, 4)).has(s)) n--; }
   return new Date(t).toISOString().slice(0, 10);
 }
+// o próprio dia, se for dia útil; senão o próximo dia útil
+const diaUtilDesde = (dia: string) => diaUtilDepois(new Date(Date.parse(dia + "T12:00:00Z") - 864e5).toISOString().slice(0, 10), 1);
 const diaSP = (iso: string | number) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 const paypalPrevisto = (pagoEm: string) => { const d = diaSP(pagoEm); return { de: diaUtilDepois(d, 1), ate: diaUtilDepois(d, 2) }; };
 const veioDoPaypal = (t: any) => /paypal/i.test(`${t?.description || ""} ${t?.type || ""}`);
