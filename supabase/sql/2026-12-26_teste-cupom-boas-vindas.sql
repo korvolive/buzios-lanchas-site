@@ -99,7 +99,7 @@ end;
 perform set_config('request.jwt.claims', '', true);
 insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at) values ('00000000-0000-4000-8000-000000000777','00000000-0000-0000-0000-000000000000','authenticated','authenticated','teste777@sem-email.lanchaembuzios.com.br', now(), now());
 a := format('antes_conta=%s sem_codigo=%s', public._cupom_boas_vindas_tel('5521900000777'), public._cupom_boas_vindas_tel('5521900000666'));
-insert into public.clientes (user_id, nome, whatsapp) values ('00000000-0000-4000-8000-000000000777','Teste Ficticio','+5521900000777') on conflict (user_id) do update set whatsapp = excluded.whatsapp;
+insert into public.clientes (user_id, nome, whatsapp) values ('00000000-0000-4000-8000-000000000777','Teste Ficticio','+55 21900000777') on conflict (user_id) do update set whatsapp = excluded.whatsapp;
 select a || ' | cupom=' || coalesce((select json_agg(json_build_object('valor',valor,'outras',valor_outras,'origem',origem,'expira',expira_em))::text from public.cupons where cliente='00000000-0000-4000-8000-000000000777'),'nenhum')
   || ' | depois_conta=' || public._cupom_boas_vindas_tel('5521900000777') || ' | melhor=' || coalesce(public._melhor_cupom('00000000-0000-4000-8000-000000000777','seafari')::text,'null')
   || ' | briefing=' || o into b;
