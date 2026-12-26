@@ -3505,9 +3505,10 @@ async function loadAvV(){ const c=S.avVend, d=S.avD; S.avVendP=null; if(!c || !d
   const r=await RPC("precos_vinculo_dia",{p_cod:c, d}).catch(()=>"err"); if(S.avVend!==c || S.avD!==d) return; S.avVendP=r; if(r==="err") toast(t("netErr")); mainView(); }
 async function loadAv(){ const d=S.avD, my=++avSeq; S.avRows=null; if(S.admin && !S.vlist) loadVM().then(()=>{ if(my===avSeq) mainView(); }).catch(()=>{}); if(S.avVend) loadAvV(); mainView();
   if(S.admin && !S.avPr) [S.avPr, S.avNet] = await Promise.all([db("precos?select=*").catch(()=>[]), db("precos_neto?select=lancha,chave,neto").catch(()=>[])]); /* neto = parte do dono */
-  S.avMnt = await db(`manutencoes?select=lancha&de=lte.${d}&ate=gte.${d}`).catch(()=>[]); /* em manutenção: aparece como parada */
+  const mnt = await db(`manutencoes?select=lancha&de=lte.${d}&ate=gte.${d}`).catch(()=>[]); /* em manutenção: aparece como parada */
   const jan = await RPC("janelas_livres_dia",{p_data:d}).catch(()=>null); /* janela livre real (2026-12-24); sem a função: conta antiga */
-  try{ const r=await db(`bloqueios?select=id,lancha,horario,revenda,anotacoes(hora_ini,hora_fim)&data=eq.${d}`).catch(()=>db(`bloqueios?select=id,lancha,horario,revenda&data=eq.${d}`)); if(my===avSeq){ S.avJan=jan; S.avRows=r; } }catch(e){ if(my===avSeq) S.avRows="err"; }
+  /* resposta de uma data antiga (trocou a data enquanto carregava) não entra, nem a manutenção (2026-12-26) */
+  try{ const r=await db(`bloqueios?select=id,lancha,horario,revenda,anotacoes(hora_ini,hora_fim)&data=eq.${d}`).catch(()=>db(`bloqueios?select=id,lancha,horario,revenda&data=eq.${d}`)); if(my===avSeq){ S.avMnt=mnt; S.avJan=jan; S.avRows=r; } }catch(e){ if(my===avSeq) S.avRows="err"; }
   if(my===avSeq && S.tab==="lista" && view==="main" && !sheetDay && !tripRow) mainView(); }
 let avSeq=0;
 /* dono: quanto receber de cada cliente no embarque, nos próximos passeios (2026-10-25: a galera não ficar perguntando) */
@@ -11107,14 +11108,19 @@ document.documentElement.lang = lang==="pt"?"pt-BR":lang;
       const months=[...Array(12)].map((_,i)=>{ const nm=new Date(2023,i,1).toLocaleDateString(L,{month:"long"}).replace(/^./,c=>c.toUpperCase());
         let yy=y; if(!inR(y,i+1)){ const alt=ISO(y,i+1,1).slice(0,7)<min.slice(0,7)?y+1:y-1; if(inR(alt,i+1)) yy=alt; }
         const ok=inR(yy,i+1); return `<option value="${yy}-${i+1}"${i+1===m?" selected":""}${ok?"":" disabled"}>${nm}${yy!==y?" "+yy:""}</option>`; }).join("");
+      /* faixa curta (data de passeio: hoje até 2 anos): a lista traz cada mês com o ano, um embaixo do outro, e o seletor de ano some.
+         Rodrigo 2026-12-26: estava em janeiro/2027, escolheu "Dezembro" na lista e caiu em dezembro/2027 (ano do mês visto), achando que era 2026; a busca mostrou as lanchas do ano errado */
+      const mo=(+max.slice(0,4)-+min.slice(0,4))*12 + +max.slice(5,7) - +min.slice(5,7), seq=mo<=36;
+      const monthsSeq=seq ? [...Array(mo+1)].map((_,i)=>{ const dd=new Date(+min.slice(0,4), +min.slice(5,7)-1+i, 1), yy=dd.getFullYear(), mm=dd.getMonth()+1;
+        const nm=dd.toLocaleDateString(L,{month:"long"}).replace(/^./,c=>c.toUpperCase()); return `<option value="${yy}-${mm}"${yy===y&&mm===m?" selected":""}>${nm} ${yy}</option>`; }).join("") : "";
       const days=[...Array(n)].map((_,i)=>{ const d=ISO(y,m,i+1), dis=d<min||d>max; return `<button type="button" data-d="${d}"${dis?" disabled":""} class="${d===sel?"on":""}${d===td?" td":""}" aria-label="${new Date(y,m-1,i+1).toLocaleDateString(L,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}">${i+1}</button>`; }).join("");
-      box.innerHTML=`<div class="dph"><button type="button" data-cm="-1"${cur>min.slice(0,7)?"":" disabled"} aria-label="‹">‹</button><div class="dpsel"><select data-m aria-label="mês">${months}</select><select data-y aria-label="ano">${years.map(k=>`<option${k===y?" selected":""}>${k}</option>`).join("")}</select></div><button type="button" data-cm="1"${cur<max.slice(0,7)?"":" disabled"} aria-label="›">›</button></div>
+      box.innerHTML=`<div class="dph"><button type="button" data-cm="-1"${cur>min.slice(0,7)?"":" disabled"} aria-label="‹">‹</button><div class="dpsel"><select data-m aria-label="mês">${seq?monthsSeq:months}</select>${seq?"":`<select data-y aria-label="ano">${years.map(k=>`<option${k===y?" selected":""}>${k}</option>`).join("")}</select>`}</div><button type="button" data-cm="1"${cur<max.slice(0,7)?"":" disabled"} aria-label="›">›</button></div>
         <div class="dpg">${wd.map(w=>`<b>${w}</b>`).join("")}${"<i></i>".repeat(first.getDay())}${days}</div>
         <div class="dpf"><button type="button" data-x>${inp.required?"":tx("dpClear")}</button><span><button type="button" data-t${td<min||td>max?" disabled":""}>${tx("dpToday")}</button><button type="button" data-c>${tx("close")}</button></span></div>`;
       const go=(yy,mm)=>{ const d=new Date(yy,mm-1,1); let c=`${d.getFullYear()}-${p2(d.getMonth()+1)}`; if(c<min.slice(0,7)) c=min.slice(0,7); if(c>max.slice(0,7)) c=max.slice(0,7); cur=c; draw(); };
       box.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>go(y,m+(+b.dataset.cm)));
       box.querySelector("[data-m]").onchange=e=>{ const [yy,mm]=e.target.value.split("-").map(Number); go(yy,mm); };
-      box.querySelector("[data-y]").onchange=e=>go(+e.target.value,m);
+      const ys=box.querySelector("[data-y]"); if(ys) ys.onchange=e=>go(+e.target.value,m);
       box.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>pick(b.dataset.d));
       const x=box.querySelector("[data-x]"); if(!x.textContent||!sel) x.style.visibility="hidden"; x.onclick=()=>pick("");
       box.querySelector("[data-t]").onclick=()=>pick(td);
