@@ -1,15 +1,17 @@
-# Graph Report - buzios-lanchas-site  (2026-12-25)
+# Graph Report - buzios-lanchas-site  (2026-12-26)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 565 files · ~888,446 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 13 file(s) not represented in the graph (top: (none) 4, .xml 3, .tflite 2)
 
 ## Summary
-- 4018 nodes · 8587 edges · 344 communities (180 shown, 164 thin omitted)
+- 4019 nodes · 8587 edges · 345 communities (180 shown, 165 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 219 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a868b028`
+- Built from commit: `eeb90b7b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -254,7 +256,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (344 total, 164 thin omitted)
+## Communities (345 total, 165 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.10
@@ -977,21 +979,21 @@ Cohesion: 0.40
 Nodes (4): CORS, db, ehAdmin(), sidJwt()
 
 ## Knowledge Gaps
-- **164 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **165 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `I`, `a`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `jd`, `l`, `F`, `Jt`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `I`, `l`, `jd`, `f`, `a`, `F`, `registros-exportar.mjs`, `turf.min.js`?**
+  _High betweenness centrality (0.113) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.096) - this node is a cross-community bridge._
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09393939393939393 - nodes in this community are weakly interconnected._
 - **Why does `A()` connect `registros-exportar.mjs` to `oi`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05673758865248227 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
