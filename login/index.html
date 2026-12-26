@@ -2266,10 +2266,10 @@ const vmNome = uid => { const u=S.users?.find(x=>x.user_id===uid); return u?.nom
 const vendNome = uid => (S.parcEmp?.[uid]||"").trim() || vmNome(uid);
 function vmTagHTML(r){ const m=S.admin && S.vm?.[r.id]; if(!m) return "";
   return `<i class="org org-buzios">${esc(t("vmTag",{n:vendNome(m.vendedor), v:`${brl(+m.comissao)} ${t(m.paga?"vmTagPaid":"vmTagOpen")}`}))}</i>`; }
-function vmBoxHTML(r){ const m=r?.id ? S.vm?.[r.id] : null, L=(S.vlist||[]).slice().sort((a,b)=>vmNome(a.user_id).localeCompare(vmNome(b.user_id)));
+function vmBoxHTML(r){ const m=r?.id ? S.vm?.[r.id] : null;
   return `<details class="cob" id="vmbox"${m?" open":""}><summary>${t("vmT")}</summary>
     <p class="muted" style="margin:0 0 10px;font-size:13px">${t("vmSub")}</p>
-    <label class="f"><span>${t("vmVend")}</span>${L.length>1?`<input type="search" class="in" id="vm-q" placeholder="🔍 ${t("vmQ")}" aria-label="${t("vmQ")}" autocomplete="off" style="margin-bottom:8px">`:""}<select class="in" id="vm-v"><option value="">${t("vmNone")}</option>${L.map(v=>`<option data-q="${esc(fold(vmNome(v.user_id)+" "+v.codigo))}" value="${esc(v.codigo)}"${m?.vendedor===v.user_id?" selected":""}>${esc(vmNome(v.user_id))} (${esc(v.codigo)})</option>`).join("")}</select></label>
+    <div class="f"><span>${t("vmVend")}</span><div style="margin-top:6px">${vpickHTML("vm-v", m ? (S.vlist||[]).find(v=>v.user_id===m.vendedor)?.codigo||"" : "")}</div></div>
     <label class="f"><span>${t("vmCom")}</span><input type="number" id="vm-c" inputmode="decimal" min="0" max="99999" step="any" value="${m ? +m.comissao : ""}"></label>
     <label class="chk" style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><input type="checkbox" id="vm-p"${m?.paga?" checked":""}> <span>${t("vmPaid")}</span></label></details>`; }
 /* lido no salvar do passeio: só chama o banco quando mudou */
@@ -3204,10 +3204,6 @@ document.addEventListener("input", e => {
   if(e.target.classList.contains("frq")){ const box=e.target.parentNode; let n=0;
     const LI=[...box.querySelectorAll(".frees li")], ok=bateLista(q, LI.map(li=>li.dataset.q)); LI.forEach((li,i)=>{ li.hidden=!ok[i]; n+=ok[i]; });
     const z=box.querySelector(".frq0"); if(z) z.hidden=n>0; }
-  if(e.target.id==="vm-q"){ const sel=document.getElementById("vm-v"); if(!sel) return; /* busca do vendedor na reserva (2026-10-31) */
-    sel._all ||= [...sel.options].slice(1); const ok=bateLista(q, sel._all.map(o=>o.dataset.q)), hit=sel._all.filter((o,i)=>ok[i]), keep=sel.value;
-    sel.replaceChildren(sel.options[0], ...hit);
-    if(q && hit.length && !hit.some(o=>o.value===keep)) sel.value = hit[0].value; else if(!hit.some(o=>o.value===keep)) sel.value = ""; }
   if(e.target.id==="n-marq"){ const g=document.getElementById("frg"), sel=document.getElementById("n-mar"); if(!g) return;
     g._all ||= [...g.children]; const ok=bateLista(q, g._all.map(o=>o.dataset.q)), hit=g._all.filter((o,i)=>ok[i]), keep=sel.value;
     g.replaceChildren(...hit); if(!hit.length) g.label = t("marQNone");
@@ -3520,6 +3516,8 @@ function vpickBind(root, id, onPick){ const w=root.querySelector(`.vbusc[data-vp
   ul.addEventListener("mousedown", e=>e.preventDefault()); /* não perde o foco antes do clique */
   ul.addEventListener("mousemove", e=>{ const li=e.target.closest("[data-vc]"); if(!li) return; const i=M.findIndex(v=>v.codigo===li.dataset.vc); if(i>=0 && i!==hi){ hi=i; ul.querySelectorAll("[data-vc]").forEach((x,j)=>x.setAttribute("aria-selected", j===hi)); } });
   ul.addEventListener("click", e=>{ const li=e.target.closest("[data-vc]"); if(li) onPick(li.dataset.vc); }); }
+/* para caixas que não se redesenham sozinhas: troca só o próprio campo ao escolher/tirar */
+function vpickSolo(root, id, onChange){ const go=c=>{ const w=root.querySelector(`.vbusc[data-vp="${id}"]`); if(!w) return; w.outerHTML=vpickHTML(id, c); vpickBind(root, id, go); onChange?.(c); if(!c) root.querySelector(`.vbusc[data-vp="${id}"] .vpq`)?.focus(); }; vpickBind(root, id, go); }
 const avVendSel = () => vpickHTML("avv", S.avVend, `💼 ${t("avVend")}`);
 async function loadAvV(){ const c=S.avVend, d=S.avD; S.avVendP=null; if(!c || !d){ mainView(); return; }
   const r=await RPC("precos_vinculo_dia",{p_cod:c, d}).catch(()=>"err"); if(S.avVend!==c || S.avD!==d) return; S.avVendP=r; if(r==="err") toast(t("netErr")); mainView(); }
@@ -10524,7 +10522,7 @@ function renderTrip(){
         <p class="muted" style="margin:0 0 10px;font-size:13px">${t("condSub",{o:condOutro(r.horario)})}</p>${c?`<p style="margin:0 0 10px">${condTagHTML(r)}</p>`:""}
         <p id="cond-px" style="margin:0 0 10px;font-size:14px"></p><label class="f" id="cond-vl" hidden><span>${t("condVal")}</span><input type="number" id="cond-v" inputmode="decimal" min="1" max="99999" step="any" value="${c?.nota.cond_valor ?? ""}"></label>
         <button type="button" class="btn" id="cond-on">${t("condOn")}</button><div id="cond-wa" style="margin-top:8px">${condIniWa(c,1)}</div>${c && !["confirmada","voltou"].includes(c.nota.cond_resultado)?`<button type="button" class="btn sec" id="cond-off" style="margin-top:8px">${t("condOff")}</button>`:""}</details>`)(condOf(r.id)) : ""}
-      ${S.admin && !pedidoFor && !S.vmOff && S.vlist?.length ? vmBoxHTML(tripNew ? null : r) : ""}
+      ${S.admin && !tripNew && !pedidoFor && !S.vmOff && S.vlist?.length ? vmBoxHTML(r) : ""}${/* passeio novo: um campo só de vendedor, o "Cliente de qual vendedor?" (Rodrigo 2026-12-26: eram dois). A caixa de venda por fora (comissão à mão, já paga) fica para quando abre o passeio salvo */""}
       ${S.admin ? `<details class="cob" id="cob"><summary>💰 ${t("cobT")}</summary>
         <label class="f"><span>${t("cobVal")}</span><input type="number" id="cob-v" inputmode="decimal" min="1" max="9999" step="any"></label>
         <div class="origin"><div><button type="button" role="radio" data-cobm="pix" aria-checked="true">Pix (CNPJ)</button><button type="button" role="radio" data-cobm="pp" aria-checked="false">${t("cobCard")}</button></div></div>
@@ -10664,6 +10662,7 @@ function renderTrip(){
   /* cliente de vendedor/parceiro (Rodrigo 2026-12-11): o preço vem do banco (preco_vinculo), pelo WhatsApp do cliente ou pelo vendedor escolhido
      ("Cliente de qual vendedor?", que já vem da Lanchas livres). O Valor se preenche sozinho com o preço já com a comissão, e o banco grava a
      divisão no pedido (dono, vendedor e Búzios). Vendedor escolhido à mão para um WhatsApp sem vínculo: fica ligado a ele ao salvar (antes do convite) */
+  vpickSolo(sheet, "vm-v"); /* vendedor da venda por fora (passeio salvo), mesma busca compacta */
   const vdc=document.getElementById("vdc"); S.vdcCom=null; S.vdcReg=null; S.vdcChk=null;
   if(vdc && tel){ let tmr=0, seq=0, auto=null, pick=tripRow?.avV||"";
     const L=vpL();
