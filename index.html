@@ -4431,7 +4431,7 @@ function render(toTop=true){
   seo(b);
   if(b && toTop) window.scrollTo(0,0);
   bind(); bindGallery(b); bindVideo();
-  if(b && !isEsc(b)) bindPicker(()=>showBoatStatus(b), b);
+  if(b && !isEsc(b)) bindPicker(()=>{ showBoatStatus(b); backSync(b); }, b); /* revisão 27/12: Voltar acompanha a data/pessoas trocadas na página (ex.: botão "Livre também em") */
   if(b){ loadGRevs(b); loadSiteRevs(b); }
   loadFx();
   if(!b) cardRatings();
