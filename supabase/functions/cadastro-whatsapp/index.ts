@@ -344,6 +344,20 @@ Deno.serve(async req => {
       return json(await sessao(email, senha));
     }
 
+    // reserva pelo site (revisão 26/12): quem já tem conta criada sem senha (só nome + WhatsApp) entra pelo código do WhatsApp, sem tela de senha.
+    // Mesma regra da troca de senha (código "senha", conta de cliente com WhatsApp confirmado, nunca conta da equipe), mas sem mudar a senha.
+    if (b.acao === "entrar") {
+      const e = await confere(t, b.codigo, "senha"); if (e) return json({ erro: e }, e === "tentativas" ? 429 : 400);
+      const a = (await contas(t)).find(x => x.cliente && x.wa_ok);
+      if (!a || await daEquipe(a.user_id)) return json({ erro: "sem_conta" });
+      const u = (await db.auth.admin.getUserById(a.user_id)).data.user;
+      if (!u?.email || !u.email_confirmed_at) return json({ erro: "sem_conta" }); // e-mail ainda sem confirmar: segue pela senha / troca de senha
+      const { data: lk, error: le } = await db.auth.admin.generateLink({ type: "magiclink", email: u.email });
+      if (le || !lk?.properties?.hashed_token) { console.error("entrar link", le?.message); await devolve(t); return json({ erro: "falhou" }, 500); }
+      const r = await fetch(`${URL_SB}/auth/v1/verify`, { method: "POST", headers: { apikey: ANON, "content-type": "application/json" }, body: JSON.stringify({ type: "magiclink", token_hash: lk.properties.hashed_token }) });
+      return json(await r.json().catch(() => ({ erro: "falhou" })));
+    }
+
     if (b.acao === "trocar") {
       const senha = String(b.senha || "");
       if (senha.length < 6) return json({ erro: "dados" }, 400);
