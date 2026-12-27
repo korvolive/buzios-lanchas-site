@@ -3662,7 +3662,7 @@ const gHref = () => SB_URL+"/auth/v1/authorize?provider=google&prompt=select_acc
    Quem chegou pelo link de vendedor/parceiro segue a janelinha do vendedor (o contato fica com ele); a conta criada aqui passa pelo vincular_vendedor ao recarregar os dados */
 function openContaValor(op){
   const CUPM=!!op?.cupom; /* aberto pelo pop-up do cupom (2026-11-20) */
-  const BOOK=!!op?.book; /* aberto pelo "Reservar online" de quem não tem conta (Rodrigo 2026-12-27): nome + WhatsApp com código, já fica logado e volta para confirmar o pedido */
+  const BOOK=!!op?.book; let SEMPW=BOOK; /* reserva: sem senha (Rodrigo 2026-12-27); a senha fica para depois, pelo código no WhatsApp */ /* aberto pelo "Reservar online" de quem não tem conta (Rodrigo 2026-12-27): nome + WhatsApp com código, já fica logado e volta para confirmar o pedido */
   if(VEND && precoTrancado()) return openVendLead(true);
   document.getElementById("cv-dlg")?.remove();
   const dl=document.createElement("dialog"); dl.id="cv-dlg"; dl.className="stop-dlg lead-dlg"; dl.setAttribute("aria-labelledby","cv-t"); document.body.appendChild(dl);
@@ -3780,9 +3780,9 @@ function openContaValor(op){
     const tel=st.ddi+st.tel.replace(/\D/g,""), show="+"+st.ddi+" "+st.tel;
     dl.innerHTML=`${X}<h3 id="cv-t">${t("vcT")}</h3><p>${t("vcSub",{w:esc(show)})}</p>
       <label>${t("vcT")}<input id="cv-k" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
-      <label>${t("cvPw")} <small>(${t("cvPwHint")})</small><input id="cv-p" type="password" autocomplete="new-password"></label>
+      ${SEMPW?"":`<label>${t("cvPw")} <small>(${t("cvPwHint")})</small><input id="cv-p" type="password" autocomplete="new-password"></label>`}
       <p class="lerr" id="cv-err" aria-live="polite">${msg||""}</p>
-      <button type="button" class="btn" id="cv-go">${t("cvGo")}</button>
+      <button type="button" class="btn" id="cv-go">${t(SEMPW?"cvGoBk":"cvGo")}</button>
       <p class="lrow"><button type="button" class="lacc" id="cv-re" disabled></button><button type="button" class="lacc" id="cv-back">${t("vcBack")}</button></p>
       <small>${t("cvTerms")}</small>`;
     /* pop-up do cupom (Rodrigo 26/12): quem pediu o código e tenta fechar ouve que perde o cupom se não concluir; pode voltar e terminar */
@@ -3801,16 +3801,17 @@ function openContaValor(op){
     let n=60; const tick=()=>{ if(!dl.isConnected || !re.isConnected) return; if(n>0){ re.disabled=true; re.textContent=t("vcWait",{s:n}); n--; setTimeout(tick,1000); } else { re.disabled=false; re.textContent=t("vcRe"); } }; tick();
     re.onclick=async()=>{ re.disabled=true; const r=await cw({acao:"enviar", tel, para:"cadastro"}); if(r.ok){ err.textContent=""; n=60; tick(); } else { err.textContent=t(r.erro==="limite"?"vcLim":r.erro==="espere"?"vcEsp":"vcNet"); re.disabled=false; } };
     $("cv-back").onclick=()=>cadastro();
-    k.oninput=()=>{ err.textContent=""; k.value=k.value.replace(/\D/g,"").slice(0,6); if(k.value.length===6) $("cv-p").focus(); };
-    $("cv-p").oninput=()=>{ err.textContent=""; };
+    k.oninput=()=>{ err.textContent=""; k.value=k.value.replace(/\D/g,"").slice(0,6); if(k.value.length===6){ if(SEMPW) $("cv-go").click(); else $("cv-p").focus(); } };
+    if(!SEMPW) $("cv-p").oninput=()=>{ err.textContent=""; };
     $("cv-go").onclick=async()=>{
-      const c=k.value, pw=$("cv-p").value;
+      const c=k.value, pw=SEMPW?"":$("cv-p").value;
       if(c.length!==6){ err.textContent=t("vcBad"); return k.focus(); }
-      if(pw.length<6){ err.textContent=t("cvPwShort"); return $("cv-p").focus(); }
-      const b=$("cv-go"); b.disabled=true;
-      const r=await cw({acao:"criar", tel, codigo:c, senha:pw, nome:st.nome, whatsapp:show});
+      if(!SEMPW && pw.length<6){ err.textContent=t("cvPwShort"); return $("cv-p").focus(); }
+      const b=$("cv-go"); if(b.disabled) return; b.disabled=true;
+      const r=await cw(SEMPW ? {acao:"criar", tel, codigo:c, sem_senha:true, nome:st.nome, whatsapp:show} : {acao:"criar", tel, codigo:c, senha:pw, nome:st.nome, whatsapp:show});
       if(r.access_token) return fim(r, "tel", show);
       b.disabled=false;
+      if(SEMPW && r.erro==="dados"){ SEMPW=false; return codigo(); } /* servidor antigo, que ainda pede senha: mostra o campo e segue */
       if(r.erro==="ja_tem" || r.erro==="tel_ja"){ by="tel"; return entrar(t("cvJa")); }
       err.textContent=t(r.erro==="codigo"?"vcBad":r.erro==="tentativas"?"vcMany":r.erro==="rede"?"vcNet":r.erro==="senha_fraca"?"cvWeak":"cvErr"); if(r.erro==="codigo") k.select(); if(r.erro==="senha_fraca") $("cv-p").select(); };
     k.focus();
@@ -3888,9 +3889,9 @@ let CD_SET=null;
 const cdRpc = n => fetch(SB_URL+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:"{}"});
 const loadCdSet = () => CD_SET ||= cdRpc("lanchas_cupom_dono_v2").then(r=>r.ok ? r.json().then(a=>new Map(a.map(x=>[x.lancha,x.valor])))
   : cdRpc("lanchas_cupom_dono").then(r=>r.ok?r.json():[]).then(a=>new Map(a.map(x=>[typeof x==="string"?x:x.lanchas_cupom_dono,0])))).catch(()=>new Map());
-Object.assign(UI.pt, {cvTBk:"Confirme seu WhatsApp para reservar", cvSubBk:"Crie sua conta grátis com nome e WhatsApp. Mandamos um código no seu WhatsApp; depois você confere os dados e confirma o pedido.", gateT:"Confirme seu WhatsApp", gateSub0:"Mandamos um código de 6 números para o WhatsApp da sua conta.", gateWhy:"É só uma vez: depois a sua conta fica com o WhatsApp confirmado.", gateGo:"Confirmar e enviar o pedido", gateSemWa:"Falta o WhatsApp na sua conta. Entre em Minha conta para cadastrar, ou consulte pelo WhatsApp aqui embaixo."});
-Object.assign(UI.en, {cvTBk:"Confirm your WhatsApp to book", cvSubBk:"Create your free account with your name and WhatsApp. We send a code to your WhatsApp; then you check the details and confirm the request.", gateT:"Confirm your WhatsApp", gateSub0:"We sent a 6-digit code to the WhatsApp on your account.", gateWhy:"Only once: after this your account keeps your WhatsApp confirmed.", gateGo:"Confirm and send the request", gateSemWa:"Your account has no WhatsApp yet. Add it in My account, or ask us on WhatsApp below."});
-Object.assign(UI.es, {cvTBk:"Confirma tu WhatsApp para reservar", cvSubBk:"Crea tu cuenta gratis con nombre y WhatsApp. Te enviamos un código por WhatsApp; después revisas los datos y confirmas el pedido.", gateT:"Confirma tu WhatsApp", gateSub0:"Te enviamos un código de 6 números al WhatsApp de tu cuenta.", gateWhy:"Solo una vez: después tu cuenta queda con el WhatsApp confirmado.", gateGo:"Confirmar y enviar el pedido", gateSemWa:"Falta el WhatsApp en tu cuenta. Agrégalo en Mi cuenta, o consulta por WhatsApp aquí abajo."});
+Object.assign(UI.pt, {cvTBk:"Confirme seu WhatsApp para reservar", cvSubBk:"Só nome e WhatsApp. Mandamos um código no seu WhatsApp; depois você confere os dados e confirma o pedido.", cvGoBk:"Confirmar", gateT:"Confirme seu WhatsApp", gateSub0:"Mandamos um código de 6 números para o WhatsApp da sua conta.", gateWhy:"É só uma vez: depois a sua conta fica com o WhatsApp confirmado.", gateGo:"Confirmar e enviar o pedido", gateSemWa:"Falta o WhatsApp na sua conta. Entre em Minha conta para cadastrar, ou consulte pelo WhatsApp aqui embaixo."});
+Object.assign(UI.en, {cvTBk:"Confirm your WhatsApp to book", cvSubBk:"Just your name and WhatsApp. We send a code to your WhatsApp; then you check the details and confirm the request.", cvGoBk:"Confirm", gateT:"Confirm your WhatsApp", gateSub0:"We sent a 6-digit code to the WhatsApp on your account.", gateWhy:"Only once: after this your account keeps your WhatsApp confirmed.", gateGo:"Confirm and send the request", gateSemWa:"Your account has no WhatsApp yet. Add it in My account, or ask us on WhatsApp below."});
+Object.assign(UI.es, {cvTBk:"Confirma tu WhatsApp para reservar", cvSubBk:"Solo nombre y WhatsApp. Te enviamos un código por WhatsApp; después revisas los datos y confirmas el pedido.", cvGoBk:"Confirmar", gateT:"Confirma tu WhatsApp", gateSub0:"Te enviamos un código de 6 números al WhatsApp de tu cuenta.", gateWhy:"Solo una vez: después tu cuenta queda con el WhatsApp confirmado.", gateGo:"Confirmar y enviar el pedido", gateSemWa:"Falta el WhatsApp en tu cuenta. Agrégalo en Mi cuenta, o consulta por WhatsApp aquí abajo."});
 /* WhatsApp confirmado antes do pedido (Rodrigo 2026-12-27: "Reservar online" aberto para todos, sem reserva falsa para sacanear concorrente).
    Conta com o WhatsApp já confirmado segue direto; senão manda o código (whatsapp-codigo) e o pedido sai assim que o código confere.
    A confirmação fica na conta (clientes.whatsapp_ok_em): não pede de novo no app, no /pagar/ nem nas próximas reservas. */

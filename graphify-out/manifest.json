@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/cadastro-whatsapp/index.ts": {
-    "mtime": 1798328113.45129,
-    "seen": 1798333889.820759,
-    "ast_hash": "18dd27a91b80332e2f511af7479026d0",
+    "mtime": 1798334350.2655907,
+    "seen": 1798334423.1250904,
+    "ast_hash": "3fedf0dca4e05ebeefbea443ee526011",
     "semantic_hash": ""
   },
   "supabase/functions/cambio/index.ts": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1798334280.6902306,
-    "seen": 1798334282.346261,
-    "ast_hash": "19fd406da814ca4a4d994789e0e47c59",
+    "mtime": 1798334350.277698,
+    "seen": 1798334423.135833,
+    "ast_hash": "5d2fed89c79708d9af40e1704d65f921",
     "semantic_hash": ""
   },
   "login/index.html": {
