@@ -2215,7 +2215,9 @@ const JET_HORAS = {manha:[600,840], tarde:[840,1080], dia:[600,1020]}; /* minuto
 let JETS = null, JETS_L = []; const JET_OC = new Map();
 const jetRpc = (n, b) => fetch(SB_URL+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:JSON.stringify(b||{})}).then(r=>r.ok?r.json():[]).catch(()=>[]);
 /* jetskis_site_v2 (Rodrigo 2026-11-17): tabela de cada temporada; o dono escolhe o valor de cada tempo (30 min a 3 h) */
-const loadJets = () => JETS ||= fetch(SB_URL+"/rest/v1/rpc/jetskis_site_v2",{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():jetRpc("jetskis_site")).catch(()=>jetRpc("jetskis_site")).then(L=>(JETS_L=Array.isArray(L)?L:[]));
+/* Rodrigo 2026-12-27: jet ski fora do site (só pelo WhatsApp), reversível no painel: chave site_opcao("jetski_no_site"); desligada = nenhum jet ski aqui */
+const loadJets = () => JETS ||= Promise.all([fetch(SB_URL+"/rest/v1/rpc/jetskis_site_v2",{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():jetRpc("jetskis_site")).catch(()=>jetRpc("jetskis_site")), jetRpc("site_opcao",{p_chave:"jetski_no_site"})])
+  .then(([L,on])=>{ if(on===false){ L=[]; if(pick.jet) pick.jet=null; } return (JETS_L=Array.isArray(L)?L:[]); });
 /* pilotar sozinho (Rodrigo 2026-12-23): valor da empresa, o mesmo em todos os jet skis, só nos tempos que o jet ski vende */
 let SOLO = null; const loadSolo = () => SOLO ||= jetRpc("jetski_sozinho_site").then(o=>o && !Array.isArray(o) ? o : {});
 const jSolo = (j,m) => jTab(j).some(x=>x.min===m) && +(SOLO_V||{})[m]>0 ? +SOLO_V[m] : 0; let SOLO_V = {};
