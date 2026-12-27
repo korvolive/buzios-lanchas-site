@@ -5,6 +5,8 @@
 // o primeiro nome do cliente; o sininho do app e o WhatsApp (só dentro da janela de 24 h, pela VPS) leem a mesma fila. Nada vai ao cliente. Sem emoji.
 // POST {acao:"enviar"} com x-chave (resgate_config.chave): pg_net na hora e cron de 15 em 15 min se sobrou aviso.
 // POST {acao:"ver", id} ou {acao:"ver", cliente, vendedor} com x-chave: devolve os textos sem mandar nada (teste).
+// POST {acao:"leitura", id} com x-chave (Rodrigo 2026-12-27): push aos administradores a cada leitura do QR/link (linha 'abriu' de
+// vendedor_funil, trigger em 2026-12-27_aviso-leitura-qr-vendedor.sql). {acao:"leitura", id, ver:true} devolve o texto sem mandar.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -144,6 +146,28 @@ async function enviar() {
   return { enviados: out.length, avisos: out };
 }
 
+// leitura do QR/link: uma vez por linha (aviso_em marcado antes de mandar), só leitura recente
+async function montarLeitura(f: any) {
+  const { data: v } = await db.from("vendedores").select("user_id").eq("codigo", f.vendedor).maybeSingle();
+  const vt = v?.user_id ? await vendedorTxt(v.user_id) : { txt: `vendedor ${f.vendedor}`, codigo: f.vendedor };
+  const meia = `${new Date(f.criado_em).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" })}T00:00:00-03:00`; // hoje em Brasília (sem horário de verão)
+  const { count } = await db.from("vendedor_funil").select("id", { count: "exact", head: true }).eq("vendedor", f.vendedor).eq("etapa", "abriu").gte("criado_em", meia).lte("id", f.id);
+  const hora = new Date(f.criado_em).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+  return { title: `QR lido: ${vt.txt.replace(/^(vendedor|dono de lancha) /, "")}`, body: `Alguém abriu o QR/link do ${vt.txt} às ${hora} (${count || 1}ª leitura hoje).` };
+}
+async function leitura(id: number, ver: boolean) {
+  const { data: f0 } = await db.from("vendedor_funil").select("*").eq("id", id).maybeSingle();
+  if (!f0 || f0.etapa !== "abriu") return { erro: "id" };
+  if (ver) return { push: await montarLeitura(f0), ja_avisado: f0.aviso_em };
+  if (Date.now() - Date.parse(f0.criado_em) > 6 * 3600e3) return { velha: true };
+  const { data: f } = await db.from("vendedor_funil").update({ aviso_em: new Date().toISOString() }).eq("id", id).is("aviso_em", null).select("*").maybeSingle();
+  if (!f) return { ja: true };
+  const m = await montarLeitura(f);
+  const { data: adm } = await db.from("admins").select("user_id");
+  const { data: subs } = await db.from("push_subs").select("endpoint, p256dh, auth, lang").in("user_id", (adm || []).map((x: any) => x.user_id));
+  return { push: await push(subs || [], () => m, `qr-lido-${id}`), msg: m };
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ erro: "metodo" }, 405);
   const ch = req.headers.get("x-chave") || "";
@@ -152,6 +176,7 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   try {
     if (b.acao === "enviar") return json(await enviar());
+    if (b.acao === "leitura" && Number(b.id) > 0) return json(await leitura(Number(b.id), b.ver === true));
     // teste sem mandar nada: {acao:"ver", id} de um aviso da fila, ou {acao:"ver", cliente, vendedor} (uuid) como se fosse agora
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (b.acao === "ver" && Number(b.id) > 0) {
