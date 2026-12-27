@@ -3377,6 +3377,9 @@ const FUNIL_JA = new Set(); /* cada etapa sai uma vez por página aberta (o banc
 const funil = e => { if(!VEND?.codigo || IS_BOT || ME || isTeam() || FUNIL_JA.has(VEND.codigo+e)) return; FUNIL_JA.add(VEND.codigo+e); let s="";
   try{ s=localStorage.getItem("fsid")||""; if(!/^[a-z0-9]{8,40}$/.test(s)){ s=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,24); localStorage.setItem("fsid",s); } }catch(x){ return; }
   fetch(SB_URL+"/rest/v1/rpc/funil_vendedor",{method:"POST",keepalive:true,headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:JSON.stringify({p_cod:VEND.codigo, p_etapa:e, p_sid:s})}).catch(()=>{}); };
+/* vendedor logado (donos e marinheiros também): o endereço na barra do navegador já leva o código dele (?v=CODIGO), na home e na página de cada lancha.
+   Copiou o endereço e mandou para o cliente = mesmo efeito do link dele ou do botão Compartilhar (Rodrigo 2026-12-27) */
+const vendNaBarra = () => { if(!ME?.codigo || IS_BOT) return; const q=new URLSearchParams(location.search); if(q.get("v")===ME.codigo) return; q.set("v",ME.codigo); try{ history.replaceState(history.state,"",location.pathname+"?"+q+location.hash); }catch(e){} };
 function loadVend(){
   if(IS_BOT) return;
   const q=new URLSearchParams(location.search), c=(q.get("v")||"").trim().toUpperCase();
@@ -3392,7 +3395,7 @@ function loadVend(){
   if(isClient()) jobs.push(clientToken().then(tok=>vRpc("vincular_vendedor",{cod:(c || !(saved?.t && Date.now()-saved.t>864e5)) && cod || null, novo},tok)) /* link guardado com mais de 24 h sem cadastro: o vendedor não ganha mais esse cliente (2026-10-25); quem já está ligado continua */.then(k=>{ if(typeof k==="string" && k){ VEND_LIGADO = true; try{ localStorage.setItem("vend",JSON.stringify({cod:k, t:saved?.cod===k?saved.t:Date.now()})); }catch(e){} return pub(k); } dropV(); }, ()=>cod?pub(cod):null).catch(()=>{}));
   else if(lsGet("dono-ses")?.refresh_token){ dropV(); /* sem janela (Rodrigo 2026-11-30): quem já tem conta abre o site normal */ } /* equipe (dono, marinheiro, vendedor, administrador) nunca fica com vendedor nem vê preço de vendedor (2026-10-24); link ou QR de vendedor só avisa (2026-10-25) */
   else if(cod) jobs.push(pub(cod).catch(()=>{}));
-  if(lsGet("dono-ses")?.refresh_token) jobs.push(clientToken().then(tok=>vRpc("meu_vendedor",{},tok)).then(r=>{ if(r[0]) ME=r[0]; }).catch(()=>{}));
+  if(lsGet("dono-ses")?.refresh_token) jobs.push(clientToken().then(tok=>vRpc("meu_vendedor",{},tok)).then(r=>{ if(r[0]){ ME=r[0]; vendNaBarra(); } }).catch(()=>{}));
   if(isTeam()) jobs.push(clientToken().then(tok=>vRpc("e_admin",{},tok)).then(r=>{ ADM = r===true; }).catch(()=>{})); /* o banco diz se é administrador */
   /* cliente logado de parceiro: o desconto é só no 1º passeio com ele (2026-11-02) */
   const parcJa = () => VEND?.parceiro && isClient() ? clientToken().then(tok=>fetch(SB_URL+"/rest/v1/pedidos?select=id&vendedor_cod=eq."+encodeURIComponent(VEND.codigo)+"&status=in.(pendente,aprovado)&limit=1",{headers:{apikey:AGENDA_KEY,authorization:"Bearer "+tok}})).then(r=>r.ok?r.json():[]).then(r=>{ PARC_JA = Array.isArray(r) && r.length>0; }).catch(()=>{}) : null;
