@@ -1,17 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-27)
 
 ## Corpus Check
-- 577 files · ~897,789 words
+- 578 files · ~898,005 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 4, .xml 3, .tflite 2)
 
 ## Summary
-- 4063 nodes · 8682 edges · 339 communities (173 shown, 166 thin omitted)
+- 4064 nodes · 8682 edges · 340 communities (173 shown, 167 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 219 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d7baba7c`
+- Built from commit: `c791e965`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -230,8 +230,8 @@
 6. `a()` - 34 edges
 7. `l()` - 33 edges
 8. `public.barmans` - 32 edges
-9. `f()` - 31 edges
-10. `o()` - 31 edges
+9. `o()` - 31 edges
+10. `f()` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `oi()` --indirect_call--> `A()`  [INFERRED]
@@ -240,15 +240,15 @@
   nautica/lib/turf.min.js → login/sortable.min.js
 - `Jt()` --indirect_call--> `Ft()`  [INFERRED]
   nautica/lib/leaflet.js → login/sortable.min.js
-- `I()` --indirect_call--> `Yt()`  [INFERRED]
-  nautica/lib/turf.min.js → login/sortable.min.js
 - `E()` --indirect_call--> `t()`  [INFERRED]
+  nautica/lib/turf.min.js → login/sortable.min.js
+- `R()` --indirect_call--> `t()`  [INFERRED]
   nautica/lib/turf.min.js → login/sortable.min.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (339 total, 166 thin omitted)
+## Communities (340 total, 167 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.10
@@ -943,21 +943,21 @@ Cohesion: 0.04
 Nodes (71): a_trava_segunda_pre_reserva, public._trava_segunda_pre_reserva(), public.cobrancas_asaas_abertas(), public.definir_cartao_embarque(), public.meus_fotografos(), public.foto_urgentes_vencer(), public.tg_pedido_foto_uso(), public.definir_cidades_vendedor() (+63 more)
 
 ## Knowledge Gaps
-- **166 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **167 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `ie`, `l`, `o`, `a`, `F`, `registros-exportar.mjs`, `turf.min.js`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
+  _High betweenness centrality (0.111) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.0927536231884058 - nodes in this community are weakly interconnected._
 - **Why does `A()` connect `registros-exportar.mjs` to `oi`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05603864734299517 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
