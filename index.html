@@ -3109,6 +3109,13 @@ function calendar(box, o){
     box.querySelectorAll("[data-d]").forEach(x=>x.onclick=()=>o.onPick(x.dataset.d)); };
   draw(); return { set(k,v){ o[k]=v; draw(); } };
 }
+/* calendário aberto inteiro na tela (Rodrigo 2026-12-27): no celular ele abria cortado embaixo (barra do app, aviso de cookies).
+   A página desce só o que falta para o calendário caber, sem esconder o campo da data atrás do cabeçalho */
+function calVer(cal, campo){ requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(!cal || cal.hidden) return;
+  let baixo=innerHeight; document.querySelectorAll(".appbar,.gapill,.ckbar,.barra").forEach(x=>{ const r=x.getBoundingClientRect(), cs=getComputedStyle(x); if(r.height && cs.position==="fixed" && cs.display!=="none" && cs.visibility!=="hidden" && r.top>innerHeight/2) baixo=Math.min(baixo,r.top); });
+  const hd=document.querySelector("header"), cima = hd && /fixed|sticky/.test(getComputedStyle(hd).position) ? Math.max(0,hd.getBoundingClientRect().bottom) : 0;
+  const dy = Math.min(cal.getBoundingClientRect().bottom + 12 - baixo, (campo||cal).getBoundingClientRect().top - cima - 8); if(dy<=0) return;
+  window.scrollBy({top:dy, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); })); }
 /* fecha qualquer calendário aberto ao tocar fora dele (ou do botão que o abriu) ou no Esc */
 function calOutside(){
   if(window.__calOut) return; window.__calOut=1;
@@ -3119,7 +3126,7 @@ function calOutside(){
 let PK_SET_DATA = null;
 function bindPicker(onChange, b){
   const di=document.getElementById("pk-date"), cb=document.getElementById("pk-cal"); if(!di) return;
-  const open=v=>{ cb.hidden=!v; di.setAttribute("aria-expanded",v); };
+  const open=v=>{ cb.hidden=!v; di.setAttribute("aria-expanded",v); if(v) calVer(cb, di.parentElement); };
   const cal=calendar(cb,{sel:pick.date, onPick:d=>{ pick.date=d; try{ window.rastreio&&rastreio("escolher_data",{data_passeio:d, lancha:b?.name||"", area:"lancha"}); }catch(e){} di.textContent=fmtDate(d); di.parentElement.classList.remove("empty"); cal.set("sel",d); open(false); onChange(); }});
   PK_SET_DATA = d=>{ pick.date=d; di.textContent=fmtDate(d); di.parentElement.classList.remove("empty"); cal.set("sel",d); open(false); onChange(); }; /* botões "Esta lancha está livre em" (27/12) */
   di.onclick=()=>open(cb.hidden); cb.addEventListener("click",e=>e.stopPropagation()); /* trocar de mês redesenha o calendário: o clique não pode contar como "fora" */
@@ -4591,7 +4598,7 @@ function bind(){
     const wc2=document.getElementById("w-cal"), wa2=document.getElementById("w-ate"); wc2.addEventListener("click",e=>e.stopPropagation()); calOutside();
     const open=k=>{ const btn=k==="de"?wd:wa2, other=k==="de"?wa2:wd;
       if(!wc2.hidden && btn.getAttribute("aria-expanded")==="true"){ wc2.hidden=true; btn.setAttribute("aria-expanded","false"); return; }
-      other.setAttribute("aria-expanded","false"); btn.setAttribute("aria-expanded","true"); wc2.hidden=false;
+      other.setAttribute("aria-expanded","false"); btn.setAttribute("aria-expanded","true"); wc2.hidden=false; calVer(wc2, btn.parentElement);
       calendar(wc2, k==="de" ? {title:t("calFirst"), sel:when.de, range:when.de&&[when.de,when.ate||when.de], onPick:d=>{ when.de=ok(d); try{ window.rastreio&&rastreio("escolher_data",{data_passeio:when.de, area:"vitrine"}); }catch(e){} if(!when.ate || when.ate<when.de) when.ate=when.de; fit(); calNext="ate"; go(); }}
         : {title:t("calLast"), mark:when.de, sel:when.ate, min:when.de||todayISO(), max:when.de?lastDay():maxISO(), range:when.de&&[when.de,when.ate||when.de], onPick:d=>{ const v=ok(d); when.ate=v; try{ window.rastreio&&rastreio("escolher_data",{data_passeio:v, area:"vitrine", fim:1}); }catch(e){} if(!when.de){ when.de=v; } fit(); go(); }}); };
     wd.onclick=()=>open("de"); wa2.onclick=()=>open("ate");
