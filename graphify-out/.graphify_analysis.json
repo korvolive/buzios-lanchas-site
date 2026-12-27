@@ -4741,6 +4741,9 @@
     "347": [
       "supabase_sql_2026_11_04_vendedor_nome_da_empresa",
       "supabase_sql_2026_11_04_vendedor_nome_da_empresa_public_minha_empresa"
+    ],
+    "348": [
+      "supabase_sql_2026_12_27_pedido_so_com_whatsapp_confirmado"
     ]
   },
   "cohesion": {
@@ -5091,7 +5094,8 @@
     "344": 1.0,
     "345": 1.0,
     "346": 1.0,
-    "347": 1.0
+    "347": 1.0,
+    "348": 1.0
   },
   "gods": [
     {
@@ -5205,7 +5209,7 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `turf.min.js`, `I`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `jd`, `l`, `F`, `Jt`?",
+      "question": "Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `jd`, `f`, `I`, `a`, `F`, `registros-exportar.mjs`, `turf.min.js`?",
       "why": "High betweenness centrality (0.118) - this node is a cross-community bridge."
     },
     {
