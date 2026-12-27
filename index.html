@@ -333,7 +333,7 @@ html.is-app #hdr-login{display:none}
 .card.feat .price-from .pf-fin{color:#b9d0d8}
 .price-from .pf-off{font:600 14px/1.3 var(--body);color:var(--off)}
 .price-from .pf-esc{min-width:0;flex:1 1 auto}.price-from .pf-esc strong{display:block;white-space:normal!important;overflow-wrap:break-word;font-size:17px!important;line-height:1.25;text-wrap:balance} /* escuna: texto quebra em vez de sair do card (2026-11-21) */
-.price-from .pf-v{min-width:0}.fleet-car .price-from .pf-off,.fleet-car .price-from .pf-cta{white-space:normal}.fleet-car .price-from .pf-off{font-size:14px}
+.price-from .pf-v{min-width:0}@media (min-width:601px){.price-from{flex-wrap:wrap;row-gap:6px}.price-from>.pf-v{flex:1 1 100%}.price-from>.go{margin-left:auto}} /* "Ver lancha" em linha própria, à direita, abaixo do preço: com faixa de 4h e 7h o link ficava por cima do valor de 7h (Rodrigo 27/12/2026); igual em todos os cards */.fleet-car .price-from .pf-off,.fleet-car .price-from .pf-cta{white-space:normal}.fleet-car .price-from .pf-off{font-size:14px}
 /* ocupada na data: só a foto e as informações ficam apagadas; o "Indisponível nesta data" fica em vermelho discreto (Rodrigo 2026-11-18) */
 .card.off .ph,.card.off .c-head,.card.off .c-items,.card.off>.tag,.card.off .c-rw,.card.off .go{opacity:.5}.card.off .ph img{filter:grayscale(.85)}.card.off:hover{transform:none;border-color:var(--line)}
 .card.feat.off .price-from .pf-off{color:#ff9b8f}
