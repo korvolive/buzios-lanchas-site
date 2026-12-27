@@ -529,10 +529,20 @@ const D360_MODELO_V2_RESERVAS = ["pagamento_sinal_v3", "pagamento_sinal_v4"];
 // "O proprietário já aprovou a sua reserva." no começo, mesmas 7 variáveis. Enquanto a Meta não aprovar, a 360dialog recusa e
 // segue a v2 de sempre. Miss Bardot/reserva automática e lançamentos sem dono não passam por aqui.
 const D360_MODELO_DONO = Deno.env.get("D360_MODELO_PAGAMENTO_DONO") ?? "pagamento_sinal_aprovado";
-async function donoAprovou(pid: number) {
+async function donoAprovou(pid: number, tels: string[] = []) {
   const { data, error } = await db.from("aprovacoes_dono").select("id").eq("pedido_id", pid).eq("resposta", "aprovou").limit(1);
   if (error) { console.error("dono aprovou?", pid, error.message); return false; }
-  return !!data?.length;
+  if (data?.length) return true;
+  // consulta do Lucas aprovada pelo dono (Rodrigo 2026-12-27, pedido 441): o aprovar vira a consulta em pré-reserva e pedido
+  // na hora, e a linha da aprovação fica só com consulta_id (pedido_id vazio). Acha pela mesma lancha, dia e telefone (8 últimos).
+  const fins = [...new Set(tels.map(t => dig(t).slice(-8)).filter(t => t.length === 8))];
+  if (!fins.length) return false;
+  const { data: pd } = await db.from("pedidos").select("lancha, data").eq("id", pid).maybeSingle();
+  if (!pd?.lancha || !pd?.data) return false;
+  const { data: ac, error: e2 } = await db.from("aprovacoes_dono").select("id").not("consulta_id", "is", null).eq("resposta", "aprovou")
+    .eq("lancha", pd.lancha).eq("data", pd.data).in("tel_fim", fins).limit(1);
+  if (e2) { console.error("dono aprovou? consulta", pid, e2.message); return false; }
+  return !!ac?.length;
 }
 const URG: Record<string, Record<number, string> & { pouco: string }> = {
   pt: { 40: "por 40 minutos", 60: "por 1 hora", 120: "por 2 horas", pouco: "por pouco tempo" },
@@ -639,7 +649,7 @@ async function waPagamentoEnvio(p: PedWa, k: string, lancha: string, valor: stri
   // prazo curto diz o tempo (40 minutos / 1 hora / 2 horas). Enquanto a Meta não aprovar, a 360dialog recusa e segue o caminho antigo.
   const MODELOS_V2 = D360_MODELO_V2 ? [D360_MODELO_V2, ...D360_MODELO_V2_RESERVAS.filter(n => n !== D360_MODELO_V2)] : [];
   // grupo nunca é aprovado pelo dono (só o administrador, Rodrigo 2026-12-14)
-  if (MODELOS_V2.length && D360_MODELO_DONO && !ehGrupo && await donoAprovou(p.id).catch(() => false)) MODELOS_V2.unshift(D360_MODELO_DONO);
+  if (MODELOS_V2.length && D360_MODELO_DONO && !ehGrupo && await donoAprovou(p.id, [tPas, tCta, wTel]).catch(() => false)) MODELOS_V2.unshift(D360_MODELO_DONO);
   if (KEY360 && MODELOS_V2.length) {
     const v2 = await paramsV2(p, l, cc, lancha, valor, link, ehGrupo).catch(e => (console.error("v2", e), null));
     if (v2) for (const nome of MODELOS_V2) {
