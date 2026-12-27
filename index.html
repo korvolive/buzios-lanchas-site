@@ -144,7 +144,7 @@ html.ga-on:not(.is-app) body{padding-bottom:var(--ga-h,84px)}
 .ckbar .ck-no{background:transparent;color:#eaf4f6;border:1px solid rgba(234,244,246,.45)!important;padding:0 12px!important}
 .ckbar button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--brass);color:#0c2430;font:700 14px/1 var(--body);cursor:pointer}
 html.ga-on:not(.is-app) .ckbar{bottom:calc(var(--ga-h,84px) + 10px)}
-html.ck-on .gapill{display:none!important}html.ga-on.ck-on:not(.is-app) .ckbar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}html.ga-on.ck-on:not(.is-app) .barra.on ~ .ckbar{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+html.ck-on .gapill,html.ck-wait .gapill,html.ga-espera .gapill{display:none!important}html.ga-on.ck-on:not(.is-app) .ckbar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}html.ga-on.ck-on:not(.is-app) .barra.on ~ .ckbar{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 @media (max-width:760px){html:not(.is-app) .barra.on ~ .ckbar{bottom:calc(86px + env(safe-area-inset-bottom,0px))}html.ga-on:not(.is-app) .barra.on ~ .ckbar{bottom:calc(var(--ga-h,84px) + 86px)}} /* não cobre a barra "Ver lanchas" do celular (revisão 26/12) */
 @media (min-width:761px){.gapill{display:none!important}html.ga-on body{padding-bottom:0}}
 .gamodal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:12px}
@@ -835,8 +835,8 @@ h1,h2,h3{line-height:1.15}
   .hero-foto .hero-text{margin-top:14px;position:relative;z-index:1;text-align:center} /* celular: título e texto centralizados (Rodrigo 2026-11-16) */
 }
 /* botão principal com brilho passando e seta (ideia dos links do amigo, em CSS puro) */
-.hero .ctas .btn:not(.wa-btn):not(.ghost),.barra .btn{position:relative;overflow:hidden;isolation:isolate}
-.hero .ctas .btn:not(.wa-btn):not(.ghost)::before,.barra .btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:brilho 4.5s 1.5s ease-in-out infinite}
+.hero .ctas .btn:not(.wa-btn):not(.ghost),.barra .btn,.when-go{position:relative;overflow:hidden;isolation:isolate}
+.hero .ctas .btn:not(.wa-btn):not(.ghost)::before,.barra .btn::before,.when-go::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:brilho 4.5s 1.5s ease-in-out infinite}
 @keyframes brilho{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 /* faixa de confiança rolando */
 .faixa{overflow:hidden;background:var(--surface);padding:16px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -1819,11 +1819,12 @@ function setupCookies(){
   let ok=false; try{ ok=!!localStorage.getItem("ck-ok"); }catch(e){}
   const app=document.documentElement.classList.contains("is-app") || /BuziosLanchasIOS/.test(navigator.userAgent) || TWA;
   if(ok || app || IS_BOT) return;
-  const fim=()=>{ bar.hidden=true; document.documentElement.classList.remove("ck-on"); try{ localStorage.setItem("ck-ok","1"); }catch(e){} };
+  document.documentElement.classList.add("ck-wait"); /* Rodrigo 2026-12-27: uma faixa de cada vez no celular; a do app só depois do aviso de cookies */
+  const fim=()=>{ bar.hidden=true; document.documentElement.classList.remove("ck-on","ck-wait"); try{ localStorage.setItem("ck-ok","1"); }catch(e){} };
   document.getElementById("ck-ok").onclick=fim;
   document.getElementById("ck-no").onclick=()=>{ try{ window.rastreioConsentimento&&rastreioConsentimento(false); }catch(e){} fim(); }; /* Recusar = o mesmo "Não rastrear" da política */
   /* não cobre a primeira tela: aparece depois da primeira rolagem e sai sozinho depois de 15 s (conta como visto) */
-  const ver=()=>{ if(scrollY<200) return; removeEventListener("scroll",ver); bar.hidden=false; document.documentElement.classList.add("ck-on"); setTimeout(fim,15000); }; /* ck-on: a faixa do app espera o aviso sair, para não empilhar duas barras sobre os cards */
+  const ver=()=>{ if(scrollY<200) return; removeEventListener("scroll",ver); bar.hidden=false; document.documentElement.classList.add("ck-on"); document.documentElement.classList.remove("ck-wait"); setTimeout(fim,15000); }; /* ck-on: a faixa do app espera o aviso sair, para não empilhar duas barras sobre os cards */
   addEventListener("scroll",ver,{passive:true});
 }
 function setupGetApp(){
@@ -1843,6 +1844,8 @@ function setupGetApp(){
   let fechou = 0; try{ fechou = +localStorage.getItem("ga-fechou") || 0; }catch(e){}
   let vend = false; try{ vend = !!VEND || !!localStorage.getItem("vend") || new URLSearchParams(location.search).has("v"); }catch(e){} /* VEND nasce mais abaixo no script */
   pill.hidden = app || iosApp || TWA || IS_BOT || off || Date.now() - fechou < 21*864e5 || !(ios || android) || vend || innerWidth > 760;
+  /* a faixa do app não cobre a primeira tela (filtro, preço e botões): aparece depois da primeira rolagem (Rodrigo 2026-12-27) */
+  if(!setupGetApp.done && scrollY<200){ const h=document.documentElement; h.classList.add("ga-espera"); const sol=()=>{ if(scrollY<200) return; removeEventListener("scroll",sol); h.classList.remove("ga-espera"); }; addEventListener("scroll",sol,{passive:true}); }
   document.getElementById("gax").setAttribute("aria-label", t("getAppClose"));
   /* atalho antigo (o app do site, antes da Google Play) no Android: pede para baixar o app oficial (2026-10-28).
      O app da Play abre o site com o referrer android-app:// na primeira página; ele nunca vê este aviso */
@@ -4862,7 +4865,10 @@ async function cupSiteResgatar(){
   const pop=document.getElementById("cupPop"); if(!pop) return;
   setTimeout(cupSiteResgatar, 1500); /* voltou do /login/ ou do Google depois de tocar no pop-up */
   const conhecido=()=>!!(lsGet("dono-ses") || lsGet("conta-tipo") || lsGet("dono-by") || lsGet(CUP_FLAG));
-  const pode=()=>!IS_BOT && !/BuziosLanchasIOS/.test(navigator.userAgent) && !conhecido() && !VEND && !lsGet("vend") && !document.querySelector("dialog[open]")
+  /* Rodrigo 2026-12-27: cupom só para quem vem por parceiro com cupom ou cliente que ganhou depois do passeio; o pop-up de boas-vindas
+     só aparece se cupom_site_config.ativo voltar a true (rpc cupom_site_ativo). Sem resposta do banco: não aparece */
+  let ON=false; fetch(SB_URL+"/rest/v1/rpc/cupom_site_ativo",{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():false).then(v=>{ ON=v===true; }).catch(()=>{});
+  const pode=()=>ON && !IS_BOT && !/BuziosLanchasIOS/.test(navigator.userAgent) && !conhecido() && !VEND && !lsGet("vend") && !document.querySelector("dialog[open]")
     && (Date.now()-(+lsGet("cupom-pop-fechou")||0)) > 7*864e5 && !sessionStorage.getItem("cupom-pop-viu");
   let last=null;
   function fecha(){ pop.classList.remove("on"); try{ localStorage.setItem("cupom-pop-fechou",JSON.stringify(Date.now())); }catch(e){} if(last?.focus) last.focus(); }
