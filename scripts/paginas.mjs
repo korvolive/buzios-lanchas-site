@@ -54,7 +54,7 @@ const faqPreco = { pt: "Quanto custa um passeio de lancha em Búzios?", en: "How
 /* textos próprios de cada página */
 const T = {
   roteiro: {
-    pt: { title: "Passeio de lancha em Búzios: roteiro, praias e como funciona | Búzios Lanchas",
+    pt: { title: "Passeio de lancha em Búzios: roteiro, praias e como funciona",
       desc: "Roteiro do passeio de lancha privativo em Búzios: Armação, Ossos, Azeda, João Fernandes, Ilha Branca, Ilha Feia e Tartaruga. Duração, o que está incluso, embarque e lanchas.",
       h1: "Passeio de lancha em Búzios: roteiro e praias",
       lead: "Búzios tem mais de 20 praias, e muitas das mais bonitas ficam melhores vistas do mar. No passeio de lancha privativo, a lancha é só do seu grupo: vocês param onde quiserem, mergulham em água transparente e voltam no horário combinado.",
@@ -70,7 +70,7 @@ const T = {
         ["Quais praias o passeio de lancha passa?", "O roteiro padrão passa pela Armação, Ossos, Azeda, Azedinha, João Fernandes, João Fernandinho, Ilha Branca, Ilha Feia, Tartaruga, Amores, Virgens e Canto. O grupo escolhe onde ficar mais tempo."],
         ["O passeio é privativo?", "Sim. A lancha é só do seu grupo, com marinheiro. Não é passeio coletivo de escuna."],
         ["Dá para mergulhar?", "Sim. Azeda, João Fernandes e a Ilha Feia estão entre os melhores lugares para mergulhar e fazer snorkel em Búzios."]] },
-    en: { title: "Boat tour in Búzios: route, beaches and how it works | Búzios Lanchas",
+    en: { title: "Boat tour in Búzios: route, beaches and how it works",
       desc: "Private boat tour route in Búzios, Brazil: Armação, Ossos, Azeda, João Fernandes, Ilha Branca, Ilha Feia and Tartaruga. Duration, what's included, boarding and boats.",
       h1: "Boat tour in Búzios: route and beaches",
       lead: "Búzios has more than 20 beaches, and many of the most beautiful ones are best seen from the sea. On a private boat tour the boat is only for your group: you stop wherever you like, swim in clear water and come back at the agreed time.",
@@ -86,7 +86,7 @@ const T = {
         ["Which beaches does the boat tour visit?", "The standard route passes Armação, Ossos, Azeda, Azedinha, João Fernandes, João Fernandinho, Ilha Branca, Ilha Feia, Tartaruga, Amores, Virgens and Canto. Your group chooses where to stay longer."],
         ["Is the tour private?", "Yes. The boat is only for your group, with a skipper. It is not a shared schooner tour."],
         ["Can we swim and snorkel?", "Yes. Azeda, João Fernandes and Ilha Feia are among the best places to swim and snorkel in Búzios."]] },
-    es: { title: "Paseo en lancha en Búzios: recorrido, playas y cómo funciona | Búzios Lanchas",
+    es: { title: "Paseo en lancha en Búzios: recorrido, playas y cómo funciona",
       desc: "Recorrido del paseo privado en lancha en Búzios: Armação, Ossos, Azeda, João Fernandes, Ilha Branca, Ilha Feia y Tartaruga. Duración, qué incluye, embarque y lanchas.",
       h1: "Paseo en lancha en Búzios: recorrido y playas",
       lead: "Búzios tiene más de 20 playas, y muchas de las más lindas se ven mejor desde el mar. En el paseo privado en lancha, la lancha es solo para tu grupo: paran donde quieran, nadan en agua transparente y vuelven a la hora acordada.",
@@ -154,7 +154,7 @@ const T = {
 
 /* página "Quanto custa alugar uma lancha em Búzios" (2026-11-09, busca por preço). Só o "a partir de": nunca o preço de cada lancha. */
 T.precos = {
-  pt: { title: "Quanto custa alugar uma lancha em Búzios? Preços e temporadas | Búzios Lanchas",
+  pt: { title: "Quanto custa alugar uma lancha em Búzios? Preços e temporadas",
     desc: "Preço do aluguel de lancha em Búzios: o valor é por lancha, não por pessoa. Veja o que muda o preço (tamanho, 4 ou 7 horas, temporada), o que está incluso e como reservar.",
     descP: a => `Aluguel de lancha em Búzios a partir de R$ ${a} por lancha (não por pessoa), com marinheiro e combustível. Veja a tabela de preços por tamanho do grupo e temporada.`,
     h1: "Quanto custa alugar uma lancha em Búzios",
@@ -176,7 +176,7 @@ T.precos = {
       ["Qual a época mais barata para alugar lancha em Búzios?", "A baixa temporada, de maio a outubro, tem os menores preços. De segunda a quinta, fora de feriado, algumas lanchas também têm desconto."],
       ["O combustível está incluso?", "Sim. Combustível, marinheiro, gelo, carvão, água mineral e cooler já estão no valor."],
       ["Como faço para saber o preço exato da minha data?", "Mande a data e o número de pessoas pelo WhatsApp (21) 99927-2550. Respondemos na hora com as lanchas livres e o valor."]] },
-  en: { title: "How much does it cost to rent a boat in Búzios? Prices and seasons | Búzios Lanchas",
+  en: { title: "How much does it cost to rent a boat in Búzios? Prices and seasons",
     desc: "Boat rental prices in Búzios, Brazil: the price is per boat, not per person. See what changes the price (size, 4 or 7 hours, season), what's included and how to book.",
     descP: a => `Private boat rental in Búzios, Brazil from R$ ${a} per boat (not per person), skipper and fuel included. See the price table by group size and season.`,
     h1: "How much does it cost to rent a boat in Búzios",
@@ -198,7 +198,7 @@ T.precos = {
       ["When is it cheapest to rent a boat in Búzios?", "Low season, May to October, has the lowest prices. Monday to Thursday, outside holidays, some boats also have a discount."],
       ["Is fuel included?", "Yes. Fuel, skipper, ice, charcoal, mineral water and a cooler are included in the price."],
       ["How do I get the exact price for my date?", "Send the date and number of people on WhatsApp +55 21 99927-2550. We reply right away with the available boats and the price."]] },
-  es: { title: "¿Cuánto cuesta alquilar una lancha en Búzios? Precios y temporadas | Búzios Lanchas",
+  es: { title: "¿Cuánto cuesta alquilar una lancha en Búzios? Precios y temporadas",
     desc: "Precio del alquiler de lancha en Búzios: el valor es por lancha, no por persona. Mira qué cambia el precio (tamaño, 4 o 7 horas, temporada), qué incluye y cómo reservar.",
     descP: a => `Alquiler de lancha privada en Búzios desde R$ ${a} por lancha (no por persona), con marinero y combustible. Mira la tabla de precios por tamaño del grupo y temporada.`,
     h1: "Cuánto cuesta alquilar una lancha en Búzios",
