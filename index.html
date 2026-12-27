@@ -4174,6 +4174,9 @@ const hasEsc = () => BOATS.some(isEsc);
 let cat = location.hash==="#escunas" ? "escuna" : "lancha";
 const catNow = () => cat==="escuna" && hasEsc() ? "escuna" : "lancha"; /* pediu Escunas antes do banco responder: mostra as lanchas e troca quando as escunas chegarem */
 /* filtro de data/pessoas na aba Escunas: o resultado fala de escunas, não de lanchas (Rodrigo 2026-11-17: cada tipo separado na hora de ver valores) */
+Object.assign(UI.pt, {freeSN:"{n} livres", freeS1:"1 livre", noneS:"Nenhuma livre", rangeTwoS:"de {de} a {ate}"});
+Object.assign(UI.en, {freeSN:"{n} available", freeS1:"1 available", noneS:"None available", rangeTwoS:"from {de} to {ate}"});
+Object.assign(UI.es, {freeSN:"{n} libres", freeS1:"1 libre", noneS:"Ninguna libre", rangeTwoS:"del {de} al {ate}"});
 const catTxt = s => catNow()!=="escuna" ? s : lang==="en" ? s.replace(/\bboats\b/g,"schooners").replace(/\bboat\b/g,"schooner") : lang==="es" ? s.replace(/\blanchas\b/g,"goletas").replace(/\blancha\b/g,"goleta") : s.replace(/\blanchas\b/g,"escunas").replace(/\blancha\b/g,"escuna");
 const catBoats = () => BOATS.filter(b=>(catNow()==="escuna")===isEsc(b));
 const maxCap = () => Math.max(...catBoats().map(b=>b.capacity), 1);
@@ -4574,7 +4577,9 @@ async function applyWhen(){
   const v={n, people, range, ...(d?{people: np?t("forPeople",{people}):""}:{})};
   const waLinkHtml = `<a href="${wa(catTxt(d?t("whenWa",v):t("fitWa",v)))}" target="_blank" rel="noopener">WhatsApp</a>`;
   if(pf && !d && !np){ res.textContent = n===1 ? t("pescaRes1") : t("pescaRes",{n}); return; } /* só o filtro de pesca (2026-12-10) */
-  res.innerHTML = catTxt((when.cut?`<strong>${t("periodMax")}</strong> `:"") + (d ? (n ? (n===1?t("whenFree1",v):t("whenFree",v)) : `${t("whenNone",v)} ${waLinkHtml}`)
+  /* resultado curto, numa linha (Rodrigo 2026-12-27): "3 livres em 30/12 · 9 pessoas" */
+  const rS = !d ? "" : ate===d ? t("rangeOne",{d:fmtShort(d)}) : t("rangeTwoS",{de:fmtShort(d),ate:fmtShort(ate)}), pS = np ? " · "+people : "";
+  res.innerHTML = catTxt((when.cut?`<strong>${t("periodMax")}</strong> `:"") + (d ? (n ? `${n===1?t("freeS1"):t("freeSN",{n})} ${rS}${pS}` : `${t("noneS")} ${rS}${pS} · ${waLinkHtml}`)
     : (n ? (n===1?t("fit1",v):t("fitN",v)) : `${t("fitNone",v)} ${waLinkHtml}`)));
 }
 let calNext=null;
