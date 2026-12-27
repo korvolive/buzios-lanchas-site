@@ -3662,6 +3662,7 @@ const gHref = () => SB_URL+"/auth/v1/authorize?provider=google&prompt=select_acc
    Quem chegou pelo link de vendedor/parceiro segue a janelinha do vendedor (o contato fica com ele); a conta criada aqui passa pelo vincular_vendedor ao recarregar os dados */
 function openContaValor(op){
   const CUPM=!!op?.cupom; /* aberto pelo pop-up do cupom (2026-11-20) */
+  const BOOK=!!op?.book; let SEMPW=BOOK; /* reserva: sem senha (Rodrigo 2026-12-27); a senha fica para depois, pelo código no WhatsApp */ /* aberto pelo "Reservar online" de quem não tem conta (Rodrigo 2026-12-27): nome + WhatsApp com código, já fica logado e volta para confirmar o pedido */
   if(VEND && precoTrancado()) return openVendLead(true);
   document.getElementById("cv-dlg")?.remove();
   const dl=document.createElement("dialog"); dl.id="cv-dlg"; dl.className="stop-dlg lead-dlg"; dl.setAttribute("aria-labelledby","cv-t"); document.body.appendChild(dl);
@@ -3750,7 +3751,7 @@ function openContaValor(op){
     gLoad().then(()=>{ if(!a.isConnected) return; a.dataset.gsi="1"; const d=document.createElement("div"); d.className="gsio"; a.appendChild(d);
       google.accounts.id.renderButton(d,{type:"standard", theme:"outline", size:"large", shape:"pill", width:Math.min(400,Math.max(200,a.offsetWidth)), locale:lang==="pt"?"pt-BR":lang}); }, ()=>{}); };
   function cadastro(msg){
-    dl.innerHTML=`${X}<h3 id="cv-t">${CUPM?cupTx("cvT"):t("cvT")}</h3><p>${CUPM?cupTx("cvSub"):t("cvSub")}</p>${CUPM?"":gHTML() /* cupom: só cadastro com código no WhatsApp (o Google não confirma o número) */}
+    dl.innerHTML=`${X}<h3 id="cv-t">${CUPM?cupTx("cvT"):BOOK?t("cvTBk"):t("cvT")}</h3><p>${CUPM?cupTx("cvSub"):BOOK?t("cvSubBk"):t("cvSub")}</p>${CUPM||BOOK?"":gHTML() /* cupom: só cadastro com código no WhatsApp (o Google não confirma o número) */}
       <label>${t("cvName")}<input id="cv-n" type="text" autocomplete="name" autocapitalize="words" value="${esc(st.nome)}"></label>
       <label>${t("leadWa")}<span class="lphone">${ddiSel("cv-c",st.ddi)}<input id="cv-w" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(st.tel)}" placeholder="${st.ddi==="55"?"(22) 99999-9999":""}"></span></label>
       <p class="lerr" id="cv-err" aria-live="polite">${msg||""}</p>
@@ -3779,9 +3780,9 @@ function openContaValor(op){
     const tel=st.ddi+st.tel.replace(/\D/g,""), show="+"+st.ddi+" "+st.tel;
     dl.innerHTML=`${X}<h3 id="cv-t">${t("vcT")}</h3><p>${t("vcSub",{w:esc(show)})}</p>
       <label>${t("vcT")}<input id="cv-k" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
-      <label>${t("cvPw")} <small>(${t("cvPwHint")})</small><input id="cv-p" type="password" autocomplete="new-password"></label>
+      ${SEMPW?"":`<label>${t("cvPw")} <small>(${t("cvPwHint")})</small><input id="cv-p" type="password" autocomplete="new-password"></label>`}
       <p class="lerr" id="cv-err" aria-live="polite">${msg||""}</p>
-      <button type="button" class="btn" id="cv-go">${t("cvGo")}</button>
+      <button type="button" class="btn" id="cv-go">${t(SEMPW?"cvGoBk":"cvGo")}</button>
       <p class="lrow"><button type="button" class="lacc" id="cv-re" disabled></button><button type="button" class="lacc" id="cv-back">${t("vcBack")}</button></p>
       <small>${t("cvTerms")}</small>`;
     /* pop-up do cupom (Rodrigo 26/12): quem pediu o código e tenta fechar ouve que perde o cupom se não concluir; pode voltar e terminar */
@@ -3800,16 +3801,17 @@ function openContaValor(op){
     let n=60; const tick=()=>{ if(!dl.isConnected || !re.isConnected) return; if(n>0){ re.disabled=true; re.textContent=t("vcWait",{s:n}); n--; setTimeout(tick,1000); } else { re.disabled=false; re.textContent=t("vcRe"); } }; tick();
     re.onclick=async()=>{ re.disabled=true; const r=await cw({acao:"enviar", tel, para:"cadastro"}); if(r.ok){ err.textContent=""; n=60; tick(); } else { err.textContent=t(r.erro==="limite"?"vcLim":r.erro==="espere"?"vcEsp":"vcNet"); re.disabled=false; } };
     $("cv-back").onclick=()=>cadastro();
-    k.oninput=()=>{ err.textContent=""; k.value=k.value.replace(/\D/g,"").slice(0,6); if(k.value.length===6) $("cv-p").focus(); };
-    $("cv-p").oninput=()=>{ err.textContent=""; };
+    k.oninput=()=>{ err.textContent=""; k.value=k.value.replace(/\D/g,"").slice(0,6); if(k.value.length===6){ if(SEMPW) $("cv-go").click(); else $("cv-p").focus(); } };
+    if(!SEMPW) $("cv-p").oninput=()=>{ err.textContent=""; };
     $("cv-go").onclick=async()=>{
-      const c=k.value, pw=$("cv-p").value;
+      const c=k.value, pw=SEMPW?"":$("cv-p").value;
       if(c.length!==6){ err.textContent=t("vcBad"); return k.focus(); }
-      if(pw.length<6){ err.textContent=t("cvPwShort"); return $("cv-p").focus(); }
-      const b=$("cv-go"); b.disabled=true;
-      const r=await cw({acao:"criar", tel, codigo:c, senha:pw, nome:st.nome, whatsapp:show});
+      if(!SEMPW && pw.length<6){ err.textContent=t("cvPwShort"); return $("cv-p").focus(); }
+      const b=$("cv-go"); if(b.disabled) return; b.disabled=true;
+      const r=await cw(SEMPW ? {acao:"criar", tel, codigo:c, sem_senha:true, nome:st.nome, whatsapp:show} : {acao:"criar", tel, codigo:c, senha:pw, nome:st.nome, whatsapp:show});
       if(r.access_token) return fim(r, "tel", show);
       b.disabled=false;
+      if(SEMPW && r.erro==="dados"){ SEMPW=false; return codigo(); } /* servidor antigo, que ainda pede senha: mostra o campo e segue */
       if(r.erro==="ja_tem" || r.erro==="tel_ja"){ by="tel"; return entrar(t("cvJa")); }
       err.textContent=t(r.erro==="codigo"?"vcBad":r.erro==="tentativas"?"vcMany":r.erro==="rede"?"vcNet":r.erro==="senha_fraca"?"cvWeak":"cvErr"); if(r.erro==="codigo") k.select(); if(r.erro==="senha_fraca") $("cv-p").select(); };
     k.focus();
@@ -3887,6 +3889,44 @@ let CD_SET=null;
 const cdRpc = n => fetch(SB_URL+"/rest/v1/rpc/"+n,{method:"POST",headers:{apikey:AGENDA_KEY,"content-type":"application/json"},body:"{}"});
 const loadCdSet = () => CD_SET ||= cdRpc("lanchas_cupom_dono_v2").then(r=>r.ok ? r.json().then(a=>new Map(a.map(x=>[x.lancha,x.valor])))
   : cdRpc("lanchas_cupom_dono").then(r=>r.ok?r.json():[]).then(a=>new Map(a.map(x=>[typeof x==="string"?x:x.lanchas_cupom_dono,0])))).catch(()=>new Map());
+Object.assign(UI.pt, {cvTBk:"Confirme seu WhatsApp para reservar", cvSubBk:"Só nome e WhatsApp. Mandamos um código no seu WhatsApp; depois você confere os dados e confirma o pedido.", cvGoBk:"Confirmar", gateT:"Confirme seu WhatsApp", gateSub0:"Mandamos um código de 6 números para o WhatsApp da sua conta.", gateWhy:"É só uma vez: depois a sua conta fica com o WhatsApp confirmado.", gateGo:"Confirmar e enviar o pedido", gateSemWa:"Falta o WhatsApp na sua conta. Entre em Minha conta para cadastrar, ou consulte pelo WhatsApp aqui embaixo."});
+Object.assign(UI.en, {cvTBk:"Confirm your WhatsApp to book", cvSubBk:"Just your name and WhatsApp. We send a code to your WhatsApp; then you check the details and confirm the request.", cvGoBk:"Confirm", gateT:"Confirm your WhatsApp", gateSub0:"We sent a 6-digit code to the WhatsApp on your account.", gateWhy:"Only once: after this your account keeps your WhatsApp confirmed.", gateGo:"Confirm and send the request", gateSemWa:"Your account has no WhatsApp yet. Add it in My account, or ask us on WhatsApp below."});
+Object.assign(UI.es, {cvTBk:"Confirma tu WhatsApp para reservar", cvSubBk:"Solo nombre y WhatsApp. Te enviamos un código por WhatsApp; después revisas los datos y confirmas el pedido.", cvGoBk:"Confirmar", gateT:"Confirma tu WhatsApp", gateSub0:"Te enviamos un código de 6 números al WhatsApp de tu cuenta.", gateWhy:"Solo una vez: después tu cuenta queda con el WhatsApp confirmado.", gateGo:"Confirmar y enviar el pedido", gateSemWa:"Falta el WhatsApp en tu cuenta. Agrégalo en Mi cuenta, o consulta por WhatsApp aquí abajo."});
+/* WhatsApp confirmado antes do pedido (Rodrigo 2026-12-27: "Reservar online" aberto para todos, sem reserva falsa para sacanear concorrente).
+   Conta com o WhatsApp já confirmado segue direto; senão manda o código (whatsapp-codigo) e o pedido sai assim que o código confere.
+   A confirmação fica na conta (clientes.whatsapp_ok_em): não pede de novo no app, no /pagar/ nem nas próximas reservas. */
+let WA_OK=false;
+async function waGate(){
+  if(WA_OK || CLI?.whatsapp_ok_em) return true;
+  const tok=await clientToken().catch(()=>""); if(!tok) return false;
+  const fn=body=>fetch(SB_URL+"/functions/v1/whatsapp-codigo",{method:"POST",headers:{apikey:AGENDA_KEY,authorization:"Bearer "+tok,"content-type":"application/json"},body:JSON.stringify({...body, lang})}).then(r=>r.json()).catch(()=>({erro:"rede"}));
+  const r0=await fn({acao:"enviar"});
+  if(r0.ok && r0.ja){ WA_OK=true; if(CLI) CLI.whatsapp_ok_em=new Date().toISOString(); return true; }
+  const out=document.getElementById("pk-out"), aviso=k=>{ if(out) out.innerHTML=`<p class="pk-res busy">${t(k)}</p>`; return false; };
+  if(!r0.ok && r0.erro!=="espere") return aviso(r0.erro==="sem_whatsapp"?"gateSemWa":r0.erro==="limite"?"vcLim":r0.erro==="rede"?"vcNet":"cvOff");
+  const show=String(CLI?.whatsapp||"").trim();
+  return new Promise(res=>{
+    document.getElementById("wg-dlg")?.remove();
+    const dl=document.createElement("dialog"); dl.id="wg-dlg"; dl.className="stop-dlg lead-dlg"; dl.setAttribute("aria-labelledby","wg-t"); document.body.appendChild(dl);
+    dl.innerHTML=`<button type="button" class="lx" aria-label="${t("leadClose")}">✕</button><h3 id="wg-t">${t("gateT")}</h3><p>${show?t("vcSub",{w:esc(show)}):t("gateSub0")} ${t("gateWhy")}</p>
+      <label>${t("vcT")}<input id="wg-k" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
+      <p class="lerr" id="wg-err" aria-live="polite"></p>
+      <button type="button" class="btn" id="wg-go">${t("gateGo")}</button>
+      <p class="lrow"><button type="button" class="lacc" id="wg-re" disabled></button></p>`;
+    let ok=false; const $=id=>dl.querySelector("#"+id), err=$("wg-err"), k=$("wg-k"), go=$("wg-go"), re=$("wg-re");
+    dl.addEventListener("close",()=>{ dl.remove(); res(ok); },{once:true});
+    dl.querySelector(".lx").onclick=()=>dl.close();
+    let n=60; const tick=()=>{ if(!re.isConnected) return; if(n>0){ re.disabled=true; re.textContent=t("vcWait",{s:n}); n--; setTimeout(tick,1000); } else { re.disabled=false; re.textContent=t("vcRe"); } }; tick();
+    re.onclick=async()=>{ re.disabled=true; const r=await fn({acao:"enviar"}); if(r.ok){ err.textContent=""; n=60; tick(); } else { err.textContent=t(r.erro==="limite"?"vcLim":r.erro==="espere"?"vcEsp":"vcNet"); re.disabled=false; } };
+    const confere=async()=>{ if(k.value.length!==6){ err.textContent=t("vcBad"); return k.focus(); }
+      go.disabled=true; const r=await fn({acao:"confirmar", codigo:k.value}); go.disabled=false;
+      if(r.ok){ ok=true; WA_OK=true; if(CLI) CLI.whatsapp_ok_em=new Date().toISOString(); try{ window.rastreio&&rastreio("whatsapp_confirmado",{origem:"reserva"}); }catch(e){} return dl.close(); }
+      err.textContent=t(r.erro==="tentativas"?"vcMany":r.erro==="expirou"?"vcMany":r.erro==="rede"?"vcNet":"vcBad"); k.select(); };
+    k.oninput=()=>{ err.textContent=""; k.value=k.value.replace(/\D/g,"").slice(0,6); if(k.value.length===6 && !go.disabled) confere(); };
+    go.onclick=confere;
+    dl.showModal(); k.focus();
+  });
+}
 async function showBoatStatus(b){
   if(!IS_BOT) jetRender(b); /* jetski como adicional (2026-11-15) */
   if(!IS_BOT) fotoRender(b); /* fotógrafo como adicional (2026-12-09) */
@@ -3932,12 +3972,13 @@ async function showBoatStatus(b){
     missing(); };
   /* reservar online: com conta, o pedido vai direto para a Búzios Lanchas; sem conta, cria a conta e volta para cá */
   const ob=document.getElementById("book-online");
-  if(ob) ob.onclick = () => { if(!btn.dataset.ready){ if(!pick.date || !pick.slot || !pick.people) missing(); else { const m=out.querySelector(".busy"); (m||out).scrollIntoView({block:"center",behavior:"smooth"}); } return; } /* lancha ocupada nesse horário: leva o cliente até o aviso com a sugestão de outra data (revisão 2026-12-24: antes o toque não fazia nada) */
+  if(ob) ob.onclick = async () => { if(!btn.dataset.ready){ if(!pick.date || !pick.slot || !pick.people) missing(); else { const m=out.querySelector(".busy"); (m||out).scrollIntoView({block:"center",behavior:"smooth"}); } return; } /* lancha ocupada nesse horário: leva o cliente até o aviso com a sugestão de outra data (revisão 2026-12-24: antes o toque não fazia nada) */
     if(jetFalta()) return;
     if(!isClient()){
       try{ localStorage.setItem("reserva-pendente",JSON.stringify({slug:b.slug, nome:b.name, path:location.pathname, date:pick.date, slot:pick.slot, people:pick.people, board:pick.board, jet:pick.jet||null, foto:pick.foto||null, fotoUso:typeof pick.fotoUso==="boolean"?pick.fotoUso:null, pesca:pick.pesca||0, bar:pick.bar||null, merc:pick.merc||null, t:Date.now()})); }catch(e){}
       if(viaVend(b)){ funil("reserva"); if(!VEND_LIGADO) return openVendLead(true, {reserva:true}); if(vendProva()) return openContaValor({reserva:true}); } /* veio pelo link e já confirmou o WhatsApp: cria a conta aqui mesmo, só com a senha, e volta para o pedido (2026-11-22) */
-      location.href="/login/?criar=1"; return; }
+      return openContaValor({book:true}); } /* Rodrigo 2026-12-27: conta aqui mesmo, com código no WhatsApp (proteção contra reserva falsa); antes ia para /login/?criar=1 */
+    if(!(await waGate())) return; /* Rodrigo 2026-12-27: pedido só sai com o WhatsApp da conta confirmado por código (o banco também confere) */
     ob.disabled=true; lastReq="";
     sendPedido(b).then(async(pid)=>{ track("pedido_reserva",b,typeof pid==="number"?pid:0); if(viaVend(b)) funil("pedido"); const cid=await chatId(); sentDlg(b,cid); sentKey=pickKey(); ob.textContent=t("sentBtn"); ob.dataset.sent="1"; out.innerHTML=`<div class="pk-res ok"><p>${t("bookSent")}</p>${cid?`<a class="btn" href="/login/?chat=${cid}">💬 ${t("bookChat")}</a><small class="pk-or">${t("bookOrWa")}</small>`:""}<a class="btn${cid?" sec":""}" href="${viaVend(b) ? vendWaHref(b, t("waDeposit",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), people:peopleLabel(pick.people)})+jetWaTxt()+fotoWaTxt()+barWaTxt()+mcWaTxt()+pescaWaTxt(b)) : wa(t("waDeposit",{name:b.name, date:fmtDate(pick.date), slot:slotLabel(pick.slot), people:peopleLabel(pick.people)})+jetWaTxt()+fotoWaTxt()+barWaTxt()+mcWaTxt()+pescaWaTxt(b))}" target="_blank" rel="noopener">${t("depositBtn")}</a></div>`; out.scrollIntoView({block:"center",behavior:"smooth"}); },
       e=>{ out.innerHTML=`<p class="pk-res busy">${t(typeof e==="string" ? e : "bookErr")}</p>`; try{ Promise.resolve(showCup(out,b)).catch(()=>{}); }catch(_){} /* revisão 25/12: a caixinha do cupom volta junto com o erro (o cupom continua marcado) */ }).finally(()=>{ ob.disabled=!!ob.dataset.sent; }); };
