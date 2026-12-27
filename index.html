@@ -3261,7 +3261,7 @@ const altSlotsDia = iso => slotsFor(iso).filter(s=>!s.night).map(s=>s.key);
 const fmtDia = iso => { const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString(t("locale"),{weekday:"short",day:"2-digit",month:"2-digit"}).replace(/\.,/,","); };
 function altDatas(b, busy, iso, slot){
   const hoje=new Date(Date.now()-3*36e5).toISOString().slice(0,10), base=new Date(iso+"T12:00:00Z"), R=[];
-  for(const n of [1,-1,2,-2,3,-3]){ const d=new Date(base); d.setUTCDate(d.getUTCDate()+n); const k=d.toISOString().slice(0,10); if(k<hoje) continue;
+  for(const n of [1,-1,2,-2,3,-3]){ const d=new Date(base); d.setUTCDate(d.getUTCDate()+n); const k=d.toISOString().slice(0,10); if(k<hoje || k>maxISO()) continue; /* revisão 27/12: nunca além do último dia que o calendário aceita */
     const s=busyOn(busy,b,k), livre = slot ? !isBusy(s,slot,k) : altSlotsDia(k).some(x=>!isBusy(s,x,k)); if(livre) R.push(k); if(R.length===3) break; }
   return R.sort(); }
 document.addEventListener("click", e=>{ const bt=e.target.closest?.("[data-alt-data]"); if(!bt || !PK_SET_DATA) return; const d=bt.dataset.altData;
