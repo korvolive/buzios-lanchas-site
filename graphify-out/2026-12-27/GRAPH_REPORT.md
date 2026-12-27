@@ -1,15 +1,17 @@
 # Graph Report - buzios-lanchas-site  (2026-12-27)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 574 files · ~896,526 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 14 file(s) not represented in the graph (top: (none) 4, .xml 3, .tflite 2)
 
 ## Summary
-- 4050 nodes · 8656 edges · 341 communities (166 shown, 175 thin omitted)
+- 4052 nodes · 8658 edges · 337 communities (171 shown, 166 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 219 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `80c8200c`
+- Built from commit: `712a3296`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -46,9 +48,9 @@
 - avaliacao/index.ts
 - authenticated
 - aviso-cadastro-vendedor/index.ts
-- public.pedido_vendedor
-- public.creditos
-- u
+- anotacoes
+- 2026-12-16_barman.sql
+- 2026-12-23_jetski-depois-e-manutencao.sql
 - steps
 - vendedores
 - public.jetski_usos
@@ -65,12 +67,12 @@
 - Búzios Lanchas Ltda – Regras de Desenvolvimento Seguro
 - turf.min.js
 - CLAUDE.md
-- 2026-12-01_marinheiro-fixo-ve-valores-sempre.sql
+- public.realizados
 - 2026-11-13_auditoria-e-registro-de-acessos.sql
 - asaas-transferir/index.ts
-- public._revenda_conferir
+- public.revendas
 - public.marcar_wa
-- public.tg_embarque_agenda_segue
+- public
 - 2026-11-08_app-versao-minima.sql
 - asaas-docs/index.ts
 - steps
@@ -90,18 +92,18 @@
 - aviso-aprovacao/index.ts
 - bordazul-anunciar/index.ts
 - 2026-11-22_zzzz-termo-aceite.sql
-- a0_embarque_periodo
+- public.precos
 - 2026-11-17_aviso-dinheiro-na-conta.sql
 - sem-negativo.js
-- public.buscar_clientes
+- public.avisos_cadastro_vendedor
 - 2026-11-19_jetski-repasse-metades.sql
 - aviso-vendedor/index.ts
-- public.pix_estatico
+- public.bloqueios
 - enviar-cpanel.mjs
 - public.jetski_empresa
 - clima-alertas/index.ts
 - atualizarCredito
-- 2026-11-30_comissao-zero-sem-asaas.sql
+- 2026-12-21_revenda-revisao.sql
 - 2026-11-17_paypal-cai-no-asaas-repasse-auto.sql
 - 2026-11-17_retencao-registros-5-anos.sql
 - 2026-11-20_lucas-revisao-noturna.sql
@@ -130,19 +132,19 @@
 - enviar
 - ref_node_fs
 - paypal-fatura/index.ts
-- a00_embarque_nome
+- public._revenda_conferir
 - 2026-12-23_jetski-avisos.sql
 - 2026-11-15_jetski-lucas.sql
 - asaas
 - f
 - aviso-sinal/index.ts
 - dataBR
-- public.aprovar_foto
-- public.usar_credito
+- admin-2fa/index.ts
+- public.jetski_definir_disponiveis
 - bordazul-meta.mjs
 - asaas_contas
 - public.codigo_convite
-- public.adicionar_lancha_pre_reserva
+- 2026-12-24_navios-escala-aviso.sql
 - entrar-celular/index.ts
 - public.atualizar_cliente_pago_operador
 - peso-semanal.mjs
@@ -159,7 +161,7 @@
 - cadastro-whatsapp/index.ts
 - acesso-link/index.ts
 - 2026-12-20_virada-sem-hora-22h.sql
-- public.pedidos
+- 2026-11-17_jetski-preco-por-tempo.sql
 - jd
 - whatsapp-webhook/index.ts
 - 2026-10-30_operador-um-toque.sql
@@ -167,12 +169,12 @@
 - i
 - wa_foto.ts
 - 2026-11-16_pre-reserva-prazo-nao-encurta.sql
-- 2026-11-13_origem-da-reserva.sql
+- 2026-12-23_jetski-pilotar-sozinho.sql
 - vencerPre
 - public.cupons
 - leaflet.js
 - oi
-- passeio_sem_manutencao
+- public.tg_anotacao_jetski_segura
 - k
 - fe
 - l
@@ -182,12 +184,12 @@
 - an
 - 2026-11-22_zzzzzzzz-funil-link-vendedor.sql
 - F
-- auth.users
+- public.clientes
 - Ad
-- 2026-11-21_bordazul-dono-confirma.sql
+- public._conta_vazia
 - public.creditos
-- 2026-11-20_pausar-avaliacao-operador.sql
-- aviso-equipe/index.ts
+- traduzir/index.ts
+- public.recalcular_repasse
 - Jt
 - a1_preco_base_servidor
 - m
@@ -196,28 +198,25 @@
 - d
 - contaBuzios
 - public.alterar_pedido
-- 2026-12-01_ordem-rodrigo-em-cima-da-hora.sql
+- 2026-10-30_asaas-validacao-saques.sql
 - 2026-11-19_rastreio-server-side.sql
 - oi
 - v
 - public.pagamentos_pp
 - whatsapp-codigo/index.ts
-- public._dono_libera_cartao
-- public.consultas
+- 2026-10-30_comprovante-no-passeio.sql
+- public._conta_so_google
 - feriadosBancarios
 - public._valor_na_data
 - 2026-12-24_extras-ocupam-lugar.sql
 - 2026-11-16_consultas-site-fecham-sozinhas.sql
 - trava_cond_aviso
 - jetAvisos
-- public.bloqueios
+- public.anotacoes
 - public.passeios_para_google
-- public._pre_reserva_sinal_zero
+- 2026-10-31_seguranca-travas.sql
 - convite_manual_marca_aviso
-- 2026-12-23_admin-segunda-etapa.sql
 - public._cupom_boas_vindas_tel
-- 2026-12-18_neto-hora-extra-v2.sql
-- public.lancar_grupo_operador
 - public.site_opcao_definir
 
 ## God Nodes (most connected - your core abstractions)
@@ -247,7 +246,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (341 total, 175 thin omitted)
+## Communities (337 total, 166 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.10
@@ -278,8 +277,8 @@ Cohesion: 0.05
 Nodes (30): COB_EUR, CORS, D360_MODELO_V2_RESERVAS, db, DDI_LATAM, ehAdmin(), ES_DDI, FORMA (+22 more)
 
 ### Community 7 - "public.jetskis"
-Cohesion: 0.09
-Nodes (22): public.jetski_salvar(), public.jetskis, public.pode_jetski(), jetski_sempre_aprendiz, public.meus_jetski_alugueis(), public.tg_jetski_aprendiz(), public._jetski_confere(), public.jetski_cotar() (+14 more)
+Cohesion: 0.16
+Nodes (13): public.jetski_salvar(), public.jetskis, public.jetskis_site(), public.pode_jetski(), jetski_sempre_aprendiz, public.meus_jetski_alugueis(), public.tg_jetski_aprendiz(), jetski_cortesia_mesmo_dono (+5 more)
 
 ### Community 8 - "prerender.mjs"
 Cohesion: 0.11
@@ -303,7 +302,7 @@ Nodes (21): ISSUER, KEY_ID, KEY_P8, TEAM, runs-on, steps, jobs, ios (+13 more)
 
 ### Community 13 - "2026-11-16_bordazul-cadastro-dono.sql"
 Cohesion: 0.06
-Nodes (23): public.alterar_pedido(), public.segredos_app, public.pedidos_prazo_vencido(), public.pp_vaga_h(), public._troca_ok(), public.trocar_horario_pedido(), public.trocas_pedido(), public.aplicar_netos() (+15 more)
+Nodes (28): public.definir_parceiro(), public.alterar_pedido(), public.segredos_app, public.pedidos_prazo_vencido(), public.pp_vaga_h(), public._troca_ok(), public.trocar_horario_pedido(), public.trocas_pedido() (+20 more)
 
 ### Community 14 - "clima-site/index.ts"
 Cohesion: 0.43
@@ -322,16 +321,16 @@ Cohesion: 0.11
 Nodes (21): avisarPasseios(), convidarVencidas(), d360Key(), dataFmt(), dataLonga(), db, dig(), ES_DDI (+13 more)
 
 ### Community 18 - "2026-11-29_consultas-arquivo-e-funil-vendas.sql"
-Cohesion: 0.13
-Nodes (10): public.metricas_marketing(), consultas_arquivo_criado, public.consultas_arquivo, public.consultas_limpeza(), public.funil_vendas(), public._ligar_clique_whatsapp(), public.metricas_marketing(), public._pedido_google() (+2 more)
+Cohesion: 0.10
+Nodes (13): public.metricas_marketing(), public.criar_consulta(), consultas_arquivo_criado, public.consultas_arquivo, public.consultas_limpeza(), public.funil_vendas(), public._ligar_clique_whatsapp(), public.metricas_marketing() (+5 more)
 
 ### Community 19 - "a"
 Cohesion: 0.15
 Nodes (23): a(), as(), b(), bn(), Br(), es(), Fa(), gs() (+15 more)
 
 ### Community 20 - "public.relatorio_lucro"
-Cohesion: 0.08
-Nodes (15): public.salvar_lancha(), public.salvar_lancha(), pedido_zz_cupom_teto, public.cupom_do_cliente_operador(), public.meus_cupons_v3(), public.tg_repasse_auto(), lucro_gastos_data, public.lucro_custos (+7 more)
+Cohesion: 0.09
+Nodes (10): public.salvar_lancha(), public.aprovar_foto(), public.salvar_lancha(), public.ordenar_lanchas(), public.salvar_lancha(), public.tg_marinheiro_fixo_padrao(), public.relatorio_lucro(), public.relatorio_lucro() (+2 more)
 
 ### Community 21 - "pushAdmins"
 Cohesion: 0.16
@@ -346,8 +345,8 @@ Cohesion: 0.15
 Nodes (8): CORS, db, ES_DDI, LIGA, MAPA, SLOT, TAXA, TAXA_TXT
 
 ### Community 24 - "public._ligar_passeio"
-Cohesion: 0.15
-Nodes (5): public.registrar_ref_vendedor(), public._vendedor_do_tel(), public._consulta_ref_vendedor(), public._ligar_passeio(), public.registrar_ref_vendedor()
+Cohesion: 0.12
+Nodes (6): public.mover_passeio_v2(), public._ligar_passeio(), public._ligar_passeio(), public._prazo_curto_grupo(), public._consulta_ref_vendedor(), public._ligar_passeio()
 
 ### Community 25 - "ref_npm_supabase"
 Cohesion: 0.06
@@ -370,44 +369,44 @@ Cohesion: 0.18
 Nodes (7): CORS, CUP_MSG, db, ehAdmin(), ES_DDI, PT_DDI, sidJwt()
 
 ### Community 30 - "authenticated"
-Cohesion: 0.03
-Nodes (130): public.cobrancas_asaas_abertas(), public.fotografo_cadastrar(), public.fotografo_pedido(), public.meus_fotografos(), public.pedido_grupo(), public.foto_urgente_pago(), public.definir_cidades_vendedor(), public._dados_cliente_nome() (+122 more)
+Cohesion: 0.04
+Nodes (68): mercado_produtos_mercado, pedido_mercado, pedidos_mercado, public.mercado_avisos, public._mercado_catalogo_inicial(), public.mercado_entregue(), public.mercado_fechados, public.mercado_fechados_meus() (+60 more)
 
 ### Community 31 - "aviso-cadastro-vendedor/index.ts"
 Cohesion: 0.21
 Nodes (12): apnsToken(), b64u(), enc(), db, emailAdmins(), enviar(), montar(), montarVend() (+4 more)
 
-### Community 32 - "public.pedido_vendedor"
-Cohesion: 0.11
-Nodes (10): public.convites_socio_pendentes(), public.criar_consulta(), public.aceitar_convite_socio(), public.criar_convite_socio(), public.definir_desconto_qr(), public.meus_clientes_venda(), public._pedido_google(), public.pedido_cupom_teto() (+2 more)
-
-### Community 33 - "public.creditos"
-Cohesion: 0.22
-Nodes (8): public.aprovar_alteracao(), public.mover_passeio(), public.mover_passeio(), public.alteracoes_pedidas, public.aprovar_alteracao(), public.solicitar_alteracao(), public.registrar_alteracao(), public.anexar_comprovante_passeio()
-
-### Community 34 - "u"
+### Community 32 - "anotacoes"
 Cohesion: 0.14
-Nodes (14): public.tg_pedido_jetski_segurado(), public.jetski_extra_criar(), public.jetski_extra_opcoes(), public.jetski_extras, public.jetski_cotar(), public.jetski_extra_criar(), public.jetski_extra_opcoes(), public.jetski_extra_pago() (+6 more)
+Nodes (9): lucro_gastos_data, public.lucro_custos, public.lucro_gastos, public.relatorio_lucro(), public.buscar_clientes(), public.meus_grupos(), public.pedido_cupom_teto(), public.pedido_vendedor() (+1 more)
+
+### Community 33 - "2026-12-16_barman.sql"
+Cohesion: 0.10
+Nodes (33): barman_bebidas_barman, barman_dias_pedido, barman_dias_vaga, barman_equipe_barman, pedido_barman, pedido_barman_dia, pedidos_barman, public.barman_agenda() (+25 more)
+
+### Community 34 - "2026-12-23_jetski-depois-e-manutencao.sql"
+Cohesion: 0.23
+Nodes (9): public.jetski_choca(), public.jetski_em_manutencao(), public.jetski_extra_criar(), public.jetski_extra_opcoes(), public.jetski_extras, public.jetski_ocupado(), public._jetski_troca_lista(), public.jetski_extra_criar() (+1 more)
 
 ### Community 35 - "steps"
-Cohesion: 0.06
-Nodes (31): concurrency, cancel-in-progress, group, default, description, required, DIAS, PROJECT_REF (+23 more)
+Cohesion: 0.07
+Nodes (29): concurrency, cancel-in-progress, group, default, description, required, DIAS, PROJECT_REF (+21 more)
 
 ### Community 36 - "vendedores"
-Cohesion: 0.15
-Nodes (17): public.meus_socios(), public.definir_desc_parceiro(), public.definir_pct_vendedor(), public._desc_parceiro(), public.meu_vendedor(), public.vendedor_publico(), public.minhas_conversas_v4(), public.asaas_pendentes() (+9 more)
+Cohesion: 0.10
+Nodes (24): public.convites_socio_pendentes(), public.meus_socios(), public.definir_desc_parceiro(), public.definir_pct_vendedor(), public._desc_parceiro(), public.meu_vendedor(), public.vendedor_publico(), public.minhas_conversas_v4() (+16 more)
 
 ### Community 37 - "public.jetski_usos"
-Cohesion: 0.18
-Nodes (11): public.tg_pedido_jetski_uso(), jetski_uso_confere, jetski_usos_dia, public.jetski_choca(), public.jetski_desmarcar(), public.jetski_marcar(), public.jetski_ocupado(), public.jetski_usos (+3 more)
+Cohesion: 0.22
+Nodes (9): public.tg_pedido_jetski_uso(), jetski_uso_confere, jetski_usos_dia, public.jetski_choca(), public.jetski_desmarcar(), public.jetski_marcar(), public.jetski_ocupado(), public.jetski_usos (+1 more)
 
 ### Community 38 - "asaas-saques/index.ts"
 Cohesion: 0.19
 Nodes (15): Achado, API(), avisarRecusa(), brl(), db, decidir(), dig(), espera() (+7 more)
 
 ### Community 40 - "public.pedidos"
-Cohesion: 0.05
-Nodes (63): public.liberar_sinal(), public.mb_libera_sinal_sozinho(), public.jetski_avisa_conflito(), public._aprovar_consulta(), public.aprovacoes_dono, public._melhor_cupom(), public.resgatar_cupom_site(), manut_sem_sobrepor (+55 more)
+Cohesion: 0.07
+Nodes (40): public.liberar_sinal(), public.mb_libera_sinal_sozinho(), public.jetski_avisa_conflito(), public._aprovar_consulta(), public.aprovacoes_dono, public.dono_aprovacao_ver(), public.dono_aprovar(), public.dono_recusar() (+32 more)
 
 ### Community 41 - "enquadrar.py"
 Cohesion: 0.07
@@ -415,7 +414,7 @@ Nodes (21): destino_options(), e(), main(), pagina(), srcset(), wa(), abre(), ca
 
 ### Community 42 - "2026-11-15_preco-cotado-garantido.sql"
 Cohesion: 0.11
-Nodes (15): a_consulta_neto_garantido, cotacoes_garantidas_busca, cotacoes_garantidas_lancha, public.cotacoes_abertas_dono(), public.cotacoes_garantidas, public._garantia_cotacao(), public.preco_novo_pedido(), public._precos_lanc() (+7 more)
+Nodes (13): a_consulta_neto_garantido, cotacoes_garantidas_busca, cotacoes_garantidas_lancha, public.cotacoes_garantidas, public._garantia_cotacao(), public.preco_novo_pedido(), public._precos_lanc(), public.tg_anotacao_neto_garantido() (+5 more)
 
 ### Community 44 - "2026-11-17_jetski-repasse-cancelado.sql"
 Cohesion: 0.33
@@ -423,7 +422,7 @@ Nodes (9): jetski_dividas_dono, pedido_jetski_troca, public.jetski_abater(), pub
 
 ### Community 45 - "public.fotografos"
 Cohesion: 0.06
-Nodes (48): asaas_contas_reenvio_token, fotografo_dias_vaga, public.fotografo_bloquear(), public.fotografo_empresa(), public.fotografo_livre(), public.fotografos_admin(), public.fotografos_site(), public.tg_pedido_fotografo_dia() (+40 more)
+Nodes (53): asaas_contas_reenvio_token, fotografo_dias_vaga, public.fotografo_bloquear(), public.fotografo_empresa(), public.fotografo_livre(), public.fotografos_admin(), public.fotografos_site(), public.tg_pedido_fotografo_dia() (+45 more)
 
 ### Community 60 - "steps"
 Cohesion: 0.07
@@ -441,9 +440,9 @@ Nodes (63): au(), be(), Bg(), bs(), bu(), ca(), ce(), Ct() (+55 more)
 Cohesion: 0.40
 Nodes (4): Mapa do projeto (Graphify), Permissão das funções do banco, Publicar no Supabase sem confirmação, Segurança
 
-### Community 64 - "2026-12-01_marinheiro-fixo-ve-valores-sempre.sql"
-Cohesion: 0.60
-Nodes (4): a1_mar_fixo_ve_valores, a1_vis_fixo_ve_valores, public.mar_fixo_ve_valores(), public.vis_fixo_ve_valores()
+### Community 64 - "public.realizados"
+Cohesion: 0.20
+Nodes (8): public.auto_confirmar_fora(), a1_mar_fixo_ve_valores, a1_vis_fixo_ve_valores, public.mar_fixo_ve_valores(), public.passeios_visualizador(), public.vis_fixo_ve_valores(), public.passeios_visualizador(), public.passeios_visualizador()
 
 ### Community 65 - "2026-11-13_auditoria-e-registro-de-acessos.sql"
 Cohesion: 0.07
@@ -453,9 +452,13 @@ Nodes (23): auditoria_em, auditoria_tabela_registro, auditoria_trava, auditoria_
 Cohesion: 0.22
 Nodes (10): API(), asaas(), avisar(), AVISO, brl(), CORS, db, ehAdmin() (+2 more)
 
-### Community 67 - "public._revenda_conferir"
-Cohesion: 0.09
-Nodes (18): public._teto_cheio(), public.espelhar_pagamento_grupo(), public._valor_na_data(), a_revenda_trava, public._revenda_comprador(), public._revenda_conferir(), public._revenda_trava_repasse(), public.revendas (+10 more)
+### Community 67 - "public.revendas"
+Cohesion: 0.15
+Nodes (14): public.tg_anotacao_neto_hora_extra(), public.tg_anotacao_neto_hora_extra(), zz_anotacao_neto_hora_extra, a_revenda_trava, public._credito_chat(), public._revenda_comprador(), public._revenda_trava_repasse(), public.revendas (+6 more)
+
+### Community 69 - "public"
+Cohesion: 0.03
+Nodes (84): public._desc_parceiro(), public.conversoes_chamar(), public.aviso_seguranca_chamar(), lancha_lotacao_texto, public._lancha_lotacao_texto(), public.estorno_avisado(), a_00_pre_reserva_sinal_zero, public._pre_reserva_sinal_zero() (+76 more)
 
 ### Community 77 - "asaas-docs/index.ts"
 Cohesion: 0.09
@@ -482,8 +485,8 @@ Cohesion: 0.15
 Nodes (15): aa(), Ho(), I(), ji(), k(), mi(), nt(), Vo() (+7 more)
 
 ### Community 83 - "aviso-navio/index.ts"
-Cohesion: 0.09
-Nodes (27): ASSUNTO, ate(), confirmaSessao(), CORS, db, hex(), MARCA(), sha() (+19 more)
+Cohesion: 0.18
+Nodes (19): apnsToken(), b64u(), enc(), chave(), conflitos(), db, dia(), diaCurto() (+11 more)
 
 ### Community 84 - "fechar"
 Cohesion: 0.18
@@ -491,11 +494,11 @@ Nodes (13): aceitarPreco(), avisarAdmins(), brlv(), comQuem(), confirmarSozinho(
 
 ### Community 86 - "public.lanchas"
 Cohesion: 0.05
-Nodes (30): public.ordenar_lanchas(), public.mover_passeio_v2(), public._trava_segunda_pre_reserva(), public.lancha_auto(), public._embarque_padrao(), public.tg_embarque_periodo(), lancha_lotacao_texto, public._lancha_lotacao_texto() (+22 more)
+Nodes (23): public.lancar_pedido_operador(), public.registrar_cotacao(), public.lancha_auto(), public._embarque_padrao(), public.tg_embarque_periodo(), a0_embarque_periodo, public._embarque_periodo(), public.tg_embarque_periodo() (+15 more)
 
 ### Community 89 - "vendedores"
-Cohesion: 0.07
-Nodes (17): public.minhas_vendas_v2(), public.salvar_netos_v2(), public.salvar_netos_v2(), public.oferta_vendedor(), public.salvar_pcts(), public.pedido_vendedor(), public.vendedor_do_cliente(), public.salvar_pcts() (+9 more)
+Cohesion: 0.08
+Nodes (15): public.minhas_vendas_v2(), public.salvar_netos_v2(), public.salvar_netos_v2(), public.salvar_pcts(), public.pedido_vendedor(), public.vendedor_do_cliente(), public.salvar_pcts(), public.meus_clientes_venda() (+7 more)
 
 ### Community 91 - "marca.js"
 Cohesion: 0.52
@@ -525,13 +528,17 @@ Nodes (26): analisar(), ARQ_TIPOS, CATEG, CIDADES, codigoDe(), conferirCodigo(),
 Cohesion: 0.70
 Nodes (4): aceites_termo_pedido, aceites_termo_so_inclusao, public.aceites_termo, public._aceites_termo_so_inclusao()
 
-### Community 103 - "a0_embarque_periodo"
-Cohesion: 0.50
-Nodes (3): a0_embarque_periodo, public._embarque_periodo(), public.tg_embarque_periodo()
+### Community 103 - "public.precos"
+Cohesion: 0.12
+Nodes (12): public._teto_cheio(), public._valor_na_data(), public.cliente_alterar_pedido(), public.precos_vinculo_dia(), public.salvar_virada(), public.tg_precos_cheios(), public.tg_virada_desligada(), public.tg_virada_site() (+4 more)
 
 ### Community 105 - "2026-11-17_aviso-dinheiro-na-conta.sql"
 Cohesion: 0.83
 Nodes (3): avisos_entrada_ref, avisos_entrada_user, public.avisos_entrada
+
+### Community 109 - "public.avisos_cadastro_vendedor"
+Cohesion: 0.18
+Nodes (12): avisos_cadastro_vendedor_pend, avisos_cadastro_vendedor_um, public.aviso_cadastro_vendedor_chamar(), public.avisos_cadastro_vendedor, public.tg_aviso_cadastro_vendedor(), zz_aviso_cadastro_vendedor, public.juntar_contas_vazias(), avisos_cadastro_vendedor_vend (+4 more)
 
 ### Community 110 - "2026-11-19_jetski-repasse-metades.sql"
 Cohesion: 0.20
@@ -541,17 +548,17 @@ Nodes (12): donos_cortesia_jetski, jetski_acertos_pedido_jetski, jetski_cortesia
 Cohesion: 0.14
 Nodes (11): ASSUNTO(), CORS, dataBR(), db, hmTxt(), MAIL, MAIL_PAGO, PUSH (+3 more)
 
-### Community 114 - "public.pix_estatico"
-Cohesion: 0.13
-Nodes (13): pix_estatico_qr, public.pix_estatico, public.conversoes_chamar(), public.aviso_seguranca_chamar(), public.pix_estatico_chave_unica(), pix_estatico_qr_antigos, a0_bloqueio_sem_choque, public.cobrancas_vaga_tomada() (+5 more)
+### Community 114 - "public.bloqueios"
+Cohesion: 0.05
+Nodes (40): bloqueio_trazido_por, public._bloqueio_trazido_por(), passeio_sem_manutencao, public._passeio_sem_manutencao(), public.alternativas_livres(), public.usar_credito(), pix_estatico_qr, public.pix_estatico (+32 more)
 
 ### Community 117 - "enviar-cpanel.mjs"
 Cohesion: 0.30
 Nodes (10): api2(), DIR, estadoNovo(), EXCLUI, excluido(), H(), listarLocal(), planejar() (+2 more)
 
 ### Community 122 - "public.jetski_empresa"
-Cohesion: 0.25
-Nodes (6): jetski_0_empresa, jetski_empresa_dono, public.jetski_empresa, public.tg_jetski_empresa(), public.tg_jetski_empresa_dono(), public.jetski_definir_disponiveis()
+Cohesion: 0.20
+Nodes (10): jetski_0_empresa, jetski_empresa_dono, public.jetski_empresa, public.tg_jetski_empresa(), public.tg_jetski_empresa_dono(), jetski_empresa_dono_depois, public.tg_jetski_empresa_dono(), public.tg_jetski_empresa_dono_depois() (+2 more)
 
 ### Community 123 - "clima-alertas/index.ts"
 Cohesion: 0.15
@@ -561,9 +568,9 @@ Nodes (18): avisar(), Aviso, BUZIOS, COSTA, dataZ(), db, dentro(), inmet() (+10 
 Cohesion: 0.15
 Nodes (16): antecipacaoMudou(), atualizarCredito(), antDe(), ok(), CAIU(), caixaPedido(), cartaoOk(), creditoFinal() (+8 more)
 
-### Community 125 - "2026-11-30_comissao-zero-sem-asaas.sql"
-Cohesion: 0.50
-Nodes (3): public.asaas_dispensados(), public.vend_pede_asaas(), public._vend_recebe()
+### Community 125 - "2026-12-21_revenda-revisao.sql"
+Cohesion: 0.17
+Nodes (9): public._trava_segunda_pre_reserva(), public.pesca_cfg(), public._revenda_mesmo_cliente(), public._revenda_repasse_comprador(), public._revenda_trava_repasse(), public.revendas_conferir(), zzz_revenda_repasse, public._revenda_repasse_comprador() (+1 more)
 
 ### Community 130 - "2026-11-17_retencao-registros-5-anos.sql"
 Cohesion: 0.28
@@ -587,7 +594,7 @@ Nodes (20): filtra(), ga, match(), meta, T, caminho(), cors(), db (+12 more)
 
 ### Community 140 - "public._ligar_passeio"
 Cohesion: 0.13
-Nodes (9): pre_pedido_fim, pre_pedido_sinal, public.aprovar_consulta(), public._ligar_passeio(), public._pre_pedido_fim(), public._pre_pedido_sinal(), public._ligar_passeio(), public.lancar_grupo_operador() (+1 more)
+Nodes (8): pre_pedido_fim, pre_pedido_sinal, public.aprovar_consulta(), public._ligar_passeio(), public._pre_pedido_fim(), public._pre_pedido_sinal(), public._ligar_passeio(), public._ligar_passeio()
 
 ### Community 144 - "paginas.mjs"
 Cohesion: 0.20
@@ -602,8 +609,8 @@ Cohesion: 0.36
 Nodes (5): public.cidades, public.cidades_ativas(), public.lista_espera, public.lista_espera_ler(), public.lista_espera_registrar()
 
 ### Community 149 - "2026-11-19_rastreio-server-side.sql"
-Cohesion: 0.11
-Nodes (18): a0_limite_dia, avisos_seguranca_pend, avisos_seguranca_saque, public.avisos_seguranca, public.salvar_pix(), public.tg_saque_aviso(), public.tg_saque_limite_dia(), zz_aviso_seguranca (+10 more)
+Cohesion: 0.13
+Nodes (16): public.tg_saque_limite_dia(), a0_limite_dia, avisos_seguranca_pend, avisos_seguranca_saque, public.avisos_seguranca, public.salvar_pix(), public.tg_saque_aviso(), public.tg_saque_limite_dia() (+8 more)
 
 ### Community 150 - "revendasRodada"
 Cohesion: 0.14
@@ -626,12 +633,12 @@ Cohesion: 0.16
 Nodes (13): CORS, dataBR(), db, ddiLang(), email(), ES_DDI, lang(), livres() (+5 more)
 
 ### Community 159 - "public.resgates_interesse"
-Cohesion: 0.26
-Nodes (8): public.resgates_feitos(), public.resgate_fila(), public.resgate_marcar(), public.resgate_pedir(), public.resgates_feitos(), public.resgates_interesse, resgates_interesse_status, resgates_interesse_um
+Cohesion: 0.23
+Nodes (10): public.resgate_pedir(), public.resgates_feitos(), public._resgate_candidatos(), public.resgate_fila(), public.resgate_marcar(), public.resgate_pedir(), public.resgates_feitos(), public.resgates_interesse (+2 more)
 
 ### Community 163 - "pedidos"
 Cohesion: 0.11
-Nodes (20): public.pp_vaga(), public.revisao_dados(), public.confirmar_pago(), public.pp_vaga(), public.pp_vaga_h(), public.meu_saldo_v2(), public.cliente_alterar_pedido(), public._cliente_muda_bloqueio() (+12 more)
+Nodes (18): public.pp_vaga(), public.confirmar_pago(), public.pp_vaga(), public.pp_vaga_h(), public.cliente_alterar_pedido(), public._cliente_muda_bloqueio(), public.cliente_opcoes_pedido(), public._vaga_pedido_em() (+10 more)
 
 ### Community 165 - "deploy.yml"
 Cohesion: 0.14
@@ -650,12 +657,16 @@ Cohesion: 0.20
 Nodes (4): m, web, web, erros
 
 ### Community 170 - "paypal-fatura/index.ts"
-Cohesion: 0.29
-Nodes (5): CORS, db, ehAdmin(), ITEM, sidJwt()
+Cohesion: 0.15
+Nodes (7): CORS, db, CORS, db, ehAdmin(), ITEM, sidJwt()
+
+### Community 171 - "public._revenda_conferir"
+Cohesion: 0.22
+Nodes (6): public.revisao_dados(), public.meu_saldo_v2(), public.meu_saldo_v2(), public.aceitar_convite_socio(), public._revenda_conferir(), public._revenda_conferir()
 
 ### Community 174 - "2026-11-15_jetski-lucas.sql"
-Cohesion: 0.16
-Nodes (7): a_pedido_jetski_segurado, public._jetski_confere(), public.lancar_reserva_com_jetski(), public.tg_anotacao_jetski_segura(), public.tg_pedido_jetski_uso(), zz_anotacao_jetski_segura, public.tg_anotacao_jetski_segura()
+Cohesion: 0.14
+Nodes (11): a_pedido_jetski_segurado, public._jetski_confere(), public._jetski_segura(), public.lancar_reserva_com_jetski(), public.tg_pedido_jetski_segurado(), public.tg_pedido_jetski_uso(), zz_anotacao_jetski_segura, public.tg_pedido_jetski() (+3 more)
 
 ### Community 175 - "asaas"
 Cohesion: 0.19
@@ -673,6 +684,14 @@ Nodes (4): CORS, db, HOR, QUEM
 Cohesion: 0.18
 Nodes (11): autoConfirma(), avaliacaoPausada(), brl(), cartaoEmb(), comissaoDe(), condAviso(), cupomDo(), dataBR() (+3 more)
 
+### Community 181 - "admin-2fa/index.ts"
+Cohesion: 0.18
+Nodes (8): ASSUNTO, ate(), confirmaSessao(), CORS, db, hex(), MARCA(), sha()
+
+### Community 184 - "public.jetski_definir_disponiveis"
+Cohesion: 0.20
+Nodes (5): public.jetski_definir_disponiveis(), public.jetski_disponiveis_dia(), public._jetski_outro(), public.meus_jetski_alugueis(), public.tg_pedido_jetski_uso()
+
 ### Community 185 - "bordazul-meta.mjs"
 Cohesion: 0.40
 Nodes (5): BZ_BASE, BZ_DOM, paraBordazul(), R, troca()
@@ -681,9 +700,9 @@ Nodes (5): BZ_BASE, BZ_DOM, paraBordazul(), R, troca()
 Cohesion: 0.18
 Nodes (5): public.repasses_asaas_pendentes(), public.repasses_asaas_pendentes(), public.repasses_asaas_pendentes(), public.repasses_asaas_pendentes(), public.repasses_sem_comprovante()
 
-### Community 206 - "public.adicionar_lancha_pre_reserva"
-Cohesion: 0.24
-Nodes (6): public._ligar_passeio(), pagamentos_asaas_asaas_real_idx, public.adicionar_lancha_pre_reserva(), public.aprovar_pre_pedido(), public._ligar_passeio(), public.pedido_grupo()
+### Community 206 - "2026-12-24_navios-escala-aviso.sql"
+Cohesion: 0.33
+Nodes (8): public._navio_no_pier(), avisos_navio_pend, avisos_navio_um, navios_escala_um, public.avisos_navio, public.avisos_navio_gerar(), public._navio_conflitos(), public.navios_escala
 
 ### Community 208 - "entrar-celular/index.ts"
 Cohesion: 0.33
@@ -706,8 +725,8 @@ Cohesion: 0.20
 Nodes (10): with, exclude, node-version, password, persist-credentials, protocol, security, server (+2 more)
 
 ### Community 219 - "public.anotacoes"
-Cohesion: 0.21
-Nodes (14): a_comprovante_segura, public.anexar_comprovante_passeio(), public._comprovante_segura(), public.vencer_pre_pedidos(), public.vencer_pre_pedidos(), public.vencer_pre_pedidos(), public.vencer_pre_pedidos(), public.cancelar_pre_reserva() (+6 more)
+Cohesion: 0.15
+Nodes (21): public.aprovar_alteracao(), public.mover_passeio(), public.mover_passeio(), public.aprovar_alteracao(), public.vencer_pre_pedidos(), public.vencer_pre_pedidos(), public.vencer_pre_pedidos(), public.definir_condicional() (+13 more)
 
 ### Community 220 - "registros-exportar.mjs"
 Cohesion: 0.21
@@ -718,16 +737,12 @@ Cohesion: 0.43
 Nodes (5): cliques_google_bloqueio, public.clique_google(), public.cliques_google, cliques_google_criado, public.clique_google()
 
 ### Community 223 - "public.consultas"
-Cohesion: 0.14
-Nodes (13): public.consulta_respondeu(), public.consultas_limpeza(), public.recusar_consulta(), public.lancar_pedido_operador(), public.aprovar_consulta(), public.cancelar_pre_reserva(), public._confere_valor_op(), public.descontos_grupo (+5 more)
-
-### Community 225 - "traduzir-chat/index.ts"
-Cohesion: 0.18
-Nodes (6): CORS, db, CORS, google(), mymemory(), one()
+Cohesion: 0.13
+Nodes (14): public.consulta_respondeu(), public.consultas_limpeza(), public.recusar_consulta(), public.lancar_pedido_operador(), public.aprovar_consulta(), public.cancelar_pre_reserva(), public._confere_valor_op(), public.descontos_grupo (+6 more)
 
 ### Community 226 - "public.bloqueios"
-Cohesion: 0.16
-Nodes (8): public.marcar_wa(), public.registrar_alteracao(), public.marcar_wa(), public.marcar_wa(), public.marcar_wa(), public.marcar_wa_aval(), public.periodos_extra(), public.passeios_marinheiro_v2()
+Cohesion: 0.09
+Nodes (18): public.marcar_wa(), public.registrar_alteracao(), public.marcar_wa(), public.marcar_wa(), public.venda_manual_paga(), public.venda_manual_salvar(), public.vendas_manuais, public.vendas_manuais_lista() (+10 more)
 
 ### Community 227 - "cadastro-whatsapp/index.ts"
 Cohesion: 0.17
@@ -737,9 +752,9 @@ Nodes (10): codigoDe(), confere(), CORS, db, dig(), json(), LANG, mandaCodigo() 
 Cohesion: 0.40
 Nodes (4): CORS, db, ehAdmin(), sidJwt()
 
-### Community 240 - "public.pedidos"
+### Community 240 - "2026-11-17_jetski-preco-por-tempo.sql"
 Cohesion: 0.25
-Nodes (9): public.definir_condicional(), public.resolver_condicionais(), public.venda_manual_paga(), public.venda_manual_salvar(), public.vendas_manuais, public.vendas_manuais_lista(), public._aprovar_consulta(), public.vendas_manuais_lista() (+1 more)
+Nodes (4): public._jetski_confere(), public.jetski_cotar(), public.jetskis_site_v2(), public.tg_pedido_jetski_segurado()
 
 ### Community 241 - "jd"
 Cohesion: 0.07
@@ -750,12 +765,12 @@ Cohesion: 0.29
 Nodes (6): db, ES_DDI, langOf(), PT_DDI, responder(), TXT
 
 ### Community 246 - "2026-10-30_operador-um-toque.sql"
-Cohesion: 0.06
-Nodes (12): public._capacidade(), public._confere_valor_op(), public.lancar_pedido_operador(), public.recusar_alteracao(), public.lancar_pedido_operador(), public.trava_campos_buzios(), trava_campos_buzios, public.lancar_pedido_vendedor() (+4 more)
+Cohesion: 0.10
+Nodes (7): public.alteracoes_pedidas, public._capacidade(), public._confere_valor_op(), public.lancar_pedido_operador(), public.recusar_alteracao(), public.solicitar_alteracao(), public.lancar_pedido_vendedor()
 
 ### Community 247 - "public.login_cel_tentar"
-Cohesion: 0.83
-Nodes (3): login_cel_tentativas_tel_em, public.login_cel_acertou(), public.login_cel_tentativas
+Cohesion: 0.70
+Nodes (4): login_cel_tentativas_tel_em, public.login_cel_acertou(), public.login_cel_tentar(), public.login_cel_tentativas
 
 ### Community 248 - "i"
 Cohesion: 0.50
@@ -769,13 +784,17 @@ Nodes (15): fotoPerfil(), BT_APP, criarWa(), aprovado(), chave(), enviar(), gara
 Cohesion: 0.60
 Nodes (4): a_msg_expirou_pre_reserva, a_pre_reserva_prazo_vale, public.tg_msg_expirou_pre_reserva(), public.tg_pre_reserva_prazo_vale()
 
+### Community 254 - "2026-12-23_jetski-pilotar-sozinho.sql"
+Cohesion: 0.25
+Nodes (5): public.jetski_cotar(), public._jetski_segura(), public._jetski_solo_neto(), public._jetski_troca_lista(), public.tg_pedido_jetski_uso()
+
 ### Community 256 - "vencerPre"
 Cohesion: 0.40
 Nodes (4): prazoFim(), przDe(), spHora(), vencerPre()
 
 ### Community 257 - "public.cupons"
-Cohesion: 0.26
-Nodes (8): cupons_boas_vindas_um_por_cliente, public.gerar_cupom_boas_vindas(), public.meus_cupons(), public.meus_cupons_v2(), a1_trava_criado_em, cupom_bv_tel, public.cupom_bv_tel(), public.trava_criado_em_cliente()
+Cohesion: 0.13
+Nodes (15): cupons_boas_vindas_um_por_cliente, public.gerar_cupom_boas_vindas(), public.meus_cupons(), public.meus_cupons_v2(), pedido_zz_cupom_teto, public.cupom_do_cliente_operador(), public._ligar_passeio(), public._melhor_cupom() (+7 more)
 
 ### Community 258 - "leaflet.js"
 Cohesion: 0.08
@@ -813,21 +832,25 @@ Nodes (4): public.funil_vendedor(), public.funil_vendedor_resumo(), public.vende
 Cohesion: 0.24
 Nodes (11): F(), G(), h(), j(), k(), ke(), me(), Oe() (+3 more)
 
-### Community 284 - "auth.users"
+### Community 284 - "public.clientes"
 Cohesion: 0.07
-Nodes (25): asaas_validacoes_id, public.asaas_chaves, public.asaas_validacoes, public.papeis_painel, public.papel_painel(), public.origem_reserva(), public.ativar_conta_cliente(), public.ativar_conta_cliente() (+17 more)
+Nodes (38): public.papeis_painel, public.papel_painel(), public.oferta_vendedor(), public.origem_reserva(), public.ativar_conta_cliente(), public._preco_vendedor(), public.ativar_conta_cliente(), public._convite_pagar() (+30 more)
 
 ### Community 285 - "Ad"
 Cohesion: 0.39
 Nodes (9): Ad(), a(), b(), i(), o(), s(), u(), w() (+1 more)
 
-### Community 286 - "2026-11-21_bordazul-dono-confirma.sql"
-Cohesion: 0.29
-Nodes (6): a_consulta_origem, public.atendimento_origem, public.lancha_confirma_dono(), public.marcar_origem(), public.tg_origem_liga_clique(), zz_origem_liga_clique
+### Community 286 - "public._conta_vazia"
+Cohesion: 0.12
+Nodes (10): public.cupom_avaliacao_lanchas(), public.gerar_cupons(), a_consulta_origem, public.atendimento_origem, public.lancha_confirma_dono(), public.marcar_origem(), public.pedido_oferta(), public.pedido_oferta() (+2 more)
 
 ### Community 287 - "public.creditos"
 Cohesion: 0.12
 Nodes (15): pre_reserva_volta, public.codigo_convite(), public._pre_reserva_volta(), public._aprovar_consulta(), public.convidar_cliente(), public.lancar_reserva_operador(), public._credito_chat(), public.creditos (+7 more)
+
+### Community 289 - "traduzir/index.ts"
+Cohesion: 0.47
+Nodes (4): CORS, google(), mymemory(), one()
 
 ### Community 292 - "Jt"
 Cohesion: 0.22
@@ -853,32 +876,36 @@ Nodes (6): at(), d(), ht(), Li(), v(), W()
 Cohesion: 0.67
 Nodes (3): contaBuzios(), r2(), soma()
 
+### Community 301 - "2026-10-30_asaas-validacao-saques.sql"
+Cohesion: 0.67
+Nodes (3): asaas_validacoes_id, public.asaas_chaves, public.asaas_validacoes
+
 ### Community 302 - "2026-11-19_rastreio-server-side.sql"
-Cohesion: 0.09
-Nodes (29): conversao_asaas, conversao_paypal, conversoes_pendentes, public.conversao_asaas(), public.conversao_paypal(), public.conversoes, public.rastreio_visitas, rastreio_visitas_consulta (+21 more)
+Cohesion: 0.23
+Nodes (13): conversao_asaas, conversao_paypal, conversoes_pendentes, public.conversao_asaas(), public.conversao_paypal(), public.conversoes, public.rastreio_visitas, rastreio_visitas_consulta (+5 more)
 
 ### Community 306 - "oi"
 Cohesion: 0.67
 Nodes (4): Je(), ni(), oi(), si()
 
 ### Community 307 - "v"
-Cohesion: 0.04
-Nodes (71): public._jetski_segura(), public._preco_vendedor(), public.jetski_salvar(), public.fotografo_salvar(), public.fotografo_salvar(), barman_bebidas_barman, barman_dias_pedido, barman_dias_vaga (+63 more)
+Cohesion: 0.07
+Nodes (35): public.jetski_salvar(), public.fotografo_salvar(), public.fotografo_salvar(), public.barman_bebida_salvar(), public.barman_bebidas, public.barman_salvar(), public.barman_tornar(), barman_bebidas_kit (+27 more)
 
 ### Community 308 - "public.pagamentos_pp"
-Cohesion: 0.08
-Nodes (21): public.tg_pedido_jetski(), public.tg_pedido_jetski(), public.tg_pedido_jetski(), public.tg_pedido_jetski_uso(), public.tirar_jetski(), public.painel_sinais_desde(), public.painel_sinais_hoje(), public.meus_repasses_pp() (+13 more)
+Cohesion: 0.06
+Nodes (30): public.tg_pedido_jetski(), public.tg_pedido_jetski(), public.jetski_do_passeio(), public.tg_pedido_jetski(), public.tg_pedido_jetski_uso(), public.tirar_jetski(), public.virar_credito(), public.painel_sinais_desde() (+22 more)
 
 ### Community 309 - "whatsapp-codigo/index.ts"
 Cohesion: 0.25
 Nodes (3): CORS, db, LANG
 
-### Community 313 - "public.consultas"
-Cohesion: 0.11
-Nodes (14): zz_consulta_aprovada_avisa_dono, public.pedido_oferta(), public.combinar_neto_dono(), public.registrar_cotacao(), public._vendedor_por_codigo(), public.lancar_pedido_vendedor(), public.pedido_oferta(), public.definir_bz_vendedor() (+6 more)
+### Community 310 - "2026-10-30_comprovante-no-passeio.sql"
+Cohesion: 0.50
+Nodes (3): a_comprovante_segura, public.anexar_comprovante_passeio(), public._comprovante_segura()
 
 ### Community 320 - "public._valor_na_data"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (7): public._piso_operador(), public._valor_na_data(), precos_cheios, public.tg_precos_cheios(), public._valor_na_data(), public.lancar_grupo_operador(), public._valor_na_data()
 
 ### Community 322 - "2026-11-16_consultas-site-fecham-sozinhas.sql"
@@ -889,46 +916,38 @@ Nodes (5): a_consulta_resgate_limpa_pedido, public.tg_consulta_resgate_limpa_ped
 Cohesion: 0.29
 Nodes (4): jetAvisos(), faixaCli(), f(), hh()
 
-### Community 325 - "public.bloqueios"
-Cohesion: 0.03
-Nodes (76): public.auto_confirmar_fora(), public.jetski_do_passeio(), public.virar_credito(), public._desc_parceiro(), public.dono_aprovacao_ver(), public.alternativas_livres(), public.dono_aprovacao_ver(), public.dono_aprovar() (+68 more)
+### Community 325 - "public.anotacoes"
+Cohesion: 0.05
+Nodes (31): public.cotacoes_abertas_dono(), public.dono_aprovacao_ver(), public.periodos_ajustados(), public.periodos_extra(), a1_marinheiro_fixo_padrao, public.tg_marinheiro_fixo_padrao(), public.tg_embarque_periodo(), public.tg_anotacao_horario_real() (+23 more)
 
 ### Community 326 - "public.passeios_para_google"
 Cohesion: 0.17
 Nodes (10): public.apagar_avaliacao_google(), public.avaliacoes_google, public.passeios_para_google(), public.salvar_avaliacao_google(), public.salvar_avaliacao_google(), public.apagar_avaliacao_google(), public.trava_cond_aviso(), public.trava_grupo() (+2 more)
 
-### Community 332 - "2026-12-23_admin-segunda-etapa.sql"
-Cohesion: 0.44
-Nodes (8): admin_2fa_sessoes_user, public.admin_2fa_aparelhos, public.admin_2fa_cfg, public.admin_2fa_codigos, public.admin_2fa_estado(), public.admin_2fa_sessoes, public.admin_passa(), public.e_admin()
-
 ### Community 334 - "public._cupom_boas_vindas_tel"
-Cohesion: 0.31
-Nodes (7): public.cupom_site_config, public._cupom_boas_vindas_tel(), public.cupom_do_cliente_operador(), public.tg_cupom_boas_vindas_conta(), zz_cupom_boas_vindas, public.tg_cupom_boas_vindas_conta(), zz_cupom_boas_vindas
-
-### Community 335 - "2026-12-18_neto-hora-extra-v2.sql"
-Cohesion: 0.33
-Nodes (3): a00_hora_extra_janela, public.tg_hora_extra_janela(), zz_anotacao_neto_hora_extra
+Cohesion: 0.24
+Nodes (8): public.cupom_site_config, public._cupom_boas_vindas_tel(), public.cupom_do_cliente_operador(), public.tg_cupom_boas_vindas_conta(), zz_cupom_boas_vindas, public.cupom_site_ativo(), public.tg_cupom_boas_vindas_conta(), zz_cupom_boas_vindas
 
 ### Community 340 - "public.site_opcao_definir"
 Cohesion: 0.83
 Nodes (3): public.site_opcao(), public.site_opcao_definir(), public.site_opcoes
 
 ## Knowledge Gaps
-- **175 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **166 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `turf.min.js`, `I`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `jd`, `l`, `F`, `Jt`?**
-  _High betweenness centrality (0.126) - this node is a cross-community bridge._
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `l`, `jd`, `f`, `I`, `a`, `F`, `registros-exportar.mjs`, `turf.min.js`?**
+  _High betweenness centrality (0.119) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
+  _High betweenness centrality (0.101) - this node is a cross-community bridge._
 - **Should `sortable.min.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09393939393939393 - nodes in this community are weakly interconnected._
 - **Why does `A()` connect `registros-exportar.mjs` to `oi`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `asaas/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05603864734299517 - nodes in this community are weakly interconnected._
 - **Should `notificar/index.ts` be split into smaller, more focused modules?**
