@@ -4594,6 +4594,9 @@
       "supabase_sql_2026_11_21_bordazul_dono_confirma_public_lancha_confirma_dono",
       "supabase_sql_2026_11_21_bordazul_dono_confirma_public_marcar_origem"
     ],
+    "329": [
+      "supabase_sql_2026_12_28_reabrir_pre_reserva_440"
+    ],
     "330": [
       "supabase_sql_2026_12_25_revisao_fable_robos_desencontrados"
     ],
@@ -4625,6 +4628,9 @@
       "supabase_sql_2026_12_03_busca_cliente_lancar_passeio_public_nome_chave",
       "toks",
       "tudo_k"
+    ],
+    "336": [
+      "supabase_sql_2026_12_28_reabrir_pre_reserva_440_v2"
     ],
     "340": [
       "supabase_sql_2026_12_27_jetski_fora_do_site",
@@ -5087,12 +5093,14 @@
     "326": 1.0,
     "327": 0.25,
     "328": 0.3333333333333333,
+    "329": 1.0,
     "330": 1.0,
     "331": 1.0,
     "332": 0.4,
     "333": 0.6666666666666666,
     "334": 0.5,
     "335": 0.4,
+    "336": 1.0,
     "340": 0.8333333333333334,
     "342": 0.24358974358974358,
     "344": 1.0,
