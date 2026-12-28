@@ -1,6 +1,6 @@
 -- publicar: auto
 -- Rodrigo 2026-12-28 (Vem Verão apareceu com "1 (1)" no card da home por uma nota 1 da Flavia, provável toque errado):
--- o site mostra só as avaliações de passeio com 5 estrelas, como depoimentos (sem média e sem contagem).
+-- o site mostra só as avaliações de passeio com 5 estrelas (nota e comentário, como antes; a nota da lancha fica 5,0).
 -- Notas de 1 a 4 continuam gravadas em avaliacoes_passeio, mas só o administrador vê (painel, RLS e_admin) e é avisado pela VPS.
 -- Mesmo nome e mesmos argumentos: create or replace mantém as permissões (anon, authenticated, service_role). Idempotente.
 create or replace function public.avaliacoes_passeio_site(l text default null)
