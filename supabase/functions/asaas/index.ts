@@ -2167,6 +2167,19 @@ Deno.serve(async req => {
         const { data: pend } = pidsPg.length ? await db.from("pedidos").select("id").in("id", pidsPg).eq("status", "pendente") : { data: [] };
         for (const q of pend || []) if (await confirmarSozinho(q.id).catch(() => false)) reconf++;
       } catch (e) { console.error("reconfirmar", e); }
+      // saques "a caminho" (Rodrigo 28/12, Rafael): o status só mudava quando o próprio dono abria a tela de saque, e a ficha do administrador
+      // ficava dizendo "a caminho" de um Pix que já tinha caído. Aqui o robô confere no Asaas os que passaram de 2 min.
+      try {
+        const { data: sqp } = await db.from("saques").select("id, user_id, asaas_id").eq("status", "processando").not("asaas_id", "is", null).lt("criado_em", new Date(Date.now() - 120e3).toISOString()).limit(20);
+        for (const q of sqp || []) {
+          const k = await chaveSub(q.user_id).catch(() => null);
+          if (!k) continue;
+          const t = await fetch(API() + "/transfers/" + encodeURIComponent(q.asaas_id), { headers: { access_token: k, "user-agent": "buzios-lanchas" } }).catch(() => null);
+          const st = t?.ok ? String((await t.json().catch(() => ({})))?.status || "") : "";
+          const novo = st === "DONE" ? "feito" : ["FAILED", "CANCELLED"].includes(st) ? "falhou" : "";
+          if (novo) await db.from("saques").update({ status: novo }).eq("id", q.id).eq("status", "processando");
+        }
+      } catch (e) { console.error("saques a caminho", e); }
       // PayPal em análise: confere se o PayPal já liberou (ou recusou)
       const srk2 = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const ppr = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/paypal-checkout", { method: "POST", headers: { authorization: "Bearer " + srk2, apikey: srk2, "content-type": "application/json" }, body: JSON.stringify({ acao: "pendentes" }) })
@@ -2514,16 +2527,25 @@ Deno.serve(async req => {
       const { data: ct } = await db.from("asaas_contas").select("aprovada_em, wallet_id").eq("user_id", alvo).maybeSingle();
       if (!ct) return json({ estado: "sem_conta" });
       const { data: px } = await db.from("vendedores").select("pix_tipo, pix_chave").eq("user_id", alvo).maybeSingle();
-      const { data: sq } = await db.from("saques").select("valor, status, criado_em").eq("user_id", alvo).order("criado_em", { ascending: false }).limit(1).maybeSingle();
+      const { data: sq } = await db.from("saques").select("id, valor, status, asaas_id, criado_em").eq("user_id", alvo).order("criado_em", { ascending: false }).limit(1).maybeSingle();
       let saldo: number | null = null;
       if (ct.aprovada_em) {
         const k = await chaveSub(alvo);
         if (k) {
           const r = await fetch(API() + "/finance/balance", { headers: { access_token: k, "user-agent": "buzios-lanchas" } }).catch(() => null);
           if (r?.ok) saldo = Math.floor((+(await r.json().catch(() => ({})))?.balance || 0) * 100) / 100;
+          // saque "a caminho" (Rodrigo 28/12, Rafael R$1.852 já recebido e a ficha dizia "a caminho"): o status só era atualizado quando
+          // o próprio dono abria a tela de saque. Aqui confere no Asaas na hora e grava, igual ao saque_info.
+          if (sq?.status === "processando" && sq.asaas_id) {
+            const t = await fetch(API() + "/transfers/" + encodeURIComponent(sq.asaas_id), { headers: { access_token: k, "user-agent": "buzios-lanchas" } }).catch(() => null);
+            const st = t?.ok ? String((await t.json().catch(() => ({})))?.status || "") : "";
+            const novo = st === "DONE" ? "feito" : ["FAILED", "CANCELLED"].includes(st) ? "falhou" : "";
+            if (novo) { sq.status = novo; await db.from("saques").update({ status: novo }).eq("id", sq.id); }
+          }
         }
       }
-      return json({ estado: ct.aprovada_em && ct.wallet_id ? "ativa" : "analise", pix: px?.pix_chave ? { tipo: px.pix_tipo, chave: px.pix_chave } : null, saldo, saque: sq || null });
+      const saque = sq ? { valor: sq.valor, status: sq.status, criado_em: sq.criado_em } : null;
+      return json({ estado: ct.aprovada_em && ct.wallet_id ? "ativa" : "analise", pix: px?.pix_chave ? { tipo: px.pix_tipo, chave: px.pix_chave } : null, saldo, saque });
     }
 
     // saque (Rodrigo 2026-10-28): o dono/vendedor tira o dinheiro da conta de recebimento dele pelo nosso app, sem entrar no Asaas.
