@@ -10,7 +10,7 @@ MED = 800
 # foto do topo no celular (2026-12-18): iPhone de tela 3x pedia a de 1600 px (255 KB); a de 1200 px tem 140 KB e fica igual na tela
 GRANDE_CEL = {"capa-festa-cel.jpg"}
 # fotos que aparecem pequenas (miniaturas de ~100 px na galeria do /buziosdicas no celular, 2026-12-21): versão de 400 px
-PEQUENA = {"mb-01.jpg", "mb-03.jpg", "mb-11.jpg", "rt-06.jpg"}
+PEQUENA = {"mb-01.jpg", "mb-03.jpg", "mb-11.jpg", "rt-06.jpg", "rt-07.jpg", "fabrizia-buziosdicas.jpg"}
 
 def salva(src, dst, largura=None, q=78):
     if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
