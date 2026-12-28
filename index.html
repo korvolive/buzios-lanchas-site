@@ -2078,7 +2078,8 @@ const bzBase = (b,iso,slot,tab,v=bzVend()) => tab ? Math.max(tab-bzRed(b,iso,slo
 const bzCarrega = () => { const v=bzVend(); if(!v?.codigo || v.parceiro) return null; return vRpc("bz_vendedor",{cod:v.codigo}).then(j=>{ if(j && +j.pct<100 && j.red && typeof j.red==="object") BZ={cod:v.codigo, pct:+j.pct, red:j.red}; }).catch(()=>{}); };
 const minPrice = b => { const all=Object.values(b.prices).filter(v=>v!=null); return all.length?Math.min(...all):null; };
 /* "a partir de" de 4h da lancha, sem data (diagnóstico 26/12/2026, Rodrigo aprovou): o menor valor de 4h do ano que esse visitante pagaria (com a comissão do link do vendedor, se veio por link) */
-const deAno = b => { const P=b?.prices||{}, v=["baixa","media","alta"].map(s=>[s,P[s]]).map(([s,x])=>+x>0?cliPrice(Math.round(+x/10)*10, s, VEND, b):0).filter(x=>x>0); return v.length?Math.min(...v):0; };
+/* revisão 27/12: conta também o desconto de segunda a quinta do dono (desc_semana), como no valor com data; antes mostrava "a partir de" acima do menor valor real */
+const deAno = b => { const P=b?.prices||{}, D=b?.ds||{}, v=["baixa","media","alta"].map(s=>[s,P[s]]).map(([s,x])=>{ if(!(+x>0)) return 0; const d=+D[s]||0; return cliPrice(d>0 ? Math.round(+x*(1-d/100)/10)*10 : Math.round(+x/10)*10, s, VEND, b); }).filter(x=>x>0); return v.length?Math.min(...v):0; };
 const wa = text => `https://wa.me/${WHATS}?text=${encodeURIComponent(text)}`;
 const waLink = name => wa(t("waBoat",{name}));
 const boatSVG = `<svg viewBox="0 0 200 90" aria-hidden="true"><path d="M8 58h184l-22 24H34z" fill="currentColor"/><path d="M52 58l16-22h70l18 22z" fill="currentColor" opacity=".55"/><rect x="80" y="40" width="40" height="8" rx="2" fill="currentColor" opacity=".35"/><path d="M0 86c20-6 40 6 60 0s40 6 60 0 40 6 60 0 20 4 20 4" stroke="currentColor" stroke-width="2" fill="none" opacity=".5"/></svg>`;
@@ -3275,13 +3276,15 @@ const altPrecoSlot = (x, iso, slot) => { const sl=slotOf(slot); if(!sl || sl.nig
 /* Rodrigo 27/12 (Miss Bardot 30/12, 10 pessoas, tudo ocupado e nada sugerido): se nenhuma lancha parecida está livre no MESMO horário, ou se a lancha
    está ocupada o dia inteiro e a pessoa nem chegou a escolher horário, sugere as livres em OUTRO horário desse dia (com o horário escrito no cartão) */
 const altSlotsDia = iso => slotsFor(iso).filter(s=>!s.night).map(s=>s.key);
+/* revisão 27/12: horários que ESTA lancha tem no dia (a noite só onde a lancha faz o noturno, ex.: Réveillon) */
+const slotsLancha = (b,iso) => slotsFor(iso).filter(s=>!s.night || nightFor(b,iso)).map(s=>s.key);
 /* Rodrigo 27/12: quem gostou da lancha pode mudar o dia. Até 3 datas livres dela, até 3 dias antes ou depois (as mais perto primeiro, nunca antes de hoje
    nem no dia que já fecha a venda), no mesmo horário escolhido (sem horário: qualquer horário de dia). O botão troca a data aqui mesmo. */
 const fmtDia = iso => { const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString(t("locale"),{weekday:"short",day:"2-digit",month:"2-digit"}).replace(/\.,/,","); };
 function altDatas(b, busy, iso, slot){
   const hoje=new Date(Date.now()-3*36e5).toISOString().slice(0,10), base=new Date(iso+"T12:00:00Z"), R=[];
   for(const n of [1,-1,2,-2,3,-3]){ const d=new Date(base); d.setUTCDate(d.getUTCDate()+n); const k=d.toISOString().slice(0,10); if(k<hoje || k>maxISO()) continue; /* revisão 27/12: nunca além do último dia que o calendário aceita */
-    const s=busyOn(busy,b,k), livre = slot ? !isBusy(s,slot,k) : altSlotsDia(k).some(x=>!isBusy(s,x,k)); if(livre) R.push(k); if(R.length===3) break; }
+    const s=busyOn(busy,b,k), livre = slot ? (slotsLancha(b,k).includes(slot) && !isBusy(s,slot,k)) /* revisão 27/12: só sugere data que tem o horário escolhido (noite só no Réveillon) */ : altSlotsDia(k).some(x=>!isBusy(s,x,k)); if(livre) R.push(k); if(R.length===3) break; }
   return R.sort(); }
 document.addEventListener("click", e=>{ const bt=e.target.closest?.("[data-alt-data]"); if(!bt || !PK_SET_DATA) return; const d=bt.dataset.altData;
   try{ (window.dataLayer=window.dataLayer||[]).push({event:"alternativa_data", lancha:route.slug, data_antes:pick.date, data:d}); }catch(_){}
@@ -3980,7 +3983,7 @@ async function showBoatStatus(b){
   if(pick.people) document.getElementById("pk-people").classList.remove("pk-missing");
   if(pick.date && !pick.slot && !out.querySelector(".need")){ /* lancha ocupada o dia inteiro e sem horário escolhido: já mostra as livres nesse dia (Rodrigo 27/12) */
     const my=++seq, d=pick.date, busy=await loadAgenda(); if(my!==seq || d!==pick.date || pick.slot) return;
-    if(altSlotsDia(d).every(k=>isBusy(busyOn(busy,b,d),k,d))){ out.innerHTML=`<p class="pk-res busy">${t("busyDia",{date:fmtDate(d)})}</p><div class="alt-inl" aria-live="polite"><p class="alt-sub">${t("checking")}</p></div>`; altInline(b, out, ()=>my===seq); return; } }
+    if(slotsLancha(b,d).every(k=>isBusy(busyOn(busy,b,d),k,d))){ /* revisão 27/12: com a noite livre (Réveillon) o dia não está todo ocupado */ out.innerHTML=`<p class="pk-res busy">${t("busyDia",{date:fmtDate(d)})}</p><div class="alt-inl" aria-live="polite"><p class="alt-sub">${t("checking")}</p></div>`; altInline(b, out, ()=>my===seq); return; } }
   if(!pick.date || !pick.slot || !pick.people){ if(!out.querySelector(".need")) out.innerHTML=""; return; }
   const my=++seq; out.innerHTML=`<p class="pk-hint">${t("checking")}</p>`;
   markSlots(b);
@@ -4429,9 +4432,11 @@ function backHref(b){
   const q=new URLSearchParams(); if(pick.date && pick.date>=todayISO()) q.set("data",pick.date); if(pick.people) q.set("pessoas",pick.people);
   const k=q.toString(); return pathFor(lang)+(k?"?"+k:"")+(k||isEsc(b)?(isEsc(b)?"#escunas":"#frota"):"");
 }
+let backIni=null; /* revisão 27/12: data e pessoas com que a página da lancha abriu; mudou aqui, o Voltar leva à lista com a data nova (não pelo histórico) */
 function backSync(b){
   const a=document.getElementById("hdr-back"); if(!a) return;
-  if(!b){ a.removeAttribute("href"); return; }
+  if(!b){ a.removeAttribute("href"); backIni=null; return; }
+  if(!backIni || backIni.slug!==b.slug) backIni={slug:b.slug, k:(pick.date||"")+"|"+(pick.people||"")};
   a.href=backHref(b); a.setAttribute("aria-label",t("hdrBackAria"));
   if(a.dataset.ok) return; a.dataset.ok="1";
   a.addEventListener("click",e=>{
@@ -4439,7 +4444,8 @@ function backSync(b){
     a.href=backHref(cur);
     let r=null; try{ r=new URL(document.referrer); }catch(_){}
     const casa = r && r.origin===location.origin && LANGS.some(l=>r.pathname===pathFor(l) || r.pathname===pathFor(l)+"index.html");
-    if(casa && history.length>1 && !e.metaKey && !e.ctrlKey && !e.shiftKey){ e.preventDefault(); history.back(); }
+    const mudou = backIni && backIni.k!==(pick.date||"")+"|"+(pick.people||"");
+    if(casa && !mudou && history.length>1 && !e.metaKey && !e.ctrlKey && !e.shiftKey){ e.preventDefault(); history.back(); }
   });
 }
 const app = document.getElementById("app");

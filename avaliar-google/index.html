@@ -85,7 +85,7 @@ else {
   let info=null, nota=0;
   const espera=setTimeout(direto,4000); /* banco lento: não prende o cliente, segue para o Google */
   rpc("avaliacao_info",{r,k}).then(a=>a.ok?a.json():[]).then(a=>{
-    clearTimeout(espera); if(foi) return;
+    clearTimeout(espera); if(foi || desistiu) return; /* revisão 27/12: já foi para o Google (banco lento), não mostra as estrelas por cima */
     info=Array.isArray(a)&&a[0]; if(!info){ direto(); return; }
     try{ rpc("avaliacao_abriu",{r,k}).catch(()=>{}); }catch(e){} /* registra a abertura (2026-12-27): sem isso, quem abre e fecha não aparece */
     const lan=info.nome_lancha||"", nome=(info.cliente||"").trim();
