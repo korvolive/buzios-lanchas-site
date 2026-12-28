@@ -9066,14 +9066,14 @@ function openVendSell(slug){
   const hrsOf=x=>hsh(x) ? " · "+t("hoursCustom",{a:hhmm(hsh(x).hi), b:hhmm(hsh(x).hf)}) : ""; /* manhã adiantada (ex.: 9h às 13h) e tarde logo depois da manhã (ex.: 13h às 17h, Rodrigo 2026-12-24) */
   /* horas a mais dentro da janela livre (Rodrigo 2026-12-24: alugada 9h-13h, vende 13h-17h, 13h-18h ou 13h-19h). A tarde cresce para o fim, a manhã
      para o começo, até onde a janela livre do banco deixa (janelas_livres_dia), entre 9h e 19h, no máximo 6h. O valor da tela é só para mostrar:
-     o banco recalcula (oferta_vendedor_horas, hora extra = valor de 4h / 4; Miss Bardot 20% mais barata) */
+     o banco recalcula (oferta_vendedor_horas, hora extra = valor de 4h / 4 com 20% de desconto, todas as lanchas desde 28/12) */
   const mn=x=>+x.slice(0,2)*60 + +x.slice(3,5), hm=x=>String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
   const hd=x=>hsh(x) || (x==="manha" ? {hi:"10:00", hf:"14:00"} : x==="tarde" ? {hi:"14:00", hf:"18:00"} : null);
   const hOpts=x=>{ const d0=hd(x), J=Array.isArray(S.vavJan) ? S.vavJan.filter(j=>j.lancha===slug) : null; if(!d0 || !J || (d===todayISO() && x==="manha")) return [];
     const a=mn(d0.hi), b=mn(d0.hf), w=J.find(j=>mn(j.hora_ini)<=a && mn(j.hora_fim)>=b); if(!w || b-a!==240) return [];
     return [5,6].map(n=> x==="tarde" ? {n, hi:d0.hi, hf:hm(a+n*60)} : {n, hi:hm(b-n*60), hf:d0.hf}).filter(o=>mn(o.hi)>=Math.max(540,mn(w.hora_ini)) && mn(o.hf)<=Math.min(1140,mn(w.hora_fim))); };
   let nh=null; /* null = 4h (o horário normal do período) */
-  const hx=v=>{ if(!nh || !v) return v; const f=slug==="miss-bardot" ? 0.8 : 1; return Math.round(v*(4+(nh.n-4)*f)/4/10)*10; };
+  const hx=v=>{ if(!nh || !v) return v; return Math.round(v*(4+(nh.n-4)*0.8)/4/10)*10; }; /* hora extra 20% mais barata em todas as lanchas (Rodrigo 28/12) */
   const pct=own ? 0 : vPc(pctKey(kOf(S.vavPr,slug,d),d)), teto=own ? 0 : vTeto();
   const bzX={}, base=x=>{ const v=(r && valorNaData(r,d,hSlot(x),valOpts(r)))||0; return v ? Math.max(v-(bzX[x] ?? bzVRed(slug,kOf(S.vavPr,slug,d),hSlot(x))),0) : 0; };
   let h=slots[0], com=null;
