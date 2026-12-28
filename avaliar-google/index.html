@@ -12,7 +12,8 @@
      grava na lancha certa (rpc avaliar_passeio, aparece na página da lancha) e em seguida leva TODO MUNDO ao Google,
      dê a nota que der (o Google proíbe filtrar quem vai avaliar lá). O comentário escrito é copiado para colar no Google.
      Sem chave válida (link antigo, lembrete g.page) continua como antes: conta o clique e abre o Google.
-     2026-12-27: 1 toque (a estrela já grava), abertura registrada (rpc avaliacao_abriu), comentário opcional na tela do Google. -->
+     2026-12-27: 1 toque (a estrela já grava), abertura registrada (rpc avaliacao_abriu), comentário opcional na tela do Google.
+     2026-12-28: 1 a 3 estrelas pedem confirmação (evita toque errado); o site só mostra as de 5 estrelas. -->
 <style>html{touch-action:manipulation}
 :root{--ink:#10262e;--muted:#5b6f76;--bg:#f3f6f7;--card:#fff;--line:#d9e2e5;--go:#1a73e8;--star:#f5b82e;--off:#c9d3d6}
 @media (prefers-color-scheme:dark){:root{--ink:#e8f0f2;--muted:#9fb3ba;--bg:#0c1a1f;--card:#13262d;--line:#24404a;--off:#3b5560}}
@@ -24,10 +25,12 @@ h1{font-size:21px;line-height:1.3;margin:14px 0 6px}
 p{color:var(--muted);margin:0 0 18px}
 a.b,button.b{display:inline-block;border:0;cursor:pointer;background:var(--go);color:#fff;text-decoration:none;font:inherit;font-weight:700;padding:14px 24px;border-radius:999px;min-width:220px}
 button.b:disabled{opacity:.45;cursor:default}
-.stars{display:flex;justify-content:center;gap:6px;margin:6px 0 16px}
-.stars button{background:none;border:0;padding:4px;cursor:pointer;font-size:44px;line-height:1;color:var(--off);transition:transform .12s}
-.stars button.on{color:var(--star)}
-.stars button:active{transform:scale(.9)}
+/* 2026-12-28 (Rodrigo): uma linha por nota, 5 estrelas em cima e 1 embaixo (o primeiro toque cai na nota máxima, não na 1) */
+.stars{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:6px auto 16px;max-width:300px}
+.stars button{display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;font-size:30px;line-height:1;letter-spacing:2px;color:var(--star);transition:transform .12s}
+.stars button i{font-style:normal;color:var(--off)}
+.stars button.on{border-color:var(--star);box-shadow:0 0 0 2px var(--star) inset}
+.stars button:active{transform:scale(.97)}
 .stars button:focus-visible{outline:2px solid var(--go);border-radius:8px}
 textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;padding:12px 14px;margin:0 0 16px}
 textarea:focus{outline:2px solid var(--go);border-color:transparent}
@@ -44,6 +47,7 @@ textarea:focus{outline:2px solid var(--go);border-color:transparent}
   <section id="nota" hidden>
     <h1 id="nt"></h1><p id="ns"></p>
     <div class="stars" id="st" role="radiogroup"></div>
+    <button type="button" class="b" id="cf" hidden></button>
     <a class="skip" id="pula" href="#"></a>
   </section>
   <!-- tela 3: obrigado + Google -->
@@ -58,17 +62,17 @@ textarea:focus{outline:2px solid var(--go);border-color:transparent}
 const G="https://g.page/r/CeyZTdN08ml_ECE/review", SB="https://sqoperylsqcbcjpcrlnp.supabase.co/rest/v1/rpc/", KEY="sb_publishable_Dvz6L37Nn7kTKyPmh0_CHw_5CJnQIuJ";
 const L={
  pt:{t:"Abrindo o Google…",s:"Se não abrir sozinho, toque no botão.",g:"Avaliar no Google",
-   nt:"Como foi o passeio na {l}?",nt0:"Como foi o seu passeio?",ns:"Toque nas estrelas. Leva 10 segundos.",ns1:"Oi, {n}! Toque nas estrelas. Leva 10 segundos.",
+   nt:"Como foi o passeio na {l}?",nt0:"Como foi o seu passeio?",ns:"Toque na sua nota. Leva 10 segundos.",ns1:"Oi, {n}! Toque na sua nota. Leva 10 segundos.",
    tx:"Quer contar o que mais gostou? (opcional: copiamos para você colar no Google)",pula:"Ir direto para o Google",fv:"Trocar a nota",
-   ft:"Obrigado, {n}!",ft0:"Obrigado!",fs:"Sua nota já está na página da {l}. Agora, se puder, deixe também no Google: é lá que outras pessoas encontram a gente.",fg:"Avaliar no Google",star:"{n} de 5 estrelas",err:"Não deu para salvar agora. Toque de novo."},
+   ft:"Obrigado, {n}!",ft0:"Obrigado!",fs:"Sua nota já está na página da {l}. Agora, se puder, deixe também no Google: é lá que outras pessoas encontram a gente.",fg:"Avaliar no Google",star:"{n} de 5 estrelas",err:"Não deu para salvar agora. Toque de novo.",cf1:"Confirmar 1 estrela",cf:"Confirmar {n} estrelas",cfs:"Foi isso mesmo? Se tocou sem querer, é só escolher outra nota."},
  en:{t:"Opening Google…",s:"If it doesn't open, tap the button.",g:"Review on Google",
-   nt:"How was your trip on {l}?",nt0:"How was your trip?",ns:"Tap the stars. It takes 10 seconds.",ns1:"Hi {n}! Tap the stars. It takes 10 seconds.",
+   nt:"How was your trip on {l}?",nt0:"How was your trip?",ns:"Tap your rating. It takes 10 seconds.",ns1:"Hi {n}! Tap your rating. It takes 10 seconds.",
    tx:"Want to tell us what you liked most? (optional: we copy it for you to paste on Google)",pula:"Go straight to Google",fv:"Change my rating",
-   ft:"Thank you, {n}!",ft0:"Thank you!",fs:"Your rating is already on the {l} page. If you can, please also leave it on Google: that's where other people find us.",fg:"Review on Google",star:"{n} out of 5 stars",err:"Couldn't save right now. Tap again."},
+   ft:"Thank you, {n}!",ft0:"Thank you!",fs:"Your rating is already on the {l} page. If you can, please also leave it on Google: that's where other people find us.",fg:"Review on Google",star:"{n} out of 5 stars",err:"Couldn't save right now. Tap again.",cf1:"Confirm 1 star",cf:"Confirm {n} stars",cfs:"Is that right? If you tapped by mistake, just pick another rating."},
  es:{t:"Abriendo Google…",s:"Si no se abre solo, toca el botón.",g:"Opinar en Google",
-   nt:"¿Cómo fue el paseo en la {l}?",nt0:"¿Cómo fue tu paseo?",ns:"Toca las estrellas. Lleva 10 segundos.",ns1:"¡Hola, {n}! Toca las estrellas. Lleva 10 segundos.",
+   nt:"¿Cómo fue el paseo en la {l}?",nt0:"¿Cómo fue tu paseo?",ns:"Toca tu nota. Lleva 10 segundos.",ns1:"¡Hola, {n}! Toca tu nota. Lleva 10 segundos.",
    tx:"¿Quieres contar lo que más te gustó? (opcional: lo copiamos para que lo pegues en Google)",pula:"Ir directo a Google",fv:"Cambiar la nota",
-   ft:"¡Gracias, {n}!",ft0:"¡Gracias!",fs:"Tu nota ya está en la página de la {l}. Si puedes, déjala también en Google: es allí donde otras personas nos encuentran.",fg:"Opinar en Google",star:"{n} de 5 estrellas",err:"No se pudo guardar ahora. Toca de nuevo."}};
+   ft:"¡Gracias, {n}!",ft0:"¡Gracias!",fs:"Tu nota ya está en la página de la {l}. Si puedes, déjala también en Google: es allí donde otras personas nos encuentran.",fg:"Opinar en Google",star:"{n} de 5 estrellas",err:"No se pudo guardar ahora. Toca de nuevo.",cf1:"Confirmar 1 estrella",cf:"Confirmar {n} estrellas",cfs:"¿Es correcto? Si tocaste sin querer, solo elige otra nota."}};
 const q=new URLSearchParams(location.search), lq=(q.get("l")||navigator.language||"pt").slice(0,2).toLowerCase(), x=L[lq]||L.pt;
 const f=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]??""), $=id=>document.getElementById(id);
 document.documentElement.lang = lq==="en"?"en":lq==="es"?"es":"pt-BR";
@@ -93,18 +97,25 @@ else {
     $("tx").placeholder=x.tx; $("pula").textContent=x.pula; $("fv").textContent=x.fv; $("fg").textContent=x.fg;
     $("ft").textContent=nome?f(x.ft,{n:nome}):x.ft0; $("fs").textContent=f(x.fs,{l:lan||"lancha"});
     const st=$("st"); st.setAttribute("aria-label",$("nt").textContent);
-    const pinta=n=>st.querySelectorAll("button").forEach((b,i)=>{ b.classList.toggle("on",i<n); b.setAttribute("aria-checked",String(i+1===nota)); });
+    const pinta=n=>st.querySelectorAll("button").forEach(b=>{ const v=+b.dataset.n; b.classList.toggle("on",v===n); b.setAttribute("aria-checked",String(v===nota)); });
     const obrigado=()=>{ $("nota").hidden=true; $("fim").hidden=false; $("fv").hidden=false; };
     /* 1 toque (2026-12-27): a estrela já grava a nota; o comentário é opcional e vai junto quando a pessoa segue para o Google */
     let salvando=false;
-    for(let i=1;i<=5;i++){ const b=document.createElement("button"); b.type="button"; b.textContent="★"; b.setAttribute("role","radio"); b.setAttribute("aria-label",f(x.star,{n:i}));
-      b.addEventListener("click",()=>{ if(salvando) return; salvando=true; nota=i; pinta(i);
+    const ns0=$("ns").textContent;
+    const grava=i=>{ if(salvando) return; salvando=true; nota=i; pinta(i); $("cf").hidden=true;
         rpc("avaliar_passeio",{r,k,nota,texto:$("tx").value.trim()||null}).then(a=>a.ok?a.json():false).then(ok=>{ salvando=false;
-          if(!ok){ $("ns").textContent=x.err; return; } obrigado(); }).catch(()=>{ salvando=false; $("ns").textContent=x.err; }); });
-      b.addEventListener("mouseenter",()=>pinta(i)); b.addEventListener("mouseleave",()=>pinta(nota)); st.appendChild(b); }
+          if(!ok){ $("ns").textContent=x.err; return; } $("ns").textContent=ns0; obrigado(); }).catch(()=>{ salvando=false; $("ns").textContent=x.err; }); };
+    /* toque errado (2026-12-28, nota 1 gravada 4 s depois de abrir a página): 4 e 5 estrelas gravam no toque; 1 a 3 pedem confirmação */
+    let pend=0;
+    $("cf").addEventListener("click",()=>{ if(pend) grava(pend); });
+    for(let i=5;i>=1;i--){ const b=document.createElement("button"); b.type="button"; b.dataset.n=i; b.innerHTML="★".repeat(i)+(i<5?"<i>"+"★".repeat(5-i)+"</i>":""); b.setAttribute("role","radio"); b.setAttribute("aria-label",f(x.star,{n:i}));
+      b.addEventListener("click",()=>{ if(salvando) return;
+        if(i>=4){ pend=0; grava(i); return; }
+        pend=i; nota=i; pinta(i); $("ns").textContent=x.cfs; $("cf").textContent=i===1?x.cf1:f(x.cf,{n:i}); $("cf").hidden=false; });
+      st.appendChild(b); }
     if(info.texto) $("tx").value=info.texto;
     if(info.nota){ nota=info.nota; pinta(nota); obrigado(); } else $("nota").hidden=false;
-    $("fv").addEventListener("click",e=>{ e.preventDefault(); $("fim").hidden=true; $("nota").hidden=false; });
+    $("fv").addEventListener("click",e=>{ e.preventDefault(); pend=0; $("cf").hidden=true; $("fim").hidden=true; $("nota").hidden=false; });
     $("pula").addEventListener("click",e=>{ e.preventDefault(); conta(); location.href=G; });
     /* Google: grava o comentário (se escreveu), copia para colar lá, conta o clique e abre o Google */
     $("fg").addEventListener("click",e=>{ e.preventDefault(); const tx=$("tx").value.trim();
