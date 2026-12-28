@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 4075 nodes · 8732 edges · 342 communities (175 shown, 167 thin omitted)
+- 4076 nodes · 8732 edges · 343 communities (175 shown, 168 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 219 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `385f288d`
+- Built from commit: `4264c88b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -247,7 +247,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (342 total, 167 thin omitted)
+## Communities (343 total, 168 thin omitted)
 
 ### Community 0 - "supabase-auth.yml"
 Cohesion: 0.10
@@ -950,7 +950,7 @@ Cohesion: 0.04
 Nodes (66): public.conversoes_chamar(), public.aviso_seguranca_chamar(), public.cliente_alterar_pedido(), public.cobrancas_asaas_abertas(), public.aviso_cadastro_vendedor_chamar(), public.juntar_contas_vazias(), public.definir_cartao_embarque(), public.fotografo_avisa_conflito() (+58 more)
 
 ## Knowledge Gaps
-- **167 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **168 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
