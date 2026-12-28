@@ -943,7 +943,7 @@ Nodes (59): public.jetski_salvar(), a_00_pre_reserva_sinal_zero, public._pre_res
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `I`, `l`, `jd`, `f`, `a`, `F`, `registros-exportar.mjs`, `turf.min.js`?**
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `registros-exportar.mjs`, `I`, `jd`, `l`, `F`, `Jt`?**
   _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
