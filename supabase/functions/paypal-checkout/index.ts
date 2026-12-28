@@ -539,7 +539,9 @@ async function donoAprovou(pid: number, tels: string[] = []) {
   if (!fins.length) return false;
   const { data: pd } = await db.from("pedidos").select("lancha, data").eq("id", pid).maybeSingle();
   if (!pd?.lancha || !pd?.data) return false;
-  const { data: ac, error: e2 } = await db.from("aprovacoes_dono").select("id").not("consulta_id", "is", null).eq("resposta", "aprovou")
+  // Rodrigo 2026-12-28 (Spartana 02/01): o administrador aprovando no painel enquanto o dono ainda não respondeu conta igual
+  // (resposta vazia + pré-reserva/pedido já existem); só a recusa do dono fica de fora.
+  const { data: ac, error: e2 } = await db.from("aprovacoes_dono").select("id").not("consulta_id", "is", null).or("resposta.is.null,resposta.eq.aprovou")
     .eq("lancha", pd.lancha).eq("data", pd.data).in("tel_fim", fins).limit(1);
   if (e2) { console.error("dono aprovou? consulta", pid, e2.message); return false; }
   return !!ac?.length;
