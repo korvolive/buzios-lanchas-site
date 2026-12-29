@@ -182,6 +182,15 @@ async function vaga(pid: number, segurar = false) {
 // sem ordem PayPal e sem comprovante. Desliga com o segredo CENTRAL_MOEDA_OFF=1.
 const COB_EUR = new Set(["49", "33", "39", "351", "31", "32", "43", "353", "30", "358", "352", "356", "357", "386", "421", "372", "371", "370", "385"]);
 const PAIS_DDI: Record<string, string> = { BR: "55", AR: "54", CL: "56", UY: "598", PY: "595", CO: "57", PE: "51", MX: "52", US: "1", CA: "1", PT: "351", ES: "34", FR: "33", IT: "39", DE: "49", GB: "44", IE: "353", NL: "31", BE: "32", CH: "41", AU: "61" };
+// DDI do cliente (29/12/2026, revisão do caso Guadalupe): o telefone vale antes do país (o país do site é chute pelo fuso) e é lido com ou sem espaço depois do DDI
+const DDIS = new Set([...Object.values(PAIS_DDI), "591", "593", "58", "506", "507", "52", "7", "30", "36", "40", "43", "45", "46", "47", "48", "420", "27", "64", "81", "82", "86", "91", "971", "972"]);
+const ddiCliente = (pais: unknown, w: unknown) => {
+  const s = String(w || "").trim(), m = s.match(/^\+(\d{1,3})[\s\-(]/);
+  if (m) return m[1];
+  const d = s.startsWith("+") ? s.replace(/\D/g, "") : "";
+  if (d) for (const n of [1, 2, 3]) if (DDIS.has(d.slice(0, n))) return d.slice(0, n);
+  return PAIS_DDI[String(pais || "")] || (s && !s.startsWith("+") ? "55" : "");
+};
 // Pix no topo só para quem conhece Pix (Rodrigo 2026-11-17): América Latina (argentino paga pelo Mercado Pago, chileno etc.);
 // americano, europeu e outros veem o Pix por último, depois do cartão e do PayPal
 const DDI_LATAM = new Set(["54", "56", "598", "595", "57", "51", "52", "591", "593", "58", "506", "507", "502", "503", "504", "505", "53"]);
@@ -201,7 +210,7 @@ async function moedaDoCliente(c: any, p: any, g: any[] = []) {
   if (c.moeda !== "BRL" || p.status !== "pendente" || c.pago_em || c.order_id || c.captura || p.comprovante_em) return;
   const { data: cl } = await db.from("clientes").select("pais, whatsapp").eq("user_id", p.cliente).maybeSingle();
   const w = String(cl?.whatsapp || "").trim();
-  const cc = PAIS_DDI[String(cl?.pais || "")] || (w.match(/^\+(\d{1,3})\s/) || [])[1] || (w.startsWith("+") ? "" : "55");
+  const cc = ddiCliente(cl?.pais, w);
   if (!cc || cc === "55") return;
   if ((await db.from("pagamentos_asaas").select("pedido").eq("pedido", p.id).not("pago_em", "is", null).limit(1).maybeSingle()).data) return;
   const moeda = cc === "34" || COB_EUR.has(cc) ? "EUR" : cc === "44" ? "GBP" : "USD";
@@ -834,7 +843,7 @@ Deno.serve(async req => {
       const pix_topo = c.moeda !== "BRL" ? await pixTopo(p.cliente).catch(() => true) : true;
       // estrangeiro mesmo com a página em reais (Rodrigo 29/12/2026, caso Guadalupe: "quando for estrangeiro você resolve"): a página nunca pede CPF a ele no Pix
       const ecl = (await db.from("clientes").select("pais, whatsapp").eq("user_id", p.cliente).maybeSingle()).data;
-      const ew = String(ecl?.whatsapp || "").trim(), ecc = PAIS_DDI[String(ecl?.pais || "")] || (ew.match(/^\+(\d{1,3})\s/) || [])[1] || "";
+      const ecc = ddiCliente(ecl?.pais, ecl?.whatsapp);
       const estrangeiro = !!ecc && ecc !== "55";
       // o cliente pode mudar data/horário sozinho antes de pagar (Rodrigo 2026-11-24); a regra completa é conferida no banco
       const muda = !g.length && p.status === "pendente" && !c.pago_em && !c.captura && !p.comprovante_em && !p.vendedor && !p.bloqueio_id
