@@ -133,3 +133,6 @@ verify_jwt = false
 
 [functions.admin-2fa]
 verify_jwt = false
+
+[functions.nautica-demo]
+verify_jwt = false
