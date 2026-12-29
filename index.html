@@ -3452,7 +3452,7 @@ function openVendLead(force, op){
   $("vl-qback").onclick=volta; $("vl-qx").onclick=skip;
   dl.querySelectorAll("input,select").forEach(x=>x.oninput=()=>{ err.textContent=""; });
   $("vl-go").onclick=async()=>{
-    const v={nome:$("vl-n").value.trim().replace(/\s+/g," "), ddi:$("vl-c").value, tel:$("vl-w").value.trim(), email:sv.email||""}, d=v.tel.replace(/\D/g,"");
+    const v={nome:$("vl-n").value.trim().replace(/\s+/g," "), ddi:$("vl-c").value, tel:telAR($("vl-c").value,$("vl-w").value.trim()), email:sv.email||""}, d=v.tel.replace(/\D/g,"");
     const w = v.nome.length<2 ? ["vl-n","leadBadName"] : (v.ddi==="55" ? !/^\d{10,11}$/.test(d) : d.length<6||d.length>13) ? ["vl-w","leadBadWa"] : null;
     if(w){ err.textContent=t(w[1]); return $(w[0]).focus(); }
     const b=$("vl-go"); b.disabled=true;
@@ -3512,6 +3512,11 @@ function vlTela(dl, shown, tel, msg){
 /* consulta rápida (2026-10-23): a janelinha pede nome, WhatsApp e e-mail, guarda uma pré-reserva que não bloqueia a lancha
    (o administrador aprova ou recusa no app) e abre o WhatsApp com a mensagem pronta */
 const LEAD_DDI = [["BR","55"],["AR","54"],["CL","56"],["UY","598"],["PY","595"],["PT","351"],["US","1"]];
+/* celular da Argentina no WhatsApp leva 9 depois do 54 (caso Guadalupe 29/12/2026: cadastro sem o 9 fez o Lucas não achar o pedido dela).
+   Aceita o jeito local (0 11 15 3936-3074, 11 3936-3074) e devolve 9 + DDD + número. Outros países ficam como digitados. */
+const telAR=(ddi,tel)=>{ if(ddi!=="54") return tel; let d=String(tel||"").replace(/\D/g,"").replace(/^0+/,"");
+  if(d.length===12) for(const k of [2,3,4]) if(d.slice(k,k+2)==="15"){ d=d.slice(0,k)+d.slice(k+2); break; }
+  return d.length===10 ? "9"+d : d; };
 /* WhatsApp brasileiro com máscara enquanto digita: (21) 99927-2550. Só números, no máximo 11 (DDD + número). Outros países ficam livres. */
 const brTel = v => { let d=String(v||"").replace(/\D/g,""); if(d.length>11 && d.startsWith("55")) d=d.slice(2); d=d.slice(0,11); if(d.length<3) return d.length?`(${d}`:""; const k=d.length===11?5:4, b=d.slice(2); return `(${d.slice(0,2)}) `+(b.length>k?b.slice(0,k)+"-"+b.slice(k):b); };
 const brTelOn = tl => { const dd=tl.previousElementSibling; if(!dd || dd.tagName!=="SELECT" || dd.value!=="55") return; const end=tl.selectionStart===tl.value.length, nv=brTel(tl.value); if(nv!==tl.value){ tl.value=nv; if(end) tl.selectionStart=tl.selectionEnd=nv.length; } };
@@ -3560,7 +3565,7 @@ function openLead(b){
     <button class="btn" id="li-go">${t("accGo")}</button>
     <p class="lrow"><button type="button" class="lacc" id="li-back">${t("accBack")}</button><a href="/login/">${t("accForgot")}</a></p></form>`;
   const $=id=>dl.querySelector("#"+id), go=$("ld-go");
-  const read=()=>({nome:$("ld-n").value.trim().replace(/\s+/g," "), ddi:$("ld-c").value, tel:$("ld-w").value.trim(), email:$("ld-e").value.trim().toLowerCase()});
+  const read=()=>({nome:$("ld-n").value.trim().replace(/\s+/g," "), ddi:$("ld-c").value, tel:telAR($("ld-c").value,$("ld-w").value.trim()), email:$("ld-e").value.trim().toLowerCase()});
   const bad=v=>{ const d=v.tel.replace(/\D/g,""); return v.nome.length<2 ? ["ld-n","leadBadName"] : (v.ddi==="55" ? !/^\d{10,11}$/.test(d) : d.length<6||d.length>13) ? ["ld-w","leadBadWa"] : v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email) ? ["ld-e","leadBadEmail"] : null; }; /* e-mail opcional (diagnóstico 26/12/2026): quem chama no WhatsApp já entrega o número; o banco aceita vazio desde 25/11 */
   /* o link já fica pronto a cada letra: o toque abre o WhatsApp direto (sem bloqueio de pop-up) */
   const upd=()=>{ const v=read(); go.href = bad(v) ? "#" : waBook(b,pick.date,pick.slot,pick.people,pick.board).replace(/(\?text=)(.*)$/, (m,a,x)=>a+x+encodeURIComponent("\n\n"+t("leadMe",{n:v.nome}))); };
@@ -3687,7 +3692,7 @@ function openContaValor(op){
     dl.addEventListener("cancel",()=>setTimeout(pronto,0),{once:true});
     dl.querySelectorAll("input,select").forEach(x=>x.oninput=()=>{ $("cv-err").textContent=""; });
     $("cv-go").onclick=async()=>{
-      const nm=$("cv-n").value.trim().replace(/\s+/g," "), ddi=$("cv-c").value, tel=$("cv-w").value.trim(), d=tel.replace(/\D/g,"");
+      const nm=$("cv-n").value.trim().replace(/\s+/g," "), ddi=$("cv-c").value, tel=telAR(ddi,$("cv-w").value.trim()), d=tel.replace(/\D/g,"");
       if(nm.length<5 || !nm.includes(" ")){ $("cv-err").textContent=t("cvBadName"); return $("cv-n").focus(); }
       if(!telOk(ddi,d)){ $("cv-err").textContent=t("leadBadWa"); return $("cv-w").focus(); }
       const b=$("cv-go"); b.disabled=true;
