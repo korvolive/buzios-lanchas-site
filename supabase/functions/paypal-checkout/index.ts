@@ -590,7 +590,10 @@ async function paramsV2(p: { id: number; lancha?: string; data: string; horario?
   // cartão para estrangeiro só na Miss Bardot (igual ao cartaoOk da função asaas); antes o texto prometia cartão que a página não mostra
   const c = mb || (!fora && uteisAte(p.data) >= 4), pp = mb || !!pd?.pp_excecao || dias >= 3, F = FORMA[l] || FORMA.pt;
   // grupo: só Pix (Rodrigo 2026-12-10/14; a página do grupo só aceita Pix)
-  const forma = ehGrupo ? F.p : fora ? (c ? F.xc : pp ? F.x : F.p) : (c ? F.pc : F.p);
+  // estrangeiro: a mensagem cita só o Pix (Rodrigo 29/12/2026: "Pix é sempre prioridade"; PayPal demora a cair e fica só como
+  // último recurso, dentro da página do link). Os textos x/xc ficam no FORMA para voltar, se um dia precisar.
+  void pp;
+  const forma = ehGrupo || fora ? F.p : (c ? F.pc : F.p);
   const U = URG[l] || URG.pt;
   let urg = U.pouco;
   if (pd?.bloqueio_id) {
