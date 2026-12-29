@@ -125,7 +125,7 @@ declare adm boolean := public.e_admin(); mb boolean := (l = 'miss-bardot');
         hoje date := (now() at time zone 'America/Sao_Paulo')::date; ant jsonb; antn jsonb; it jsonb; x jsonb;
         pub jsonb := '[]'::jsonb; priv jsonb := '[]'::jsonb;
         de date; ate date; nm text; g text; n4 int; n7 int; eb4 int; eb7 int; b4 int; b7 int; rb4 int; rb7 int; rde date;
-        dd date; c4 numeric; c7 numeric; novo boolean; au4 boolean; au7 boolean; dt date; f4 boolean; f7 boolean; rf4 boolean; rf7 boolean;
+        dd date; c4 numeric; c7 numeric; novo boolean; au4 boolean; au7 boolean; dt date; f4 boolean; f7 boolean; rf4 boolean; rf7 boolean; aop text;
 begin
   if not adm and not exists (select 1 from donos where user_id = auth.uid() and lancha = l) then raise exception 'ESP_DONO'; end if;
   if jsonb_typeof(coalesce(lista, 'null'::jsonb)) <> 'array' or jsonb_array_length(lista) > 60 then raise exception 'ESP_BAD'; end if;
@@ -228,11 +228,15 @@ begin
   -- passeios da Búzios já marcados nos dias de período especial (antes ou depois): guarda o líquido do dono de hoje,
   -- para o período novo não mudar o que o dono vê nem o relatório de lucro de passeio já vendido
   if not mb then
+    -- a trava trava_valor_buzios devolve o neto_dono antigo quando quem salva é o dono; esta gravação é do sistema
+    aop := current_setting('app.auto_op', true);
+    perform set_config('app.auto_op', '1', true);
     update anotacoes a set neto_dono = coalesce(public._neto_hora_extra(b.lancha, b.data, b.horario, a.hora_ini, a.hora_fim, a.valor),
                                                 public.preco_neto_tabela(b.lancha, b.data, b.horario))
       from bloqueios b
      where a.bloqueio_id = b.id and b.lancha = l and b.data >= hoje and a.origem = 'buzios' and a.neto_dono is null
        and exists (select 1 from jsonb_array_elements(antn || priv) y where (y.value->>'de')::date <= b.data and b.data <= (y.value->>'ate')::date);
+    perform set_config('app.auto_op', coalesce(aop, ''), true);
   end if;
   update precos set especiais = pub, atualizado_em = now() where lancha = l;
   insert into precos_especiais_neto (lancha, lista, atualizado_em) values (l, priv, now())
