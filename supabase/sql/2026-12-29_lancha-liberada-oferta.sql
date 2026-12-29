@@ -97,6 +97,7 @@ create or replace function public.liberacao_fila()
  security definer
  set search_path to 'public'
 as $function$
+#variable_conflict use_column
 declare hoje date := (now() at time zone 'America/Sao_Paulo')::date;
 begin
   if not public._liberacao_pode() then raise exception 'sem permissão' using errcode = '42501'; end if;
@@ -151,6 +152,7 @@ create or replace function public.liberacao_candidatos(p_lancha text, p_data dat
  stable security definer
  set search_path to 'public'
 as $function$
+#variable_conflict use_column
 declare hoje date := (now() at time zone 'America/Sao_Paulo')::date;
 begin
   if not public._liberacao_pode() then raise exception 'sem permissão' using errcode = '42501'; end if;
