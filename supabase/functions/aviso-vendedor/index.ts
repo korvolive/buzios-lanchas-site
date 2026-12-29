@@ -1,5 +1,7 @@
-// Búzios Lanchas: avisa o vendedor (celular e e-mail) quando um cliente pede um passeio pelo link dele.
+// Búzios Lanchas: avisa o vendedor (celular, e-mail e, pela VPS, WhatsApp) quando o cliente dele paga o sinal (venda confirmada).
+// O aviso de quando o cliente só pede está desligado (PEDIDO_AVISA, Rodrigo 2026-12-29).
 // POST { id: <pedido> }  (o próprio cliente, logo depois de pedir; uma vez por pedido: pedidos.vendedor_avisado_em)
+// POST { tipo: "sinal", id }  (operador ou administrador, pelo aviso-sinal): o cliente pagou o sinal, venda confirmada (uma vez por pedido)
 // POST { tipo: "pago", id }  (administrador, depois de pagar a comissão, manual ou pelo Asaas): o vendedor fica sabendo que recebeu
 // O vendedor recebe só o primeiro nome do cliente, sem telefone. Celular: chaves e inscrições do notificar (push_config, push_subs).
 // E-mail: mesmo jeito do notificar (modelo "Magic Link" com user_metadata.msg).
@@ -72,6 +74,19 @@ const MAIL_PAGO: Record<string, (p: any) => any> = {
   en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Búzios Lanchas paid your commission for the tour on ${p.lancha}.`, linhas: [`Amount: ${p.comissao}`, `Tour: ${dataBR(p.data)} · ${slotTxt("en", p)}`, `Method: ${p.forma === "asaas" ? "transfer to your Asaas account" : "Pix"}`], nota: "The receipt is in My sales, in the app, next to the tour.", botao: "Open the app" }),
   es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Búzios Lanchas pagó tu comisión del paseo en ${p.lancha}.`, linhas: [`Valor: ${p.comissao}`, `Paseo: ${dataBR(p.data)} · ${slotTxt("es", p)}`, `Forma: ${p.forma === "asaas" ? "transferencia a tu cuenta Asaas" : "Pix"}`], nota: "El comprobante está en Mis ventas, en la app, junto al paseo.", botao: "Abrir la app" }),
 };
+// sinal pago (Rodrigo 2026-12-29: "só pra ela saber que ela conseguiu efetuar uma venda"): uma vez por pedido, chamado pelo aviso-sinal
+const PUSH_SINAL: Record<string, (p: any) => { title: string; body: string }> = {
+  pt: p => ({ title: "Venda confirmada 🎉", body: `${p.cliente ? p.cliente + " pagou o sinal" : "O cliente pagou o sinal"}: ${p.lancha} · ${dataBR(p.data)} · ${slotTxt("pt", p)}.${p.comissao ? ` Sua comissão: ${p.comissao}, paga no dia seguinte ao passeio.` : ""}` }),
+  en: p => ({ title: "Sale confirmed 🎉", body: `${p.cliente ? p.cliente + " paid the deposit" : "The client paid the deposit"}: ${p.lancha} · ${dataBR(p.data)} · ${slotTxt("en", p)}.${p.comissao ? ` Your commission: ${p.comissao}, paid the day after the tour.` : ""}` }),
+  es: p => ({ title: "Venta confirmada 🎉", body: `${p.cliente ? p.cliente + " pagó la seña" : "El cliente pagó la seña"}: ${p.lancha} · ${dataBR(p.data)} · ${slotTxt("es", p)}.${p.comissao ? ` Tu comisión: ${p.comissao}, pagada el día siguiente al paseo.` : ""}` }),
+};
+const MAIL_SINAL: Record<string, (p: any) => any> = {
+  pt: p => ({ oi: `Olá, ${p.primeiro}!`, texto: `Venda confirmada: o cliente pagou o sinal do passeio na ${p.lancha}.`, linhas: [...(p.cliente ? [`Cliente: ${p.cliente}`] : []), `Data: ${dataBR(p.data)}`, `Horário: ${slotTxt("pt", p)}`, ...(p.pessoas ? [`Pessoas: ${p.pessoas}`] : []), ...(p.comissao ? [`Sua comissão: ${p.comissao}`] : [])], nota: "A comissão é liberada no dia seguinte ao passeio concluído. Você acompanha em Minhas vendas, no app.", botao: "Abrir Minhas vendas" }),
+  en: p => ({ oi: `Hi, ${p.primeiro}!`, texto: `Sale confirmed: the client paid the deposit for the tour on ${p.lancha}.`, linhas: [...(p.cliente ? [`Client: ${p.cliente}`] : []), `Date: ${dataBR(p.data)}`, `Time: ${slotTxt("en", p)}`, ...(p.pessoas ? [`People: ${p.pessoas}`] : []), ...(p.comissao ? [`Your commission: ${p.comissao}`] : [])], nota: "The commission is released the day after the tour is completed. Follow it in My sales, in the app.", botao: "Open My sales" }),
+  es: p => ({ oi: `¡Hola, ${p.primeiro}!`, texto: `Venta confirmada: el cliente pagó la seña del paseo en ${p.lancha}.`, linhas: [...(p.cliente ? [`Cliente: ${p.cliente}`] : []), `Fecha: ${dataBR(p.data)}`, `Horario: ${slotTxt("es", p)}`, ...(p.pessoas ? [`Personas: ${p.pessoas}`] : []), ...(p.comissao ? [`Tu comisión: ${p.comissao}`] : [])], nota: "La comisión se libera el día siguiente al paseo concluido. La sigues en Mis ventas, en la app.", botao: "Abrir Mis ventas" }),
+};
+const ASSUNTO_SINAL = (p: any) => ({ pt: `Venda confirmada: ${p.lancha} · ${dataBR(p.data)}`, en: `Sale confirmed: ${p.lancha} · ${dataBR(p.data)}`, es: `Venta confirmada: ${p.lancha} · ${dataBR(p.data)}` });
+const PEDIDO_AVISA = false;
 const ASSUNTO = (p: any) => ({ pt: `Pedido pelo seu link: ${p.lancha} · ${dataBR(p.data)}`, en: `Booking through your link: ${p.lancha} · ${dataBR(p.data)}`, es: `Pedido por tu enlace: ${p.lancha} · ${dataBR(p.data)}` }); // assunto com o motivo (Rodrigo 2026-10-22)
 const ASSUNTO_PAGO = (p: any) => ({ pt: `Comissão paga: ${p.comissao} · ${p.lancha}`, en: `Commission paid: ${p.comissao} · ${p.lancha}`, es: `Comisión pagada: ${p.comissao} · ${p.lancha}` });
 
@@ -129,9 +144,47 @@ Deno.serve(async req => {
       const mail = await email(p.vendedor, dados, MAIL_PAGO, ASSUNTO_PAGO).catch(e => (console.error(e), false));
       return json({ enviados, email: mail });
     }
+    if (tipo === "sinal") {
+      // administrador ou operador (a VPS chama o aviso-sinal com a sessão do operador, e ele chama aqui)
+      const adm = !!(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data;
+      const op = (await db.from("papeis_painel").select("papel").eq("user_id", uid).maybeSingle()).data?.papel === "operador";
+      if (!adm && !op) return json({ erro: "sem acesso" }, 403);
+      const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, bloqueio_id, vendedor, preco_base, preco_cliente").eq("id", id).maybeSingle();
+      if (!p) return json({ enviados: 0 });
+      // vendedor do pedido ou da venda gravada na reserva (pedido lançado pelo Lucas ou pelo painel com a ref; caso Guadalupe 29/12/2026)
+      const vm = p.bloqueio_id ? (await db.from("vendas_manuais").select("vendedor, comissao").eq("bloqueio_id", p.bloqueio_id).maybeSingle()).data : null;
+      const vend = p.vendedor || vm?.vendedor;
+      if (!vend) return json({ enviados: 0 });
+      // uma vez só por pedido
+      const ja = (await db.from("auditoria").select("id").eq("tabela", "pedidos").eq("operacao", "AVISO_SINAL_VENDEDOR").eq("registro", String(p.id)).limit(1)).data;
+      if (ja?.length) return json({ enviados: 0, repetido: true });
+      await db.from("auditoria").insert({ tabela: "pedidos", operacao: "AVISO_SINAL_VENDEDOR", registro: String(p.id), quem: uid, depois: { pedido: p.id, vendedor: vend } });
+      const an = p.bloqueio_id ? (await db.from("anotacoes").select("cliente, pessoas, hora_ini, hora_fim").eq("bloqueio_id", p.bloqueio_id).maybeSingle()).data : null;
+      const lancha = (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha;
+      const cli = String((await db.from("clientes").select("nome").eq("user_id", p.cliente).maybeSingle()).data?.nome || an?.cliente || "").trim().split(" ")[0];
+      const com = +vm?.comissao > 0 ? +vm!.comissao : Math.max((p.preco_cliente || 0) - (p.preco_base || 0), 0);
+      const dados = { ...p, hora_ini: an?.hora_ini || p.hora_ini, hora_fim: an?.hora_fim || p.hora_fim, pessoas: an?.pessoas || p.pessoas, lancha, cliente: cli, comissao: com > 0 ? "R$ " + com.toLocaleString("pt-BR", { minimumFractionDigits: com % 1 ? 2 : 0 }) : "" };
+      const enviados = await push(vend, dados, PUSH_SINAL, `sinal-${p.id}`);
+      const mail = await email(vend, dados, MAIL_SINAL, ASSUNTO_SINAL).catch(e => (console.error(e), false));
+      // WhatsApp (Rodrigo 2026-12-29): a VPS manda pelo número oficial com este texto (fora das 24 h, pelo modelo de utilidade venda_confirmada)
+      const vc = (await db.from("clientes").select("nome, whatsapp").eq("user_id", vend).maybeSingle()).data;
+      const vu = (await db.auth.admin.getUserById(vend)).data?.user;
+      const vl = ["pt", "en", "es"].includes(vu?.user_metadata?.lang) ? vu!.user_metadata.lang : "pt";
+      const vn = String(vc?.nome || vu?.user_metadata?.nome || "").trim().split(" ")[0];
+      const dia = new Date(Date.parse(p.data + "T12:00:00Z") + 86400e3).toISOString().slice(0, 10);
+      const WA: Record<string, string> = {
+        pt: `Olá${vn ? ", " + vn : ""}! Venda confirmada: ${cli || "o cliente"} pagou o sinal do passeio na ${lancha}, em ${dataBR(p.data)}, ${slotTxt("pt", dados)}.${dados.comissao ? ` Sua comissão é de ${dados.comissao}. Ela fica disponível no dia ${dataBR(dia)}, o dia seguinte ao passeio, depois que ele acontecer.` : ""} Você acompanha tudo em Minhas vendas, no app.`,
+        en: `Hi${vn ? " " + vn : ""}! Sale confirmed: ${cli || "the client"} paid the deposit for the tour on ${lancha}, on ${dataBR(p.data)}, ${slotTxt("en", dados)}.${dados.comissao ? ` Your commission is ${dados.comissao}. It becomes available on ${dataBR(dia)}, the day after the tour, once it has taken place.` : ""} You can follow everything in My sales, in the app.`,
+        es: `¡Hola${vn ? ", " + vn : ""}! Venta confirmada: ${cli || "el cliente"} pagó la seña del paseo en ${lancha}, el ${dataBR(p.data)}, ${slotTxt("es", dados)}.${dados.comissao ? ` Tu comisión es de ${dados.comissao}. Queda disponible el ${dataBR(dia)}, el día siguiente al paseo, después de que se realice.` : ""} Sigues todo en Mis ventas, en la app.`,
+      };
+      const whatsapp = vc?.whatsapp ? { tel: String(vc.whatsapp).replace(/\D/g, ""), lang: vl, texto: WA[vl], vars: { nome: vn, cliente: cli, lancha, data: dataBR(p.data), horario: slotTxt(vl, dados), comissao: dados.comissao, disponivel: dataBR(dia) } } : null;
+      return json({ enviados, email: mail, whatsapp });
+    }
     const { data: p } = await db.from("pedidos").select("id, cliente, lancha, data, horario, hora_ini, hora_fim, pessoas, criado_em, vendedor, preco_base, preco_cliente, vendedor_avisado_em").eq("id", id).maybeSingle();
     if (!p || p.cliente !== uid) return json({ erro: "pedido não encontrado" }, 404);
     if (!p.vendedor || p.vendedor_avisado_em || Date.now() - Date.parse(p.criado_em) > 10 * 60 * 1000) return json({ enviados: 0 });
+    // Rodrigo 2026-12-29: o vendedor não é mais avisado quando o cliente só pede; o aviso sai quando o sinal é pago (tipo "sinal")
+    if (!PEDIDO_AVISA) return json({ enviados: 0, motivo: "aviso so no sinal pago" });
     const { data: marcado } = await db.from("pedidos").update({ vendedor_avisado_em: new Date().toISOString() }).eq("id", p.id).is("vendedor_avisado_em", null).select("id");
     if (!marcado?.length) return json({ enviados: 0 });
     const lancha = (await db.from("lanchas").select("nome").eq("slug", p.lancha).maybeSingle()).data?.nome || p.lancha;
