@@ -57,6 +57,12 @@ Deno.serve(async req => {
       valor: pa ? brl(pa.valor) : String(pp?.pago_valor || ""), forma: formaBase + (tipoTxt ? ` (${tipoTxt})` : ""), forma_base: formaBase, tipo, resto: resto != null && resto > 0.005 ? brl(resto) : "",
       repasse: +pd.repasse_dono > 0 ? brl(pd.repasse_dono) : "", sem_conta_dono: !!pa && !pa.wallet_id && +pd.repasse_dono > 0, quem, pago_em: pagoEm,
     };
+    // vendedor fica sabendo que a venda dele foi confirmada (Rodrigo 2026-12-29); uma vez por pedido (guarda no aviso-vendedor), só pagamento recente
+    if (Date.now() - Date.parse(pagoEm) <= 6 * 3600 * 1000) {
+      // devolve à VPS o WhatsApp para o vendedor (info.vendedor_wa: tel, lang, texto, vars); só vem na primeira chamada do pedido
+      const av = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/aviso-vendedor", { method: "POST", headers: { authorization: "Bearer " + token, apikey: Deno.env.get("SUPABASE_ANON_KEY") || "", "content-type": "application/json" }, body: JSON.stringify({ tipo: "sinal", id: pd.id }) }).then(r => r.json()).catch(e => (console.error("aviso-vendedor", e), null));
+      if (av?.whatsapp) (info as any).vendedor_wa = av.whatsapp;
+    }
     if (corpo.email === false || Date.now() - Date.parse(pagoEm) > 6 * 3600 * 1000) return json({ emails: 0, info });
 
     const linhas = [`Cliente: ${cli}`, `Data: ${dataBR(pd.data)}`, `Horário: ${horario}`, ...(info.pessoas ? [`Pessoas: ${info.pessoas}`] : []),
