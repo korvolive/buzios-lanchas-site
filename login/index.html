@@ -4748,7 +4748,8 @@ Object.assign(T.en, {rlOther:"Other time…", rlIn:"Start", rlOut:"End", rlVal:"
 Object.assign(T.es, {rlOther:"Otro horario…", rlIn:"Entrada", rlOut:"Salida", rlVal:"Valor del paseo (opcional)", rlValH:"Vacío = valor normal de la tabla. Completo, el cliente lo ve y el pedido llega con ese valor.", rlValLine:"\n💰 {v}", rlNeedHrs:"Elige la entrada y la salida (la salida después de la entrada).", rlBusy:"Ese horario toma un período que ya está ocupado en esta embarcación.", rlOfErr:"No se pudo guardar el horario y el valor del link. Revisa la conexión e inténtalo de nuevo.", rlNeedSql:"Para elegir otro horario o valor, falta correr en Supabase el archivo 2026-10-27_supabase-horario-valor-link.sql.", rlHrsNote:"En el sitio queda bloqueado: {p}."});
 /* horário e valor combinados no link (2026-10-27): ficam na tabela ofertas e o link leva só o código (?o=), então o cliente não muda o valor.
    O período bloqueado no site sai do horário: começa antes do meio-dia e termina até 14h30 = manhã; começa às 13h ou depois = tarde; senão, dia todo */
-const SLOT_INI = {dia:"10:00", manha:"10:00", tarde:"14:00", noite:"22:00"}; /* começo padrão de cada período (virada sem horário = 22h às 5h, 2026-12-20) */
+const SLOT_INI = {dia:"10:00", manha:"10:00", tarde:"14:00", noite:"22:00"};
+const SLOT_PAD = {dia:["10:00","17:00"], manha:["10:00","14:00"], tarde:["14:00","18:00"]}; /* horário padrão de cada período quando o passeio não tem horas gravadas (mesmo padrão do banco) */ /* começo padrão de cada período (virada sem horário = 22h às 5h, 2026-12-20) */
 const rlBase = (hi, hf) => hi<"12:00" && hf<="15:00" ? "manha" : hi>="13:00" ? "tarde" : "dia"; /* manhã atrasada até 15h (ex.: 11h às 15h) é manhã, não diária: a tarde continua livre a partir do fim dela (Rodrigo 2026-12-23) */
 /* período que um passeio já marcado ocupa de verdade: "Diária" gravada com horas de manhã ou de tarde (ex.: 11h às 15h) não trava o outro período */
 const slotReal = x => { const n=[].concat(x?.anotacoes||[])[0]||{}, hi=String(n.hora_ini||"").slice(0,5), hf=String(n.hora_fim||"").slice(0,5); return x?.horario==="dia" && hrsOk(hi,hf,"dia") ? rlBase(hi,hf) : x?.horario; };
@@ -10945,12 +10946,14 @@ function renderTrip(){
         const m = await mailInvite(row.id, ""); return openInvite(m.email, nota, row, m.st); }
       toast(pending ? t("holdSaved",{h:holdDur(row.data)}) : confirmed ? t("holdConfirmed") : tripNew ? t("tripSaved") : t("noteSaved"));
       let embDone=false;
-      /* lancha, data, horário, pessoas ou horas mudados num passeio fechado: avisa o cliente igual à alteração aprovada (2026-10-30). Pessoas/horas que estavam vazias e só foram preenchidas não contam como mudança (Rodrigo 2026-12-06, caso Kenner) */
+      /* lancha, data, horário, pessoas ou horas mudados num passeio fechado: avisa o cliente igual à alteração aprovada (2026-10-30). Pessoas vazias que só foram preenchidas não contam; horas vazias valem o padrão do período (Kenner 06/12, Eugênio 29/12) */
       const ag2=new Date(), agora2=`${String(ag2.getHours()).padStart(2,"0")}:${String(ag2.getMinutes()).padStart(2,"0")}`;
       const jaComecou = (soHoras || mesmoPasseio) && row.data===todayISO() && [(n.hora_ini||SLOT_INI[r.horario]||""), (nota.hora_ini||SLOT_INI[r.horario]||"")].some(x=>x && x.slice(0,5)<=agora2); /* atraso registrado durante o passeio: o cliente já viveu, sem mensagem (2026-11-21) */
       if(S.admin && !S.papel && !tripNew && !pending && !isPending(n) && !jaComecou && (nota.cliente || nota.telefone)){
-        const hh=x=>(x||"").slice(0,5), antes={lancha:r.lancha, data:r.data, horario:r.horario, pessoas:n.pessoas??null, valor:n.valor??null, hora_ini:n.hora_ini||null, hora_fim:n.hora_fim||null, embarque:n.embarque||null};
-        if(row.lancha!==r.lancha || row.data!==r.data || row.horario!==r.horario || (n.pessoas && +(nota.pessoas||0)!==+n.pessoas) || (hh(n.hora_ini) && hh(nota.hora_ini)!==hh(n.hora_ini)) || (hh(n.hora_fim) && hh(nota.hora_fim)!==hh(n.hora_fim)) || (nota.embarque && n.embarque && nota.embarque!==n.embarque)){
+        /* horas vazias = horário padrão do período: 10h-17h vazio virando 11h-18h é mudança e avisa (caso Eugênio 29/12); vazio virando o próprio padrão não conta (caso Kenner) */
+        const hh=x=>(x||"").slice(0,5), pad=SLOT_PAD[r.horario]||["",""], hIa=hh(n.hora_ini)||pad[0], hFa=hh(n.hora_fim)||pad[1], hIn=hh(nota.hora_ini)||(row.horario===r.horario?pad[0]:""), hFn=hh(nota.hora_fim)||(row.horario===r.horario?pad[1]:"");
+        const antes={lancha:r.lancha, data:r.data, horario:r.horario, pessoas:n.pessoas??null, valor:n.valor??null, hora_ini:hIa||null, hora_fim:hFa||null, embarque:n.embarque||null};
+        if(row.lancha!==r.lancha || row.data!==r.data || row.horario!==r.horario || (n.pessoas && +(nota.pessoas||0)!==+n.pessoas) || (hIa && hIn && hIn!==hIa) || (hFa && hFn && hFn!==hFa) || (nota.embarque && n.embarque && nota.embarque!==n.embarque)){
           const aid=await RPC("registrar_alteracao",{bid:row.id, p_antes:antes}).catch(()=>null);
           if(aid){ callFn({tipo:"alterado", id:aid}).catch(()=>{}); if(nota.embarque && n.embarque && nota.embarque!==n.embarque){ embDone=true; callFn({tipo:"embarque", id:row.id}).catch(()=>{}); }
             const a={id:aid, status:"aprovada", condicional:false, antes, bloqueios:{id:row.id, lancha:row.lancha, data:row.data, horario:row.horario, anotacoes:{...n, ...nota}}};
