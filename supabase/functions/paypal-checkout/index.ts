@@ -197,7 +197,8 @@ const niceUp = (x: number) => { const step = x < 100 ? 5 : x < 1000 ? 10 : x < 1
 // deno-lint-ignore no-explicit-any
 async function moedaDoCliente(c: any, p: any, g: any[] = []) {
   if (Deno.env.get("CENTRAL_MOEDA_OFF") === "1") return;
-  if (c.moeda !== "BRL" || p.vendedor || p.status !== "pendente" || c.pago_em || c.order_id || c.captura || p.comprovante_em) return;
+  // pedido com vendedor também (caso Guadalupe 29/12/2026: argentina travou no CPF do Pix; pagamento nunca pode travar, Rodrigo 25/12)
+  if (c.moeda !== "BRL" || p.status !== "pendente" || c.pago_em || c.order_id || c.captura || p.comprovante_em) return;
   const { data: cl } = await db.from("clientes").select("pais, whatsapp").eq("user_id", p.cliente).maybeSingle();
   const w = String(cl?.whatsapp || "").trim();
   const cc = PAIS_DDI[String(cl?.pais || "")] || (w.match(/^\+(\d{1,3})\s/) || [])[1] || (w.startsWith("+") ? "" : "55");
@@ -770,7 +771,7 @@ Deno.serve(async req => {
         const n = (await db.from(t).select("nome").eq("user_id", p.vendedor).limit(1).maybeSingle()).data?.nome;
         if (n) { vn = String(n).trim().split(/\s+/)[0]; break; }
       }
-      const pp = c.moeda !== "BRL" && !p.vendedor && ppPrazo(p) && !g.length; // grupo: só Pix e cartão (Asaas), que separam a parte de cada dono
+      const pp = c.moeda !== "BRL" && ppPrazo(p) && !g.length; /* com vendedor também (29/12/2026): a comissão sai à parte, do preco_cliente - preco_base */ // grupo: só Pix e cartão (Asaas), que separam a parte de cada dono
       const vg = p.status === "pendente" && !c.pago_em && !p.comprovante_em ? await vaga(p.id) : "livre";
       // restante que o cliente paga no embarque (Rodrigo 2026-10-25): confirmado = o que está no passeio; antes = valor do pedido − cupom − sinal (igual ao confirmar_pago)
       let resto: number | null = null;
@@ -889,7 +890,7 @@ Deno.serve(async req => {
       }
       // em reais o valor vem do banco, não da tela: sinal da lancha + jetski inteiro (revisão de segurança 2026-11-15)
       if (moeda === "BRL" && +p.sinal_valor > 0 && gL.length < 2) valor = Math.round((+p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0) + (+p.barman_valor || 0) + (+p.mercado_valor || 0)) * 100) / 100; // + fotógrafo (2026-12-09)
-      if (p.vendedor && moeda !== "BRL") return json({ erro: "vendedor" }, 400); // com vendedor: só Pix, sem cobrança automática (Rodrigo, 2026-10-22)
+      // com vendedor: antes só Pix (Rodrigo, 2026-10-22); desde 29/12/2026 o estrangeiro de vendedor também paga em PayPal (caso Guadalupe, CPF do Pix)
       const { data: old } = await db.from("pagamentos_pp").select("token, pago_em, captura").eq("pedido", pid).maybeSingle();
       if (old?.pago_em || old?.captura) return json({ erro: "pago" }, 409); // pago ou em análise no PayPal: o valor não muda mais
       const { data: c, error } = await db.from("pagamentos_pp").upsert({ pedido: pid, moeda, valor, order_id: null, atualizado_em: new Date().toISOString(), ...(old ? { token: old.token } : {}) }, { onConflict: "pedido" }).select("token").single();
@@ -1116,7 +1117,7 @@ Deno.serve(async req => {
     if (c.pago_em) return json({ pago: true });
     if (p.status !== "pendente") return json({ erro: p.status === "recusado" ? "ocupada" : "status" }, 409);
 
-    if (c.moeda === "BRL" || p.vendedor) return json({ erro: "pix" }, 400); // PayPal só para estrangeiro sem vendedor
+    if (c.moeda === "BRL") return json({ erro: "pix" }, 400); // PayPal só para estrangeiro (com ou sem vendedor desde 29/12/2026)
     if ((b.acao === "criar" || b.acao === "capturar") && x.g.length) return json({ erro: "pix" }, 400); // grupo: só Asaas (separa a parte de cada dono)
     if (b.acao === "criar") {
       if (await tardeCombinado(p)) return json({ erro: "passou" }, 409);
