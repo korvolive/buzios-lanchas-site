@@ -695,7 +695,7 @@ document.addEventListener("click", e=>{ if(!FM.hidden && !FB.contains(e.target))
 const pixUlt=()=>false;
 function asHTML(){
   if(!AS || !A) return "";
-  const L=T[lg], fx=D.moeda!=="BRL", hold=`<p class="muted" style="margin:10px 0 0">⏱ ${L.asHold}</p><div id="asmsg"></div>`;
+  const L=T[lg], fx=D.moeda!=="BRL" || !!D.estrangeiro /* estrangeiro com a página em reais também paga Pix sem CPF (caso Guadalupe 29/12/2026) */, hold=`<p class="muted" style="margin:10px 0 0">⏱ ${L.asHold}</p><div id="asmsg"></div>`;
   /* grupo de 2+ lanchas: só Pix (Rodrigo 2026-12-10); o servidor manda grupo_pix e já tira o cartão */
   const gp=A.grupo_pix ? `<p class="muted" style="margin:0 0 10px">${L.asGrupo}</p>` : "";
   /* estrangeiro: Pix automático em reais com o CPF de quem paga (muitos já estão no Brasil, Rodrigo 2026-11-14) + cartão internacional sem CPF */
@@ -793,7 +793,7 @@ document.addEventListener("click", async e=>{ const b=e.target.closest("[data-as
     if(j.erro==="barman"){ D.barman_fora=true; render(); return; }
     if(j.erro==="mercado"){ D.mercado_fora=true; render(); return; }
     if(j.erro==="pagando"||j.erro==="passou"){ msg.innerHTML=`<p class="msg err">${j.erro==="passou"?L.late:L.busy}</p>`; b.disabled=false; return; }
-    if(j.erro==="cpf"){ const keep=ci?.value||"", novo=!ci; A.cpf=false; if(D.moeda!=="BRL") AX.pedeCpf=true; render(); const nc=document.getElementById("as-cpf"); if(nc){ nc.value=keep; if(novo) nc.focus(); } const m2=asMsgEl(b.dataset.as); if(m2) m2.innerHTML=`<p class="msg err">${novo?(CPF_NEED[lg]||CPF_NEED.pt):L.asCpfBad}</p>`; return; }
+    if(j.erro==="cpf"){ const keep=ci?.value||"", novo=!ci; A.cpf=false; if(D.moeda!=="BRL" || D.estrangeiro) AX.pedeCpf=true; render(); const nc=document.getElementById("as-cpf"); if(nc){ nc.value=keep; if(novo) nc.focus(); } const m2=asMsgEl(b.dataset.as); if(m2) m2.innerHTML=`<p class="msg err">${novo?(CPF_NEED[lg]||CPF_NEED.pt):L.asCpfBad}</p>`; return; }
     if(j.erro==="cartao_prazo"){ A.cartao_ok=false; render(); const cp=j.grupo ? L.asGrupo : (j.dias<0||A.cartao_dias<0) ? L.asCardNo : L.asCardPrazo.replace("{n}", j.dias||A.cartao_dias||4); const am=document.getElementById("asmsg"); if(am) am.innerHTML=`<p class="msg err">${cp}</p>`; else box.insertAdjacentHTML("beforeend",`<div class="card"><p class="msg err">${cp}</p></div>`); /* o bloco do cartão some no render: o aviso não pode sumir junto (revisão 2026-11-12) */ return; }
     if(j.erro==="repasse"){ msg.innerHTML=`<p class="msg err">${L.asRep}</p>`; b.disabled=false; return; }
     if(j.erro==="asaas_fora"){ msg.innerHTML=`<p class="msg err">${L.asFora}</p>`; b.disabled=false; return; } /* Asaas fora (21/12/2026): cartão não sai, o Pix tem plano B */
