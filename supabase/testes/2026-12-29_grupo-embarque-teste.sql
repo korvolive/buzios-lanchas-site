@@ -39,7 +39,7 @@ begin
   exception when others then out := out || ' D=recusou(ruim):' || left(sqlerrm, 60); end;
   -- E) servidor (auto_op) troca grupo
   perform set_config('app.auto_op', '1', true);
-  update anotacoes set embarque = 'Píer do Centro' where bloqueio_id = bid;
+  update anotacoes set embarque = 'Cais dos Pescadores (Praia da Armação)' where bloqueio_id = bid;
   out := out || ' E=' || (select embarque from anotacoes where bloqueio_id = bid);
   raise exception 'RESULTADO:%', out;
 end $t$;

@@ -79,7 +79,7 @@ begin
 end $function$;
 
 -- 2) grupo montado pelo Lucas (/lancar + /adicionar): todas no Golfinho
-create or replace function public.adicionar_lancha_pre_reserva(p_bid bigint, p_lancha text, p_pessoas integer, p_valor numeric, p_obs text)
+create or replace function public.adicionar_lancha_pre_reserva(p_bid bigint, p_lancha text, p_pessoas integer, p_valor numeric DEFAULT NULL::numeric, p_obs text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
