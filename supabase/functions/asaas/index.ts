@@ -153,6 +153,10 @@ async function contato() {
 // ate = prazo da pré-reserva (pedidos.pagar_ate): a cobrança continua valendo até lá
 const vale = (r: any, ate?: string | null) => !!r && (!!r.pago_em || Date.now() - new Date(r.criado_em).getTime() < SEGURA_MS || (!!ate && new Date(ate).getTime() > Date.now()));
 
+// 28/12/2026: o Asaas respondeu 429 ("acesso temporariamente bloqueado por exceder o limite") e o refrescar seguia conferindo
+// cartão por cartão (25 cobranças, duas telas ao mesmo tempo), o que só alonga o bloqueio. Depois de um 429, a conferência opcional
+// do cartão espera 1 min; cobrança, Pix e conferência de pagamento continuam normais.
+let asaasLimiteAte = 0;
 async function asaas(path: string, body?: unknown, method = body === undefined ? "GET" : "POST") {
   if (!KEY()) throw new Error("sem_chaves");
   // 21/12/2026: o Asaas ficou instável (404 e 504 na API deles desde 12h32) e algumas chamadas ficavam penduradas até o limite de 150 s da função;
@@ -164,6 +168,7 @@ async function asaas(path: string, body?: unknown, method = body === undefined ?
   // o limite de tempo também corta a leitura do corpo: vale como "sem resposta" (mesmo tratamento)
   const t = await r.text().catch((x: any) => { console.error("asaas", method, path, "corpo sem resposta", x?.name || x?.message); const e: any = new Error("asaas sem resposta"); e.asaas = true; e.status = 504; throw e; });
   let j: any = {}; try { j = JSON.parse(t); } catch (_) { /* vazio */ }
+  if (r.status === 429) asaasLimiteAte = Date.now() + 60e3;
   if (!r.ok) { console.error("asaas", method, path, r.status, t.slice(0, 800)); const e: any = new Error(j?.errors?.[0]?.description || `asaas ${r.status}`); e.asaas = true; e.status = r.status; throw e; }
   return j;
 }
@@ -626,6 +631,7 @@ function quandoCobre(cx: { caiu: number; fut: { d: string | null; v: number }[] 
 async function refrescar(rows: any[]) {
   for (const r of rows) {
     if (r.metodo !== "cartao" || creditoFinal(r)) continue;
+    if (Date.now() < asaasLimiteAte) return; // Asaas pediu calma (429): confere na próxima rodada
     if (r.conferido_em && Date.now() - new Date(r.conferido_em).getTime() < 30 * 60e3) continue;
     const n = await atualizarCredito(r).catch((e) => (console.error("refrescar", r.pedido, e?.message), null));
     if (n) Object.assign(r, n);

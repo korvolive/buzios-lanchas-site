@@ -1,4 +1,4 @@
-# Graph Report - buzios-lanchas-site  (2026-12-28)
+# Graph Report - buzios-lanchas-site  (2026-12-29)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
@@ -9,7 +9,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1eb05034`
+- Built from commit: `834f1e5d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
