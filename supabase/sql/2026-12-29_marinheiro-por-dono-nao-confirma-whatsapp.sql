@@ -22,4 +22,3 @@ begin
   end if;
   return null;
 end $function$;
-revoke all on function public.tg_equipe_vendedor() from public, anon, authenticated;
