@@ -121,6 +121,20 @@ const uteisAte = (d: string) => { let x = new Date(Date.now() - 3 * 36e5).toISOS
 // Miss Bardot (lancha da Búzios): cartão a qualquer prazo, sem a regra dos dias (Rodrigo 2026-11-17); o fechamento 40 min antes continua
 // cartaoDias: dias antes do passeio para o aviso da página (estrangeiro em parceira: -1 = nunca)
 const cartaoDias = (lancha?: string, fora = false) => lancha === "miss-bardot" ? 0 : fora ? -1 : CARTAO_DIAS;
+// estrangeiro pelo telefone (ou pelo país, sem telefone), não só pela moeda da central (caso Guadalupe 29/12/2026: pedido em reais pedia CPF a uma argentina).
+// O telefone vale antes do país (o país do site é chute pelo fuso) e é lido com ou sem espaço depois do DDI.
+const DDI_PAIS: Record<string, string> = { BR: "55", AR: "54", CL: "56", UY: "598", PY: "595", CO: "57", PE: "51", MX: "52", US: "1", CA: "1", PT: "351", ES: "34", FR: "33", IT: "39", DE: "49", GB: "44", IE: "353", NL: "31", BE: "32", CH: "41", AU: "61" };
+const DDIS_OK = new Set([...Object.values(DDI_PAIS), "591", "593", "58", "506", "507", "7", "30", "36", "40", "43", "45", "46", "47", "48", "420", "27", "64", "81", "82", "86", "91", "971", "972"]);
+async function estrangeiroUid(uid: string | null | undefined): Promise<boolean> {
+  if (!uid) return false;
+  const { data: cl } = await db.from("clientes").select("pais, whatsapp").eq("user_id", uid).maybeSingle();
+  const s = String(cl?.whatsapp || "").trim(), m = s.match(/^\+(\d{1,3})[\s\-(]/);
+  let cc = m ? m[1] : "";
+  const d = !cc && s.startsWith("+") ? s.replace(/\D/g, "") : "";
+  if (d) for (const n of [1, 2, 3]) if (DDIS_OK.has(d.slice(0, n))) { cc = d.slice(0, n); break; }
+  if (!cc) cc = DDI_PAIS[String(cl?.pais || "")] || (s && !s.startsWith("+") ? "55" : "");
+  return !!cc && cc !== "55";
+}
 const cartaoOk = (d: string, lancha?: string, fora = false) => lancha === "miss-bardot" || (!fora && uteisAte(d) >= CARTAO_DIAS);
 // chave da subconta cifrada (revisão de segurança 2026-10-28): no banco só fica "v1:<iv>:<cifra>"
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
@@ -2238,7 +2252,7 @@ Deno.serve(async req => {
       // a lancha primeiro: com o sinal ainda aberto, o valor do fotógrafo entraria duas vezes (no Pix da lancha e neste)
       if (x.p.status !== "aprovado" && !x.c.pago_em) return json({ urgente: { ...base, sinal: false } });
       if (u.asaas_id && u.pix_payload) return json({ urgente: { ...base, pix_payload: u.pix_payload, pix_img: u.pix_img } });
-      const cus = await cliente(x.p.cliente, dig(b.cpf), false);
+      const cus = await cliente(x.p.cliente, dig(b.cpf), await estrangeiroUid(x.p.cliente).catch(() => false)); // estrangeiro: Pix sem CPF (29/12/2026)
       if (!cus) return json({ urgente: base, erro: "cpf" }, 400);
       const lancha = (await db.from("lanchas").select("nome").eq("slug", x.p.lancha).maybeSingle()).data?.nome || x.p.lancha;
       const pg = await asaas("/payments", { customer: cus, billingType: "PIX", value: +u.valor, dueDate: new Date(Date.now() + 864e5 - 3 * 36e5).toISOString().slice(0, 10),
@@ -2274,7 +2288,7 @@ Deno.serve(async req => {
         if (!u || u.status !== "aberto") return { erro: "status" };
         if (new Date(u.pagar_ate).getTime() < Date.now()) return { erro: "expirado" };
         if (u.asaas_id && u.pix_payload) return { u };
-        const cus = await cliente(x.p.cliente, dig(b.cpf), false);
+        const cus = await cliente(x.p.cliente, dig(b.cpf), await estrangeiroUid(x.p.cliente).catch(() => false)); // estrangeiro: Pix sem CPF (29/12/2026)
         if (!cus) return { erro: "cpf" };
         const lancha = (await db.from("lanchas").select("nome").eq("slug", x.p.lancha).maybeSingle()).data?.nome || x.p.lancha;
         const pg = await asaas("/payments", { customer: cus, billingType: "PIX", value: +u.valor, dueDate: new Date(Date.now() + 864e5 - 3 * 36e5).toISOString().slice(0, 10),
@@ -2355,7 +2369,7 @@ Deno.serve(async req => {
       if (c.pago_em || (cobs || []).some((r: any) => r.pago_em)) return json({ pago: true });
       if (c.captura) return json({ erro: "pendente" }, 409); // PayPal em análise: não cobra de novo
       // central em dólar/euro (estrangeiro): só cartão internacional, cobrado em reais, à vista e sem CPF (Rodrigo 2026-11-11); o PayPal continua como opção
-      const fora = String(c.moeda || "BRL") !== "BRL";
+      const fora = String(c.moeda || "BRL") !== "BRL" || await estrangeiroUid(p.cliente).catch(() => false);
       // estrangeiro também paga por Pix em reais (Rodrigo 2026-11-14), com o CPF de quem paga; só o cartão internacional vai sem CPF
       if (p.status !== "pendente" || !p.sinal_liberado_em) return json({ erro: "status" }, 409);
       if (await tardeCombinado(p)) return json({ erro: "passou" }, 409);
