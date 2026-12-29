@@ -18,6 +18,16 @@ create table if not exists public.precos_especiais_neto (
 );
 alter table public.precos_especiais_neto enable row level security;
 revoke all on public.precos_especiais_neto from public, anon, authenticated;
+grant select on public.precos_especiais_neto to authenticated;  -- só o administrador lê (contas do pedido no painel); o dono usa meus_especiais
+drop policy if exists "precos_especiais_neto: admin lê" on public.precos_especiais_neto;
+create policy "precos_especiais_neto: admin lê" on public.precos_especiais_neto for select using (public.e_admin());
+-- períodos antigos de parceiras (feitos direto no precos.especiais): o preço do cliente fica igual, parte da Búzios 0
+insert into public.precos_especiais_neto (lancha, lista)
+select p.lancha, coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('de', e->>'de', 'ate', e->>'ate', 'n4', e->'v4', 'n7', e->'v7',
+         'b4', case when e ? 'v4' then 0 end, 'b7', case when e ? 'v7' then 0 end))) from jsonb_array_elements(p.especiais) e), '[]'::jsonb)
+  from public.precos p
+ where p.lancha <> 'miss-bardot' and jsonb_typeof(p.especiais) = 'array' and jsonb_array_length(p.especiais) > 0
+on conflict (lancha) do nothing;
 
 -- 1) valor sem o período especial (o corpo antigo de _valor_na_data, sem o bloco do especial)
 create or replace function public._valor_sem_especial(l text, d date, h text, neto boolean)
@@ -115,7 +125,7 @@ declare adm boolean := public.e_admin(); mb boolean := (l = 'miss-bardot');
         hoje date := (now() at time zone 'America/Sao_Paulo')::date; ant jsonb; antn jsonb; it jsonb; x jsonb;
         pub jsonb := '[]'::jsonb; priv jsonb := '[]'::jsonb;
         de date; ate date; nm text; g text; n4 int; n7 int; eb4 int; eb7 int; b4 int; b7 int; rb4 int; rb7 int; rde date;
-        dd date; c4 numeric; c7 numeric; novo boolean;
+        dd date; c4 numeric; c7 numeric; novo boolean; au4 boolean; au7 boolean; dt date; f4 boolean; f7 boolean; rf4 boolean; rf7 boolean;
 begin
   if not adm and not exists (select 1 from donos where user_id = auth.uid() and lancha = l) then raise exception 'ESP_DONO'; end if;
   if jsonb_typeof(coalesce(lista, 'null'::jsonb)) <> 'array' or jsonb_array_length(lista) > 60 then raise exception 'ESP_BAD'; end if;
@@ -132,6 +142,8 @@ begin
       de := (it->>'de')::date; ate := coalesce(nullif(it->>'ate', ''), it->>'de')::date;
       n4 := round(nullif(it->>'n4', '')::numeric); n7 := round(nullif(it->>'n7', '')::numeric);
       eb4 := case when adm then round(nullif(it->>'b4', '')::numeric) end; eb7 := case when adm then round(nullif(it->>'b7', '')::numeric) end;
+      -- administrador mandou o campo da Búzios vazio = volta para o automático (a % de cada dia)
+      au4 := adm and it ? 'b4' and eb4 is null; au7 := adm and it ? 'b7' and eb7 is null;
     exception when others then raise exception 'ESP_BAD'; end;
     nm := left(trim(coalesce(it->>'nome', '')), 40); g := nullif(left(coalesce(it->>'g', ''), 20), '');
     if de is null or ate is null or ate < de or ate < hoje or ate > hoje + 731 or nm = '' then raise exception 'ESP_BAD'; end if;
@@ -154,25 +166,47 @@ begin
       while dd <= ate + 1 loop
         if dd <= ate then
           select y.value into x from jsonb_array_elements(antn) y where (y.value->>'de')::date <= dd and dd <= (y.value->>'ate')::date limit 1;
-          b4 := case when n4 is null then null when eb4 is not null then eb4
+          -- f4/f7: parte fixada pelo administrador (fica até ele voltar para o automático ou o valor do dono mudar)
+          f4 := n4 is not null and (eb4 is not null or (not au4 and x is not null and (x->>'n4')::int = n4 and coalesce((x->>'bf4')::boolean, false)));
+          f7 := n7 is not null and (eb7 is not null or (not au7 and x is not null and (x->>'n7')::int = n7 and coalesce((x->>'bf7')::boolean, false)));
+          -- valor: o que o administrador mandou; vazio dele = automático; senão o que já estava no dia (mesmo valor do dono); senão a % do dia
+          b4 := case when n4 is null then null when eb4 is not null then eb4 when au4 then public._esp_bz(l, dd, 'manha', n4)
                      when x is not null and (x->>'n4')::int = n4 and x ? 'b4' then (x->>'b4')::int else public._esp_bz(l, dd, 'manha', n4) end;
-          b7 := case when n7 is null then null when eb7 is not null then eb7
+          b7 := case when n7 is null then null when eb7 is not null then eb7 when au7 then public._esp_bz(l, dd, 'dia', n7)
                      when x is not null and (x->>'n7')::int = n7 and x ? 'b7' then (x->>'b7')::int else public._esp_bz(l, dd, 'dia', n7) end;
         end if;
-        if rde is not null and (dd > ate or b4 is distinct from rb4 or b7 is distinct from rb7) then
+        if rde is not null and (dd > ate or b4 is distinct from rb4 or b7 is distinct from rb7 or f4 is distinct from rf4 or f7 is distinct from rf7) then
           if g is null and (dd <= ate or rde > de) then g := substr(md5(random()::text || clock_timestamp()::text), 1, 8); end if;
           pub := pub || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('nome', nm, 'de', rde, 'ate', dd - 1, 'g', g, 'v4', n4 + rb4, 'v7', n7 + rb7)));
-          priv := priv || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('de', rde, 'ate', dd - 1, 'n4', n4, 'n7', n7, 'b4', rb4, 'b7', rb7)));
+          priv := priv || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('de', rde, 'ate', dd - 1, 'n4', n4, 'n7', n7, 'b4', rb4, 'b7', rb7,
+                                                                        'bf4', case when rf4 then true end, 'bf7', case when rf7 then true end)));
           if not novo then novo := not exists (select 1 from jsonb_array_elements(antn) y where (y.value->>'de')::date = rde and (y.value->>'ate')::date = dd - 1
                                                  and (y.value->>'n4')::int is not distinct from n4 and (y.value->>'n7')::int is not distinct from n7
                                                  and (y.value->>'b4')::int is not distinct from rb4 and (y.value->>'b7')::int is not distinct from rb7); end if;
           rde := null;
         end if;
-        if dd <= ate and rde is null then rde := dd; rb4 := b4; rb7 := b7; end if;
+        if dd <= ate and rde is null then rde := dd; rb4 := b4; rb7 := b7; rf4 := f4; rf7 := f7; end if;
         dd := dd + 1;
       end loop;
     end if;
     -- o passeio de 7 horas nunca fica mais barato (nem igual) que o de 4 horas, para o cliente (só no que é novo ou mudou)
+    if novo and not mb then
+      for dt in select generate_series(de, ate, interval '1 day')::date loop
+        -- dono: valor entre metade e o triplo do valor normal dele no dia (evita erro de digitação; o administrador não tem limite)
+        if not adm then
+          c7 := public._valor_sem_especial(l, dt, 'manha', true);
+          if n4 is not null and c7 > 0 and (n4 < round(c7 / 2 / 50) * 50 or n4 > c7 * 3) then
+            raise exception 'ESP_FAIXA|%|%|%', to_char(dt, 'DD/MM/YYYY'), round(c7 / 2 / 50) * 50, c7 * 3; end if;
+          c7 := public._valor_sem_especial(l, dt, 'dia', true);
+          if n7 is not null and c7 > 0 and (n7 < round(c7 / 2 / 50) * 50 or n7 > c7 * 3) then
+            raise exception 'ESP_FAIXA|%|%|%', to_char(dt, 'DD/MM/YYYY'), round(c7 / 2 / 50) * 50, c7 * 3; end if;
+        end if;
+        -- pedido ainda sem pagamento nesse dia: o repasse do dono sairia do valor novo e o cliente já viu o antigo
+        if exists (select 1 from pedidos q where q.lancha = l and q.data = dt and q.status in ('pendente', 'aprovado')
+                    and q.bloqueio_id is null and q.repasse_dono is null) then
+          raise exception 'ESP_PEDIDO|%', to_char(dt, 'DD/MM/YYYY'); end if;
+      end loop;
+    end if;
     if novo then
       for x in select value from jsonb_array_elements(pub) where (value->>'de')::date >= de and (value->>'ate')::date <= ate loop
         dd := (x->>'de')::date;
@@ -190,6 +224,15 @@ begin
                            (select value, row_number() over () i from jsonb_array_elements(pub)) b
               where a.i < b.i and (a.value->>'de')::date <= (b.value->>'ate')::date and (b.value->>'de')::date <= (a.value->>'ate')::date) then
     raise exception 'ESP_OVER';
+  end if;
+  -- passeios da Búzios já marcados nos dias de período especial (antes ou depois): guarda o líquido do dono de hoje,
+  -- para o período novo não mudar o que o dono vê nem o relatório de lucro de passeio já vendido
+  if not mb then
+    update anotacoes a set neto_dono = coalesce(public._neto_hora_extra(b.lancha, b.data, b.horario, a.hora_ini, a.hora_fim, a.valor),
+                                                public.preco_neto_tabela(b.lancha, b.data, b.horario))
+      from bloqueios b
+     where a.bloqueio_id = b.id and b.lancha = l and b.data >= hoje and a.origem = 'buzios' and a.neto_dono is null
+       and exists (select 1 from jsonb_array_elements(antn || priv) y where (y.value->>'de')::date <= b.data and b.data <= (y.value->>'ate')::date);
   end if;
   update precos set especiais = pub, atualizado_em = now() where lancha = l;
   insert into precos_especiais_neto (lancha, lista, atualizado_em) values (l, priv, now())
@@ -209,7 +252,7 @@ begin
   if not adm and not exists (select 1 from donos where user_id = auth.uid() and lancha = l) then raise exception 'ESP_DONO'; end if;
   return coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('nome', e->>'nome', 'de', e->>'de', 'ate', e->>'ate', 'g', e->>'g',
             'n4', case when mb then e->'v4' else nv->'n4' end, 'n7', case when mb then e->'v7' else nv->'n7' end)
-            || case when adm and not mb then jsonb_strip_nulls(jsonb_build_object('b4', nv->'b4', 'b7', nv->'b7', 'v4', e->'v4', 'v7', e->'v7')) else '{}'::jsonb end)
+            || case when adm and not mb then jsonb_strip_nulls(jsonb_build_object('b4', nv->'b4', 'b7', nv->'b7', 'bf4', nv->'bf4', 'bf7', nv->'bf7', 'v4', e->'v4', 'v7', e->'v7')) else '{}'::jsonb end)
             order by e->>'de')
      from precos p cross join jsonb_array_elements(coalesce(p.especiais, '[]'::jsonb)) e
      left join lateral (select y.value nv from precos_especiais_neto q, jsonb_array_elements(q.lista) y
