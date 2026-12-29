@@ -832,6 +832,10 @@ Deno.serve(async req => {
         else if (pn?.mudou) preco_novo = { antigo: +pn.antigo, valor: +pn.valor };
       }
       const pix_topo = c.moeda !== "BRL" ? await pixTopo(p.cliente).catch(() => true) : true;
+      // estrangeiro mesmo com a página em reais (Rodrigo 29/12/2026, caso Guadalupe: "quando for estrangeiro você resolve"): a página nunca pede CPF a ele no Pix
+      const ecl = (await db.from("clientes").select("pais, whatsapp").eq("user_id", p.cliente).maybeSingle()).data;
+      const ew = String(ecl?.whatsapp || "").trim(), ecc = PAIS_DDI[String(ecl?.pais || "")] || (ew.match(/^\+(\d{1,3})\s/) || [])[1] || "";
+      const estrangeiro = !!ecc && ecc !== "55";
       // o cliente pode mudar data/horário sozinho antes de pagar (Rodrigo 2026-11-24); a regra completa é conferida no banco
       const muda = !g.length && p.status === "pendente" && !c.pago_em && !c.captura && !p.comprovante_em && !p.vendedor && !p.bloqueio_id
         && !(+p.jetski_valor > 0) && !p.fotografo && !p.barman && !p.mercado && ["manha", "tarde", "dia"].includes(String(p.horario)) && !p.hora_ini;
@@ -847,7 +851,7 @@ Deno.serve(async req => {
       const foto = await fotoInfo(p, c, g, vg).catch(e => (console.error("fotoInfo", e), { fotografo: null, fotografos: null, foto_lotado: false }));
       const bar = await barmanInfo(p, c, g).catch(e => (console.error("barmanInfo", e), { barman: null, barmans: null, barman_lotado: false }));
       const merc = await mercadoInfo(p, c, g).catch(e => (console.error("mercadoInfo", e), { mercado: null, mercados: null }));
-      return json({ ...foto, ...bar, ...merc, foto_fora: vg === "fotografo", barman_fora: vg === "barman", mercado_fora: vg === "mercado", sem_senha, cartao_emb, muda, espera_dono, pix_topo, preco_novo, recibo, cliente_id: pp ? Deno.env.get("PAYPAL_CLIENT_ID") || "" : "", pp_prazo: !ppPrazo(p) || !!g.length, ambiente: API.includes("sandbox") ? "sandbox" : "live",
+      return json({ ...foto, ...bar, ...merc, estrangeiro, foto_fora: vg === "fotografo", barman_fora: vg === "barman", mercado_fora: vg === "mercado", sem_senha, cartao_emb, muda, espera_dono, pix_topo, preco_novo, recibo, cliente_id: pp ? Deno.env.get("PAYPAL_CLIENT_ID") || "" : "", pp_prazo: !ppPrazo(p) || !!g.length, ambiente: API.includes("sandbox") ? "sandbox" : "live",
         pedido: p.id, lancha, data: p.data, horario: p.horario, hora_ini: p.hora_ini, hora_fim: p.hora_fim, pessoas: g.length ? g.reduce((a: number, m: any) => a + (+m.pessoas || 0), 0) || p.pessoas : p.pessoas, nome, moeda: c.moeda, valor: +c.valor, texto: fmt(c.moeda, +c.valor),
         sinal_brl: g.length ? (g.reduce((a: number, m: any) => a + sinalDe(m), 0) || null) : +p.sinal_valor > 0 ? +p.sinal_valor + (+p.jetski_valor || 0) + (+p.fotografo_valor || 0) + (+p.pesca_valor || 0) + (+p.barman_valor || 0) + (+p.mercado_valor || 0) : null, resto_brl: resto, itens,
         // jetski (Rodrigo 2026-11-15): a central mostra a lancha e o jetski em linhas separadas; o sinal da lancha é só da lancha; cort = minutos de cortesia (opcional)

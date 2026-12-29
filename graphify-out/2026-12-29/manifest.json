@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/paypal-checkout/index.ts": {
-    "mtime": 1798572664.7825737,
-    "seen": 1798572687.9928823,
-    "ast_hash": "3159acf21a14a82fa7332f790b11095c",
+    "mtime": 1798572780.8705807,
+    "seen": 1798572816.6207557,
+    "ast_hash": "662bbe833f07bf41837d045597dd0b4d",
     "semantic_hash": ""
   },
   "supabase/functions/paypal-fatura/index.ts": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "pagar/index.html": {
-    "mtime": 1798570420.4433436,
-    "seen": 1798571258.4907508,
-    "ast_hash": "59384233ebc9062a6bb44cc32cdc7fd0",
+    "mtime": 1798572792.5225813,
+    "seen": 1798572816.6214716,
+    "ast_hash": "538f749bce1d3de05b14b211606f3a0f",
     "semantic_hash": ""
   },
   "privacidade/index.html": {
