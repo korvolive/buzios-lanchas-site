@@ -1,7 +1,7 @@
 // Búzios Lanchas: lista de passageiros da AAEB (Rodrigo 30/12/2026). Explicação completa em supabase/sql/2026-12-30_lista-passageiros.sql.
 // GET  ?t=<token>                  dados do passeio e a lista já preenchida (página /passageiros/)
 // GET  ?pdf=<token_pdf>            o PDF preenchido no modelo da AAEB (botão do WhatsApp do Rodrigo)
-// POST { acao: "salvar", t, passageiros: [{nome, doc}], telefone }   o cliente (ou o Rodrigo) grava a lista; o Rodrigo recebe o PDF
+// POST { acao: "salvar", t, passageiros: [{nome, doc}] }  (telefone do grupo = quem reservou, automático)   o cliente (ou o Rodrigo) grava a lista; o Rodrigo recebe o PDF
 // POST { acao: "rodada" } + x-chave                                  pg_cron a cada 15 min: pede, lembra e avisa o que falta
 // POST { acao: "link", bloqueio } + sessão de administrador          cria (se faltar) e devolve os links de um passeio
 // deno-lint-ignore-file no-explicit-any
@@ -43,6 +43,9 @@ const langCli = (lang: unknown, to: string) => {
 const telLeg = (t: string) => { const r = String(t || "").trim(), d = r.replace(/\D/g, ""); if (d.length < 8) return r; const fora = r.startsWith("+") && !r.startsWith("+55");
   const br = fora ? "" : d.startsWith("55") && (d.length === 12 || d.length === 13) ? d.slice(2) : (d.length === 10 || d.length === 11) ? d : "";
   return br ? `(${br.slice(0, 2)}) ${br.slice(2, br.length - 4)}-${br.slice(-4)}` : `+${d}`; };
+// responsável pela reserva (Rodrigo 30/12): telefone e nome de quem reservou, nunca perguntado ao cliente
+const respNome = (c: string) => { const w = nomeArruma(String(c || "").replace(/[^\p{L}\s'\-]/gu, " ")).split(" ").filter(Boolean); return w.length > 2 ? `${w[0]} ${w[w.length - 1]}` : w.join(" "); };
+const responsavel = (p: { cliente: string; telefone: string }) => [telLeg(p.telefone), respNome(p.cliente)].filter(Boolean).join(" - ");
 const hm = (x: string) => { const [h, m] = String(x).split(":").map(Number); return h + "h" + (m ? String(m).padStart(2, "0") : ""); };
 const iniDe = (a: any, horario: string) => a?.hora_ini ? (([h, m]) => h + (m || 0) / 60)(String(a.hora_ini).split(":").map(Number)) : INI[horario] ?? 10;
 const saidaDe = (a: any, horario: string) => a?.hora_ini ? hm(String(a.hora_ini)) : `${INI[horario] ?? 10}h`;
@@ -317,7 +320,7 @@ Deno.serve(async req => {
         const { data: L } = await db.from("listas_passageiros").select("*").eq("token_pdf", tp).maybeSingle();
         if (!L || L.apagada_em) return new Response("Lista não encontrada ou já apagada.", { status: 404, headers: { ...CORS, "content-type": "text/plain; charset=utf-8" } });
         const p = await passeioDe(L); if (!p) return json({ erro: "passeio" }, 404);
-        const pdf = await gerarPdf({ embarcacao: p.lancha, data: p.data, saida: p.saida, telefone: telLeg(L.telefone_grupo || p.telefone), comandante: p.comandante, comandanteDoc: p.comandanteDoc, embarque: embCurto(p.embarque), passageiros: L.passageiros || [] });
+        const pdf = await gerarPdf({ embarcacao: p.lancha, data: p.data, saida: p.saida, telefone: responsavel(p), comandante: p.comandante, comandanteDoc: p.comandanteDoc, embarque: embCurto(p.embarque), passageiros: L.passageiros || [] });
         const nomeArq = `${p.data}_lista-passageiros_${semAcento(p.lancha).replace(/[^a-z0-9]+/g, "-")}.pdf`;
         return new Response(pdf as unknown as BodyInit, { headers: { ...CORS, "content-type": "application/pdf", "content-disposition": `inline; filename="${nomeArq}"`, "cache-control": "no-store" } });
       }
@@ -332,7 +335,7 @@ Deno.serve(async req => {
         const linhas = [
           "LISTA DE PASSAGEIROS", "",
           `Embarcação: ${p.lancha}`, `Data: ${dataBR(p.data)}`, `Horário de saída: ${p.saida}`, `Embarque: ${embCurto(p.embarque) || "-"}`,
-          `Telefone do grupo: ${telLeg(L.telefone_grupo || p.telefone) || "-"}`, `Total a bordo com o comandante: ${ps.length + 1}`, "",
+          `Responsável pela reserva: ${[respNome(p.cliente), telLeg(p.telefone)].filter(Boolean).join(", ") || "-"}`, `Total a bordo com o comandante: ${ps.length + 1}`, "",
           `1. Comandante: ${p.comandante || "________________"}${p.comandanteDoc ? ` · CPF ${p.comandanteDoc}` : ""}`,
           ...ps.map((x, i) => `${i + 2}. ${x.nome}${x.doc ? ` · ${/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(x.doc) ? "CPF " : ""}${x.doc}` : " · (sem documento)"}`),
         ];
@@ -344,7 +347,7 @@ Deno.serve(async req => {
       const p = await passeioDe(L); if (!p) return json({ erro: "passeio" }, 404);
       const { hoje } = agoraBR();
       return json({ lancha: p.lancha, data: p.data, saida: p.saida, embarque: embCurto(p.embarque), pessoas: p.pessoas, lang: p.lang,
-        telefone: L.telefone_grupo || telLeg(p.telefone), passageiros: L.apagada_em ? [] : L.passageiros || [], preenchida: !!L.preenchida_em,
+        passageiros: L.apagada_em ? [] : L.passageiros || [], preenchida: !!L.preenchida_em,
         fechada: !!L.apagada_em || p.data < hoje });
     }
     if (req.method !== "POST") return json({ erro: "método" }, 405);
@@ -397,10 +400,8 @@ Deno.serve(async req => {
       }
       if (repetidos.length) return json({ erro: "repetido", linhas: [...new Set(repetidos)] }, 400);
       if (!ps.length) return json({ erro: "vazia" }, 400);
-      const tel = String(corpo.telefone ?? "").trim().slice(0, 30);
-      if (tel && !/^[+\d ().\-]{8,30}$/.test(tel)) return json({ erro: "telefone" }, 400);
       const agora = new Date().toISOString(), primeira = !L.preenchida_em;
-      const { data: up, error } = await db.from("listas_passageiros").update({ passageiros: ps.map(({ nome, doc }) => ({ nome, doc })), telefone_grupo: tel || null, preenchida_em: L.preenchida_em || agora, atualizada_em: agora, salvamentos: L.salvamentos + 1 })
+      const { data: up, error } = await db.from("listas_passageiros").update({ passageiros: ps.map(({ nome, doc }) => ({ nome, doc })), preenchida_em: L.preenchida_em || agora, atualizada_em: agora, salvamentos: L.salvamentos + 1 })
         .eq("id", L.id).eq("salvamentos", L.salvamentos).select("*").maybeSingle();
       if (error || !up) return json({ erro: "tente de novo" }, 409);
       // o Rodrigo recebe o PDF na hora; correções em seguida (menos de 10 min) esperam 3 min parado e saem pela rodada
