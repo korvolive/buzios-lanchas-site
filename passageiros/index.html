@@ -22,6 +22,7 @@ h1{font-size:23px;margin:12px 0 4px;text-align:center}
 .row:last-child{border-bottom:0}
 .row span{color:var(--muted)}
 .row b{text-align:right}
+.row b{text-align:right}
 label.t{display:block;font-size:14.5px;color:var(--muted);margin:0 0 6px}
 input,textarea{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 input:focus,textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:transparent}
@@ -85,7 +86,7 @@ details textarea{margin-top:8px;min-height:120px}
 const FN = "https://sqoperylsqcbcjpcrlnp.supabase.co/functions/v1/passageiros";
 const T = {
   pt: { carregando: "Carregando o passeio…", titulo: "Lista de passageiros", sub: "Nome completo e CPF de cada pessoa que vai a bordo. Estrangeiros: número do passaporte.",
-    lancha: "Lancha", data: "Data", saida: "Saída", embarque: "Embarque",
+    lancha: "Lancha", data: "Data", saida: "Saída", embarque: "Embarque", resp: "Responsável", tel: "Telefone",
     cmd: "O comandante (marinheiro) já entra na lista por nossa conta. Coloque só os passageiros.",
     colar: "Já tem a lista pronta? Cole aqui", colarPh: "Um por linha, nome e CPF. Ex.:\nAna Souza 123.456.789-09\nJohn Smith passaporte AB123456", colarOk: "Usar esta lista",
     nome: "Nome completo", doc: "CPF ou passaporte", mais: "+ Adicionar pessoa", enviar: "Enviar lista", enviando: "Enviando…", remover: "Remover",
@@ -96,7 +97,7 @@ const T = {
     linkT: "Link inválido", linkS: "Abra pelo botão da mensagem que você recebeu no WhatsApp.", fechadaT: "Esta lista já foi encerrada", fechadaS: "O passeio já aconteceu. Qualquer dúvida, fale com a gente no WhatsApp.",
     lgpd: "Esses dados servem só para a lista de passageiros exigida no embarque e são apagados 30 dias depois do passeio." },
   en: { carregando: "Loading your tour…", titulo: "Passenger list", sub: "Full name and ID of each person on board: CPF for Brazilians, passport number for foreigners.",
-    lancha: "Boat", data: "Date", saida: "Departure", embarque: "Boarding",
+    lancha: "Boat", data: "Date", saida: "Departure", embarque: "Boarding", resp: "Booked by", tel: "Phone",
     cmd: "The skipper is added to the list by us. Just add the passengers.",
     colar: "Already have the list? Paste it here", colarPh: "One per line, name and ID. E.g.:\nJohn Smith passport AB123456\nAna Souza 123.456.789-09", colarOk: "Use this list",
     nome: "Full name", doc: "CPF or passport", mais: "+ Add person", enviar: "Send list", enviando: "Sending…", remover: "Remove",
@@ -107,7 +108,7 @@ const T = {
     linkT: "Invalid link", linkS: "Please open it with the button in the WhatsApp message you received.", fechadaT: "This list is closed", fechadaS: "The tour has already happened. Any questions, talk to us on WhatsApp.",
     lgpd: "This data is used only for the passenger list required at boarding and is deleted 30 days after the tour." },
   es: { carregando: "Cargando tu paseo…", titulo: "Lista de pasajeros", sub: "Nombre completo y documento de cada persona a bordo: CPF para brasileños, pasaporte o DNI para extranjeros.",
-    lancha: "Lancha", data: "Fecha", saida: "Salida", embarque: "Embarque",
+    lancha: "Lancha", data: "Fecha", saida: "Salida", embarque: "Embarque", resp: "Responsable", tel: "Teléfono",
     cmd: "El capitán (marinero) lo agregamos nosotros a la lista. Pon solo a los pasajeros.",
     colar: "¿Ya tienes la lista? Pégala aquí", colarPh: "Uno por línea, nombre y documento. Ej.:\nJuan Pérez pasaporte AB123456\nAna Souza 123.456.789-09", colarOk: "Usar esta lista",
     nome: "Nombre completo", doc: "CPF, pasaporte o DNI", mais: "+ Agregar persona", enviar: "Enviar lista", enviando: "Enviando…", remover: "Quitar",
@@ -192,7 +193,7 @@ async function carregar() {
   if (!r.ok) return erro(L.linkT, L.linkS);
   if (j.fechada) return erro(L.fechadaT, L.fechadaS);
   dados = j;
-  $("dados").innerHTML = [[L.lancha, j.lancha], [L.data, dataFmt(j.data)], [L.saida, j.saida], [L.embarque, j.embarque]].filter(x => x[1])
+  $("dados").innerHTML = [[L.lancha, j.lancha], [L.data, dataFmt(j.data)], [L.saida, j.saida], [L.embarque, j.embarque], [L.resp, j.responsavel], [L.tel, j.responsavel_tel]].filter(x => x[1])
     .map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("");
   montar(j.passageiros || [], j.pessoas);
   $("carregando").classList.add("hide");
