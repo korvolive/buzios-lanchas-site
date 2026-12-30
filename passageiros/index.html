@@ -60,11 +60,6 @@ details textarea{margin-top:8px;min-height:120px}
     <div class="card" id="dados"></div>
 
     <div class="card">
-      <label class="t" for="tel" data-t="tel"></label>
-      <input id="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="30">
-    </div>
-
-    <div class="card">
       <p class="cmd" data-t="cmd"></p>
       <details id="colarBox">
         <summary data-t="colar"></summary>
@@ -90,34 +85,34 @@ details textarea{margin-top:8px;min-height:120px}
 const FN = "https://sqoperylsqcbcjpcrlnp.supabase.co/functions/v1/passageiros";
 const T = {
   pt: { carregando: "Carregando o passeio…", titulo: "Lista de passageiros", sub: "Nome completo e CPF de cada pessoa que vai a bordo. Estrangeiros: número do passaporte.",
-    lancha: "Lancha", data: "Data", saida: "Saída", embarque: "Embarque", tel: "Telefone de contato do grupo",
+    lancha: "Lancha", data: "Data", saida: "Saída", embarque: "Embarque",
     cmd: "O comandante (marinheiro) já entra na lista por nossa conta. Coloque só os passageiros.",
     colar: "Já tem a lista pronta? Cole aqui", colarPh: "Um por linha, nome e CPF. Ex.:\nAna Souza 123.456.789-09\nJohn Smith passaporte AB123456", colarOk: "Usar esta lista",
     nome: "Nome completo", doc: "CPF ou passaporte", mais: "+ Adicionar pessoa", enviar: "Enviar lista", enviando: "Enviando…", remover: "Remover",
     cpfRuim: "CPF inválido, confira os números.", nomeRuim: "Escreva o nome completo (só letras).", sobrenome: "Coloque nome e sobrenome.", repetido: "Pessoa repetida na lista (mesmo nome ou mesmo documento).", docRuim: "Documento inválido.",
-    vazia: "Preencha pelo menos uma pessoa.", falhou: "Não conseguimos enviar. Confira a internet e tente de novo.", telRuim: "Telefone inválido.",
+    vazia: "Preencha pelo menos uma pessoa.", falhou: "Não conseguimos enviar. Confira a internet e tente de novo.",
     semDoc: n => `${n === 1 ? "1 pessoa está" : n + " pessoas estão"} sem documento. Pode enviar assim e completar depois pelo mesmo link.`,
     okT: "Lista recebida, obrigado!", okS: n => `Total a bordo, com o comandante: ${n}. Se precisar corrigir, é só abrir o mesmo link de novo até o dia do passeio.`, corrigir: "Corrigir a lista",
     linkT: "Link inválido", linkS: "Abra pelo botão da mensagem que você recebeu no WhatsApp.", fechadaT: "Esta lista já foi encerrada", fechadaS: "O passeio já aconteceu. Qualquer dúvida, fale com a gente no WhatsApp.",
     lgpd: "Esses dados servem só para a lista de passageiros exigida no embarque e são apagados 30 dias depois do passeio." },
   en: { carregando: "Loading your tour…", titulo: "Passenger list", sub: "Full name and ID of each person on board: CPF for Brazilians, passport number for foreigners.",
-    lancha: "Boat", data: "Date", saida: "Departure", embarque: "Boarding", tel: "Group contact phone",
+    lancha: "Boat", data: "Date", saida: "Departure", embarque: "Boarding",
     cmd: "The skipper is added to the list by us. Just add the passengers.",
     colar: "Already have the list? Paste it here", colarPh: "One per line, name and ID. E.g.:\nJohn Smith passport AB123456\nAna Souza 123.456.789-09", colarOk: "Use this list",
     nome: "Full name", doc: "CPF or passport", mais: "+ Add person", enviar: "Send list", enviando: "Sending…", remover: "Remove",
     cpfRuim: "Invalid CPF, please check the numbers.", nomeRuim: "Write the full name (letters only).", sobrenome: "Please write first and last name.", repetido: "This person is repeated on the list (same name or same ID).", docRuim: "Invalid document.",
-    vazia: "Fill in at least one person.", falhou: "We couldn't send it. Check your connection and try again.", telRuim: "Invalid phone number.",
+    vazia: "Fill in at least one person.", falhou: "We couldn't send it. Check your connection and try again.",
     semDoc: n => `${n === 1 ? "1 person has" : n + " people have"} no ID yet. You can send it like this and complete it later with the same link.`,
     okT: "List received, thank you!", okS: n => `Total on board, including the skipper: ${n}. If you need to fix anything, just open the same link again until the tour day.`, corrigir: "Edit the list",
     linkT: "Invalid link", linkS: "Please open it with the button in the WhatsApp message you received.", fechadaT: "This list is closed", fechadaS: "The tour has already happened. Any questions, talk to us on WhatsApp.",
     lgpd: "This data is used only for the passenger list required at boarding and is deleted 30 days after the tour." },
   es: { carregando: "Cargando tu paseo…", titulo: "Lista de pasajeros", sub: "Nombre completo y documento de cada persona a bordo: CPF para brasileños, pasaporte o DNI para extranjeros.",
-    lancha: "Lancha", data: "Fecha", saida: "Salida", embarque: "Embarque", tel: "Teléfono de contacto del grupo",
+    lancha: "Lancha", data: "Fecha", saida: "Salida", embarque: "Embarque",
     cmd: "El capitán (marinero) lo agregamos nosotros a la lista. Pon solo a los pasajeros.",
     colar: "¿Ya tienes la lista? Pégala aquí", colarPh: "Uno por línea, nombre y documento. Ej.:\nJuan Pérez pasaporte AB123456\nAna Souza 123.456.789-09", colarOk: "Usar esta lista",
     nome: "Nombre completo", doc: "CPF, pasaporte o DNI", mais: "+ Agregar persona", enviar: "Enviar lista", enviando: "Enviando…", remover: "Quitar",
     cpfRuim: "CPF inválido, revisa los números.", nomeRuim: "Escribe el nombre completo (solo letras).", sobrenome: "Pon nombre y apellido.", repetido: "Persona repetida en la lista (mismo nombre o mismo documento).", docRuim: "Documento inválido.",
-    vazia: "Completa al menos una persona.", falhou: "No pudimos enviarla. Revisa tu conexión e inténtalo de nuevo.", telRuim: "Teléfono inválido.",
+    vazia: "Completa al menos una persona.", falhou: "No pudimos enviarla. Revisa tu conexión e inténtalo de nuevo.",
     semDoc: n => `${n === 1 ? "1 persona está" : n + " personas están"} sin documento. Puedes enviarla así y completarla después con el mismo enlace.`,
     okT: "¡Lista recibida, gracias!", okS: n => `Total a bordo, con el capitán: ${n}. Si necesitas corregir algo, abre el mismo enlace de nuevo hasta el día del paseo.`, corrigir: "Corregir la lista",
     linkT: "Enlace inválido", linkS: "Ábrelo con el botón del mensaje que recibiste por WhatsApp.", fechadaT: "Esta lista ya está cerrada", fechadaS: "El paseo ya ocurrió. Cualquier duda, escríbenos por WhatsApp.",
@@ -199,7 +194,6 @@ async function carregar() {
   dados = j;
   $("dados").innerHTML = [[L.lancha, j.lancha], [L.data, dataFmt(j.data)], [L.saida, j.saida], [L.embarque, j.embarque]].filter(x => x[1])
     .map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("");
-  $("tel").value = j.telefone || "";
   montar(j.passageiros || [], j.pessoas);
   $("carregando").classList.add("hide");
   if (j.preenchida && (j.passageiros || []).length) return pronto((j.passageiros || []).length + 1);
@@ -232,19 +226,17 @@ $("form").onsubmit = async ev => {
   const vis = new Map(), rep = new Set();
   ps.forEach(x => [`n:${semAc(x.nome)}`, ...(x.doc ? [`d:${x.doc.replace(/[^A-Za-z0-9]/g, "").toUpperCase()}`] : [])].forEach(k => { if (vis.has(k)) { rep.add(vis.get(k)); rep.add(x); } else vis.set(k, x); }));
   if (rep.size) { rep.forEach(x => marcaErro(x, L.repetido, ".nm")); fe.textContent = L.repetido; fe.classList.remove("hide"); [...rep][0].el.querySelector(".nm").focus(); return; }
-  const tel = $("tel").value.trim();
-  if (tel && !/^[+\d ().\-]{8,30}$/.test(tel)) { fe.textContent = L.telRuim; fe.classList.remove("hide"); $("tel").focus(); return; }
   const semDoc = ps.filter(x => !x.doc).length;
   if (semDoc && !$("enviar").dataset.avisou) { $("enviar").dataset.avisou = "1"; fe.textContent = L.semDoc(semDoc); fe.classList.remove("hide"); return; }
   const bt = $("enviar"); bt.disabled = true; bt.textContent = L.enviando;
   try {
-    const r = await fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "salvar", t, telefone: tel, passageiros: ps.map(({ nome, doc }) => ({ nome, doc })) }) });
+    const r = await fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "salvar", t, passageiros: ps.map(({ nome, doc }) => ({ nome, doc })) }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) return pronto(j.total);
     if ((j.erro === "sobrenome" || j.erro === "repetido") && Array.isArray(j.linhas)) { j.linhas.forEach(i => { const x = ps[i]; if (x) { x.el.querySelector(".err").textContent = L[j.erro]; x.el.querySelector(".err").classList.remove("hide"); x.el.querySelector(".nm").classList.add("bad"); } }); fe.textContent = L[j.erro]; fe.classList.remove("hide"); return; }
     if (j.erro === "dados" && Array.isArray(j.linhas)) { j.linhas.forEach(i => { const x = ps[i]; if (x) { x.el.querySelector(".err").textContent = L.docRuim; x.el.querySelector(".err").classList.remove("hide"); x.el.querySelector(".dc").classList.add("bad"); } }); return; }
     if (j.erro === "fechada") return erro(L.fechadaT, L.fechadaS);
-    fe.textContent = j.erro === "telefone" ? L.telRuim : j.erro === "vazia" ? L.vazia : L.falhou; fe.classList.remove("hide");
+    fe.textContent = j.erro === "vazia" ? L.vazia : L.falhou; fe.classList.remove("hide");
   } catch (_) { fe.textContent = L.falhou; fe.classList.remove("hide"); }
   finally { bt.disabled = false; bt.textContent = L.enviar; }
 };
