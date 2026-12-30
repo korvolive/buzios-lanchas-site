@@ -65,7 +65,7 @@ function docArruma(s: unknown): string | null {
 }
 
 // ---------- WhatsApp oficial (modelos de Utilidade) ----------
-type Modelo = { txt: Record<string, string>; ex: Record<string, string[]>; botao: { texto: Record<string, string>; url: string; ex: string } };
+type Modelo = { txt: Record<string, string>; ex: Record<string, string[]>; botao?: { texto: Record<string, string>; url: string; ex: string } };
 const MODELOS: Record<string, Modelo> = {
   passageiros_pedido: {
     txt: {
@@ -90,13 +90,18 @@ const MODELOS: Record<string, Modelo> = {
     ex: { pt_BR: ["pronta", "Miss Bardot", "31/12/2026", "10h", "Porto Veleiro", "12"] },
     botao: { texto: { pt_BR: "Abrir o PDF" }, url: `${FN}?pdf={{1}}`, ex: `${FN}?pdf=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
   },
+  // lanchas parceiras (Rodrigo 30/12): quem imprime é o dono, que já tem a folha; recebe só os nomes, sem PDF
+  passageiros_nomes_dono: {
+    txt: { pt_BR: "Lista de passageiros {{1}}: {{2}}, {{3}}, saída {{4}}, embarque {{5}} ({{6}}). Passageiros: {{7}}. Passe para a folha da lista de passageiros que vai a bordo." },
+    ex: { pt_BR: ["do cliente", "Midas", "31/12/2026", "10h", "Píer do Golfinho", "8 pessoas a bordo com o comandante", "1) Ana Souza, 529.982.247-25; 2) João Pedro Martins, 111.444.777-35; 3) John Smith, AB123456"] },
+  },
   passageiros_falta_adm: {
     txt: { pt_BR: "Lista de passageiros ainda não enviada: {{1}}, {{2}}, saída {{3}}, embarque {{4}}. Cliente: {{5}}. Se ele mandar os nomes pelo WhatsApp, toque no botão para preencher e receber o PDF." },
     ex: { pt_BR: ["Miss Bardot", "31/12/2026", "10h", "Porto Veleiro", "Ana Souza, (21) 99999-0000"] },
     botao: { texto: { pt_BR: "Preencher a lista" }, url: `${SITE}/passageiros/?{{1}}`, ex: `${SITE}/passageiros/?t=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
   },
 };
-const limpa = (t: unknown) => String(t || "-").replace(/\s*\n+\s*/g, " ").replace(/\t/g, " ").replace(/ {4,}/g, "   ").slice(0, 200);
+const limpa = (t: unknown, lim = 200) => String(t || "-").replace(/\s*\n+\s*/g, " ").replace(/\t/g, " ").replace(/ {4,}/g, "   ").slice(0, lim);
 let chave: string | null = null, lista: any[] | null = null;
 async function d360() {
   if (chave !== null) return chave;
@@ -122,8 +127,8 @@ async function garantirModelos() {
   const k = await d360(), criados: string[] = [];
   for (const [nome, lc] of faltam) {
     const m = MODELOS[nome];
-    const comp: any[] = [{ type: "BODY", text: m.txt[lc], example: { body_text: [m.ex[lc]] } },
-      { type: "BUTTONS", buttons: [{ type: "URL", text: m.botao.texto[lc] || m.botao.texto.pt_BR, url: m.botao.url, example: [m.botao.ex] }] }];
+    const comp: any[] = [{ type: "BODY", text: m.txt[lc], example: { body_text: [m.ex[lc]] } }];
+    if (m.botao) comp.push({ type: "BUTTONS", buttons: [{ type: "URL", text: m.botao.texto[lc] || m.botao.texto.pt_BR, url: m.botao.url, example: [m.botao.ex] }] });
     const c = await fetch(`${D360}/v1/configs/templates`, { method: "POST", headers: { "D360-API-KEY": k, "content-type": "application/json" },
       body: JSON.stringify({ name: nome, category: "UTILITY", language: lc, components: comp }) });
     const t = c.ok ? "" : (await c.text()).slice(0, 300);
@@ -138,13 +143,13 @@ async function aprovado(nome: string, lc: string) {
   return !!ts?.some(t => t?.name === nome && String(t.language) === lc && String(t.status).toLowerCase() === "approved");
 }
 // manda o modelo; devolve "ok" ou o motivo (sem_numero, sem_chave, sem_modelo, falhou)
-async function enviar(para: unknown, nome: string, l: string, pars: string[], urlVar: string) {
+async function enviar(para: unknown, nome: string, l: string, pars: string[], urlVar?: string, lim = 200) {
   const to = waNum(para); if (!to) return "sem_numero";
   if (!(await d360())) return "sem_chave";
   const lc = LC[l] || "pt_BR", usa = MODELOS[nome].txt[lc] ? lc : "pt_BR";
   if (!(await aprovado(nome, usa))) return "sem_modelo";
-  const comp = [{ type: "body", parameters: pars.map(t => ({ type: "text", text: limpa(t) })) },
-    { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: urlVar }] }];
+  const comp: any[] = [{ type: "body", parameters: pars.map(t => ({ type: "text", text: limpa(t, lim) })) }];
+  if (urlVar) comp.push({ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: urlVar }] });
   const r = await fetch(`${D360}/messages`, { method: "POST", headers: { "D360-API-KEY": chave!, "content-type": "application/json" },
     body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "template", template: { name: nome, language: { code: usa }, components: comp } }) });
   if (!r.ok) { console.error("envio falhou", nome, r.status, (await r.text()).slice(0, 300)); return "falhou"; }
@@ -156,11 +161,11 @@ async function rodrigoWa() {
 }
 
 // ---------- dados do passeio ----------
-type Passeio = { lancha: string; data: string; horario: string; saida: string; ini: number; embarque: string; pessoas: number | null; cliente: string; telefone: string; comandante: string; lang: string; fim: string };
+type Passeio = { slug: string; lancha: string; data: string; horario: string; saida: string; ini: number; embarque: string; pessoas: number | null; cliente: string; telefone: string; comandante: string; lang: string; fim: string };
 async function passeioDe(L: any): Promise<Passeio | null> {
   if (!L.bloqueio_id) { // lista de teste (viagem fictícia)
     const t = L.teste || {};
-    return { lancha: t.lancha || "Lancha Teste", data: t.data || agoraBR().amanha, horario: t.horario || "manha", saida: t.saida || "10h", ini: 10, embarque: t.embarque || "Porto Veleiro (Praia dos Ossos)",
+    return { slug: t.slug || "teste", lancha: t.lancha || "Lancha Teste", data: t.data || agoraBR().amanha, horario: t.horario || "manha", saida: t.saida || "10h", ini: 10, embarque: t.embarque || "Porto Veleiro (Praia dos Ossos)",
       pessoas: t.pessoas || 4, cliente: t.cliente || "Cliente Teste", telefone: t.telefone || "", comandante: t.comandante || "", lang: t.lang || "pt", fim: t.data || agoraBR().amanha };
   }
   const { data: b } = await db.from("bloqueios").select("id, lancha, data, horario, anotacoes(cliente, telefone, pessoas, embarque, hora_ini, hora_fim, marinheiro, cliente_conta)").eq("id", L.bloqueio_id).maybeSingle();
@@ -174,17 +179,48 @@ async function passeioDe(L: any): Promise<Passeio | null> {
   const to = waNum(a.telefone);
   let lang = "pt";
   if (to) { let ml: unknown = null; if (a.cliente_conta) ml = (await db.auth.admin.getUserById(a.cliente_conta)).data?.user?.user_metadata?.lang; lang = langCli(ml, to); }
-  return { lancha: nome, data: b.data, horario: b.horario, saida: saidaDe(a, b.horario), ini: iniDe(a, b.horario), embarque: a.embarque || "", pessoas: a.pessoas || null,
+  return { slug: b.lancha, lancha: nome, data: b.data, horario: b.horario, saida: saidaDe(a, b.horario), ini: iniDe(a, b.horario), embarque: a.embarque || "", pessoas: a.pessoas || null,
     cliente: a.cliente || "", telefone: a.telefone || "", comandante: String(cmd || "").trim(), lang, fim: b.data };
 }
 
-// ---------- avisa o Rodrigo com o PDF ----------
-async function avisarPdf(L: any, p: Passeio, atualizada: boolean) {
+// ---------- avisa quem imprime ----------
+// Miss Bardot (lancha da Búzios): o Rodrigo recebe o PDF pronto para imprimir.
+// Lanchas parceiras (Rodrigo 30/12): o dono recebe só os nomes no WhatsApp e preenche a folha que já tem.
+const MB = "miss-bardot";
+async function donosWa(slug: string) {
+  const { data: ds } = await db.from("donos").select("user_id").eq("lancha", slug);
+  const ids = (ds || []).map(d => d.user_id); if (!ids.length) return [];
+  const { data: ps } = await db.from("perfis").select("telefone").in("user_id", ids);
+  return [...new Set((ps || []).map(p => waNum(p.telefone)).filter(Boolean))];
+}
+// divide a lista em partes que cabem no limite da Meta (1024 no texto todo)
+function partesNomes(ps: { nome: string; doc: string }[], max = 640) {
+  const itens = ps.map((p, i) => `${i + 1}) ${p.nome}${p.doc ? ", " + p.doc : ""}`);
+  const partes: string[] = []; let cur = "";
+  for (const it of itens) { const nx = cur ? cur + "; " + it : it; if (nx.length > max && cur) { partes.push(cur); cur = it; } else cur = nx; }
+  if (cur) partes.push(cur);
+  return partes;
+}
+async function avisarLista(L: any, p: Passeio, atualizada: boolean) {
   if (!L.bloqueio_id && !L.teste?.avisar) return "teste";
-  const total = (L.passageiros || []).length + 1;
-  const r = await enviar(await rodrigoWa(), "passageiros_pdf_adm", "pt", [atualizada ? "atualizada" : "pronta", p.lancha, dataBR(p.data), p.saida, embCurto(p.embarque) || "-", String(total)], L.token_pdf);
+  const ps = L.passageiros || [], total = ps.length + 1, emb = embCurto(p.embarque) || "-";
+  let r = "";
+  if (p.slug === MB || (!L.bloqueio_id && L.teste?.mb)) {
+    r = await enviar(await rodrigoWa(), "passageiros_pdf_adm", "pt", [atualizada ? "atualizada" : "pronta", p.lancha, dataBR(p.data), p.saida, emb, String(total)], L.token_pdf);
+  } else {
+    const tels = L.bloqueio_id ? await donosWa(p.slug) : [String(L.teste?.dono_wa || "")].filter(Boolean);
+    if (!tels.length) r = "sem_numero";
+    const partes = partesNomes(ps);
+    for (const to of tels) {
+      for (let i = 0; i < partes.length; i++) {
+        const qt = partes.length > 1 ? `parte ${i + 1} de ${partes.length}, ${total} a bordo com o comandante` : `${total} pessoas a bordo com o comandante`;
+        r = await enviar(to, "passageiros_nomes_dono", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, qt, partes[i]], undefined, 700);
+        if (r !== "ok") break;
+      }
+    }
+  }
   if (r === "ok") await db.from("listas_passageiros").update({ pdf_enviado_em: new Date().toISOString(), pdf_pendente: false }).eq("id", L.id);
-  else { console.error("aviso pdf", L.id, r); await db.from("listas_passageiros").update({ pdf_pendente: true }).eq("id", L.id); }
+  else { console.error("aviso lista", L.id, r); if (r !== "sem_numero") await db.from("listas_passageiros").update({ pdf_pendente: true }).eq("id", L.id); }
   return r;
 }
 
@@ -236,7 +272,8 @@ async function rodada() {
       continue;
     }
     // 3) ~1 h antes e ainda sem lista: o Rodrigo fica sabendo, com o link para preencher
-    if (!L.falta_avisada_em && deHoje && hora >= Math.max(7, ini - 1.25) && hora < ini) {
+    // (só Miss Bardot: nas parceiras o dono preenche à mão no embarque)
+    if (b.lancha === MB && !L.falta_avisada_em && deHoje && hora >= Math.max(7, ini - 1.25) && hora < ini) {
       if (!(await marca(L.id, "falta_avisada_em"))) continue;
       const p = (await passeioDe(L))!;
       const r = await enviar(await rodrigoWa(), "passageiros_falta_adm", "pt", [p.lancha, dataBR(p.data), p.saida, embCurto(p.embarque) || "-", [p.cliente || "-", telLeg(p.telefone)].filter(Boolean).join(", ")], `t=${L.token}`);
@@ -245,7 +282,7 @@ async function rodada() {
   }
   // PDF corrigido várias vezes seguidas: manda a última versão depois de 3 min sem mudança
   const { data: pend } = await db.from("listas_passageiros").select("*").eq("pdf_pendente", true).lt("atualizada_em", new Date(Date.now() - 3 * 60e3).toISOString()).limit(20);
-  for (const L of pend || []) { const p = await passeioDe(L); if (p && p.data >= hoje && (await avisarPdf(L, p, !!L.pdf_enviado_em)) === "ok") out.pdfs++; }
+  for (const L of pend || []) { const p = await passeioDe(L); if (p && p.data >= hoje && (await avisarLista(L, p, !!L.pdf_enviado_em)) === "ok") out.pdfs++; }
   // LGPD: nomes e documentos saem 30 dias depois do passeio
   const corte = new Date(Date.now() - 33 * 864e5).toISOString().slice(0, 10);
   const { data: velhas } = await db.from("listas_passageiros").select("id, bloqueio_id, bloqueios!inner(data)").is("apagada_em", null).lt("bloqueios.data", corte).limit(200);
@@ -330,7 +367,7 @@ Deno.serve(async req => {
         .eq("id", L.id).eq("salvamentos", L.salvamentos).select("*").maybeSingle();
       if (error || !up) return json({ erro: "tente de novo" }, 409);
       // o Rodrigo recebe o PDF na hora; correções em seguida (menos de 10 min) esperam 3 min parado e saem pela rodada
-      if (primeira || !up.pdf_enviado_em || Date.parse(up.pdf_enviado_em) < Date.now() - 10 * 60e3) await avisarPdf(up, p, !primeira);
+      if (primeira || !up.pdf_enviado_em || Date.parse(up.pdf_enviado_em) < Date.now() - 10 * 60e3) await avisarLista(up, p, !primeira);
       else await db.from("listas_passageiros").update({ pdf_pendente: true }).eq("id", up.id);
       return json({ ok: true, total: ps.length + 1 });
     }

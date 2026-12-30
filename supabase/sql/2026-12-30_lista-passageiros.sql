@@ -5,9 +5,10 @@
 -- Como funciona (edge function "passageiros", rodada a cada 15 min):
 --  1) na véspera, a partir das 10h (ou no dia, se o passeio foi fechado em cima da hora), o cliente recebe no WhatsApp oficial
 --     o pedido da lista com um botão para preencher (página /passageiros/?t=...);
---  2) no dia, ~3 h antes, se ainda não preencheu, um lembrete; ~1 h antes, se ainda faltar, o Rodrigo é avisado com o link para
---     preencher ele mesmo (se o cliente mandou os nomes no WhatsApp);
---  3) quando a lista é preenchida ou corrigida, o Rodrigo recebe no WhatsApp o PDF já preenchido no modelo da AAEB, para imprimir.
+--  2) no dia, ~3 h antes, se ainda não preencheu, um lembrete; na Miss Bardot, ~1 h antes, se ainda faltar, o Rodrigo é avisado
+--     com o link para preencher ele mesmo (se o cliente mandou os nomes no WhatsApp);
+--  3) quando a lista é preenchida ou corrigida: Miss Bardot -> o Rodrigo recebe no WhatsApp o PDF já preenchido no modelo da AAEB,
+--     para imprimir; lanchas parceiras -> o dono recebe só os nomes e documentos no WhatsApp (ele já tem a folha e preenche à mão).
 -- Dados pessoais (LGPD): nomes e documentos são apagados 30 dias depois do passeio. Só o servidor lê a tabela.
 -- Idempotente, sem dado de cliente.
 
