@@ -68,10 +68,12 @@ function nomeArruma(s: unknown) {
 function docArruma(s: unknown): string | null {
   const t = String(s ?? "").trim().replace(/\s+/g, " ");
   if (!t) return "";
-  if (t.length > 30 || !/^[\p{L}\p{N} .\-\/]+$/u.test(t)) return null;
-  const d = t.replace(/\D/g, "");
-  if (/^[\d .\-\/]+$/.test(t) && d.length === 11) return cpfOk(d) ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : null;
-  return t.toUpperCase();
+  // Rodrigo 30/12 (data de nascimento passou como CPF): só CPF válido, ou documento de estrangeiro (passaporte/DNI); nunca data
+  if (t.length > 30 || !/^[\p{L}\p{N} .\-]+$/u.test(t)) return null;
+  if (/^\d{1,2}[ .\-]\d{1,2}[ .\-]\d{2,4}$/.test(t)) return null; // data, não documento
+  const n = t.replace(/[ .\-]/g, "").toUpperCase();
+  if (/^\d+$/.test(n)) return n.length === 11 ? (cpfOk(n) ? `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6, 9)}-${n.slice(9)}` : null) : n.length >= 7 && n.length <= 9 ? n : null;
+  return /^[A-Z0-9]{6,15}$/.test(n) && /\d/.test(n) && /[A-Z]/.test(n) ? n : null;
 }
 
 // ---------- WhatsApp oficial (modelos de Utilidade) ----------
