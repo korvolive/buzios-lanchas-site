@@ -1,7 +1,7 @@
 # Graph Report - buzios-lanchas-site  (2026-12-30)
 
 ## Corpus Check
-- 609 files · ~938,418 words
+- 610 files · ~938,625 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 4, .xml 3, .tflite 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `46c6781b`
+- Built from commit: `647404de`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

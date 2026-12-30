@@ -9996,9 +9996,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/passageiros/index.ts": {
-    "mtime": 1798662244.529652,
-    "seen": 1798662258.958667,
-    "ast_hash": "b74edffcf611ae7f97f553e76ec3c114",
+    "mtime": 1798663513.7868688,
+    "seen": 1798663525.3689077,
+    "ast_hash": "cd4393ada0decae11d1a350225c308cf",
     "semantic_hash": ""
   },
   "supabase/functions/passageiros/modelo.ts": {
