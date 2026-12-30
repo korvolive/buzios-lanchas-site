@@ -93,6 +93,9 @@ RewriteRule ^(rj|regiao|petrussia|buziosdicas|vivalagos)(/|$) / [R=302,L]
 # Botão do WhatsApp: link com "?" codificado (/pagar/%3Fp%3D...) ou link curto (/pagar/p49-...) abre a página de pagamento
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^pagar/(\?.*|p[0-9]+-[0-9A-Za-z-]+)$ pagar/index.html [L]
+# Lista de passageiros (30/12): o mesmo "?" codificado do botão do WhatsApp (/passageiros/%3Ft%3D...) abre a página
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^passageiros/(\?.*|[^/]+)$ passageiros/index.html [L]
 </IfModule>
 # END buzios-velocidade
 BLOCO

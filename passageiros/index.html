@@ -124,7 +124,9 @@ const T = {
     lgpd: "Estos datos sirven solo para la lista de pasajeros exigida en el embarque y se borran 30 días después del paseo." },
 };
 const $ = id => document.getElementById(id);
-const qs = new URLSearchParams(location.search), t = qs.get("t") || "";
+// o botão do WhatsApp chega com o "=" codificado (/passageiros/?t%3D...), como no /pagar/: o código (32 letras/números) é procurado em todo o endereço
+const qs = new URLSearchParams(location.search);
+const t = (() => { let u = location.pathname + location.search + location.hash; try { u = decodeURIComponent(u); } catch (_) {} return (qs.get("t") || "").match(/^[a-f0-9]{32}$/) ? qs.get("t") : ((u.match(/[a-f0-9]{32}/i) || [""])[0]).toLowerCase(); })();
 let L = T.pt, lang = "pt", dados = null;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function idioma(l) {
