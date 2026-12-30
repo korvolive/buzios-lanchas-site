@@ -124,6 +124,13 @@ const MODELOS: Record<string, Modelo> = {
     ex: { pt_BR: ["do cliente", "Spartana", "31/12/2026", "10h", "Píer do Golfinho", "11"] },
     botao: { texto: { pt_BR: "Ver a lista" }, url: `${FN}?lista={{1}}`, ex: `${FN}?lista=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
   },
+  // Rodrigo 30/12 (tarde): o dono também recebe o PDF já com os passageiros, para imprimir; o comandante fica em branco
+  // (pode ser outro marinheiro no dia, ele preenche no embarque). Até a Meta aprovar, segue a lista em texto (passageiros_lista_dono)
+  passageiros_pdf_dono: {
+    txt: { pt_BR: "Lista de passageiros {{1}}: {{2}}, {{3}}, saída {{4}}, embarque {{5}}. Passageiros: {{6}}. A linha do comandante fica em branco para preencher no embarque. Toque no botão para abrir o PDF e imprimir." },
+    ex: { pt_BR: ["do cliente", "Spartana", "31/12/2026", "10h", "Píer do Golfinho", "10"] },
+    botao: { texto: { pt_BR: "Abrir o PDF" }, url: `${FN}?pdf={{1}}`, ex: `${FN}?pdf=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
+  },
   passageiros_falta_adm: {
     txt: { pt_BR: "Lista de passageiros ainda não enviada: {{1}}, {{2}}, saída {{3}}, embarque {{4}}. Cliente: {{5}}. Se ele mandar os nomes pelo WhatsApp, toque no botão para preencher e receber o PDF." },
     ex: { pt_BR: ["Miss Bardot", "31/12/2026", "10h", "Porto Veleiro", "Ana Souza, (21) 99999-0000"] },
@@ -241,7 +248,8 @@ async function avisarLista(L: any, p: Passeio, atualizada: boolean) {
     const tels = L.bloqueio_id ? await donosWa(p.slug) : [String(L.teste?.dono_wa || "")].filter(Boolean);
     if (!tels.length) r = "sem_numero";
     for (const to of tels) {
-      r = await enviar(to, "passageiros_lista_dono", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, String(total)], L.token_pdf);
+      r = await enviar(to, "passageiros_pdf_dono", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, String(ps.length)], L.token_pdf);
+      if (r === "sem_modelo") r = await enviar(to, "passageiros_lista_dono", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, String(total)], L.token_pdf);
       if (r !== "ok") break;
     }
   }
@@ -376,7 +384,8 @@ Deno.serve(async req => {
         const { data: L } = await db.from("listas_passageiros").select("*").eq("token_pdf", tp).maybeSingle();
         if (!L || L.apagada_em) return new Response("Lista não encontrada ou já apagada.", { status: 404, headers: { ...CORS, "content-type": "text/plain; charset=utf-8" } });
         const p = await passeioDe(L); if (!p) return json({ erro: "passeio" }, 404);
-        const pdf = await gerarPdf({ embarcacao: p.lancha, data: p.data, saida: p.saida, telefone: responsavel(p), comandante: p.comandante, comandanteDoc: p.comandanteDoc, embarque: embCurto(p.embarque), passageiros: L.passageiros || [] });
+        const mbPdf = p.slug === MB || (!L.bloqueio_id && !!L.teste?.mb); // parceira: comandante em branco, o dono preenche no embarque
+        const pdf = await gerarPdf({ embarcacao: p.lancha, data: p.data, saida: p.saida, telefone: responsavel(p), ...(mbPdf ? { comandante: p.comandante, comandanteDoc: p.comandanteDoc } : { comandante: "", comandanteDoc: "" }), embarque: embCurto(p.embarque), passageiros: L.passageiros || [] });
         const nomeArq = `${p.data}_lista-passageiros_${semAcento(p.lancha).replace(/[^a-z0-9]+/g, "-")}.pdf`;
         return new Response(pdf as unknown as BodyInit, { headers: { ...CORS, "content-type": "application/pdf", "content-disposition": `inline; filename="${nomeArq}"`, "cache-control": "no-store" } });
       }
