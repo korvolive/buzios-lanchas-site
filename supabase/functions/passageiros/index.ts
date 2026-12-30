@@ -95,6 +95,13 @@ const MODELOS: Record<string, Modelo> = {
     txt: { pt_BR: "Lista de passageiros {{1}}: {{2}}, {{3}}, saída {{4}}, embarque {{5}} ({{6}}). Passageiros: {{7}}. Passe para a folha da lista de passageiros que vai a bordo." },
     ex: { pt_BR: ["do cliente", "Midas", "31/12/2026", "10h", "Píer do Golfinho", "8 pessoas a bordo com o comandante", "1) Ana Souza, 529.982.247-25; 2) João Pedro Martins, 111.444.777-35; 3) John Smith, AB123456"] },
   },
+  // Rodrigo 30/12 ("manda a lista organizada"): o parâmetro do modelo não aceita quebra de linha, então o dono recebe o resumo e um botão
+  // que abre a lista organizada, um passageiro por linha (GET ?lista=)
+  passageiros_lista_dono: {
+    txt: { pt_BR: "Lista de passageiros {{1}}: {{2}}, {{3}}, saída {{4}}, embarque {{5}}. Total a bordo com o comandante: {{6}}. Toque no botão para ver a lista organizada, um passageiro por linha, com nome e documento." },
+    ex: { pt_BR: ["do cliente", "Spartana", "31/12/2026", "10h", "Píer do Golfinho", "11"] },
+    botao: { texto: { pt_BR: "Ver a lista" }, url: `${FN}?lista={{1}}`, ex: `${FN}?lista=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
+  },
   passageiros_falta_adm: {
     txt: { pt_BR: "Lista de passageiros ainda não enviada: {{1}}, {{2}}, saída {{3}}, embarque {{4}}. Cliente: {{5}}. Se ele mandar os nomes pelo WhatsApp, toque no botão para preencher e receber o PDF." },
     ex: { pt_BR: ["Miss Bardot", "31/12/2026", "10h", "Porto Veleiro", "Ana Souza, (21) 99999-0000"] },
@@ -185,21 +192,13 @@ async function passeioDe(L: any): Promise<Passeio | null> {
 
 // ---------- avisa quem imprime ----------
 // Miss Bardot (lancha da Búzios): o Rodrigo recebe o PDF pronto para imprimir.
-// Lanchas parceiras (Rodrigo 30/12): o dono recebe só os nomes no WhatsApp e preenche a folha que já tem.
+// Lanchas parceiras (Rodrigo 30/12): o dono recebe os nomes (sem PDF) e preenche a folha que já tem; o botão abre a lista organizada.
 const MB = "miss-bardot";
 async function donosWa(slug: string) {
   const { data: ds } = await db.from("donos").select("user_id").eq("lancha", slug);
   const ids = (ds || []).map(d => d.user_id); if (!ids.length) return [];
   const { data: ps } = await db.from("perfis").select("telefone").in("user_id", ids);
   return [...new Set((ps || []).map(p => waNum(p.telefone)).filter(Boolean))];
-}
-// divide a lista em partes que cabem no limite da Meta (1024 no texto todo)
-function partesNomes(ps: { nome: string; doc: string }[], max = 640) {
-  const itens = ps.map((p, i) => `${i + 1}) ${p.nome}${p.doc ? ", " + p.doc : ""}`);
-  const partes: string[] = []; let cur = "";
-  for (const it of itens) { const nx = cur ? cur + "; " + it : it; if (nx.length > max && cur) { partes.push(cur); cur = it; } else cur = nx; }
-  if (cur) partes.push(cur);
-  return partes;
 }
 async function avisarLista(L: any, p: Passeio, atualizada: boolean) {
   if (!L.bloqueio_id && !L.teste?.avisar) return "teste";
@@ -210,13 +209,9 @@ async function avisarLista(L: any, p: Passeio, atualizada: boolean) {
   } else {
     const tels = L.bloqueio_id ? await donosWa(p.slug) : [String(L.teste?.dono_wa || "")].filter(Boolean);
     if (!tels.length) r = "sem_numero";
-    const partes = partesNomes(ps);
     for (const to of tels) {
-      for (let i = 0; i < partes.length; i++) {
-        const qt = partes.length > 1 ? `parte ${i + 1} de ${partes.length}, ${total} a bordo com o comandante` : `${total} pessoas a bordo com o comandante`;
-        r = await enviar(to, "passageiros_nomes_dono", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, qt, partes[i]], undefined, 700);
-        if (r !== "ok") break;
-      }
+      r = await enviar(to, "passageiros_lista_dono", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, String(total)], L.token_pdf);
+      if (r !== "ok") break;
     }
   }
   if (r === "ok") await db.from("listas_passageiros").update({ pdf_enviado_em: new Date().toISOString(), pdf_pendente: false }).eq("id", L.id);
@@ -309,6 +304,23 @@ Deno.serve(async req => {
         const pdf = await gerarPdf({ embarcacao: p.lancha, data: p.data, saida: p.saida, telefone: telLeg(L.telefone_grupo || p.telefone), comandante: p.comandante, embarque: embCurto(p.embarque), passageiros: L.passageiros || [] });
         const nomeArq = `${p.data}_lista-passageiros_${semAcento(p.lancha).replace(/[^a-z0-9]+/g, "-")}.pdf`;
         return new Response(pdf as unknown as BodyInit, { headers: { ...CORS, "content-type": "application/pdf", "content-disposition": `inline; filename="${nomeArq}"`, "cache-control": "no-store" } });
+      }
+      const tl = url.searchParams.get("lista");
+      if (tl) { // lista organizada em texto, um passageiro por linha (botão do dono)
+        const txt = (s: string, st = 200) => new Response(s, { status: st, headers: { ...CORS, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+        if (!/^[a-f0-9]{32}$/.test(tl)) return txt("Link inválido.", 404);
+        const { data: L } = await db.from("listas_passageiros").select("*").eq("token_pdf", tl).maybeSingle();
+        if (!L || L.apagada_em) return txt("Lista não encontrada ou já apagada.", 404);
+        const p = await passeioDe(L); if (!p) return txt("Passeio não encontrado.", 404);
+        const ps: any[] = L.passageiros || [];
+        const linhas = [
+          "LISTA DE PASSAGEIROS", "",
+          `Embarcação: ${p.lancha}`, `Data: ${dataBR(p.data)}`, `Horário de saída: ${p.saida}`, `Embarque: ${embCurto(p.embarque) || "-"}`,
+          `Telefone do grupo: ${telLeg(L.telefone_grupo || p.telefone) || "-"}`, `Total a bordo com o comandante: ${ps.length + 1}`, "",
+          `1. Comandante: ${p.comandante || "________________"}`,
+          ...ps.map((x, i) => `${i + 2}. ${x.nome}${x.doc ? ` · ${/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(x.doc) ? "CPF " : ""}${x.doc}` : " · (sem documento)"}`),
+        ];
+        return txt(linhas.join("\n") + "\n");
       }
       if (!t || !/^[a-f0-9]{32}$/.test(t)) return json({ erro: "link" }, 404);
       const { data: L } = await db.from("listas_passageiros").select("*").eq("token", t).maybeSingle();
