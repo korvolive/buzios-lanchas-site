@@ -11,6 +11,7 @@ export type DadosLista = {
   saida: string;          // ex. "10h"
   telefone: string;       // telefone do grupo, já formatado
   comandante?: string;    // marinheiro do passeio (vazio = escrever à mão)
+  comandanteDoc?: string; // CPF do comandante
   embarque?: string;      // local de embarque (rodapé discreto)
   passageiros: Passageiro[];
 };
@@ -76,7 +77,7 @@ export async function gerarPdf(d: DadosLista): Promise<Uint8Array> {
       const topo = TOPO_L1 + i * PASSO;
       if (fl > 0 && i === 0) branco(76, topo - 2, 143, topo + 11, AZUL_L1); // a folha 2 não tem comandante
       if (fl > 0) { branco(45, topo - 2, 70, topo + 11, i === 0 ? AZUL_L1 : undefined); txt(String(n + 1), n + 1 >= 100 ? 47 : 51.5, topo, 10.5, f); }
-      if (n === 0) { if (d.comandante) txt(d.comandante, 145, topo, 10.5, f, X_NOME_FIM - 145); continue; }
+      if (n === 0) { if (d.comandante) txt(d.comandante, 145, topo, 10.5, f, X_NOME_FIM - 145); if (d.comandanteDoc) txt(d.comandanteDoc, X_DOC, topo, 10.5, f, X_DOC_FIM - X_DOC); continue; }
       const p = lista[n - 1]; if (!p) continue;
       txt(p.nome, X_NOME, topo, 10.5, f, X_NOME_FIM - X_NOME);
       if (p.doc) txt(p.doc, X_DOC, topo, 10.5, f, X_DOC_FIM - X_DOC);

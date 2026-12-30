@@ -175,26 +175,35 @@ async function rodrigoWa() {
 }
 
 // ---------- dados do passeio ----------
-type Passeio = { slug: string; lancha: string; data: string; horario: string; saida: string; ini: number; embarque: string; pessoas: number | null; cliente: string; telefone: string; comandante: string; lang: string; fim: string };
+type Passeio = { slug: string; lancha: string; data: string; horario: string; saida: string; ini: number; embarque: string; pessoas: number | null; cliente: string; telefone: string; comandante: string; comandanteDoc: string; lang: string; fim: string };
 async function passeioDe(L: any): Promise<Passeio | null> {
   if (!L.bloqueio_id) { // lista de teste (viagem fictícia)
     const t = L.teste || {};
     return { slug: t.slug || "teste", lancha: t.lancha || "Lancha Teste", data: t.data || agoraBR().amanha, horario: t.horario || "manha", saida: t.saida || "10h", ini: 10, embarque: t.embarque || "Porto Veleiro (Praia dos Ossos)",
-      pessoas: t.pessoas || 4, cliente: t.cliente || "Cliente Teste", telefone: t.telefone || "", comandante: t.comandante || "", lang: t.lang || "pt", fim: t.data || agoraBR().amanha };
+      pessoas: t.pessoas || 4, cliente: t.cliente || "Cliente Teste", telefone: t.telefone || "", comandante: t.comandante || "", comandanteDoc: t.comandante_doc || "", lang: t.lang || "pt", fim: t.data || agoraBR().amanha };
   }
   const { data: b } = await db.from("bloqueios").select("id, lancha, data, horario, anotacoes(cliente, telefone, pessoas, embarque, hora_ini, hora_fim, marinheiro, cliente_conta)").eq("id", L.bloqueio_id).maybeSingle();
   if (!b) return null;
   const a = um(b.anotacoes) || {};
   const nome = (await db.from("lanchas").select("nome").eq("slug", b.lancha).maybeSingle()).data?.nome || b.lancha;
-  let cmd = "";
-  if (a.marinheiro) cmd = (await db.from("marinheiros").select("nome").eq("user_id", a.marinheiro).eq("lancha", b.lancha).maybeSingle()).data?.nome
-    || (await db.from("freelancers").select("nome").eq("user_id", a.marinheiro).maybeSingle()).data?.nome || "";
-  if (!cmd) cmd = (await db.from("marinheiros").select("nome").eq("lancha", b.lancha).eq("fixo", true).limit(1).maybeSingle()).data?.nome || "";
+  // comandante = marinheiro escalado no passeio; sem escala, o fixo da lancha. Nome completo e CPF da conta Asaas dele
+  // (conferidos pelo Asaas) ou da chave Pix do tipo CPF; sem isso, só o nome do cadastro (Rodrigo 30/12: Jhonatan na Miss Bardot)
+  let cmd = "", cmdDoc = "", cmdId: string | null = a.marinheiro || null;
+  if (cmdId) cmd = (await db.from("marinheiros").select("nome").eq("user_id", cmdId).eq("lancha", b.lancha).maybeSingle()).data?.nome
+    || (await db.from("freelancers").select("nome").eq("user_id", cmdId).maybeSingle()).data?.nome || "";
+  if (!cmd) { const fx = (await db.from("marinheiros").select("user_id, nome").eq("lancha", b.lancha).eq("fixo", true).limit(1).maybeSingle()).data; cmd = fx?.nome || ""; cmdId = fx?.user_id || null; }
+  if (cmdId) {
+    const ac = (await db.from("asaas_contas").select("nome, cpf_cnpj").eq("user_id", cmdId).maybeSingle()).data;
+    const d = String(ac?.cpf_cnpj || "").replace(/\D/g, "");
+    if (d.length === 11) { cmdDoc = docArruma(d) || ""; if (String(ac?.nome || "").trim().split(/\s+/).length >= 2) cmd = nomeArruma(ac!.nome); }
+    if (!cmdDoc) { const v = (await db.from("vendedores").select("pix_tipo, pix_chave").eq("user_id", cmdId).maybeSingle()).data;
+      if (String(v?.pix_tipo || "").toLowerCase() === "cpf") cmdDoc = docArruma(String(v?.pix_chave || "").replace(/\D/g, "")) || ""; }
+  }
   const to = waNum(a.telefone);
   let lang = "pt";
   if (to) { let ml: unknown = null; if (a.cliente_conta) ml = (await db.auth.admin.getUserById(a.cliente_conta)).data?.user?.user_metadata?.lang; lang = langCli(ml, to); }
   return { slug: b.lancha, lancha: nome, data: b.data, horario: b.horario, saida: saidaDe(a, b.horario), ini: iniDe(a, b.horario), embarque: a.embarque || "", pessoas: a.pessoas || null,
-    cliente: a.cliente || "", telefone: a.telefone || "", comandante: String(cmd || "").trim(), lang, fim: b.data };
+    cliente: a.cliente || "", telefone: a.telefone || "", comandante: String(cmd || "").trim(), comandanteDoc: cmdDoc, lang, fim: b.data };
 }
 
 // ---------- avisa quem imprime ----------
@@ -308,7 +317,7 @@ Deno.serve(async req => {
         const { data: L } = await db.from("listas_passageiros").select("*").eq("token_pdf", tp).maybeSingle();
         if (!L || L.apagada_em) return new Response("Lista não encontrada ou já apagada.", { status: 404, headers: { ...CORS, "content-type": "text/plain; charset=utf-8" } });
         const p = await passeioDe(L); if (!p) return json({ erro: "passeio" }, 404);
-        const pdf = await gerarPdf({ embarcacao: p.lancha, data: p.data, saida: p.saida, telefone: telLeg(L.telefone_grupo || p.telefone), comandante: p.comandante, embarque: embCurto(p.embarque), passageiros: L.passageiros || [] });
+        const pdf = await gerarPdf({ embarcacao: p.lancha, data: p.data, saida: p.saida, telefone: telLeg(L.telefone_grupo || p.telefone), comandante: p.comandante, comandanteDoc: p.comandanteDoc, embarque: embCurto(p.embarque), passageiros: L.passageiros || [] });
         const nomeArq = `${p.data}_lista-passageiros_${semAcento(p.lancha).replace(/[^a-z0-9]+/g, "-")}.pdf`;
         return new Response(pdf as unknown as BodyInit, { headers: { ...CORS, "content-type": "application/pdf", "content-disposition": `inline; filename="${nomeArq}"`, "cache-control": "no-store" } });
       }
@@ -324,7 +333,7 @@ Deno.serve(async req => {
           "LISTA DE PASSAGEIROS", "",
           `Embarcação: ${p.lancha}`, `Data: ${dataBR(p.data)}`, `Horário de saída: ${p.saida}`, `Embarque: ${embCurto(p.embarque) || "-"}`,
           `Telefone do grupo: ${telLeg(L.telefone_grupo || p.telefone) || "-"}`, `Total a bordo com o comandante: ${ps.length + 1}`, "",
-          `1. Comandante: ${p.comandante || "________________"}`,
+          `1. Comandante: ${p.comandante || "________________"}${p.comandanteDoc ? ` · CPF ${p.comandanteDoc}` : ""}`,
           ...ps.map((x, i) => `${i + 2}. ${x.nome}${x.doc ? ` · ${/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(x.doc) ? "CPF " : ""}${x.doc}` : " · (sem documento)"}`),
         ];
         return txt(linhas.join("\n") + "\n");
