@@ -1,4 +1,4 @@
-# Graph Report - buzios-lanchas-site  (2026-12-29)
+# Graph Report - buzios-lanchas-site  (2026-12-30)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
@@ -947,7 +947,7 @@ Nodes (11): public.mercado_produto_salvar(), public.mercado_produto_salvar(), pu
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `sortable.min.js`, `aviso-aprovacao/index.ts`, `Jt`, `I`, `l`, `jd`, `f`, `a`, `registros-exportar.mjs`, `F`, `turf.min.js`?**
+- **Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `registros-exportar.mjs`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `I`, `jd`, `l`, `F`, `Jt`?**
   _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._

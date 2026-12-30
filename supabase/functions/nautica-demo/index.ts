@@ -12,7 +12,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "GET, POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json", "cache-control": "no-store" } });
 
-const TIPOS = new Set(["chat", "alerta", "sos", "sos_fim", "ajuda", "apagar", "fixar", "suspender", "zerar"]);
+const TIPOS = new Set(["chat", "alerta", "sos", "sos_fim", "ajuda", "apagar", "fixar", "suspender", "zerar", "denuncia", "ocorrencia", "resolver", "cargo"]);
 const COLS = "id,criado,uid,tipo,autor,papel,lancha,texto,lat,lon,ref,extra";
 const txt = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n) : null) || null;
 // posição só vale na região de Búzios (o resto é descartado)
