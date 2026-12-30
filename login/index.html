@@ -760,8 +760,8 @@ input.miss,select.miss{border-color:var(--bad)!important;box-shadow:0 0 0 2px co
 .card .ulist>.trow .btn{width:auto!important;flex:0 0 auto;margin:0!important;padding:6px 12px!important;font-size:13px!important;min-height:0!important;line-height:1.25;border-radius:10px}
 .card .ulist>.trow .btn.wa svg{width:16px;height:16px}
 .card .ulist>.trow .face{width:34px;height:34px;font-size:13px}
-.card .ulist>.trow{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:10px!important}
-.card .ulist>.trow>span:first-child{flex:1 1 auto;min-width:0}
+.card .ulist>.trow{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:10px!important}
+.card .ulist>.trow>span:first-child{flex:1 1 220px!important;min-width:0} /* quebra os botões para a linha de baixo quando não cabem, em vez de espremer o nome letra por letra (Rodrigo 2026-12-30, Comissões a pagar no celular) */
 .card .ulist>.trow>.reqbtns{flex:0 0 auto;justify-content:flex-end;align-self:center}
 .card .ulist>.trow .btn .wsent{display:none}
 @media(max-width:380px){.card .ulist>.trow{flex-wrap:wrap!important}.card .ulist>.trow>.reqbtns{flex-basis:100%;justify-content:flex-start}}
