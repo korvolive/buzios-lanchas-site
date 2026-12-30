@@ -95,6 +95,16 @@ const MODELOS: Record<string, Modelo> = {
     ex: { pt_BR: ["Ana", "31/12/2026", "Miss Bardot", "Porto Veleiro"], en: ["Ana", "12/31/2026", "Miss Bardot", "Porto Veleiro"], es: ["Ana", "31/12/2026", "Miss Bardot", "Porto Veleiro"] },
     botao: { texto: { pt_BR: "Preencher a lista", en: "Fill in the list", es: "Completar la lista" }, url: `${SITE}/passageiros/?{{1}}`, ex: `${SITE}/passageiros/?t=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
   },
+  // Rodrigo 30/12: a lista tem que estar pronta na véspera (ele leva a folha impressa à lancha); insiste no fim da tarde e à noite
+  passageiros_vespera: {
+    txt: {
+      pt_BR: "Olá, {{1}}! Ainda falta a lista de passageiros do seu passeio de amanhã ({{2}}) na {{3}}, com embarque no {{4}}. Ela precisa ficar pronta hoje para ser impressa e levada a bordo. É rápido, toque no botão abaixo.",
+      en: "Hi {{1}}! The passenger list for your tour tomorrow ({{2}}) on {{3}}, boarding at {{4}}, is still missing. It needs to be ready today so it can be printed and taken on board. It's quick, tap the button below.",
+      es: "¡Hola, {{1}}! Todavía falta la lista de pasajeros de tu paseo de mañana ({{2}}) en {{3}}, con embarque en {{4}}. Tiene que estar lista hoy para imprimirla y llevarla a bordo. Es rápido, toca el botón de abajo.",
+    },
+    ex: { pt_BR: ["Ana", "31/12/2026", "Miss Bardot", "Porto Veleiro"], en: ["Ana", "12/31/2026", "Miss Bardot", "Porto Veleiro"], es: ["Ana", "31/12/2026", "Miss Bardot", "Porto Veleiro"] },
+    botao: { texto: { pt_BR: "Preencher a lista", en: "Fill in the list", es: "Completar la lista" }, url: `${SITE}/passageiros/?{{1}}`, ex: `${SITE}/passageiros/?t=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
+  },
   passageiros_pdf_adm: {
     txt: { pt_BR: "Lista de passageiros {{1}}: {{2}}, {{3}}, saída {{4}}, embarque {{5}}. Total a bordo com o comandante: {{6}}. Toque no botão para abrir o PDF e imprimir." },
     ex: { pt_BR: ["pronta", "Miss Bardot", "31/12/2026", "10h", "Porto Veleiro", "12"] },
@@ -248,7 +258,9 @@ async function rodada() {
   if (!c.ativo) return { ...out, ativo: false };
   const { hoje, amanha, hora } = agoraBR();
   const acordado = hora >= 7 && hora < 22;
-  const { data: bs, error } = await db.from("bloqueios").select("id, lancha, data, horario, anotacoes(origem, cliente, telefone, embarque, hora_ini, valor, sinal), realizados(aconteceu)").in("data", [hoje, amanha]);
+  // Rodrigo 30/12: "o ideal é preencher junto com a reserva, depois de pagar": pede assim que o sinal cai, para qualquer data futura
+  const ate = new Date(Date.parse(hoje + "T12:00:00Z") + 400 * 86400e3).toISOString().slice(0, 10);
+  const { data: bs, error } = await db.from("bloqueios").select("id, lancha, data, horario, anotacoes(origem, cliente, telefone, embarque, hora_ini, valor, sinal), realizados(aconteceu)").gte("data", hoje).lte("data", ate);
   if (error) { console.error("rodada", error.message); return { ...out, erro: error.message }; }
   const alvos = (bs || []).filter(b => {
     const a = um(b.anotacoes);
@@ -265,8 +277,8 @@ async function rodada() {
     const ini = iniDe(a, b.horario);
     const nome = primeiroNome(a.cliente);
     const deHoje = b.data === hoje;
-    // 1) pedido: véspera a partir das 10h; passeio de hoje (fechado em cima da hora) até 45 min antes
-    if (!L.pedida_em && acordado && ((b.data === amanha && hora >= 10) || (deHoje && hora < ini - 0.75))) {
+    // 1) pedido: logo depois do pagamento (rodada de 15 min), qualquer data futura; passeio de hoje até 45 min antes
+    if (!L.pedida_em && acordado && (b.data > hoje || (deHoje && hora < ini - 0.75))) {
       if (!(await marca(L.id, "pedida_em"))) continue;
       const p = (await passeioDe(L))!;
       const ola = nome || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[p.lang];
@@ -274,6 +286,29 @@ async function rodada() {
       await db.from("listas_passageiros").update({ pedida_status: r }).eq("id", L.id);
       if (r === "sem_modelo") await db.from("listas_passageiros").update({ pedida_em: null }).eq("id", L.id); // tenta de novo quando a Meta aprovar
       if (r === "ok") out.pedidos++;
+      continue;
+    }
+    // 1b) véspera (Rodrigo 30/12: "preencham pelo menos um dia antes"): insiste às 10h e às 18h da véspera (horário perdido não acumula),
+    // com pelo menos 1h30 desde o último contato; enquanto a Meta não aprova o modelo da véspera, repete o pedido
+    const ultimo = Math.max(Date.parse(L.pedida_em || "") || 0, Date.parse(L.insistida_em || "") || 0);
+    const vez = L.insistencias || 0, slots = [10, 18].filter(h => hora >= h).length;
+    if (L.pedida_em && L.pedida_status === "ok" && b.data === amanha && vez < slots && hora < 22 && ultimo < Date.now() - 1.5 * 3600e3) {
+      const { data: ok } = await db.from("listas_passageiros").update({ insistida_em: new Date().toISOString(), insistencias: slots }).eq("id", L.id).eq("insistencias", vez).is("preenchida_em", null).select("id");
+      if (!ok?.length) continue;
+      const p = (await passeioDe(L))!;
+      const ola = nome || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[p.lang];
+      let r = await enviar(p.telefone, "passageiros_vespera", p.lang, [ola, dataBR(p.data), p.lancha, embCurto(p.embarque)], `t=${L.token}`);
+      if (r === "sem_modelo") r = await enviar(p.telefone, "passageiros_pedido", p.lang, [ola, p.lancha, dataBR(p.data), embCurto(p.embarque)], `t=${L.token}`);
+      if (r === "ok") out.lembretes++; else console.error("vespera", L.id, r);
+      continue;
+    }
+    // 1c) Miss Bardot: às 20h da véspera, se ainda falta, o Rodrigo fica sabendo (ele leva a folha à lancha)
+    if (b.lancha === MB && !L.falta_vespera_em && b.data === amanha && hora >= 20 && hora < 22) {
+      const { data: ok } = await db.from("listas_passageiros").update({ falta_vespera_em: new Date().toISOString() }).eq("id", L.id).is("falta_vespera_em", null).select("id");
+      if (!ok?.length) continue;
+      const p = (await passeioDe(L))!;
+      const r = await enviar(await rodrigoWa(), "passageiros_falta_adm", "pt", [p.lancha, dataBR(p.data), p.saida, embCurto(p.embarque) || "-", [p.cliente || "-", telLeg(p.telefone)].filter(Boolean).join(", ")], `t=${L.token}`);
+      if (r === "ok") out.faltas++; else console.error("falta vespera", L.id, r);
       continue;
     }
     // 2) lembrete no dia: ~3 h antes, se o pedido saiu há mais de 2 h
