@@ -94,7 +94,7 @@ const T = {
     cmd: "O comandante (marinheiro) já entra na lista por nossa conta. Coloque só os passageiros.",
     colar: "Já tem a lista pronta? Cole aqui", colarPh: "Um por linha, nome e CPF. Ex.:\nAna Souza 123.456.789-09\nJohn Smith passaporte AB123456", colarOk: "Usar esta lista",
     nome: "Nome completo", doc: "CPF ou passaporte", mais: "+ Adicionar pessoa", enviar: "Enviar lista", enviando: "Enviando…", remover: "Remover",
-    cpfRuim: "CPF inválido, confira os números.", nomeRuim: "Escreva o nome completo (só letras).", docRuim: "Documento inválido.",
+    cpfRuim: "CPF inválido, confira os números.", nomeRuim: "Escreva o nome completo (só letras).", sobrenome: "Coloque nome e sobrenome.", repetido: "Pessoa repetida na lista (mesmo nome ou mesmo documento).", docRuim: "Documento inválido.",
     vazia: "Preencha pelo menos uma pessoa.", falhou: "Não conseguimos enviar. Confira a internet e tente de novo.", telRuim: "Telefone inválido.",
     semDoc: n => `${n === 1 ? "1 pessoa está" : n + " pessoas estão"} sem documento. Pode enviar assim e completar depois pelo mesmo link.`,
     okT: "Lista recebida, obrigado!", okS: n => `Total a bordo, com o comandante: ${n}. Se precisar corrigir, é só abrir o mesmo link de novo até o dia do passeio.`, corrigir: "Corrigir a lista",
@@ -105,7 +105,7 @@ const T = {
     cmd: "The skipper is added to the list by us. Just add the passengers.",
     colar: "Already have the list? Paste it here", colarPh: "One per line, name and ID. E.g.:\nJohn Smith passport AB123456\nAna Souza 123.456.789-09", colarOk: "Use this list",
     nome: "Full name", doc: "CPF or passport", mais: "+ Add person", enviar: "Send list", enviando: "Sending…", remover: "Remove",
-    cpfRuim: "Invalid CPF, please check the numbers.", nomeRuim: "Write the full name (letters only).", docRuim: "Invalid document.",
+    cpfRuim: "Invalid CPF, please check the numbers.", nomeRuim: "Write the full name (letters only).", sobrenome: "Please write first and last name.", repetido: "This person is repeated on the list (same name or same ID).", docRuim: "Invalid document.",
     vazia: "Fill in at least one person.", falhou: "We couldn't send it. Check your connection and try again.", telRuim: "Invalid phone number.",
     semDoc: n => `${n === 1 ? "1 person has" : n + " people have"} no ID yet. You can send it like this and complete it later with the same link.`,
     okT: "List received, thank you!", okS: n => `Total on board, including the skipper: ${n}. If you need to fix anything, just open the same link again until the tour day.`, corrigir: "Edit the list",
@@ -116,7 +116,7 @@ const T = {
     cmd: "El capitán (marinero) lo agregamos nosotros a la lista. Pon solo a los pasajeros.",
     colar: "¿Ya tienes la lista? Pégala aquí", colarPh: "Uno por línea, nombre y documento. Ej.:\nJuan Pérez pasaporte AB123456\nAna Souza 123.456.789-09", colarOk: "Usar esta lista",
     nome: "Nombre completo", doc: "CPF, pasaporte o DNI", mais: "+ Agregar persona", enviar: "Enviar lista", enviando: "Enviando…", remover: "Quitar",
-    cpfRuim: "CPF inválido, revisa los números.", nomeRuim: "Escribe el nombre completo (solo letras).", docRuim: "Documento inválido.",
+    cpfRuim: "CPF inválido, revisa los números.", nomeRuim: "Escribe el nombre completo (solo letras).", sobrenome: "Pon nombre y apellido.", repetido: "Persona repetida en la lista (mismo nombre o mismo documento).", docRuim: "Documento inválido.",
     vazia: "Completa al menos una persona.", falhou: "No pudimos enviarla. Revisa tu conexión e inténtalo de nuevo.", telRuim: "Teléfono inválido.",
     semDoc: n => `${n === 1 ? "1 persona está" : n + " personas están"} sin documento. Puedes enviarla así y completarla después con el mismo enlace.`,
     okT: "¡Lista recibida, gracias!", okS: n => `Total a bordo, con el capitán: ${n}. Si necesitas corregir algo, abre el mismo enlace de nuevo hasta el día del paseo.`, corrigir: "Corregir la lista",
@@ -150,7 +150,13 @@ function docErro(v) {
   if (/^[\d .\-\/]+$/.test(s) && so(s).length === 11 && !cpfOk(so(s))) return L.cpfRuim;
   return "";
 }
-const nomeErro = v => { const s = String(v || "").trim(); return !s ? "" : (s.length < 2 || s.length > 90 || !/^[\p{L}\p{M} .'\-]+$/u.test(s)) ? L.nomeRuim : ""; };
+const nomeErro = v => { const s = String(v || "").trim(); if (!s) return ""; if (s.length < 2 || s.length > 90 || !/^[\p{L}\p{M} .'\-]+$/u.test(s)) return L.nomeRuim;
+  return s.split(/\s+/).filter(w => w.replace(/[.'\-]/g, "").length >= 2).length < 2 ? L.sobrenome : ""; };
+// "ana LUÍSA de souza" -> "Ana Luísa de Souza" (igual ao servidor)
+const MINUS = new Set(["de", "da", "do", "das", "dos", "e", "del", "la", "las", "los", "y", "van", "von", "der", "di", "du"]);
+const nomeArruma = v => String(v || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("pt-BR").split(" ").map((w, i) => i > 0 && MINUS.has(w) ? w
+  : w.split(/([\-'])/).map(p => p && !/^[\-']$/.test(p) ? p[0].toLocaleUpperCase("pt-BR") + p.slice(1) : p).join("")).join(" ");
+const semAc = v => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 function fmtCpf(inp) { const s = inp.value.trim(); if (/^[\d .\-\/]+$/.test(s) && so(s).length === 11) { const d = so(s); inp.value = `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`; } }
 
 function linha(p) {
@@ -161,7 +167,7 @@ function linha(p) {
     <p class="err hide"></p></div>`;
   const nm = el.querySelector(".nm"), dc = el.querySelector(".dc"), er = el.querySelector(".err");
   const confere = () => { const e = nomeErro(nm.value) || docErro(dc.value); er.textContent = e; er.classList.toggle("hide", !e); nm.classList.toggle("bad", !!nomeErro(nm.value)); dc.classList.toggle("bad", !!docErro(dc.value)); return !e; };
-  nm.addEventListener("blur", confere); dc.addEventListener("blur", () => { fmtCpf(dc); confere(); });
+  nm.addEventListener("blur", () => { if (nm.value.trim()) nm.value = nomeArruma(nm.value); confere(); }); dc.addEventListener("blur", () => { fmtCpf(dc); confere(); });
   el.querySelector(".x").onclick = () => { el.remove(); numera(); if (!$("lista").children.length) $("lista").append(linha()); numera(); };
   el.confere = confere;
   return el;
@@ -221,6 +227,11 @@ $("form").onsubmit = async ev => {
   if (!ok) { const b = document.querySelector(".bad"); b && b.focus(); return; }
   if (ps.some(x => !x.nome)) { const x = ps.find(x => !x.nome); x.el.querySelector(".nm").classList.add("bad"); x.el.querySelector(".err").textContent = L.nomeRuim; x.el.querySelector(".err").classList.remove("hide"); x.el.querySelector(".nm").focus(); return; }
   if (!ps.length) { fe.textContent = L.vazia; fe.classList.remove("hide"); return; }
+  ps.forEach(x => { x.el.querySelector(".nm").value = nomeArruma(x.nome); x.nome = x.el.querySelector(".nm").value; });
+  const marcaErro = (x, txt, campo) => { const e = x.el.querySelector(".err"); e.textContent = txt; e.classList.remove("hide"); x.el.querySelector(campo).classList.add("bad"); };
+  const vis = new Map(), rep = new Set();
+  ps.forEach(x => [`n:${semAc(x.nome)}`, ...(x.doc ? [`d:${x.doc.replace(/[^A-Za-z0-9]/g, "").toUpperCase()}`] : [])].forEach(k => { if (vis.has(k)) { rep.add(vis.get(k)); rep.add(x); } else vis.set(k, x); }));
+  if (rep.size) { rep.forEach(x => marcaErro(x, L.repetido, ".nm")); fe.textContent = L.repetido; fe.classList.remove("hide"); [...rep][0].el.querySelector(".nm").focus(); return; }
   const tel = $("tel").value.trim();
   if (tel && !/^[+\d ().\-]{8,30}$/.test(tel)) { fe.textContent = L.telRuim; fe.classList.remove("hide"); $("tel").focus(); return; }
   const semDoc = ps.filter(x => !x.doc).length;
@@ -230,6 +241,7 @@ $("form").onsubmit = async ev => {
     const r = await fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "salvar", t, telefone: tel, passageiros: ps.map(({ nome, doc }) => ({ nome, doc })) }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) return pronto(j.total);
+    if ((j.erro === "sobrenome" || j.erro === "repetido") && Array.isArray(j.linhas)) { j.linhas.forEach(i => { const x = ps[i]; if (x) { x.el.querySelector(".err").textContent = L[j.erro]; x.el.querySelector(".err").classList.remove("hide"); x.el.querySelector(".nm").classList.add("bad"); } }); fe.textContent = L[j.erro]; fe.classList.remove("hide"); return; }
     if (j.erro === "dados" && Array.isArray(j.linhas)) { j.linhas.forEach(i => { const x = ps[i]; if (x) { x.el.querySelector(".err").textContent = L.docRuim; x.el.querySelector(".err").classList.remove("hide"); x.el.querySelector(".dc").classList.add("bad"); } }); return; }
     if (j.erro === "fechada") return erro(L.fechadaT, L.fechadaS);
     fe.textContent = j.erro === "telefone" ? L.telRuim : j.erro === "vazia" ? L.vazia : L.falhou; fe.classList.remove("hide");
