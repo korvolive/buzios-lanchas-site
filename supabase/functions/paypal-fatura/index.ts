@@ -1,5 +1,6 @@
 // Búzios Lanchas: cria a fatura do PayPal do sinal de um cliente estrangeiro e devolve o link de pagamento.
-// POST { valor, moeda, lancha, data, horario, nome?, email?, lang }  (só o administrador).
+// POST { valor, moeda, lancha, data, horario, nome?, email?, lang, tipo?, pedido? }  (só o administrador ou o robô com x-chave).
+// tipo "resto" (2026-12-30, Rodrigo): cobra o restante do passeio (cliente quis pagar o saldo no cartão em vez de pagar no embarque).
 // Chaves no Supabase (Edge Functions > Secrets), coladas pelo Rodrigo: PAYPAL_CLIENT_ID, PAYPAL_SECRET e, para testes, PAYPAL_ENV=sandbox.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -11,6 +12,11 @@ const ITEM: Record<string, (p: any) => { name: string; desc: string; note: strin
   pt: p => ({ name: `Sinal do passeio de lancha (${p.lancha})`, desc: [p.data, p.horario].filter(Boolean).join(" · "), note: "O restante é pago na hora do embarque, direto ao responsável pela lancha. Obrigado! Búzios Lanchas" }),
   en: p => ({ name: `Boat trip deposit (${p.lancha})`, desc: [p.data, p.horario].filter(Boolean).join(" · "), note: "The balance is paid at boarding, directly to the boat's crew. Thank you! Búzios Lanchas" }),
   es: p => ({ name: `Seña del paseo en lancha (${p.lancha})`, desc: [p.data, p.horario].filter(Boolean).join(" · "), note: "El resto se paga al embarcar, directamente al responsable de la lancha. ¡Gracias! Búzios Lanchas" }),
+};
+const RESTO: Record<string, (p: any) => { name: string; desc: string; note: string }> = {
+  pt: p => ({ name: `Restante do passeio de lancha (${p.lancha})`, desc: [p.data, p.horario].filter(Boolean).join(" · "), note: "Pagamento do valor restante do seu passeio. Obrigado! Búzios Lanchas" }),
+  en: p => ({ name: `Boat trip balance (${p.lancha})`, desc: [p.data, p.horario].filter(Boolean).join(" · "), note: "Payment of the remaining balance of your trip. Thank you! Búzios Lanchas" }),
+  es: p => ({ name: `Saldo del paseo en lancha (${p.lancha})`, desc: [p.data, p.horario].filter(Boolean).join(" · "), note: "Pago del saldo restante de tu paseo. ¡Gracias! Búzios Lanchas" }),
 };
 
 async function pp(path: string, tok: string, body?: unknown) {
@@ -43,9 +49,14 @@ Deno.serve(async req => {
       return json({ chaves: true, ok: a.ok, status: a.status, ambiente: API.includes("sandbox") ? "sandbox" : "live", faturas: String(j.scope || "").includes("invoicing") });
     }
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    const uid = (await db.auth.getUser(token)).data?.user?.id;
-    if (!uid) return json({ erro: "login" }, 401);
-    if (!(await ehAdmin(uid, token))) return json({ erro: "admin" }, 403);
+    const ch = req.headers.get("x-chave") || "";
+    const cfg = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
+    const robo = !!(ch && cfg?.chave && ch === cfg.chave);
+    if (!robo) {
+      const uid = (await db.auth.getUser(token)).data?.user?.id;
+      if (!uid) return json({ erro: "login" }, 401);
+      if (!(await ehAdmin(uid, token))) return json({ erro: "admin" }, 403);
+    }
     if (!id || !sec) return json({ erro: "sem_chaves" }, 503);
     const p = await req.json().catch(() => ({}));
     const valor = Number(p.valor), moeda = String(p.moeda || "USD").toUpperCase();
@@ -53,11 +64,13 @@ Deno.serve(async req => {
     const auth = await fetch(API + "/v1/oauth2/token", { method: "POST", headers: { authorization: "Basic " + btoa(`${id}:${sec}`), "content-type": "application/x-www-form-urlencoded" }, body: "grant_type=client_credentials" });
     if (!auth.ok) { console.error("paypal token", auth.status, (await auth.text()).slice(0, 300)); return json({ erro: "chaves" }, 502); }
     const tok = (await auth.json()).access_token;
-    const tx = (ITEM[p.lang] || ITEM.en)(p);
+    const tab = p.tipo === "resto" ? RESTO : ITEM;
+    const tx = (tab[p.lang] || tab.en)(p);
+    const ref = Number.isInteger(Number(p.pedido)) && Number(p.pedido) > 0 ? `Pedido ${Number(p.pedido)}` : "";
     const email = typeof p.email === "string" && /^\S+@\S+\.\S+$/.test(p.email) ? p.email.trim() : "";
     const nome = String(p.nome || "").trim().split(/\s+/);
     const inv = await pp("/v2/invoicing/invoices", tok, {
-      detail: { currency_code: moeda, note: tx.note },
+      detail: { currency_code: moeda, note: tx.note, ...(ref ? { reference: ref } : {}) },
       ...(email ? { primary_recipients: [{ billing_info: { email_address: email, ...(nome[0] ? { name: { given_name: nome[0], ...(nome.length > 1 ? { surname: nome.slice(1).join(" ") } : {}) } } : {}) } }] } : {}),
       items: [{ name: tx.name.slice(0, 200), description: tx.desc.slice(0, 1000), quantity: "1", unit_amount: { currency_code: moeda, value: valor.toFixed(2) } }],
       configuration: { allow_tip: false, partial_payment: { allow_partial_payment: false } },
