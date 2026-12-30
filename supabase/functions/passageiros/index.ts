@@ -54,6 +54,13 @@ function cpfOk(d: string) {
   const dv = (n: number) => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
   return dv(9) === +d[9] && dv(10) === +d[10];
 }
+// "ana LUÍSA de souza" -> "Ana Luísa de Souza" (de, da, do, dos, das, e ficam minúsculas; Mc/D' e hífen respeitados)
+const MINUS = new Set(["de", "da", "do", "das", "dos", "e", "del", "la", "las", "los", "y", "van", "von", "der", "di", "du"]);
+function nomeArruma(s: unknown) {
+  const t = String(s ?? "").replace(/\s+/g, " ").trim();
+  return t.toLocaleLowerCase("pt-BR").split(" ").map((w, i) => i > 0 && MINUS.has(w) ? w
+    : w.split(/([\-'])/).map(p => p && !/^[\-']$/.test(p) ? p[0].toLocaleUpperCase("pt-BR") + p.slice(1) : p).join("")).join(" ");
+}
 // devolve o documento arrumado, "" (vazio) ou null (inválido)
 function docArruma(s: unknown): string | null {
   const t = String(s ?? "").trim().replace(/\s+/g, " ");
@@ -362,20 +369,29 @@ Deno.serve(async req => {
       if (L.salvamentos >= 60) return json({ erro: "limite" }, 429);
       const brutos = Array.isArray(corpo.passageiros) ? corpo.passageiros : null;
       if (!brutos || brutos.length > 80) return json({ erro: "lista" }, 400);
-      const ps: { nome: string; doc: string }[] = [], ruins: number[] = [];
+      // Rodrigo 30/12: nome arrumado (maiúsculas), pelo menos nome e sobrenome, e nada repetido
+      const ps: { nome: string; doc: string; i: number }[] = [], ruins: number[] = [], curtos: number[] = [];
       brutos.forEach((x: any, i: number) => {
-        const nome = String(x?.nome ?? "").replace(/\s+/g, " ").trim();
+        const nome = nomeArruma(x?.nome);
         const doc = docArruma(x?.doc);
         if (!nome && !String(x?.doc ?? "").trim()) return; // linha vazia
         if (nome.length < 2 || nome.length > 90 || !/^[\p{L}\p{M} .'\-]+$/u.test(nome) || doc === null) { ruins.push(i); return; }
-        ps.push({ nome, doc: doc || "" });
+        if (nome.split(" ").filter(w => w.replace(/[.'\-]/g, "").length >= 2).length < 2) { curtos.push(i); return; }
+        ps.push({ nome, doc: doc || "", i });
       });
       if (ruins.length) return json({ erro: "dados", linhas: ruins }, 400);
+      if (curtos.length) return json({ erro: "sobrenome", linhas: curtos }, 400);
+      const repetidos: number[] = [];
+      const visto = new Map<string, number>();
+      for (const p of ps) for (const k of [`n:${semAcento(p.nome)}`, ...(p.doc ? [`d:${p.doc.replace(/[^A-Z0-9]/gi, "").toUpperCase()}`] : [])]) {
+        if (visto.has(k)) repetidos.push(visto.get(k)!, p.i); else visto.set(k, p.i);
+      }
+      if (repetidos.length) return json({ erro: "repetido", linhas: [...new Set(repetidos)] }, 400);
       if (!ps.length) return json({ erro: "vazia" }, 400);
       const tel = String(corpo.telefone ?? "").trim().slice(0, 30);
       if (tel && !/^[+\d ().\-]{8,30}$/.test(tel)) return json({ erro: "telefone" }, 400);
       const agora = new Date().toISOString(), primeira = !L.preenchida_em;
-      const { data: up, error } = await db.from("listas_passageiros").update({ passageiros: ps, telefone_grupo: tel || null, preenchida_em: L.preenchida_em || agora, atualizada_em: agora, salvamentos: L.salvamentos + 1 })
+      const { data: up, error } = await db.from("listas_passageiros").update({ passageiros: ps.map(({ nome, doc }) => ({ nome, doc })), telefone_grupo: tel || null, preenchida_em: L.preenchida_em || agora, atualizada_em: agora, salvamentos: L.salvamentos + 1 })
         .eq("id", L.id).eq("salvamentos", L.salvamentos).select("*").maybeSingle();
       if (error || !up) return json({ erro: "tente de novo" }, 409);
       // o Rodrigo recebe o PDF na hora; correções em seguida (menos de 10 min) esperam 3 min parado e saem pela rodada
