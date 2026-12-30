@@ -126,8 +126,9 @@ const MODELOS: Record<string, Modelo> = {
   },
   // Rodrigo 30/12 (tarde): o dono também recebe o PDF já com os passageiros, para imprimir; o comandante fica em branco
   // (pode ser outro marinheiro no dia, ele preenche no embarque). Até a Meta aprovar, segue a lista em texto (passageiros_lista_dono)
-  passageiros_pdf_dono: {
-    txt: { pt_BR: "Lista de passageiros {{1}}: {{2}}, {{3}}, saída {{4}}, embarque {{5}}. Passageiros: {{6}}. A linha do comandante fica em branco para preencher no embarque. Toque no botão para abrir o PDF e imprimir." },
+  // Rodrigo 30/12: são 2 vias (uma para a Marinha, outra fica com o marinheiro na lancha)
+  passageiros_pdf_dono_2vias: {
+    txt: { pt_BR: "Lista de passageiros {{1}}: {{2}}, {{3}}, saída {{4}}, embarque {{5}}. Passageiros: {{6}}. Imprima 2 vias: uma fica com a Marinha e a outra com o marinheiro na lancha. A linha do comandante fica em branco para preencher no embarque. Toque no botão para abrir o PDF." },
     ex: { pt_BR: ["do cliente", "Spartana", "31/12/2026", "10h", "Píer do Golfinho", "10"] },
     botao: { texto: { pt_BR: "Abrir o PDF" }, url: `${FN}?pdf={{1}}`, ex: `${FN}?pdf=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
   },
@@ -248,8 +249,9 @@ async function avisarLista(L: any, p: Passeio, atualizada: boolean) {
     const tels = L.bloqueio_id ? await donosWa(p.slug) : [String(L.teste?.dono_wa || "")].filter(Boolean);
     if (!tels.length) r = "sem_numero";
     for (const to of tels) {
-      r = await enviar(to, "passageiros_pdf_dono", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, String(ps.length)], L.token_pdf);
-      if (r === "sem_modelo") r = await enviar(to, "passageiros_lista_dono", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, String(total)], L.token_pdf);
+      r = await enviar(to, "passageiros_pdf_dono_2vias", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, String(ps.length)], L.token_pdf);
+      // dono que já recebeu a lista em texto (reenvio do PDF, Rodrigo 30/12) espera a Meta aprovar o modelo do PDF
+      if (r === "sem_modelo" && !L.pdf_enviado_em) r = await enviar(to, "passageiros_lista_dono", "pt", [atualizada ? "atualizada" : "do cliente", p.lancha, dataBR(p.data), p.saida, emb, String(total)], L.token_pdf);
       if (r !== "ok") break;
     }
   }
@@ -341,7 +343,7 @@ async function rodada() {
   }
   // PDF corrigido várias vezes seguidas: manda a última versão depois de 3 min sem mudança
   const { data: pend } = await db.from("listas_passageiros").select("*").eq("pdf_pendente", true).lt("atualizada_em", new Date(Date.now() - 3 * 60e3).toISOString()).limit(20);
-  for (const L of pend || []) { const p = await passeioDe(L); if (p && p.data >= hoje && (await avisarLista(L, p, !!L.pdf_enviado_em)) === "ok") out.pdfs++; }
+  for (const L of pend || []) { if (L.pdf_enviado_em && !acordado) continue; const p = await passeioDe(L); if (p && p.data >= hoje && (await avisarLista(L, p, !!L.pdf_enviado_em)) === "ok") out.pdfs++; }
   // LGPD: nomes e documentos saem 30 dias depois do passeio
   const corte = new Date(Date.now() - 33 * 864e5).toISOString().slice(0, 10);
   const { data: velhas } = await db.from("listas_passageiros").select("id, bloqueio_id, bloqueios!inner(data)").is("apagada_em", null).lt("bloqueios.data", corte).limit(200);
