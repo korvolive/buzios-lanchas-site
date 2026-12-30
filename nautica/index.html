@@ -244,6 +244,25 @@ body.em-tour .legend{display:none}body.em-tour .banner{top:auto;bottom:290px}
   .aviso-carta{display:none}
   .leaflet-control-attribution{font-size:9px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+/* ===== chat como janela no celular (30/12) ===== */
+.chat-fab,.chat-topo{display:none}.so-cel{display:none}
+@media(max-width:860px){
+  .chat-fab{display:grid;place-items:center;position:absolute;right:12px;bottom:calc(45% + 14px);z-index:1000;width:58px;height:58px;border-radius:50%;padding:0;font-size:27px;background:var(--navy);box-shadow:0 6px 18px rgba(8,30,60,.45);border:3px solid #fff}
+  .chat-fab .bdg{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;line-height:22px;border-radius:99px;background:#ff4d4d;color:#fff;font-size:12.5px;font-weight:800;padding:0 6px;border:2px solid #fff}
+  .chat-fab .bdg[hidden]{display:none}
+  body.chat-aberto .chat-fab,body.em-tour .chat-fab{display:none}
+  body.chat-aberto aside{position:fixed;left:0;right:0;bottom:0;top:auto;height:calc(100vh - 150px);height:calc(100dvh - 150px);z-index:1500;border:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(8,30,60,.45);padding-top:0;transition:transform .2s ease;animation:sobe .22s ease-out}
+  @keyframes sobe{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+  body.chat-aberto .chat-intro{display:none}
+  body.chat-aberto .chat-topo{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;background:#fff;margin:0 -16px 8px;padding:16px 16px 10px;border-bottom:1px solid var(--line);touch-action:none}
+  .chat-topo .alca{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:44px;height:5px;border-radius:99px;background:#c9d3df}
+  .chat-topo>div{flex:1;min-width:0}.chat-topo b{display:block;font-size:19px;color:var(--navy);line-height:1.1}.chat-topo small{color:var(--mut);font-size:13px}
+  .chat-topo button{width:40px;min-height:40px;padding:0;border-radius:50%;background:#eef3f9;color:var(--navy);font-size:18px}
+  body.chat-aberto .compor .opcoes{flex-wrap:nowrap;overflow-x:auto}
+  body.chat-aberto .compor .opcoes button{flex:0 0 auto;white-space:nowrap}
+  body.chat-aberto .lgo{display:none}body.chat-aberto .so-cel{display:inline}
+  body.chat-aberto .tour{z-index:1600}
+}
 @media print{header,nav.tabs,#map,.sosbar,.banner,.legend,.aviso-carta{display:none!important}body{overflow:visible}main{display:block;height:auto}aside{border:0;overflow:visible}button{display:none!important}}
 @media(max-width:860px){
   main{grid-template-columns:1fr;grid-template-rows:55% 45%}
@@ -278,6 +297,7 @@ body.em-tour .legend{display:none}body.em-tour .banner{top:auto;bottom:290px}
   <div id="map"></div>
   <div id="avisoCarta" class="aviso-carta" hidden>Carta 1504 · Marinha do Brasil/DHN · uso interno de avaliação · não usar para navegação</div>
   <div class="sosbar" id="sosbar" role="alert" aria-live="assertive"></div>
+  <button type="button" id="chatFab" class="chat-fab" aria-label="Abrir o chat náutico">💬<span class="bdg" hidden></span></button>
   <aside id="painel"><p class="mut">Carregando o mapa…</p></aside>
   <div class="banner" id="banner"></div>
   <div class="legend" id="legenda">
@@ -985,7 +1005,7 @@ function aplicarEv(ev,local){
 function depois(){ atualizaBadges(); mostraSosBar(); desenhaBarcos(); if(document.getElementById("login").style.display==="none") render(); }
 const sosAbertos=()=>S.sos.filter(x=>!x.fim&&Date.now()-x.t<12*3600e3);
 const naoLidas=()=>{ const v=+(localStorage.getItem("nautica-chat-visto")||0); return S.chat.filter(m=>!m.apagada&&m.t>v&&!ehMeu(m)).length; };
-function atualizaBadges(){ if(aba==="chat") try{localStorage.setItem("nautica-chat-visto",String(Date.now()))}catch(e){}
+function atualizaBadges(){ { const f=document.querySelector("#chatFab .bdg"), n=naoLidas(); if(f){ f.hidden=!n||aba==="chat"; f.textContent=n>99?"99+":n; } } if(aba==="chat") try{localStorage.setItem("nautica-chat-visto",String(Date.now()))}catch(e){}
   document.querySelectorAll("#tabs button").forEach(b=>{ const k=b.dataset.a, n=k==="chat"?naoLidas():k==="alertas"?sosAbertos().length:k==="fisc"?S.fisc.filter(x=>!x.fim).length:0; let s=b.querySelector(".bdg");
     if(!n){ s&&s.remove(); return; } if(!s){ s=document.createElement("span"); s.className="bdg"; b.appendChild(s); } s.textContent=n>99?"99+":n; }); }
 function sirene(){ pararSirene(); let n=0; const f=()=>{ bip(4); if(++n>=5) pararSirene(); }; f(); sirT=setInterval(f,2600); }
@@ -1076,12 +1096,13 @@ function msgHTML(m){
 }
 function vistaChat(){
   const ms=S.chat.filter(m=>!m.apagada).sort((a,b)=>a.t-b.t).slice(-150), fix=S.chat.find(m=>m.uid===S.fixada&&!m.apagada), su=suspAte(meuChatId());
-  return `<h2>Chat náutico</h2><p class="mut">Donos, marinheiros e a Gerência Náutica, todos no mesmo canal. Moderado pela Prefeitura: mensagem fora do assunto é apagada e quem insistir é suspenso.</p>
+  return `<div class="chat-topo" id="chatTopo"><span class="alca" aria-hidden="true"></span><div><b>Chat náutico</b><small>Donos, marinheiros e Prefeitura · moderado</small></div><button type="button" id="chatFechar" aria-label="Fechar o chat">✕</button></div>
+  <div class="chat-intro"><h2>Chat náutico</h2><p class="mut">Donos, marinheiros e a Gerência Náutica, todos no mesmo canal. Moderado pela Prefeitura: mensagem fora do assunto é apagada e quem insistir é suspenso.</p></div>
   ${fix?`<div class="fixada">📌 <b>Fixada pela moderação:</b> ${esc(fix.texto)}</div>`:""}
   <div class="chat" id="chatLista">${ms.map(msgHTML).join("")||'<p class="mut">Nenhuma mensagem ainda.</p>'}</div>
   <div class="compor">${su?`<div class="card alert warn" style="margin:0">Você foi suspenso do chat pela moderação até ${new Date(su).toLocaleDateString("pt-BR")}. Em emergência, use o SOS.</div>`:
   `<div class="row"><textarea id="chatTxt" maxlength="500" placeholder="${chatAlerta?"Alerta para todas as embarcações…":"Mensagem para o chat náutico…"}" aria-label="Mensagem">${esc(chatTexto)}</textarea><button type="button" id="chatEnv">Enviar</button></div>
-  <div class="opcoes"><button type="button" class="sec ${chatLoc?"on":""}" id="chatLoc" aria-pressed="${chatLoc}">📍 ${chatLoc?"Com":"Mandar"} minha localização</button><button type="button" class="sec ${chatAlerta?"on":""}" id="chatAl" aria-pressed="${chatAlerta}">⚠️ ${chatAlerta?"Vai como alerta (apita em todos)":"Enviar como alerta"}</button>${perfil.tipo==="dono"?'<button type="button" class="bad" id="sos2">SOS</button>':""}</div>`}</div>`;
+  <div class="opcoes"><button type="button" class="sec ${chatLoc?"on":""}" id="chatLoc" aria-pressed="${chatLoc}">📍 ${chatLoc?"Com":"Mandar"} <span class="lgo">minha </span>localização</button><button type="button" class="sec ${chatAlerta?"on":""}" id="chatAl" aria-pressed="${chatAlerta}">⚠️ ${chatAlerta?"Vai como alerta<span class=\"lgo\"> (apita em todos)</span>":"<span class=\"lgo\">Enviar como alerta</span><span class=\"so-cel\">Alerta</span>"}</button>${perfil.tipo==="dono"?'<button type="button" class="bad" id="sos2">SOS</button>':""}</div>`}</div>`;
 }
 function enviarChat(){
   const tx=(document.getElementById("chatTxt")?.value||chatTexto).trim(); if(!tx) return; if(suspAte(meuChatId())) return;
@@ -1381,12 +1402,23 @@ function vistaMinha(){
 }
 const VISTAS={inicio:vistaInicio,fisc:vistaFisc,relatorio:vistaRelatorio,vivo:vistaVivo,chat:vistaChat,pessoas:vistaPessoas,praias:vistaPraias,cadastro:vistaCadastro,poitas:vistaPoitas,areas:vistaAreas,alertas:vistaAlertas,rastreio:vistaRastreio,minha:vistaMinha};
 const painel=document.getElementById("painel");
+/* chat no celular (Rodrigo 30/12, "tá muito pequenininho"): vira uma janela por cima do mapa, aberta pelo balão no canto; fecha no X ou puxando para baixo */
+let abaAntes="vivo";
+const ehCel=()=>matchMedia("(max-width:860px)").matches;
+function abrirChat(){ chatFim=true; aba="chat"; desenhaAbas(); render(); }
+function fecharChat(){ if(aba!=="chat") return; aba=ABAS[perfil.tipo].some(([k])=>k===abaAntes)?abaAntes:ABAS[perfil.tipo][0][0]; painel.style.transform=""; desenhaAbas(); render(); }
+document.getElementById("chatFab").addEventListener("click",abrirChat);
+let puxa=null;
+painel.addEventListener("touchstart",e=>{ if(aba!=="chat"||!ehCel()||!e.target.closest("#chatTopo")) return; puxa={y:e.touches[0].clientY,d:0}; painel.style.transition="none"; },{passive:true});
+painel.addEventListener("touchmove",e=>{ if(!puxa) return; puxa.d=Math.max(0,e.touches[0].clientY-puxa.y); painel.style.transform=`translateY(${puxa.d}px)`; },{passive:true});
+painel.addEventListener("touchend",()=>{ if(!puxa) return; const d=puxa.d; puxa=null; painel.style.transition=""; if(d>90) fecharChat(); else painel.style.transform=""; });
 function render(){
   if(document.getElementById("login").style.display!=="none") return;
   if(painel.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ // não atrapalha quem digita
     if(aba==="chat"&&document.activeElement.id==="chatTxt"){ const fim=chatFim, h=document.createElement("div"); h.innerHTML=vistaChat(); const n=h.querySelector("#chatLista"), v=document.getElementById("chatLista"); if(n&&v&&n.innerHTML!==v.innerHTML){ v.innerHTML=n.innerHTML; if(fim) painel.scrollTop=painel.scrollHeight; } atualizaBadges(); }
     return; }
   if(aba==="areas"&&marcando) return;
+  if(aba!=="chat") abaAntes=aba; const abriu=aba==="chat"&&!document.body.classList.contains("chat-aberto"); document.body.classList.toggle("chat-aberto",aba==="chat"); if(abriu) chatFim=true;
   const y=painel.scrollTop; painel.innerHTML=(VISTAS[aba]||vistaVivo)(); painel.scrollTop=y;
   if(aba==="chat"){ if(chatFim){ painel.scrollTop=painel.scrollHeight; chatFim=false; } atualizaBadges(); }
 }
@@ -1412,11 +1444,12 @@ painel.addEventListener("click",e=>{
   const rs=t.closest("[data-resolve]"); if(rs){ publicar({tipo:"resolver",ref:rs.dataset.resolve,autor:perfil.pessoa,papel:perfil.papelChat,texto:"fiscal foi ao local"}); return; }
   const enc=t.closest("[data-enc]"); if(enc){ encaminhar(S.ocorr.find(o=>o.uid===enc.dataset.enc)); return; }
   const cg=t.closest("[data-cargo]"); if(cg){ abrirCargo(cg.dataset.cargo); return; }
+  if(t.closest("#chatFechar")){ fecharChat(); return; }
   if(t.id==="imprimir"){ window.print(); return; }
   if(t.closest("#tourBtn")){ iniciarTour(); return; }
   const ir=t.closest("[data-ir]"); if(ir){ irAba(ir.dataset.ir); return; }
   if(t.closest("[data-irsos]")){ aba="alertas"; desenhaAbas(); render(); return; }
-  const vr=t.closest("[data-ver]"); if(vr){ const [la,lo]=vr.dataset.ver.split(",").map(Number); map.setView([la,lo],16); if(matchMedia("(max-width:860px)").matches) document.getElementById("map").scrollIntoView({behavior:"smooth"}); return; }
+  const vr=t.closest("[data-ver]"); if(vr){ if(aba==="chat"&&ehCel()) fecharChat(); const [la,lo]=vr.dataset.ver.split(",").map(Number); map.setView([la,lo],16); if(matchMedia("(max-width:860px)").matches) document.getElementById("map").scrollIntoView({behavior:"smooth"}); return; }
   const aj=t.closest("[data-ajudar]"); if(aj){ vouAjudar(aj.dataset.ajudar); return; }
   const fs=t.closest("[data-fimsos]"); if(fs){ encerrarSOS(fs.dataset.fimsos); return; }
   if(t.id==="simSos"){ const c=sim.filter(x=>x.sinal==="ok"&&!x.sos&&!x.ajudando&&x.l.id!==meuId), x=c.find(y=>y.estado==="Navegando")||c[0];
