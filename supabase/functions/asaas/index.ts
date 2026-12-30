@@ -1926,7 +1926,7 @@ Deno.serve(async req => {
       const x = await carregar(Number(u.searchParams.get("p")), u.searchParams.get("k") || "");
       if (!x) return json({ erro: "link" }, 404);
       const s = onlineTotal(x.p, x.g);
-      const foraG = String(x.c?.moeda || "BRL") !== "BRL"; // estrangeiro: prazo maior do cartão nas lanchas parceiras
+      const foraG = String(x.c?.moeda || "BRL") !== "BRL" || await estrangeiroUid(x.p.cliente).catch(() => false); // estrangeiro: prazo maior do cartão nas lanchas parceiras (revisão 29/12: pelo telefone também, igual ao pagar)
       const { data: cl } = await db.from("clientes").select("cpf").eq("user_id", x.p.cliente).maybeSingle();
       const { data: ja } = await db.from("asaas_clientes").select("user_id").eq("user_id", x.p.cliente).not("cpf", "is", null).maybeSingle();
       const { data: cob } = await db.from("pagamentos_asaas").select("metodo, valor, sinal, pix_payload, pix_img, invoice_url, pago_em, criado_em").eq("pedido", x.p.id);
@@ -2331,7 +2331,8 @@ Deno.serve(async req => {
       if (!x) return json({ erro: "link" }, 404);
       const { p, c } = x;
       // reais também (Rodrigo 2026-12-08: vigia manda o Pix no WhatsApp a qualquer cliente que não consegue pagar)
-      if (String(c.moeda || "BRL") === "BRL" && !b.vigia) return json({ erro: "pix" }, 400);
+      // revisão 29/12: estrangeiro pelo telefone com a página em reais também recebe o QR sem vencimento (o Mercado Pago AR recusa o com vencimento)
+      if (String(c.moeda || "BRL") === "BRL" && !b.vigia && !await estrangeiroUid(p.cliente).catch(() => false)) return json({ erro: "pix" }, 400);
       if (c.pago_em) return json({ pago: true });
       if (p.status !== "pendente" || !p.sinal_liberado_em || p.prazo_vencido_em) return json({ erro: "status" }, 409);
       if (await tardeCombinado(p)) return json({ erro: "passou" }, 409);
