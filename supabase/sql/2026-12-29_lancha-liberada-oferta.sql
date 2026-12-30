@@ -222,8 +222,5 @@ $function$;
 revoke execute on function public.ofertas_liberacao_feitas() from public, anon;
 grant execute on function public.ofertas_liberacao_feitas() to authenticated, service_role;
 
--- ofertas da Menino da Ilha para 30/12/2026 mandadas à mão em 29/12 às 11:19 (ordem do Rodrigo): não repetir
-insert into public.ofertas_liberacao (tel, lancha, data, status, motivo, criado_em)
-select t, 'menino-da-ilha', date '2026-12-30', 'enviado', 'manual 29/12 (ordem do Rodrigo)', timestamptz '2026-12-29 14:19:00+00'
-  from unnest(array['5519992348786','5521998861995','556282832000','5492215993382','5491162542925','5511972112252','5512991677268']) t
- where not exists (select 1 from public.ofertas_liberacao o where right(o.tel,10) = right(t,10) and o.data = date '2026-12-30' and o.status = 'enviado');
+-- ofertas da Menino da Ilha para 30/12/2026 mandadas à mão em 29/12 (ordem do Rodrigo): já gravadas no banco em 29/12.
+-- Revisão 29/12: os telefones dos clientes saíram deste arquivo (repositório público, LGPD).

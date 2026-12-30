@@ -948,7 +948,15 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) sincroni
 let dispensados=new Set(), sirT=null, chatFim=true, chatTexto="", chatLoc=false, chatAlerta=false;
 const fresco=t=>!primeiraSync&&Date.now()-t<5*60e3;
 const ehMeu=ev=>ev.autor===perfil.pessoa&&ev.papel===perfil.papelChat;
+/* revisão 29/12: o extra vem de qualquer aparelho (edge sem login); números viram número e a lista de lanchas avisadas vira lista,
+   para nenhum texto entrar no HTML sem escape nem quebrar a tela de todos */
+const numOu=v=>{ const n=+v; return v!=null&&v!==""&&Number.isFinite(n)?n:null; };
+function limpaExtra(e){ if(!e||typeof e!=="object"||Array.isArray(e)) return null; const o={...e};
+  if("eta" in o) o.eta=numOu(o.eta); if("d" in o) o.d=numOu(o.d);
+  if("prox" in o) o.prox=Array.isArray(o.prox)?o.prox.slice(0,30).filter(p=>p&&typeof p==="object").map(p=>({id:typeof p.id==="number"||typeof p.id==="string"?p.id:null,n:String(p.n??""),d:numOu(p.d)||0})):[];
+  return o; }
 function aplicarEv(ev,local){
+  ev={...ev,extra:limpaExtra(ev.extra)};
   const t=ev.t||Date.now(), ll=(typeof ev.lat==="number"&&typeof ev.lon==="number")?[ev.lat,ev.lon]:null;
   if(["denuncia","resolver","ocorrencia","cargo"].includes(ev.tipo)) return aplicarFisc(ev,local,t,ll);
   if(ev.tipo==="zerar"){ S.zerados=S.zerados||[]; if(S.zerados.includes(ev.uid)) return; S.zerados.push(ev.uid);
@@ -1022,7 +1030,7 @@ function mostraSosBar(){
   const bar=document.getElementById("sosbar"); if(!bar) return;
   if(document.getElementById("login").style.display!=="none"){ bar.className="sosbar"; return; }
   const ab=sosAbertos().filter(x=>!dispensados.has(x.uid)), x=ab[ab.length-1]; if(!x){ bar.className="sosbar"; bar.innerHTML=""; return; }
-  const mais=ab.length>1?` (+${ab.length-1})`:"", aj=x.ajudas.map(a=>`${esc(a.lancha)}${a.eta?` (~${a.eta} min)`:""}`).join(", "), ver=`<button type="button" data-sb="ver" data-u="${esc(x.uid)}">Ver no mapa</button>`;
+  const mais=ab.length>1?` (+${ab.length-1})`:"", aj=x.ajudas.map(a=>`${esc(a.lancha)}${a.eta?` (~${esc(a.eta)} min)`:""}`).join(", "), ver=`<button type="button" data-sb="ver" data-u="${esc(x.uid)}">Ver no mapa</button>`;
   const minhaPos=meuId&&(gpsPos||posLancha(meuId)), naLista=x.prox.find(p=>p.id===meuId), dist=naLista&&!gpsPos?fmtDist(naLista.d):minhaPos&&x.ll?fmtDist(metros(minhaPos,x.ll)):"", euAjudo=x.ajudas.some(a=>a.id&&a.id===meuId);
   let cls="sosbar on", h="";
   if(perfil.tipo==="pref") h=`<b>🚨 SOS · ${esc(x.lancha)}${mais}</b><p>${esc(x.motivo)} · ${hora(new Date(x.t))}${x.mar?` · A bordo: ${esc(x.mar)}`:""} · ${x.prox.length} lancha${x.prox.length===1?"":"s"} avisada${x.prox.length===1?"":"s"}${aj?` · Indo ajudar: ${aj}`:""}</p><div class="row">${ver}${x.tel?`<a href="tel:${esc(x.tel.replace(/[^\d+]/g,""))}"><button type="button">Ligar</button></a>`:""}<button type="button" data-sb="fim" data-u="${esc(x.uid)}">Encerrar</button>${sirT?'<button type="button" class="sec" data-sb="mudo">Silenciar</button>':""}</div>`;
@@ -1059,7 +1067,7 @@ function sosCard(x){
   ${x.ll?`<div class="mut" style="font-family:monospace">${coord(x.ll)}</div>`:""}
   ${x.mar||x.tel?`<div class="mut">Marinheiro: ${esc(x.mar||"—")}${x.tel?` · <a href="tel:${esc(x.tel.replace(/[^\d+]/g,""))}">${esc(x.tel)}</a>`:""}</div>`:""}
   <div style="margin-top:6px;font-size:14px"><b>Avisadas:</b> ${x.prox.length?x.prox.map(p=>`${esc(p.n)} (${fmtDist(p.d)})`).join(", "):"nenhuma lancha a menos de 8 km"}</div>
-  <div style="font-size:14px"><b>Indo ajudar:</b> ${x.ajudas.length?x.ajudas.map(a=>`${esc(a.lancha)}${a.eta?`, chega em ~${a.eta} min`:""}`).join("; "):"aguardando resposta"}</div>
+  <div style="font-size:14px"><b>Indo ajudar:</b> ${x.ajudas.length?x.ajudas.map(a=>`${esc(a.lancha)}${a.eta?`, chega em ~${esc(a.eta)} min`:""}`).join("; "):"aguardando resposta"}</div>
   <div class="row" style="margin-top:8px;flex-wrap:wrap">${x.ll?`<button type="button" class="sec mini" data-ver="${x.ll.join(",")}">Ver no mapa</button>`:""}${aberto&&perfil.tipo==="dono"&&x.ref!==meuId&&!x.ajudas.some(a=>a.id===meuId)?`<button type="button" class="mini" data-ajudar="${esc(x.uid)}">Vou ajudar</button>`:""}${podeFim?`<button type="button" class="bad mini" data-fimsos="${esc(x.uid)}">${perfil.tipo==="pref"?"Encerrar (atendido)":"Já resolvi, encerrar"}</button>`:""}</div></div>`;
 }
 
