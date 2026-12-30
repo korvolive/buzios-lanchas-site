@@ -136,3 +136,6 @@ verify_jwt = false
 
 [functions.nautica-demo]
 verify_jwt = false
+
+[functions.passageiros]
+verify_jwt = false

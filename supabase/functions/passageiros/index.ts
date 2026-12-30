@@ -1,0 +1,342 @@
+// Búzios Lanchas: lista de passageiros da AAEB (Rodrigo 30/12/2026). Explicação completa em supabase/sql/2026-12-30_lista-passageiros.sql.
+// GET  ?t=<token>                  dados do passeio e a lista já preenchida (página /passageiros/)
+// GET  ?pdf=<token_pdf>            o PDF preenchido no modelo da AAEB (botão do WhatsApp do Rodrigo)
+// POST { acao: "salvar", t, passageiros: [{nome, doc}], telefone }   o cliente (ou o Rodrigo) grava a lista; o Rodrigo recebe o PDF
+// POST { acao: "rodada" } + x-chave                                  pg_cron a cada 15 min: pede, lembra e avisa o que falta
+// POST { acao: "link", bloqueio } + sessão de administrador          cria (se faltar) e devolve os links de um passeio
+// deno-lint-ignore-file no-explicit-any
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { gerarPdf } from "./pdf.ts";
+
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type, x-client-info", "access-control-allow-methods": "GET, POST, OPTIONS" };
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "content-type": "application/json" } });
+const SITE = "https://www.lanchaembuzios.com.br";
+const FN = "https://sqoperylsqcbcjpcrlnp.supabase.co/functions/v1/passageiros";
+const D360 = "https://waba-v2.360dialog.io";
+const ES_DDI = ["34", "51", "52", "53", "54", "56", "57", "58", "502", "503", "504", "505", "506", "507", "591", "593", "595", "598"];
+const PT_DDI = ["351", "244", "258", "238", "245", "239", "670"];
+const LC: Record<string, string> = { pt: "pt_BR", en: "en", es: "es" };
+const INI: Record<string, number> = { manha: 10, tarde: 14, dia: 10, noite: 22 };
+const um = (x: any) => Array.isArray(x) ? x[0] : x;
+const dataBR = (d: string) => d.split("-").reverse().join("/");
+const semAcento = (s: string) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const primeiroNome = (s: unknown) => String(s || "").trim().split(/\s+/)[0] || "";
+const agoraBR = () => { const a = new Date(Date.now() - 3 * 3600e3); return { hoje: a.toISOString().slice(0, 10), amanha: new Date(a.getTime() + 864e5).toISOString().slice(0, 10), hora: a.getUTCHours() + a.getUTCMinutes() / 60 }; };
+
+// ---------- números e idioma (mesmas regras do notificar/wa_foto.ts) ----------
+function waNum(s: unknown) {
+  const r = String(s ?? "").trim();
+  let d = r.replace(/\D/g, "");
+  if (r.startsWith("+")) return d.length >= 10 && d.length <= 15 ? d : "";
+  d = d.replace(/^0+/, "");
+  if (/^5555\d{10,11}$/.test(d)) d = d.slice(2);
+  if ((d.length === 10 || d.length === 11) && !d.startsWith("55")) d = "55" + d;
+  return d.length >= 12 && d.length <= 15 ? d : "";
+}
+const langCli = (lang: unknown, to: string) => {
+  const pt = to.startsWith("55") || PT_DDI.some(d => to.startsWith(d));
+  const l = String(lang || "");
+  if (["pt", "en", "es"].includes(l) && !(l === "pt" && !pt)) return l;
+  return pt ? "pt" : ES_DDI.some(d => to.startsWith(d)) ? "es" : "en";
+};
+const telLeg = (t: string) => { const r = String(t || "").trim(), d = r.replace(/\D/g, ""); if (d.length < 8) return r; const fora = r.startsWith("+") && !r.startsWith("+55");
+  const br = fora ? "" : d.startsWith("55") && (d.length === 12 || d.length === 13) ? d.slice(2) : (d.length === 10 || d.length === 11) ? d : "";
+  return br ? `(${br.slice(0, 2)}) ${br.slice(2, br.length - 4)}-${br.slice(-4)}` : `+${d}`; };
+const hm = (x: string) => { const [h, m] = String(x).split(":").map(Number); return h + "h" + (m ? String(m).padStart(2, "0") : ""); };
+const iniDe = (a: any, horario: string) => a?.hora_ini ? (([h, m]) => h + (m || 0) / 60)(String(a.hora_ini).split(":").map(Number)) : INI[horario] ?? 10;
+const saidaDe = (a: any, horario: string) => a?.hora_ini ? hm(String(a.hora_ini)) : `${INI[horario] ?? 10}h`;
+const embCurto = (e: string) => String(e || "").replace(/\s*\(.*?\)\s*/g, " ").trim();
+
+// ---------- CPF / documento ----------
+function cpfOk(d: string) {
+  if (!/^\d{11}$/.test(d) || /^(\d)\1{10}$/.test(d)) return false;
+  const dv = (n: number) => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === +d[9] && dv(10) === +d[10];
+}
+// devolve o documento arrumado, "" (vazio) ou null (inválido)
+function docArruma(s: unknown): string | null {
+  const t = String(s ?? "").trim().replace(/\s+/g, " ");
+  if (!t) return "";
+  if (t.length > 30 || !/^[\p{L}\p{N} .\-\/]+$/u.test(t)) return null;
+  const d = t.replace(/\D/g, "");
+  if (/^[\d .\-\/]+$/.test(t) && d.length === 11) return cpfOk(d) ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : null;
+  return t.toUpperCase();
+}
+
+// ---------- WhatsApp oficial (modelos de Utilidade) ----------
+type Modelo = { txt: Record<string, string>; ex: Record<string, string[]>; botao: { texto: Record<string, string>; url: string; ex: string } };
+const MODELOS: Record<string, Modelo> = {
+  passageiros_pedido: {
+    txt: {
+      pt_BR: "Olá, {{1}}! Para o seu passeio na {{2}} em {{3}}, com embarque no {{4}}, precisamos da lista de passageiros que fica na lancha no dia: nome completo e CPF (ou passaporte) de cada pessoa a bordo. É uma exigência para os passeios que saem desse píer. Preencha pelo botão abaixo, leva menos de 2 minutos.",
+      en: "Hi {{1}}! For your tour on {{2}} on {{3}}, boarding at {{4}}, we need the passenger list that stays on the boat that day: full name and ID (CPF for Brazilians, passport for foreigners) of each person on board. It is required for tours leaving from this pier. Fill it in with the button below, it takes less than 2 minutes.",
+      es: "¡Hola, {{1}}! Para tu paseo en {{2}} el {{3}}, con embarque en {{4}}, necesitamos la lista de pasajeros que queda en la lancha ese día: nombre completo y documento (CPF para brasileños, pasaporte o DNI para extranjeros) de cada persona a bordo. Es una exigencia para los paseos que salen de este muelle. Complétala con el botón de abajo, lleva menos de 2 minutos.",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "31/12/2026", "Porto Veleiro"], en: ["Ana", "Miss Bardot", "12/31/2026", "Porto Veleiro"], es: ["Ana", "Miss Bardot", "31/12/2026", "Porto Veleiro"] },
+    botao: { texto: { pt_BR: "Preencher a lista", en: "Fill in the list", es: "Completar la lista" }, url: `${SITE}/passageiros/?{{1}}`, ex: `${SITE}/passageiros/?t=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
+  },
+  passageiros_lembrete: {
+    txt: {
+      pt_BR: "Olá, {{1}}! Ainda falta a lista de passageiros do seu passeio de hoje ({{2}}) na {{3}}, com embarque no {{4}}. Preencha pelo botão abaixo antes de sair, assim o embarque é rápido.",
+      en: "Hi {{1}}! The passenger list for your tour today ({{2}}) on {{3}}, boarding at {{4}}, is still missing. Please fill it in with the button below before you leave, so boarding is quick.",
+      es: "¡Hola, {{1}}! Todavía falta la lista de pasajeros de tu paseo de hoy ({{2}}) en {{3}}, con embarque en {{4}}. Complétala con el botón de abajo antes de salir, así el embarque es rápido.",
+    },
+    ex: { pt_BR: ["Ana", "31/12/2026", "Miss Bardot", "Porto Veleiro"], en: ["Ana", "12/31/2026", "Miss Bardot", "Porto Veleiro"], es: ["Ana", "31/12/2026", "Miss Bardot", "Porto Veleiro"] },
+    botao: { texto: { pt_BR: "Preencher a lista", en: "Fill in the list", es: "Completar la lista" }, url: `${SITE}/passageiros/?{{1}}`, ex: `${SITE}/passageiros/?t=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
+  },
+  passageiros_pdf_adm: {
+    txt: { pt_BR: "Lista de passageiros {{1}}: {{2}}, {{3}}, saída {{4}}, embarque {{5}}. Total a bordo com o comandante: {{6}}. Toque no botão para abrir o PDF e imprimir." },
+    ex: { pt_BR: ["pronta", "Miss Bardot", "31/12/2026", "10h", "Porto Veleiro", "12"] },
+    botao: { texto: { pt_BR: "Abrir o PDF" }, url: `${FN}?pdf={{1}}`, ex: `${FN}?pdf=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
+  },
+  passageiros_falta_adm: {
+    txt: { pt_BR: "Lista de passageiros ainda não enviada: {{1}}, {{2}}, saída {{3}}, embarque {{4}}. Cliente: {{5}}. Se ele mandar os nomes pelo WhatsApp, toque no botão para preencher e receber o PDF." },
+    ex: { pt_BR: ["Miss Bardot", "31/12/2026", "10h", "Porto Veleiro", "Ana Souza, (21) 99999-0000"] },
+    botao: { texto: { pt_BR: "Preencher a lista" }, url: `${SITE}/passageiros/?{{1}}`, ex: `${SITE}/passageiros/?t=3f2b6c1e8d4a4b7e9c0d1e2f3a4b5c6d` },
+  },
+};
+const limpa = (t: unknown) => String(t || "-").replace(/\s*\n+\s*/g, " ").replace(/\t/g, " ").replace(/ {4,}/g, "   ").slice(0, 200);
+let chave: string | null = null, lista: any[] | null = null;
+async function d360() {
+  if (chave !== null) return chave;
+  chave = Deno.env.get("D360_API_KEY") || String((await db.from("segredos_app").select("valor").eq("nome", "D360_API_KEY").maybeSingle()).data?.valor || "");
+  return chave;
+}
+async function modelos() {
+  if (lista) return lista;
+  const k = await d360(); if (!k) return null;
+  const r = await fetch(`${D360}/v1/configs/templates?limit=1000`, { headers: { "D360-API-KEY": k } });
+  if (!r.ok) { console.error("modelos", r.status); return null; }
+  const j = await r.json().catch(() => ({}));
+  return (lista = (j.waba_templates || j.data || []) as any[]);
+}
+// cria na Meta os modelos que faltam (no máximo 1 tentativa a cada 6 h)
+async function garantirModelos() {
+  const ts = await modelos(); if (!ts) return { erro: "sem lista" };
+  const cfg = (await db.from("passageiros_config").select("modelo_em").eq("id", 1).maybeSingle()).data;
+  const faltam = Object.entries(MODELOS).flatMap(([n, m]) => Object.keys(m.txt).filter(lc => !ts.some(t => t?.name === n && String(t.language) === lc)).map(lc => [n, lc]));
+  if (!faltam.length) return { criados: [] };
+  if (cfg?.modelo_em && Date.parse(cfg.modelo_em) > Date.now() - 6 * 3600e3) return { espera: faltam.length };
+  await db.from("passageiros_config").update({ modelo_em: new Date().toISOString() }).eq("id", 1);
+  const k = await d360(), criados: string[] = [];
+  for (const [nome, lc] of faltam) {
+    const m = MODELOS[nome];
+    const comp: any[] = [{ type: "BODY", text: m.txt[lc], example: { body_text: [m.ex[lc]] } },
+      { type: "BUTTONS", buttons: [{ type: "URL", text: m.botao.texto[lc] || m.botao.texto.pt_BR, url: m.botao.url, example: [m.botao.ex] }] }];
+    const c = await fetch(`${D360}/v1/configs/templates`, { method: "POST", headers: { "D360-API-KEY": k, "content-type": "application/json" },
+      body: JSON.stringify({ name: nome, category: "UTILITY", language: lc, components: comp }) });
+    const t = c.ok ? "" : (await c.text()).slice(0, 300);
+    console.log("modelo criado", nome, lc, c.status, t);
+    criados.push(`${nome}/${lc}:${c.status}${t ? " " + t : ""}`);
+  }
+  lista = null;
+  return { criados };
+}
+async function aprovado(nome: string, lc: string) {
+  const ts = await modelos();
+  return !!ts?.some(t => t?.name === nome && String(t.language) === lc && String(t.status).toLowerCase() === "approved");
+}
+// manda o modelo; devolve "ok" ou o motivo (sem_numero, sem_chave, sem_modelo, falhou)
+async function enviar(para: unknown, nome: string, l: string, pars: string[], urlVar: string) {
+  const to = waNum(para); if (!to) return "sem_numero";
+  if (!(await d360())) return "sem_chave";
+  const lc = LC[l] || "pt_BR", usa = MODELOS[nome].txt[lc] ? lc : "pt_BR";
+  if (!(await aprovado(nome, usa))) return "sem_modelo";
+  const comp = [{ type: "body", parameters: pars.map(t => ({ type: "text", text: limpa(t) })) },
+    { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: urlVar }] }];
+  const r = await fetch(`${D360}/messages`, { method: "POST", headers: { "D360-API-KEY": chave!, "content-type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "template", template: { name: nome, language: { code: usa }, components: comp } }) });
+  if (!r.ok) { console.error("envio falhou", nome, r.status, (await r.text()).slice(0, 300)); return "falhou"; }
+  return "ok";
+}
+async function rodrigoWa() {
+  const c = (await db.from("passageiros_config").select("rodrigo_wa").eq("id", 1).maybeSingle()).data?.rodrigo_wa;
+  return c || String((await db.from("segredos_app").select("valor").eq("nome", "ALERTA_WA").maybeSingle()).data?.valor || "");
+}
+
+// ---------- dados do passeio ----------
+type Passeio = { lancha: string; data: string; horario: string; saida: string; ini: number; embarque: string; pessoas: number | null; cliente: string; telefone: string; comandante: string; lang: string; fim: string };
+async function passeioDe(L: any): Promise<Passeio | null> {
+  if (!L.bloqueio_id) { // lista de teste (viagem fictícia)
+    const t = L.teste || {};
+    return { lancha: t.lancha || "Lancha Teste", data: t.data || agoraBR().amanha, horario: t.horario || "manha", saida: t.saida || "10h", ini: 10, embarque: t.embarque || "Porto Veleiro (Praia dos Ossos)",
+      pessoas: t.pessoas || 4, cliente: t.cliente || "Cliente Teste", telefone: t.telefone || "", comandante: t.comandante || "", lang: t.lang || "pt", fim: t.data || agoraBR().amanha };
+  }
+  const { data: b } = await db.from("bloqueios").select("id, lancha, data, horario, anotacoes(cliente, telefone, pessoas, embarque, hora_ini, hora_fim, marinheiro, cliente_conta)").eq("id", L.bloqueio_id).maybeSingle();
+  if (!b) return null;
+  const a = um(b.anotacoes) || {};
+  const nome = (await db.from("lanchas").select("nome").eq("slug", b.lancha).maybeSingle()).data?.nome || b.lancha;
+  let cmd = "";
+  if (a.marinheiro) cmd = (await db.from("marinheiros").select("nome").eq("user_id", a.marinheiro).eq("lancha", b.lancha).maybeSingle()).data?.nome
+    || (await db.from("freelancers").select("nome").eq("user_id", a.marinheiro).maybeSingle()).data?.nome || "";
+  if (!cmd) cmd = (await db.from("marinheiros").select("nome").eq("lancha", b.lancha).eq("fixo", true).limit(1).maybeSingle()).data?.nome || "";
+  const to = waNum(a.telefone);
+  let lang = "pt";
+  if (to) { let ml: unknown = null; if (a.cliente_conta) ml = (await db.auth.admin.getUserById(a.cliente_conta)).data?.user?.user_metadata?.lang; lang = langCli(ml, to); }
+  return { lancha: nome, data: b.data, horario: b.horario, saida: saidaDe(a, b.horario), ini: iniDe(a, b.horario), embarque: a.embarque || "", pessoas: a.pessoas || null,
+    cliente: a.cliente || "", telefone: a.telefone || "", comandante: String(cmd || "").trim(), lang, fim: b.data };
+}
+
+// ---------- avisa o Rodrigo com o PDF ----------
+async function avisarPdf(L: any, p: Passeio, atualizada: boolean) {
+  if (!L.bloqueio_id && !L.teste?.avisar) return "teste";
+  const total = (L.passageiros || []).length + 1;
+  const r = await enviar(await rodrigoWa(), "passageiros_pdf_adm", "pt", [atualizada ? "atualizada" : "pronta", p.lancha, dataBR(p.data), p.saida, embCurto(p.embarque) || "-", String(total)], L.token_pdf);
+  if (r === "ok") await db.from("listas_passageiros").update({ pdf_enviado_em: new Date().toISOString(), pdf_pendente: false }).eq("id", L.id);
+  else { console.error("aviso pdf", L.id, r); await db.from("listas_passageiros").update({ pdf_pendente: true }).eq("id", L.id); }
+  return r;
+}
+
+async function cfg() { return (await db.from("passageiros_config").select("*").eq("id", 1).maybeSingle()).data || { ativo: false, embarques: [] }; }
+const precisa = (emb: string, termos: string[]) => { const e = semAcento(emb); return !!e && termos.some(t => e.includes(semAcento(t))); };
+
+// ---------- rodada (pg_cron) ----------
+async function rodada() {
+  const c = await cfg(); const out: any = { pedidos: 0, lembretes: 0, faltas: 0, pdfs: 0, apagadas: 0, modelos: null };
+  out.modelos = await garantirModelos().catch(e => ({ erro: String(e) }));
+  if (!c.ativo) return { ...out, ativo: false };
+  const { hoje, amanha, hora } = agoraBR();
+  const acordado = hora >= 7 && hora < 22;
+  const { data: bs, error } = await db.from("bloqueios").select("id, lancha, data, horario, anotacoes(origem, cliente, telefone, embarque, hora_ini, valor, sinal), realizados(aconteceu)").in("data", [hoje, amanha]);
+  if (error) { console.error("rodada", error.message); return { ...out, erro: error.message }; }
+  const alvos = (bs || []).filter(b => {
+    const a = um(b.anotacoes);
+    if (!a || a.origem !== "buzios" || um(b.realizados)) return false;
+    if (+a.valor > 0 && a.sinal !== null && a.sinal !== "" && +a.sinal === 0) return false; // pré-reserva sem sinal: ainda não fechou
+    return precisa(a.embarque, c.embarques || []);
+  });
+  if (alvos.length) await db.from("listas_passageiros").upsert(alvos.map(b => ({ bloqueio_id: b.id })), { onConflict: "bloqueio_id", ignoreDuplicates: true });
+  const { data: Ls } = alvos.length ? await db.from("listas_passageiros").select("*").in("bloqueio_id", alvos.map(b => b.id)) : { data: [] as any[] };
+  const marca = async (id: number, campo: string) => ((await db.from("listas_passageiros").update({ [campo]: new Date().toISOString() }).eq("id", id).is(campo, null).select("id")).data || []).length > 0;
+  for (const L of Ls || []) {
+    if (L.preenchida_em) continue;
+    const b = alvos.find(x => x.id === L.bloqueio_id)!, a = um(b.anotacoes);
+    const ini = iniDe(a, b.horario);
+    const nome = primeiroNome(a.cliente);
+    const deHoje = b.data === hoje;
+    // 1) pedido: véspera a partir das 10h; passeio de hoje (fechado em cima da hora) até 45 min antes
+    if (!L.pedida_em && acordado && ((b.data === amanha && hora >= 10) || (deHoje && hora < ini - 0.75))) {
+      if (!(await marca(L.id, "pedida_em"))) continue;
+      const p = (await passeioDe(L))!;
+      const ola = nome || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[p.lang];
+      const r = await enviar(p.telefone, "passageiros_pedido", p.lang, [ola, p.lancha, dataBR(p.data), embCurto(p.embarque)], `t=${L.token}`);
+      await db.from("listas_passageiros").update({ pedida_status: r }).eq("id", L.id);
+      if (r === "sem_modelo") await db.from("listas_passageiros").update({ pedida_em: null }).eq("id", L.id); // tenta de novo quando a Meta aprovar
+      if (r === "ok") out.pedidos++;
+      continue;
+    }
+    // 2) lembrete no dia: ~3 h antes, se o pedido saiu há mais de 2 h
+    if (L.pedida_em && L.pedida_status === "ok" && !L.lembrete_em && deHoje && hora >= 7 && hora >= ini - 3 && hora < ini - 1 && Date.parse(L.pedida_em) < Date.now() - 2 * 3600e3) {
+      if (!(await marca(L.id, "lembrete_em"))) continue;
+      const p = (await passeioDe(L))!;
+      const ola = nome || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[p.lang];
+      const r = await enviar(p.telefone, "passageiros_lembrete", p.lang, [ola, dataBR(p.data), p.lancha, embCurto(p.embarque)], `t=${L.token}`);
+      if (r === "ok") out.lembretes++; else console.error("lembrete", L.id, r);
+      continue;
+    }
+    // 3) ~1 h antes e ainda sem lista: o Rodrigo fica sabendo, com o link para preencher
+    if (!L.falta_avisada_em && deHoje && hora >= Math.max(7, ini - 1.25) && hora < ini) {
+      if (!(await marca(L.id, "falta_avisada_em"))) continue;
+      const p = (await passeioDe(L))!;
+      const r = await enviar(await rodrigoWa(), "passageiros_falta_adm", "pt", [p.lancha, dataBR(p.data), p.saida, embCurto(p.embarque) || "-", [p.cliente || "-", telLeg(p.telefone)].filter(Boolean).join(", ")], `t=${L.token}`);
+      if (r === "ok") out.faltas++; else { console.error("falta", L.id, r); if (r === "sem_modelo") await db.from("listas_passageiros").update({ falta_avisada_em: null }).eq("id", L.id); }
+    }
+  }
+  // PDF corrigido várias vezes seguidas: manda a última versão depois de 3 min sem mudança
+  const { data: pend } = await db.from("listas_passageiros").select("*").eq("pdf_pendente", true).lt("atualizada_em", new Date(Date.now() - 3 * 60e3).toISOString()).limit(20);
+  for (const L of pend || []) { const p = await passeioDe(L); if (p && p.data >= hoje && (await avisarPdf(L, p, !!L.pdf_enviado_em)) === "ok") out.pdfs++; }
+  // LGPD: nomes e documentos saem 30 dias depois do passeio
+  const corte = new Date(Date.now() - 33 * 864e5).toISOString().slice(0, 10);
+  const { data: velhas } = await db.from("listas_passageiros").select("id, bloqueio_id, bloqueios!inner(data)").is("apagada_em", null).lt("bloqueios.data", corte).limit(200);
+  if (velhas?.length) {
+    await db.from("listas_passageiros").update({ passageiros: [], telefone_grupo: null, apagada_em: new Date().toISOString(), pdf_pendente: false }).in("id", velhas.map(v => v.id));
+    out.apagadas = velhas.length;
+  }
+  return out;
+}
+
+// ---------- servidor ----------
+Deno.serve(async req => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  lista = null; // a aprovação dos modelos muda: lê de novo a cada chamada
+  try {
+    const url = new URL(req.url);
+    if (req.method === "GET") {
+      const tp = url.searchParams.get("pdf"), t = url.searchParams.get("t");
+      if (tp) {
+        if (!/^[a-f0-9]{32}$/.test(tp)) return json({ erro: "link" }, 404);
+        const { data: L } = await db.from("listas_passageiros").select("*").eq("token_pdf", tp).maybeSingle();
+        if (!L || L.apagada_em) return new Response("Lista não encontrada ou já apagada.", { status: 404, headers: { ...CORS, "content-type": "text/plain; charset=utf-8" } });
+        const p = await passeioDe(L); if (!p) return json({ erro: "passeio" }, 404);
+        const pdf = await gerarPdf({ embarcacao: p.lancha, data: p.data, saida: p.saida, telefone: telLeg(L.telefone_grupo || p.telefone), comandante: p.comandante, embarque: embCurto(p.embarque), passageiros: L.passageiros || [] });
+        const nomeArq = `${p.data}_lista-passageiros_${semAcento(p.lancha).replace(/[^a-z0-9]+/g, "-")}.pdf`;
+        return new Response(pdf as unknown as BodyInit, { headers: { ...CORS, "content-type": "application/pdf", "content-disposition": `inline; filename="${nomeArq}"`, "cache-control": "no-store" } });
+      }
+      if (!t || !/^[a-f0-9]{32}$/.test(t)) return json({ erro: "link" }, 404);
+      const { data: L } = await db.from("listas_passageiros").select("*").eq("token", t).maybeSingle();
+      if (!L) return json({ erro: "link" }, 404);
+      const p = await passeioDe(L); if (!p) return json({ erro: "passeio" }, 404);
+      const { hoje } = agoraBR();
+      return json({ lancha: p.lancha, data: p.data, saida: p.saida, embarque: embCurto(p.embarque), pessoas: p.pessoas, lang: p.lang,
+        telefone: L.telefone_grupo || telLeg(p.telefone), passageiros: L.apagada_em ? [] : L.passageiros || [], preenchida: !!L.preenchida_em,
+        fechada: !!L.apagada_em || p.data < hoje });
+    }
+    if (req.method !== "POST") return json({ erro: "método" }, 405);
+    const corpo = await req.json().catch(() => ({}));
+
+    if (corpo.acao === "rodada") {
+      const ch = req.headers.get("x-chave") || "";
+      const k = ch ? (await db.from("resgate_config").select("chave").eq("id", 1).maybeSingle()).data : null;
+      if (!(k?.chave && ch === k.chave)) return json({ erro: "chave" }, 403);
+      return json(await rodada());
+    }
+
+    if (corpo.acao === "link") {
+      const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      const uid = (await db.auth.getUser(token)).data?.user?.id;
+      if (!uid || !(await db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()).data) return json({ erro: "sem acesso" }, 403);
+      const bid = Number(corpo.bloqueio); if (!(bid > 0)) return json({ erro: "bloqueio" }, 400);
+      if (!(await db.from("bloqueios").select("id").eq("id", bid).maybeSingle()).data) return json({ erro: "passeio" }, 404);
+      await db.from("listas_passageiros").upsert({ bloqueio_id: bid }, { onConflict: "bloqueio_id", ignoreDuplicates: true });
+      const { data: L } = await db.from("listas_passageiros").select("token, token_pdf, preenchida_em, pedida_em, pedida_status").eq("bloqueio_id", bid).single();
+      return json({ preencher: `${SITE}/passageiros/?t=${L!.token}`, pdf: `${FN}?pdf=${L!.token_pdf}`, preenchida_em: L!.preenchida_em, pedida_em: L!.pedida_em, pedida_status: L!.pedida_status });
+    }
+
+    if (corpo.acao === "salvar") {
+      const t = String(corpo.t || "");
+      if (!/^[a-f0-9]{32}$/.test(t)) return json({ erro: "link" }, 404);
+      const { data: L } = await db.from("listas_passageiros").select("*").eq("token", t).maybeSingle();
+      if (!L) return json({ erro: "link" }, 404);
+      const p = await passeioDe(L); if (!p) return json({ erro: "passeio" }, 404);
+      if (L.apagada_em || p.data < agoraBR().hoje) return json({ erro: "fechada" }, 409);
+      if (L.salvamentos >= 60) return json({ erro: "limite" }, 429);
+      const brutos = Array.isArray(corpo.passageiros) ? corpo.passageiros : null;
+      if (!brutos || brutos.length > 80) return json({ erro: "lista" }, 400);
+      const ps: { nome: string; doc: string }[] = [], ruins: number[] = [];
+      brutos.forEach((x: any, i: number) => {
+        const nome = String(x?.nome ?? "").replace(/\s+/g, " ").trim();
+        const doc = docArruma(x?.doc);
+        if (!nome && !String(x?.doc ?? "").trim()) return; // linha vazia
+        if (nome.length < 2 || nome.length > 90 || !/^[\p{L}\p{M} .'\-]+$/u.test(nome) || doc === null) { ruins.push(i); return; }
+        ps.push({ nome, doc: doc || "" });
+      });
+      if (ruins.length) return json({ erro: "dados", linhas: ruins }, 400);
+      if (!ps.length) return json({ erro: "vazia" }, 400);
+      const tel = String(corpo.telefone ?? "").trim().slice(0, 30);
+      if (tel && !/^[+\d ().\-]{8,30}$/.test(tel)) return json({ erro: "telefone" }, 400);
+      const agora = new Date().toISOString(), primeira = !L.preenchida_em;
+      const { data: up, error } = await db.from("listas_passageiros").update({ passageiros: ps, telefone_grupo: tel || null, preenchida_em: L.preenchida_em || agora, atualizada_em: agora, salvamentos: L.salvamentos + 1 })
+        .eq("id", L.id).eq("salvamentos", L.salvamentos).select("*").maybeSingle();
+      if (error || !up) return json({ erro: "tente de novo" }, 409);
+      // o Rodrigo recebe o PDF na hora; correções em seguida (menos de 10 min) esperam 3 min parado e saem pela rodada
+      if (primeira || !up.pdf_enviado_em || Date.parse(up.pdf_enviado_em) < Date.now() - 10 * 60e3) await avisarPdf(up, p, !primeira);
+      else await db.from("listas_passageiros").update({ pdf_pendente: true }).eq("id", up.id);
+      return json({ ok: true, total: ps.length + 1 });
+    }
+    return json({ erro: "acao" }, 400);
+  } catch (e) {
+    console.error("passageiros", e);
+    return json({ erro: "falha" }, 500);
+  }
+});

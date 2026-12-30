@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Lista de passageiros · Búzios Lanchas</title>
+<link rel="icon" href="/login/icon-192.png">
+<!-- Lista de passageiros da AAEB (Rodrigo 2026-12-30): o cliente abre pelo botão do WhatsApp e preenche nome completo e CPF (ou passaporte)
+     de cada pessoa a bordo. Ao enviar, o Rodrigo recebe o PDF preenchido para imprimir (edge function "passageiros"). PT/EN/ES. -->
+<style>
+:root{--ink:#10262e;--muted:#5b6f76;--bg:#f3f6f7;--card:#fff;--line:#dfe7ea;--ok:#1f8f4e;--no:#b3261e;--azul:#0e3a5f}
+@media (prefers-color-scheme:dark){:root{--ink:#e8f0f2;--muted:#9fb3ba;--bg:#0c1a1f;--card:#13262d;--line:#24414a;--ok:#2aa863;--no:#e46a62;--azul:#8ec5ee}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 14px 40px}
+main{max-width:560px;margin:0 auto}
+.logo{width:56px;height:56px;border-radius:14px;display:block;margin:0 auto}
+h1{font-size:23px;margin:12px 0 4px;text-align:center}
+.sub{color:var(--muted);margin:0 0 16px;text-align:center;font-size:15.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:16px}
+.row:last-child{border-bottom:0}
+.row span{color:var(--muted)}
+.row b{text-align:right}
+label.t{display:block;font-size:14.5px;color:var(--muted);margin:0 0 6px}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:transparent}
+.pes{display:grid;grid-template-columns:30px 1fr;gap:8px 10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.pes:last-of-type{border-bottom:0}
+.pes .n{font-weight:700;color:var(--muted);padding-top:11px;text-align:right}
+.pes .cs{display:grid;gap:8px}
+.pes .doc-l{display:flex;gap:8px}
+.pes .doc-l input{flex:1}
+.x{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:0 6px;cursor:pointer}
+.err{color:var(--no);font-size:14px;margin:-2px 0 0}
+.bad{border-color:var(--no)!important}
+.lnk{background:none;border:0;color:var(--azul);font:inherit;font-weight:700;padding:10px 0;cursor:pointer}
+.big{display:block;width:100%;border:0;border-radius:16px;background:var(--ok);color:#fff;font-family:inherit;font-weight:700;font-size:20px;line-height:1.2;padding:18px 16px;cursor:pointer;margin-top:6px}
+.big:disabled{opacity:.6}
+.nota{color:var(--muted);font-size:14px;line-height:1.45;margin:14px 2px 0}
+.cmd{color:var(--muted);font-size:14.5px;margin:0 0 4px}
+.msg{font-size:20px;font-weight:700;margin:10px 0 4px;text-align:center}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.hide{display:none!important}
+details{margin:4px 0 12px}
+summary{cursor:pointer;color:var(--azul);font-weight:700;font-size:15.5px}
+details textarea{margin-top:8px;min-height:120px}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/login/icon-192.png" alt="">
+  <div id="carregando"><p class="sub" style="margin-top:20px" data-t="carregando"></p></div>
+
+  <div id="erro" class="hide"><p class="msg no" id="erroT"></p><p class="sub" id="erroS"></p></div>
+
+  <form id="form" class="hide" novalidate>
+    <h1 data-t="titulo"></h1>
+    <p class="sub" data-t="sub"></p>
+    <div class="card" id="dados"></div>
+
+    <div class="card">
+      <label class="t" for="tel" data-t="tel"></label>
+      <input id="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="30">
+    </div>
+
+    <div class="card">
+      <p class="cmd" data-t="cmd"></p>
+      <details id="colarBox">
+        <summary data-t="colar"></summary>
+        <textarea id="colar" data-tp="colarPh"></textarea>
+        <button class="lnk" type="button" id="colarOk" data-t="colarOk"></button>
+      </details>
+      <div id="lista"></div>
+      <button class="lnk" type="button" id="mais" data-t="mais"></button>
+    </div>
+
+    <p class="err hide" id="erroForm" style="text-align:center;margin:0 0 8px"></p>
+    <button class="big" id="enviar" type="submit" data-t="enviar"></button>
+    <p class="nota" data-t="lgpd"></p>
+  </form>
+
+  <div id="pronto" class="hide">
+    <p class="msg ok" data-t="okT"></p>
+    <p class="sub" id="okS"></p>
+    <button class="big" type="button" id="corrigir" style="background:none;color:var(--ok);border:2px solid var(--ok)" data-t="corrigir"></button>
+  </div>
+</main>
+<script>
+const FN = "https://sqoperylsqcbcjpcrlnp.supabase.co/functions/v1/passageiros";
+const T = {
+  pt: { carregando: "Carregando o passeio…", titulo: "Lista de passageiros", sub: "Nome completo e CPF de cada pessoa que vai a bordo. Estrangeiros: número do passaporte.",
+    lancha: "Lancha", data: "Data", saida: "Saída", embarque: "Embarque", tel: "Telefone de contato do grupo",
+    cmd: "O comandante (marinheiro) já entra na lista por nossa conta. Coloque só os passageiros.",
+    colar: "Já tem a lista pronta? Cole aqui", colarPh: "Um por linha, nome e CPF. Ex.:\nAna Souza 123.456.789-09\nJohn Smith passaporte AB123456", colarOk: "Usar esta lista",
+    nome: "Nome completo", doc: "CPF ou passaporte", mais: "+ Adicionar pessoa", enviar: "Enviar lista", enviando: "Enviando…", remover: "Remover",
+    cpfRuim: "CPF inválido, confira os números.", nomeRuim: "Escreva o nome completo (só letras).", docRuim: "Documento inválido.",
+    vazia: "Preencha pelo menos uma pessoa.", falhou: "Não conseguimos enviar. Confira a internet e tente de novo.", telRuim: "Telefone inválido.",
+    semDoc: n => `${n === 1 ? "1 pessoa está" : n + " pessoas estão"} sem documento. Pode enviar assim e completar depois pelo mesmo link.`,
+    okT: "Lista recebida, obrigado!", okS: n => `Total a bordo, com o comandante: ${n}. Se precisar corrigir, é só abrir o mesmo link de novo até o dia do passeio.`, corrigir: "Corrigir a lista",
+    linkT: "Link inválido", linkS: "Abra pelo botão da mensagem que você recebeu no WhatsApp.", fechadaT: "Esta lista já foi encerrada", fechadaS: "O passeio já aconteceu. Qualquer dúvida, fale com a gente no WhatsApp.",
+    lgpd: "Esses dados servem só para a lista de passageiros exigida no embarque e são apagados 30 dias depois do passeio." },
+  en: { carregando: "Loading your tour…", titulo: "Passenger list", sub: "Full name and ID of each person on board: CPF for Brazilians, passport number for foreigners.",
+    lancha: "Boat", data: "Date", saida: "Departure", embarque: "Boarding", tel: "Group contact phone",
+    cmd: "The skipper is added to the list by us. Just add the passengers.",
+    colar: "Already have the list? Paste it here", colarPh: "One per line, name and ID. E.g.:\nJohn Smith passport AB123456\nAna Souza 123.456.789-09", colarOk: "Use this list",
+    nome: "Full name", doc: "CPF or passport", mais: "+ Add person", enviar: "Send list", enviando: "Sending…", remover: "Remove",
+    cpfRuim: "Invalid CPF, please check the numbers.", nomeRuim: "Write the full name (letters only).", docRuim: "Invalid document.",
+    vazia: "Fill in at least one person.", falhou: "We couldn't send it. Check your connection and try again.", telRuim: "Invalid phone number.",
+    semDoc: n => `${n === 1 ? "1 person has" : n + " people have"} no ID yet. You can send it like this and complete it later with the same link.`,
+    okT: "List received, thank you!", okS: n => `Total on board, including the skipper: ${n}. If you need to fix anything, just open the same link again until the tour day.`, corrigir: "Edit the list",
+    linkT: "Invalid link", linkS: "Please open it with the button in the WhatsApp message you received.", fechadaT: "This list is closed", fechadaS: "The tour has already happened. Any questions, talk to us on WhatsApp.",
+    lgpd: "This data is used only for the passenger list required at boarding and is deleted 30 days after the tour." },
+  es: { carregando: "Cargando tu paseo…", titulo: "Lista de pasajeros", sub: "Nombre completo y documento de cada persona a bordo: CPF para brasileños, pasaporte o DNI para extranjeros.",
+    lancha: "Lancha", data: "Fecha", saida: "Salida", embarque: "Embarque", tel: "Teléfono de contacto del grupo",
+    cmd: "El capitán (marinero) lo agregamos nosotros a la lista. Pon solo a los pasajeros.",
+    colar: "¿Ya tienes la lista? Pégala aquí", colarPh: "Uno por línea, nombre y documento. Ej.:\nJuan Pérez pasaporte AB123456\nAna Souza 123.456.789-09", colarOk: "Usar esta lista",
+    nome: "Nombre completo", doc: "CPF, pasaporte o DNI", mais: "+ Agregar persona", enviar: "Enviar lista", enviando: "Enviando…", remover: "Quitar",
+    cpfRuim: "CPF inválido, revisa los números.", nomeRuim: "Escribe el nombre completo (solo letras).", docRuim: "Documento inválido.",
+    vazia: "Completa al menos una persona.", falhou: "No pudimos enviarla. Revisa tu conexión e inténtalo de nuevo.", telRuim: "Teléfono inválido.",
+    semDoc: n => `${n === 1 ? "1 persona está" : n + " personas están"} sin documento. Puedes enviarla así y completarla después con el mismo enlace.`,
+    okT: "¡Lista recibida, gracias!", okS: n => `Total a bordo, con el capitán: ${n}. Si necesitas corregir algo, abre el mismo enlace de nuevo hasta el día del paseo.`, corrigir: "Corregir la lista",
+    linkT: "Enlace inválido", linkS: "Ábrelo con el botón del mensaje que recibiste por WhatsApp.", fechadaT: "Esta lista ya está cerrada", fechadaS: "El paseo ya ocurrió. Cualquier duda, escríbenos por WhatsApp.",
+    lgpd: "Estos datos sirven solo para la lista de pasajeros exigida en el embarque y se borran 30 días después del paseo." },
+};
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search), t = qs.get("t") || "";
+let L = T.pt, lang = "pt", dados = null;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function idioma(l) {
+  lang = T[l] ? l : (navigator.language || "pt").slice(0, 2); if (!T[lang]) lang = "en"; L = T[lang];
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
+  document.title = `${L.titulo} · Búzios Lanchas`;
+  document.querySelectorAll("[data-t]").forEach(e => { const v = L[e.dataset.t]; if (typeof v === "string") e.textContent = v; });
+  document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = L[e.dataset.tp]);
+}
+const dataFmt = d => { const [a, m, dd] = d.split("-"); return lang === "en" ? `${m}/${dd}/${a}` : `${dd}/${m}/${a}`; };
+const so = s => String(s || "").replace(/\D/g, "");
+function cpfOk(d) {
+  if (!/^\d{11}$/.test(d) || /^(\d)\1{10}$/.test(d)) return false;
+  const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === +d[9] && dv(10) === +d[10];
+}
+// "" ok, ou o texto do erro
+function docErro(v) {
+  const s = String(v || "").trim(); if (!s) return "";
+  if (s.length > 30 || !/^[\p{L}\p{N} .\-\/]+$/u.test(s)) return L.docRuim;
+  if (/^[\d .\-\/]+$/.test(s) && so(s).length === 11 && !cpfOk(so(s))) return L.cpfRuim;
+  return "";
+}
+const nomeErro = v => { const s = String(v || "").trim(); return !s ? "" : (s.length < 2 || s.length > 90 || !/^[\p{L}\p{M} .'\-]+$/u.test(s)) ? L.nomeRuim : ""; };
+function fmtCpf(inp) { const s = inp.value.trim(); if (/^[\d .\-\/]+$/.test(s) && so(s).length === 11) { const d = so(s); inp.value = `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`; } }
+
+function linha(p) {
+  const el = document.createElement("div"); el.className = "pes";
+  el.innerHTML = `<div class="n"></div><div class="cs">
+    <input class="nm" autocomplete="off" autocapitalize="words" maxlength="90" placeholder="${esc(L.nome)}" value="${esc(p?.nome)}">
+    <div class="doc-l"><input class="dc" autocomplete="off" maxlength="30" placeholder="${esc(L.doc)}" value="${esc(p?.doc)}"><button class="x" type="button" aria-label="${esc(L.remover)}">×</button></div>
+    <p class="err hide"></p></div>`;
+  const nm = el.querySelector(".nm"), dc = el.querySelector(".dc"), er = el.querySelector(".err");
+  const confere = () => { const e = nomeErro(nm.value) || docErro(dc.value); er.textContent = e; er.classList.toggle("hide", !e); nm.classList.toggle("bad", !!nomeErro(nm.value)); dc.classList.toggle("bad", !!docErro(dc.value)); return !e; };
+  nm.addEventListener("blur", confere); dc.addEventListener("blur", () => { fmtCpf(dc); confere(); });
+  el.querySelector(".x").onclick = () => { el.remove(); numera(); if (!$("lista").children.length) $("lista").append(linha()); numera(); };
+  el.confere = confere;
+  return el;
+}
+function numera() { [...$("lista").children].forEach((e, i) => e.querySelector(".n").textContent = i + 1); }
+function lerLinhas() { return [...$("lista").children].map(e => ({ el: e, nome: e.querySelector(".nm").value.trim(), doc: e.querySelector(".dc").value.trim() })); }
+function montar(ps, n) {
+  $("lista").innerHTML = "";
+  const qt = Math.max(ps.length, Math.min(n || 0, 40), 1);
+  for (let i = 0; i < qt; i++) $("lista").append(linha(ps[i]));
+  numera();
+}
+// "Ana Souza 123.456.789-09" / "John Smith - passport AB123456" / "Ana;123..." -> {nome, doc}
+function separa(l) {
+  const s = l.replace(/^\s*\d+[\).\-:]\s+/, "").replace(/[\t;|,]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!s) return null;
+  const m = s.match(/^(.*?)[\s\-:]*(?:(?:cpf|rg|dni|passaporte|passport|pasaporte|doc(?:umento)?)\s*[:\-]?\s*)?([A-Za-z]{0,3}[\d][\d .\-\/A-Za-z]*)$/i);
+  if (m && /\d/.test(m[2]) && m[1].trim()) return { nome: m[1].replace(/[\s\-:]*(cpf|rg|dni|passaporte|passport|pasaporte|documento|doc)\s*$/i, "").trim(), doc: m[2].trim() };
+  return { nome: s, doc: "" };
+}
+
+async function carregar() {
+  if (!/^[a-f0-9]{32}$/.test(t)) { idioma(qs.get("lang")); return erro(L.linkT, L.linkS); }
+  let r, j = {};
+  try { r = await fetch(`${FN}?t=${t}`); j = await r.json(); } catch (_) { idioma(qs.get("lang")); return erro(L.falhou, ""); }
+  idioma(qs.get("lang") || j.lang);
+  if (!r.ok) return erro(L.linkT, L.linkS);
+  if (j.fechada) return erro(L.fechadaT, L.fechadaS);
+  dados = j;
+  $("dados").innerHTML = [[L.lancha, j.lancha], [L.data, dataFmt(j.data)], [L.saida, j.saida], [L.embarque, j.embarque]].filter(x => x[1])
+    .map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("");
+  $("tel").value = j.telefone || "";
+  montar(j.passageiros || [], j.pessoas);
+  $("carregando").classList.add("hide");
+  if (j.preenchida && (j.passageiros || []).length) return pronto((j.passageiros || []).length + 1);
+  $("form").classList.remove("hide");
+}
+function erro(a, b) { $("carregando").classList.add("hide"); $("form").classList.add("hide"); $("erroT").textContent = a; $("erroS").textContent = b; $("erro").classList.remove("hide"); }
+function pronto(n) { $("form").classList.add("hide"); $("okS").textContent = L.okS(n); $("pronto").classList.remove("hide"); window.scrollTo(0, 0); }
+
+$("mais").onclick = () => { const e = linha(); $("lista").append(e); numera(); e.querySelector(".nm").focus(); };
+$("colarOk").onclick = () => {
+  const ps = $("colar").value.split(/\r?\n/).map(separa).filter(Boolean);
+  if (!ps.length) return;
+  const atuais = lerLinhas().filter(x => x.nome || x.doc).map(({ nome, doc }) => ({ nome, doc }));
+  montar([...atuais, ...ps], 0);
+  lerLinhas().forEach(x => { fmtCpf(x.el.querySelector(".dc")); x.el.confere(); });
+  $("colar").value = ""; $("colarBox").open = false;
+};
+$("corrigir").onclick = () => { $("pronto").classList.add("hide"); $("form").classList.remove("hide"); };
+$("form").onsubmit = async ev => {
+  ev.preventDefault();
+  const fe = $("erroForm"); fe.classList.add("hide");
+  const ls = lerLinhas(); ls.forEach(x => fmtCpf(x.el.querySelector(".dc")));
+  const ok = lerLinhas().map(x => x.el.confere()).every(Boolean);
+  const ps = lerLinhas().filter(x => x.nome || x.doc);
+  if (!ok) { const b = document.querySelector(".bad"); b && b.focus(); return; }
+  if (ps.some(x => !x.nome)) { const x = ps.find(x => !x.nome); x.el.querySelector(".nm").classList.add("bad"); x.el.querySelector(".err").textContent = L.nomeRuim; x.el.querySelector(".err").classList.remove("hide"); x.el.querySelector(".nm").focus(); return; }
+  if (!ps.length) { fe.textContent = L.vazia; fe.classList.remove("hide"); return; }
+  const tel = $("tel").value.trim();
+  if (tel && !/^[+\d ().\-]{8,30}$/.test(tel)) { fe.textContent = L.telRuim; fe.classList.remove("hide"); $("tel").focus(); return; }
+  const semDoc = ps.filter(x => !x.doc).length;
+  if (semDoc && !$("enviar").dataset.avisou) { $("enviar").dataset.avisou = "1"; fe.textContent = L.semDoc(semDoc); fe.classList.remove("hide"); return; }
+  const bt = $("enviar"); bt.disabled = true; bt.textContent = L.enviando;
+  try {
+    const r = await fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "salvar", t, telefone: tel, passageiros: ps.map(({ nome, doc }) => ({ nome, doc })) }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) return pronto(j.total);
+    if (j.erro === "dados" && Array.isArray(j.linhas)) { j.linhas.forEach(i => { const x = ps[i]; if (x) { x.el.querySelector(".err").textContent = L.docRuim; x.el.querySelector(".err").classList.remove("hide"); x.el.querySelector(".dc").classList.add("bad"); } }); return; }
+    if (j.erro === "fechada") return erro(L.fechadaT, L.fechadaS);
+    fe.textContent = j.erro === "telefone" ? L.telRuim : j.erro === "vazia" ? L.vazia : L.falhou; fe.classList.remove("hide");
+  } catch (_) { fe.textContent = L.falhou; fe.classList.remove("hide"); }
+  finally { bt.disabled = false; bt.textContent = L.enviar; }
+};
+idioma(qs.get("lang") || "pt");
+carregar();
+</script>
+</body>
+</html>
