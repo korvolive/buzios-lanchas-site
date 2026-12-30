@@ -349,6 +349,25 @@ Deno.serve(async req => {
   try {
     const url = new URL(req.url);
     if (req.method === "GET") {
+      // tela de pagamento (Rodrigo 30/12: "preencher junto com a reserva, depois de pagar"): com o link do pagamento (p + k),
+      // devolve o link da lista quando o passeio pago embarca num lugar que exige lista
+      const pp = Number(url.searchParams.get("pedido") || 0), pk = url.searchParams.get("k") || "";
+      if (pp) {
+        if (!/^[0-9a-f-]{36}$/i.test(pk)) return json({ erro: "link" }, 404);
+        const { data: c } = await db.from("pagamentos_pp").select("pedido").eq("pedido", pp).eq("token", pk).maybeSingle();
+        if (!c) return json({ erro: "link" }, 404);
+        const { data: pe } = await db.from("pedidos").select("bloqueio_id").eq("id", pp).maybeSingle();
+        const cf = await cfg();
+        if (!cf.ativo || !pe?.bloqueio_id) return json({ lista: false });
+        const { data: b } = await db.from("bloqueios").select("id, data, anotacoes(origem, embarque, valor, sinal)").eq("id", pe.bloqueio_id).maybeSingle();
+        const a = um(b?.anotacoes);
+        if (!b || !a || b.data < agoraBR().hoje || !precisa(a.embarque, cf.embarques || [])) return json({ lista: false });
+        if (+a.valor > 0 && !(+a.sinal > 0)) return json({ lista: false, espera: true }); // ainda não confirmou o pagamento
+        await db.from("listas_passageiros").upsert({ bloqueio_id: b.id }, { onConflict: "bloqueio_id", ignoreDuplicates: true });
+        const { data: L } = await db.from("listas_passageiros").select("token, preenchida_em, passageiros").eq("bloqueio_id", b.id).maybeSingle();
+        if (!L) return json({ lista: false });
+        return json({ lista: true, t: L.token, preenchida: !!L.preenchida_em, n: (L.passageiros || []).length });
+      }
       const tp = url.searchParams.get("pdf"), t = url.searchParams.get("t");
       if (tp) {
         if (!/^[a-f0-9]{32}$/.test(tp)) return json({ erro: "link" }, 404);
