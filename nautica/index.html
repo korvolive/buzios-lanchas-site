@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#08325f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Náutica Búzios">
 <title>Gestão Náutica de Búzios · protótipo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -202,6 +210,40 @@ nav.tabs button .bdg{display:inline-block;min-width:18px;height:18px;line-height
 .pessoa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
 .pessoa .sub{font-size:13px;color:var(--mut)}
 .mini{min-height:32px;font-size:13px;padding:0 10px}
+/* ===== início e modo apresentação (30/12) ===== */
+header .who .apres{background:#ffd84d;color:#3a2c00;border:0;min-height:38px;font-weight:800;font-size:14px;padding:0 12px}
+.tour-cta{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 4px;min-height:68px;padding:10px 16px;text-align:left;border-radius:14px;background:linear-gradient(120deg,#08325f,#1d5bb0);box-shadow:0 6px 18px rgba(8,50,95,.28)}
+.tour-cta>span:first-child{width:42px;height:42px;border-radius:50%;background:#ffd84d;color:#08325f;display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+.tour-cta b{display:block;font-size:18px}.tour-cta small{display:block;font-weight:600;opacity:.8;font-size:13.5px}
+.kpis.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+button.kpi.grande{display:block;text-align:left;min-height:0;padding:10px 12px;color:var(--ink);background:var(--sea);font-weight:400;border-radius:12px;transition:transform .12s}
+button.kpi.grande:hover{transform:translateY(-1px);background:#dce9f8}
+.kpi.grande b{font-size:34px;font-weight:800}.kpi.grande b small{font-size:18px;color:var(--mut);font-weight:700}
+.faz{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}.faz li{margin:3px 0}
+.qrcel{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin-top:14px}.qrcel svg{width:96px;height:96px;display:block}
+.tour{position:absolute;left:14px;bottom:24px;z-index:1300;width:min(430px,calc(100% - 430px));min-width:300px;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(8,30,60,.38);border-top:5px solid #ffd84d}
+.tour-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);font-weight:700}.tour-top .link{min-height:28px;padding:0 4px}
+.tour>b{display:block;font-size:21px;line-height:1.15;color:var(--navy);margin-top:2px}.tour p{margin:6px 0 10px;font-size:16px;line-height:1.4}
+.tour-bar{height:4px;border-radius:99px;background:#e6ecf3;overflow:hidden;margin-bottom:10px}.tour-bar i{display:block;height:100%;width:0;background:#ffd84d}
+.tour-bar i.corre{animation:tourbar linear forwards}@keyframes tourbar{from{width:0}to{width:100%}}
+body.em-tour .legend{display:none}body.em-tour .banner{top:auto;bottom:290px}
+.alvo{width:90px;height:90px;position:relative;pointer-events:none}.alvo i{position:absolute;inset:0;border-radius:50%;border:4px solid #ffd84d;box-shadow:0 0 0 3px rgba(8,50,95,.35);animation:alvo 1.4s ease-out infinite}
+@keyframes alvo{0%{transform:scale(.35);opacity:1}100%{transform:scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.alvo i{animation:none}.tour-bar i.corre{animation:none;width:100%}}
+.tour-modal{position:absolute;right:420px;top:70px;z-index:1250;background:#fff;border-radius:16px;padding:14px;box-shadow:0 14px 40px rgba(8,30,60,.38)}.tour-modal[hidden]{display:none}
+.tour-qr{display:flex;align-items:center;gap:14px}.tour-qr svg{width:150px;height:150px;display:block}.tour-qr b{display:block;font-size:20px;color:var(--navy)}.tour-qr span{display:block;color:var(--mut)}
+.tour-qr.grande svg{width:240px;height:240px}
+@media print{.tour,.tour-modal{display:none!important}}
+@media(max-width:860px){
+  .tour{position:fixed;left:8px;right:8px;width:auto;min-width:0;bottom:8px;top:auto;padding:10px 12px;max-height:44vh;overflow:auto}
+  @media(max-width:430px){header .proto{display:none}}
+  .tour>b{font-size:17px}.tour p{font-size:14px;margin:4px 0 8px}
+  .tour-modal{right:8px;top:8px;padding:8px}.tour-qr svg{width:96px;height:96px}.tour-qr.grande svg{width:150px;height:150px}
+  header .who .apres span{display:none}header .who .apres{padding:0 10px}
+  body.em-tour .banner{top:8px;bottom:auto}
+  .aviso-carta{display:none}
+  .leaflet-control-attribution{font-size:9px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 @media print{header,nav.tabs,#map,.sosbar,.banner,.legend,.aviso-carta{display:none!important}body{overflow:visible}main{display:block;height:auto}aside{border:0;overflow:visible}button{display:none!important}}
 @media(max-width:860px){
   main{grid-template-columns:1fr;grid-template-rows:55% 45%}
@@ -229,7 +271,7 @@ nav.tabs button .bdg{display:inline-block;min-width:18px;height:18px;line-height
 <header>
   <div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M16 5v18M10 9h12M7 17c1 5 5 8 9 8s8-3 9-8" stroke="#08325f" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><div>Gestão Náutica de Búzios<small>Proposta de aplicativo para a Prefeitura</small></div></div>
   <span class="proto">Protótipo</span>
-  <div class="who"><span class="sync off" id="sync" title="Sala de demonstração compartilhada">conectando…</span><button type="button" id="trocar" aria-label="Trocar de acesso">Entrar</button></div>
+  <div class="who"><span class="sync off" id="sync" title="Sala de demonstração compartilhada">conectando…</span><button type="button" id="apresentar" class="apres" hidden title="Apresentar o aplicativo passo a passo (setas do teclado avançam)">▶ <span>Apresentar</span></button><button type="button" id="trocar" aria-label="Trocar de acesso">Entrar</button></div>
 </header>
 <nav class="tabs" id="tabs"></nav>
 <main>
@@ -711,6 +753,7 @@ function alertar(tipo,msg,s){
   if(perfil.tipo==="pref"||meu) banner(tipo,msg, meu);
 }
 function banner(tipo,msg,tocar){
+  if(tour&&Date.now()>(tour.libera||0)) return; // na apresentação só aparecem os avisos do passo da vez
   const b=document.getElementById("banner"); b.className="banner "+tipo; b.textContent=msg; b.style.display="block";
   if(tocar) bip(); clearTimeout(b._t); b._t=setTimeout(()=>b.style.display="none",6500);
 }
@@ -748,7 +791,7 @@ function montaPerfil(k){
   return null;
 }
 let perfil={k:"",tipo:"pref",papel:"mod",pessoa:"",rotulo:"",papelChat:""}, aba="vivo";
-const ABAS={pref:[["vivo","Ao vivo"],["chat","Chat náutico"],["alertas","Alertas e SOS"],["fisc","Fiscalização"],["relatorio","Relatório"],["praias","Lotação das praias"],["cadastro","Cadastro (40)"],["pessoas","Acessos"],["poitas","Poitas"],["areas","Áreas de perigo"],["rastreio","Como rastrear"]],
+const ABAS={pref:[["inicio","Início"],["vivo","Ao vivo"],["chat","Chat náutico"],["alertas","Alertas e SOS"],["fisc","Fiscalização"],["relatorio","Relatório"],["praias","Lotação das praias"],["cadastro","Cadastro (40)"],["pessoas","Acessos"],["poitas","Poitas"],["areas","Áreas de perigo"],["rastreio","Como rastrear"]],
             dono:[["minha","Minha lancha"],["chat","Chat náutico"],["praias","Lotação das praias"],["alertas","Meus alertas"]]};
 const PERFIL_KEY="nautica-perfil";
 let loginPasso="inicio", loginBusca="";
@@ -769,6 +812,7 @@ function telaLogin(){
 }
 function abrirLogin(){ loginPasso="inicio"; loginBusca=""; telaLogin(); document.getElementById("login").style.display=""; }
 document.getElementById("trocar").addEventListener("click",abrirLogin);
+document.getElementById("apresentar").addEventListener("click",()=>iniciarTour());
 document.getElementById("loginOpts").addEventListener("click",e=>{ const p=e.target.closest("[data-passo]"); if(p){ loginPasso=p.dataset.passo; loginBusca=""; telaLogin(); const i=document.getElementById("loginBusca"); if(i&&matchMedia("(pointer:fine)").matches) i.focus(); return; }
   const b=e.target.closest("[data-k]"); if(b&&!b.disabled){ entrar(b.dataset.k); bip(1); } });
 document.getElementById("loginOpts").addEventListener("input",e=>{ if(e.target.id!=="loginBusca") return; loginBusca=e.target.value; const pos=e.target.selectionStart; telaLogin(); const i=document.getElementById("loginBusca"); i.focus(); try{i.setSelectionRange(pos,pos)}catch(_){} });
@@ -781,10 +825,12 @@ function desenhaAbas(){
 function entrar(k){
   const p=montaPerfil(k); if(!p){ abrirLogin(); return; }
   if(S.bloq.includes(p.k)){ abrirLogin(); banner("bad","Este acesso está bloqueado pela Prefeitura."); return; }
+  if(typeof tour!=="undefined"&&tour) fimTour();
   perfil=p; meuId=perfil.lancha||null; try{localStorage.setItem(PERFIL_KEY,perfil.k)}catch(e){}
   document.getElementById("trocar").textContent=perfil.rotulo; document.getElementById("trocar").title="Trocar de acesso: "+perfil.rotulo;
   aba=ABAS[perfil.tipo][0][0]; seguir=meuId;
   document.getElementById("login").style.display="none";
+  document.getElementById("apresentar").hidden=perfil.tipo!=="pref";
   desenhaAbas();
   map.invalidateSize(false);
   if(meuId){ const s=sim.find(x=>x.l.id===meuId), q=s?.pos||posLancha(meuId); if(q) map.setView(q,16); } else map.setView([-22.7445,-41.8860],15);
@@ -1209,6 +1255,83 @@ function vistaCargos(){
   ${S.cargos.map(c=>{ const ativo=cargoAtivo(c), venc=c.ocupante&&c.ate&&diasPara(c.ate)<0; return `<div class="card pessoa"><div><b>${esc(c.nome)}</b> ${ativo?"":`<span class="tag ${venc?"bad":"warn"}">${venc?"acesso vencido":"vago"}</span>`}<div class="sub">${c.ocupante?esc(c.ocupante):"<i>ninguém</i>"}${c.portaria?` · ${esc(c.portaria)}`:""}${c.ate?` · até ${new Date(c.ate+"T12:00").toLocaleDateString("pt-BR")}`:" · sem prazo"}</div><div class="sub">${esc(c.perm)}</div>${(c.hist||[]).length?`<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">Histórico (${c.hist.length})</summary>${c.hist.slice().reverse().map(h=>`<div class="sub">${esc(h.ocupante)} · saiu em ${new Date(h.ate).toLocaleDateString("pt-BR")}${h.portaria?` · ${esc(h.portaria)}`:""} · trocado por ${esc(h.por||"")}</div>`).join("")}</details>`:""}</div><div class="row">${ativo&&c.id!==perfil.k.slice(5)?`<button type="button" class="sec mini" data-entrar="pref:${esc(c.id)}">Entrar como</button>`:c.id===perfil.k.slice(5)?'<span class="tag ok">você</span>':""}${pode?`<button type="button" class="mini" data-cargo="${esc(c.id)}">Trocar</button>`:""}</div></div>`; }).join("")}`;
 }
 
+/* ===== Início (painel do prefeito) e modo apresentação (30/12: Rodrigo vai mostrar ao prefeito) ===== */
+const LINK_CEL=()=>`${location.origin}${location.pathname}#marinheiro`;
+function vistaInicio(){
+  const nav=sim.filter(s=>s.sinal!=="semmar"&&!s.parada&&s.seg<s.pts.length-1).length, agua=sim.length, at=S.lanchas.filter(l=>l.status==="ativa"), rast=at.filter(l=>l.rastreio!=="celular").length;
+  const jf=ocupacao("jf"), az=ocupacao("azeda"), ab=sosAbertos().length, den=S.fisc.filter(x=>!x.fim).length, exc=Object.values(PEND).reduce((n,o)=>n+Object.keys(o).length,0);
+  const k=(v,t,c,a)=>`<button type="button" class="kpi grande" ${a?`data-ir="${a}"`:""}><b style="color:${c||"var(--navy)"}">${v}</b><span>${t}</span></button>`;
+  const hoje=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
+  return `<h2>Búzios no mar, agora</h2><p class="mut" style="margin:0">${esc(hoje)} · ${hora(new Date())} · atualiza sozinho</p>
+  <button type="button" id="tourBtn" class="tour-cta"><span aria-hidden="true">▶</span><span><b>Apresentar o aplicativo</b><small>2 minutos, passo a passo no mapa</small></span></button>
+  <div class="kpis k2">${k(agua,"lanchas na água agora","","vivo")}${k(`${nav}`,"navegando neste minuto","#1f6fd1","vivo")}
+  ${k(`${jf}<small>/25</small>`,"João Fernandes",corLot(jf,25),"praias")}${k(`${az}<small>/8</small>`,"Azeda e Azedinha",corLot(az,8),"praias")}
+  ${k(ab,ab===1?"SOS em aberto":"SOS em aberto",ab?"var(--bad)":"var(--ok)","alertas")}${k(den+exc,"pontos para a fiscalização",den+exc?"#b07400":"var(--ok)","fisc")}</div>
+  <div class="card"><b>${rast} de ${at.length} lanchas com rastreador fixo</b><div class="bar" style="margin-top:6px"><i style="width:${rast/at.length*100}%;background:var(--navy2)"></i></div><div class="mut" style="margin-top:4px">As outras mandam a posição pelo celular do marinheiro.</div></div>
+  <h3>O que o aplicativo faz sozinho</h3>
+  <ul class="faz"><li><b>Vê cada lancha</b> no mapa, com rota e quem está a bordo</li><li><b>Avisa na hora</b> quem entra na faixa dos banhistas, nas pedras ou ancora no coral</li><li><b>Controla a lotação</b> de João Fernandes e Azeda como estacionamento</li><li><b>SOS</b> que chama as lanchas mais próximas</li><li><b>Denúncia</b> de clandestino com foto e posição</li><li><b>Relatório do dia</b> pronto, sem ninguém digitar</li></ul>
+  <div class="card qrcel"><div>${qrSvg(LINK_CEL(),4)}</div><div><b>Teste no seu celular</b><p class="mut" style="margin:4px 0 0">Aponte a câmera, entre como marinheiro e aperte o SOS. Aparece aqui nesta tela em segundos.</p></div></div>`;
+}
+
+var tour=null; // var: o banner() consulta antes de qualquer apresentação
+const alvoLayer=L.layerGroup().addTo(map);
+function destaque(ll){ alvoLayer.clearLayers(); if(ll) L.marker(ll,{interactive:false,keyboard:false,zIndexOffset:-50,icon:L.divIcon({className:"",html:'<div class="alvo"><i></i></div>',iconSize:[90,90],iconAnchor:[45,45]})}).addTo(alvoLayer); }
+const libera=ms=>{ if(tour) tour.libera=Date.now()+ms; };
+const TOUR_MS=15000;
+function lanchaLivre(excluir){ return sim.find(s=>s.sinal==="ok"&&!s.sos&&!s.ajudando&&!s.parada&&s.l.id!==meuId&&!excluir.includes(s.l.id)&&s.seg<s.pts.length-1)||sim.find(s=>s.sinal==="ok"&&!s.sos&&!s.ajudando&&s.l.id!==meuId&&!excluir.includes(s.l.id)); }
+const irAba=a=>{ aba=a; desenhaAbas(); render(); painel.scrollTop=0; };
+const voar=(ll,z)=>map.flyTo(ll,z,{duration:1.4});
+const voarArea=pts=>map.flyToBounds(L.latLngBounds(pts),{duration:1.4,padding:[40,40],maxZoom:17});
+const PASSOS=[
+  {t:"Búzios ao vivo",x:"Cada ponto colorido é uma lancha autorizada. A Prefeitura vê onde cada uma está, a rota que fez e quem está a bordo. Ninguém preenche nada: o rastreador manda a posição sozinho.",
+   go(){ irAba("vivo"); voarArea(sim.map(s=>s.pos).concat([[-22.7505,-41.8850]])); }},
+  {t:"Faixa de 200 m dos banhistas",x:"Esta lancha acabou de entrar na faixa amarela de João Fernandes. O celular do marinheiro apita na hora e a Prefeitura recebe o aviso, com nome da lancha e horário.",
+   go(T){ const f=FAIXAS.find(z=>z.id==="jf")||FAIXAS[0], s=lanchaLivre(T.usadas); if(!f||!s) return; T.usadas.push(s.l.id);
+     const c=turf.pointOnFeature(f.poly).geometry.coordinates, p=[c[1],c[0]]; s.pos=p; s.pts=[p]; s.seg=0; s.vaga=null; s.exc=false; s.rastro.push(p); s.dentro.faixa=0; s.estado="Dentro da faixa de 200 m";
+     libera(6000); destaque(p); irAba("vivo"); seguir=s.l.id; voar(p,16); setTimeout(()=>{ verificarZonas(s); bip(); desenhaBarcos(); },1500); }},
+  {t:"Lotação como estacionamento",x:"João Fernandes tem 25 vagas para lanchas paradas. Verde tem lugar, vermelho lotou. Quando lota, a próxima que chega é orientada a seguir para Tartaruga, e o app guarda quem chegou primeiro.",
+   go(){ irAba("praias"); voarArea(ZONA_JF); }},
+  {t:"Parque de corais",x:"Passar por cima é livre. Se a lancha para e ancora dentro da área rosa, dono e marinheiro recebem o aviso para sair, porque a âncora destrói o coral.",
+   go(){ irAba("fisc"); const c=CORAIS.find(x=>x[0]==="João Fernandes")||CORAIS[0]; voarArea(c[1][0]); }},
+  {t:"SOS com um toque",x:"O marinheiro aperta SOS e escolhe o problema. A posição vai na hora para a Prefeitura e as 4 lanchas mais próximas são chamadas. Em segundos uma delas responde que está indo ajudar.",dur:20000,
+   go(T){ const s=lanchaLivre(T.usadas); if(!s) return; T.usadas.push(s.l.id); const m=S.marinheiros.find(y=>y.id===s.l.marinheiro);
+     const ev=dispararSOS("Pane / motor parado",s.l.id,{pessoa:m?.nome||s.l.titular,papelChat:`Marinheiro · ${s.l.nome}`}); T.sos=ev?.uid; libera(16000); destaque(s.pos); irAba("alertas"); voar(s.pos,15); }},
+  {t:"Lancha parada no meio do mar",x:"Ninguém pediu ajuda, mas esta lancha está parada há 15 minutos fora de área de fundeio. O app desconfia de pane e avisa a Prefeitura e o dono, que já podem ligar para o marinheiro.",
+   go(T){ if(T.sos){ const x=S.sos.find(y=>y.uid===T.sos); if(x&&!x.fim) encerrarSOS(T.sos); pararSirene(); }
+     const s=sim.find(y=>y.l.id==="bubbles"&&y.sinal==="ok"&&!y.sos)||lanchaLivre(T.usadas); if(!s) return; T.usadas.push(s.l.id);
+     if(!s.parada){ s.parada=true; s.pts=[s.pos]; s.seg=0; s.estado="Parada fora de área de fundeio"; } if(!s.avisoDeriva) s.deriva=tick-9;
+     libera(5000); destaque(s.pos); irAba("fisc"); seguir=s.l.id; voar(s.pos,15); }},
+  {t:"Denúncia de lancha clandestina",x:"Um marinheiro viu uma lancha vendendo passeio sem o adesivo da Prefeitura. Tirou uma foto e mandou: chega na fiscalização com a posição exata, e o fiscal vai direto ao ponto.",
+   go(){ const p=[-22.74355,-41.87905], m=S.marinheiros[1]||S.marinheiros[0], l=S.lanchas.find(x=>x.marinheiro===m?.id);
+     publicar({tipo:"denuncia",autor:m?.nome||"Marinheiro",papel:l?`Marinheiro · ${l.nome}`:"Marinheiro",lancha:"Lancha branca com faixa azul, uns 30 pés",texto:"Passeio sem autorização (sem adesivo QR)",lat:p[0],lon:p[1],extra:{foto:false}});
+     libera(4000); banner("warn","Nova denúncia: lancha branca com faixa azul · passeio sem autorização"); bip(2); destaque(p); irAba("fisc"); voar(p,16); }},
+  {t:"Adesivo com QR Code",x:"Cada lancha autorizada leva um adesivo. O fiscal aponta a câmera do celular e vê na hora se está autorizada, vencida ou suspensa. Sem papel e sem ligar para ninguém.",
+   go(){ irAba("cadastro"); const l=S.lanchas.find(x=>x.id==="miss-bardot")||S.lanchas[0]; T_modal(`<div class="tour-qr">${qrSvg(linkConferir(l),5)}<div><b>${esc(l.nome)}</b><span>Autorização nº ${esc(l.aut)}</span><span class="tag ok" style="margin-top:6px">Autorizada</span></div></div>`); }},
+  {t:"Chat náutico com moderação",x:"Todo mundo da náutica num lugar só: donos, marinheiros e a Prefeitura. Aviso para todos, alerta de mau tempo, mensagem fixada e moderadores da Prefeitura.",
+   go(){ fecharTModal(); chatFim=true; irAba("chat"); }},
+  {t:"Relatório do dia, sozinho",x:"Lotação por hora, lanchas no mar, movimento nos píeres, ocorrências e denúncias. Montado pela posição das lanchas, pronto para imprimir.",
+   go(){ irAba("relatorio"); }},
+  {t:"Muda o secretário? Muda o acesso",x:"O acesso é do cargo, não da pessoa. Troca o nome do ocupante e o anterior perde o acesso na hora. Cargo político acaba junto com o mandato.",
+   go(){ irAba("pessoas"); }},
+  {t:"Agora no seu celular",x:"Aponte a câmera para o código, entre como marinheiro e aperte o SOS. Aparece aqui nesta tela em segundos.",dur:30000,
+   go(){ irAba("inicio"); T_modal(`<div class="tour-qr grande">${qrSvg(LINK_CEL(),6)}</div>`); voarArea(sim.map(s=>s.pos)); }},
+];
+function T_modal(h){ let el=document.getElementById("tourModal"); if(!el){ el=document.createElement("div"); el.id="tourModal"; el.className="tour-modal"; document.querySelector("main").appendChild(el); } el.innerHTML=h; el.hidden=false; }
+function fecharTModal(){ const el=document.getElementById("tourModal"); if(el) el.hidden=true; }
+function desenhaTour(){
+  let el=document.getElementById("tour"); if(!el){ el=document.createElement("div"); el.id="tour"; el.className="tour"; el.setAttribute("role","dialog"); el.setAttribute("aria-live","polite"); document.querySelector("main").appendChild(el);
+    el.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; const a=b.dataset.t; if(a==="prox") passoTour(tour.i+1); if(a==="volta") passoTour(tour.i-1); if(a==="sair") fimTour(); if(a==="pausa"){ tour.pausa=!tour.pausa; agendaTour(); desenhaTour(); } }); }
+  const p=PASSOS[tour.i], ult=tour.i===PASSOS.length-1;
+  el.innerHTML=`<div class="tour-top"><span>${tour.i+1} de ${PASSOS.length}</span><button type="button" class="link" data-t="sair">Sair</button></div><b>${esc(p.t)}</b><p>${esc(p.x)}</p>
+  <div class="tour-bar"><i style="animation-duration:${p.dur||TOUR_MS}ms;${tour.pausa?"animation-play-state:paused":""}" ${tour.pausa?"":`class="corre"`}></i></div>
+  <div class="row"><button type="button" class="sec mini" data-t="volta" ${tour.i?"":"disabled"}>‹ Voltar</button><button type="button" class="sec mini" data-t="pausa">${tour.pausa?"▶ Continuar":"❚❚ Pausar"}</button><button type="button" class="mini" data-t="${ult?"sair":"prox"}" style="margin-left:auto">${ult?"Concluir":"Próximo ›"}</button></div>`;
+}
+function agendaTour(){ clearTimeout(tour.tm); if(tour.pausa) return; const p=PASSOS[tour.i]; if(tour.i<PASSOS.length-1) tour.tm=setTimeout(()=>passoTour(tour.i+1),p.dur||TOUR_MS); }
+function passoTour(i){ if(!tour||i<0||i>=PASSOS.length) return; tour.i=i; fecharTModal(); destaque(null); document.getElementById("banner").style.display="none"; try{ PASSOS[i].go(tour); }catch(e){ console.warn("tour",e); } desenhaTour(); agendaTour(); }
+function iniciarTour(){ if(perfil.tipo!=="pref") return; if(tour) fimTour(); tour={i:0,pausa:false,usadas:[],tm:null}; document.body.classList.add("em-tour"); try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume&&ac.resume(); }catch(e){} passoTour(0); }
+function fimTour(){ if(!tour) return; clearTimeout(tour.tm); if(tour.sos){ const x=S.sos.find(y=>y.uid===tour.sos); if(x&&!x.fim) encerrarSOS(tour.sos); } pararSirene(); tour=null; destaque(null); document.body.classList.remove("em-tour"); fecharTModal(); document.getElementById("tour")?.remove(); irAba("inicio"); }
+document.addEventListener("keydown",e=>{ if(!tour||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return; if(e.key==="ArrowRight"||e.key===" "){ e.preventDefault(); passoTour(tour.i+1); } if(e.key==="ArrowLeft") passoTour(tour.i-1); if(e.key==="Escape") fimTour(); });
+
 /* ================= vistas que mudaram em 29/12 ================= */
 function vistaAlertas(){
   const pref=perfil.tipo==="pref", ab=sosAbertos(), meus=S.sos.filter(x=>!x.fim?false:(pref||x.ref===meuId||x.ajudas.some(a=>a.id===meuId))).slice(-5).reverse();
@@ -1256,7 +1379,7 @@ function vistaMinha(){
   <button class="sec" id="denBtn" style="width:100%;margin-top:8px">📷 Denunciar lancha clandestina</button>
   ${sos}`;
 }
-const VISTAS={fisc:vistaFisc,relatorio:vistaRelatorio,vivo:vistaVivo,chat:vistaChat,pessoas:vistaPessoas,praias:vistaPraias,cadastro:vistaCadastro,poitas:vistaPoitas,areas:vistaAreas,alertas:vistaAlertas,rastreio:vistaRastreio,minha:vistaMinha};
+const VISTAS={inicio:vistaInicio,fisc:vistaFisc,relatorio:vistaRelatorio,vivo:vistaVivo,chat:vistaChat,pessoas:vistaPessoas,praias:vistaPraias,cadastro:vistaCadastro,poitas:vistaPoitas,areas:vistaAreas,alertas:vistaAlertas,rastreio:vistaRastreio,minha:vistaMinha};
 const painel=document.getElementById("painel");
 function render(){
   if(document.getElementById("login").style.display!=="none") return;
@@ -1290,6 +1413,8 @@ painel.addEventListener("click",e=>{
   const enc=t.closest("[data-enc]"); if(enc){ encaminhar(S.ocorr.find(o=>o.uid===enc.dataset.enc)); return; }
   const cg=t.closest("[data-cargo]"); if(cg){ abrirCargo(cg.dataset.cargo); return; }
   if(t.id==="imprimir"){ window.print(); return; }
+  if(t.closest("#tourBtn")){ iniciarTour(); return; }
+  const ir=t.closest("[data-ir]"); if(ir){ irAba(ir.dataset.ir); return; }
   if(t.closest("[data-irsos]")){ aba="alertas"; desenhaAbas(); render(); return; }
   const vr=t.closest("[data-ver]"); if(vr){ const [la,lo]=vr.dataset.ver.split(",").map(Number); map.setView([la,lo],16); if(matchMedia("(max-width:860px)").matches) document.getElementById("map").scrollIntoView({behavior:"smooth"}); return; }
   const aj=t.closest("[data-ajudar]"); if(aj){ vouAjudar(aj.dataset.ajudar); return; }
