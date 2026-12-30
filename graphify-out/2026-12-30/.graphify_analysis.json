@@ -4894,6 +4894,9 @@
       "supabase_sql_2026_12_23_login_celular_limite_public_login_cel_acertou",
       "supabase_sql_2026_12_23_login_celular_limite_public_login_cel_tentar",
       "supabase_sql_2026_12_23_login_celular_limite_public_login_cel_tentativas"
+    ],
+    "358": [
+      "supabase_sql_2026_12_30_luisa_ferro_angela_credito"
     ]
   },
   "cohesion": {
@@ -5254,7 +5257,8 @@
     "354": 0.4,
     "355": 1.0,
     "356": 1.0,
-    "357": 0.7
+    "357": 0.7,
+    "358": 1.0
   },
   "gods": [
     {
