@@ -9996,9 +9996,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/passageiros/index.ts": {
-    "mtime": 1798656519.9425619,
-    "seen": 1798656548.246376,
-    "ast_hash": "bf6f35e89cf562717f7816eb5290c556",
+    "mtime": 1798657295.1852436,
+    "seen": 1798657307.5491192,
+    "ast_hash": "64cd3db0db8278ba170674e5fa2c8e63",
     "semantic_hash": ""
   },
   "supabase/functions/passageiros/modelo.ts": {
@@ -10014,9 +10014,9 @@
     "semantic_hash": ""
   },
   "passageiros/index.html": {
-    "mtime": 1798656524.2185068,
-    "seen": 1798656548.24717,
-    "ast_hash": "0623d78f64266d2b14e04ee55e1b78f6",
+    "mtime": 1798657295.1846998,
+    "seen": 1798657307.5499258,
+    "ast_hash": "da794fc4d26dd0ebc44f0a41784b3ec9",
     "semantic_hash": ""
   },
   "supabase/sql/2026-12-30_lista-passageiros.sql": {
