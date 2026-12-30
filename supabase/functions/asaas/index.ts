@@ -1311,9 +1311,13 @@ const veioDoPaypal = (t: any) => /paypal/i.test(`${t?.description || ""} ${t?.ty
 async function entradaPaypal(t: any) {
   if (!t?.id || !(+t.value > 0) || NAO_ENTRADA.test(String(t.type || ""))) return false;
   if (!t.paymentId) return veioDoPaypal(t);
-  const pg = await asaas("/payments/" + encodeURIComponent(t.paymentId)).catch(() => null);
+  // revisão 29/12/2026: cobrança nossa de cliente (já gravada) sai antes de consultar o Asaas. Antes, cada rodada de 10 min
+  // consultava de novo todo Pix de cliente do extrato e o Asaas passou a responder 429 (limite) para essas cobranças.
+  const pid = String(t.paymentId);
+  const { data: nossa } = await db.from("pagamentos_asaas").select("id").or(`asaas_id.eq."${pid.replace(/"/g, "")}",asaas_real.eq."${pid.replace(/"/g, "")}"`).limit(1);
+  if (nossa?.length) return false;
+  const pg = await asaas("/payments/" + encodeURIComponent(pid)).catch(() => null);
   if (!pg || /^PED\d+$/.test(String(pg.externalReference || ""))) return false;
-  if ((await db.from("pagamentos_asaas").select("id").eq("asaas_id", String(t.paymentId)).maybeSingle()).data) return false;
   if (veioDoPaypal(t) || /paypal/i.test(JSON.stringify(pg))) return true;
   const px = pg.pixTransaction ? await asaas("/pix/transactions/" + encodeURIComponent(pg.pixTransaction)).catch(() => null) : null;
   return !!px && /paypal/i.test(JSON.stringify(px));
@@ -1322,9 +1326,12 @@ async function entradaPaypal(t: any) {
 async function lerEntradasPaypal(desde: string) {
   const ini = new Date(Date.parse(desde) - 3 * 36e5).toISOString().slice(0, 10);
   const novas: any[] = [];
+  // já registrada numa rodada anterior: não consulta o Asaas de novo (revisão 29/12/2026, limite 429)
+  const { data: vistas } = await db.from("paypal_entradas").select("tx_id");
+  const ja = new Set((vistas || []).map((v: any) => String(v.tx_id)));
   for (let off = 0, i = 0; i < 10; i++, off += 100) {
     const l = await asaas(`/financialTransactions?startDate=${ini}&order=asc&limit=100&offset=${off}`);
-    for (const t of l?.data || []) if (+t.value > 0 && await entradaPaypal(t)) novas.push(t);
+    for (const t of l?.data || []) if (+t.value > 0 && !ja.has(String(t.id)) && await entradaPaypal(t)) novas.push(t);
     if (!l?.hasMore) break;
   }
   if (novas.length) {
