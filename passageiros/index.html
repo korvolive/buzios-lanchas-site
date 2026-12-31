@@ -91,7 +91,7 @@ const T = {
     lancha: "Lancha", data: "Data", saida: "Saída", embarque: "Embarque", resp: "Responsável", tel: "Telefone",
     cmd: "O comandante (marinheiro) já entra na lista por nossa conta. Coloque só os passageiros.",
     colar: "Já tem a lista pronta? Cole aqui", colarPh: "Um por linha, nome e CPF. Ex.:\nAna Souza 123.456.789-09\nJohn Smith passaporte AB123456", colarOk: "Usar esta lista",
-    nome: "Nome completo", doc: "CPF ou passaporte", tpCpf: "CPF", tpPas: "Passaporte", tpDni: "DNI / identidade estrangeira", phCpf: "CPF (só números)", phPas: "Número do passaporte", phDni: "Número do documento", tpPadrao: "cpf", mais: "+ Adicionar pessoa", enviar: "Enviar lista", enviando: "Enviando…", remover: "Remover",
+    nome: "Nome completo", doc: "CPF ou passaporte", tpCpf: "CPF", tpPas: "Passaporte", tpDni: "DNI / identidade estrangeira", phCpf: "CPF (só números)", phPas: "Número do passaporte", phDni: "Número do documento", tpCri: "Criança", phCri: "Idade (anos)", idadeRuim: "Coloque a idade da criança (0 a 17 anos).", tpPadrao: "cpf", mais: "+ Adicionar pessoa", enviar: "Enviar lista", enviando: "Enviando…", remover: "Remover",
     cpfRuim: "CPF inválido, confira os números.", nomeRuim: "Escreva o nome completo (só letras).", sobrenome: "Coloque nome e sobrenome.", repetido: "Pessoa repetida na lista (mesmo nome ou mesmo documento).", docRuim: "Documento inválido. Confira o número e o tipo de documento escolhido.",
     vazia: "Preencha pelo menos uma pessoa.", falhou: "Não conseguimos enviar. Confira a internet e tente de novo.",
     semDoc: n => `${n === 1 ? "1 pessoa está" : n + " pessoas estão"} sem documento. Pode enviar assim e completar depois pelo mesmo link.`,
@@ -102,7 +102,7 @@ const T = {
     lancha: "Boat", data: "Date", saida: "Departure", embarque: "Boarding", resp: "Booked by", tel: "Phone",
     cmd: "The skipper is added to the list by us. Just add the passengers.",
     colar: "Already have the list? Paste it here", colarPh: "One per line, name and ID. E.g.:\nJohn Smith passport AB123456\nAna Souza 123.456.789-09", colarOk: "Use this list",
-    nome: "Full name", doc: "CPF or passport", tpCpf: "CPF (Brazil)", tpPas: "Passport", tpDni: "National ID (DNI)", phCpf: "CPF (numbers only)", phPas: "Passport number", phDni: "ID number", tpPadrao: "pas", mais: "+ Add person", enviar: "Send list", enviando: "Sending…", remover: "Remove",
+    nome: "Full name", doc: "CPF or passport", tpCpf: "CPF (Brazil)", tpPas: "Passport", tpDni: "National ID (DNI)", phCpf: "CPF (numbers only)", phPas: "Passport number", phDni: "ID number", tpCri: "Child", phCri: "Age (years)", idadeRuim: "Enter the child's age (0 to 17).", tpPadrao: "pas", mais: "+ Add person", enviar: "Send list", enviando: "Sending…", remover: "Remove",
     cpfRuim: "Invalid CPF, please check the numbers.", nomeRuim: "Write the full name (letters only).", sobrenome: "Please write first and last name.", repetido: "This person is repeated on the list (same name or same ID).", docRuim: "Invalid document. Check the number and the document type you chose.",
     vazia: "Fill in at least one person.", falhou: "We couldn't send it. Check your connection and try again.",
     semDoc: n => `${n === 1 ? "1 person has" : n + " people have"} no ID yet. You can send it like this and complete it later with the same link.`,
@@ -113,7 +113,7 @@ const T = {
     lancha: "Lancha", data: "Fecha", saida: "Salida", embarque: "Embarque", resp: "Responsable", tel: "Teléfono",
     cmd: "El capitán (marinero) lo agregamos nosotros a la lista. Pon solo a los pasajeros.",
     colar: "¿Ya tienes la lista? Pégala aquí", colarPh: "Uno por línea, nombre y documento. Ej.:\nJuan Pérez pasaporte AB123456\nAna Souza 123.456.789-09", colarOk: "Usar esta lista",
-    nome: "Nombre completo", doc: "CPF, pasaporte o DNI", tpCpf: "CPF (Brasil)", tpPas: "Pasaporte", tpDni: "DNI / cédula", phCpf: "CPF (solo números)", phPas: "Número de pasaporte", phDni: "Número de documento", tpPadrao: "pas", mais: "+ Agregar persona", enviar: "Enviar lista", enviando: "Enviando…", remover: "Quitar",
+    nome: "Nombre completo", doc: "CPF, pasaporte o DNI", tpCpf: "CPF (Brasil)", tpPas: "Pasaporte", tpDni: "DNI / cédula", phCpf: "CPF (solo números)", phPas: "Número de pasaporte", phDni: "Número de documento", tpCri: "Niño", phCri: "Edad (años)", idadeRuim: "Pon la edad del niño (0 a 17 años).", tpPadrao: "pas", mais: "+ Agregar persona", enviar: "Enviar lista", enviando: "Enviando…", remover: "Quitar",
     cpfRuim: "CPF inválido, revisa los números.", nomeRuim: "Escribe el nombre completo (solo letras).", sobrenome: "Pon nombre y apellido.", repetido: "Persona repetida en la lista (mismo nombre o mismo documento).", docRuim: "Documento inválido. Revisa el número y el tipo de documento elegido.",
     vazia: "Completa al menos una persona.", falhou: "No pudimos enviarla. Revisa tu conexión e inténtalo de nuevo.",
     semDoc: n => `${n === 1 ? "1 persona está" : n + " personas están"} sin documento. Puedes enviarla así y completarla después con el mismo enlace.`,
@@ -145,12 +145,16 @@ function cpfOk(d) {
 // Rodrigo 31/12: cada pessoa escolhe o documento (CPF, passaporte ou DNI), sem travar pela nacionalidade; nunca data
 let soCpf = false;
 const TIPO_RX = /^(DNI|PAS+APORTE|PASAPORTE|PASSPORT|CPF)[\s:]*/i;
+// Rodrigo 31/12 (Diovani): criança não tem CPF; vai como "Criança, 6 anos"
+const CRI_RX = /^crian[cç]a\b[\s,:]*(\d{1,2})?/i;
 function tipoDe(doc) { const s = String(doc || "").trim(), m = s.match(TIPO_RX);
+  if (CRI_RX.test(s)) return "cri";
   if (m) return /^dni/i.test(m[1]) ? "dni" : /^cpf/i.test(m[1]) ? "cpf" : "pas";
   const n = s.replace(/[ .\-]/g, ""); return !s ? "" : /^\d{11}$/.test(n) ? "cpf" : /^\d+$/.test(n) ? "dni" : "pas"; }
-const semTipo = doc => String(doc || "").trim().replace(TIPO_RX, "");
+const semTipo = doc => { const s = String(doc || "").trim(), c = s.match(CRI_RX); return c ? (c[1] || "") : s.replace(TIPO_RX, ""); };
 function docErro(v, tp) {
   const s = String(v || "").trim(); if (!s) return "";
+  if (tp === "cri") return /^\d{1,2}$/.test(s) && +s <= 17 ? "" : L.idadeRuim;
   const n = s.replace(/[ .\-]/g, "").toUpperCase();
   if (tp === "cpf") return /^[\d .\-]+$/.test(s) && /^\d{11}$/.test(n) && cpfOk(n) ? "" : L.cpfRuim;
   if (s.length > 30 || !/^[\p{L}\p{N} .\-]+$/u.test(s)) return L.docRuim;
@@ -172,11 +176,12 @@ function linha(p) {
   const el = document.createElement("div"); el.className = "pes";
   el.innerHTML = `<div class="n"></div><div class="cs">
     <input class="nm" autocomplete="off" autocapitalize="words" maxlength="90" placeholder="${esc(L.nome)}" value="${esc(p?.nome)}">
-    <div class="doc-l"><select class="tp" aria-label="${esc(L.doc)}"><option value="cpf">${esc(L.tpCpf)}</option><option value="pas">${esc(L.tpPas)}</option><option value="dni">${esc(L.tpDni)}</option></select><input class="dc" autocomplete="off" maxlength="30" value="${esc(semTipo(p?.doc))}"><button class="x" type="button" aria-label="${esc(L.remover)}">×</button></div>
+    <div class="doc-l"><select class="tp" aria-label="${esc(L.doc)}"><option value="cpf">${esc(L.tpCpf)}</option><option value="pas">${esc(L.tpPas)}</option><option value="dni">${esc(L.tpDni)}</option><option value="cri">${esc(L.tpCri)}</option></select><input class="dc" autocomplete="off" maxlength="30" value="${esc(semTipo(p?.doc))}"><button class="x" type="button" aria-label="${esc(L.remover)}">×</button></div>
     <p class="err hide"></p></div>`;
   const nm = el.querySelector(".nm"), dc = el.querySelector(".dc"), er = el.querySelector(".err");
-  const tp = el.querySelector(".tp"); tp.value = soCpf ? "cpf" : tipoDe(p?.doc) || L.tpPadrao || "cpf"; if (soCpf) tp.hidden = true;
-  const ph = () => { dc.placeholder = { cpf: L.phCpf, pas: L.phPas, dni: L.phDni }[tp.value]; dc.inputMode = tp.value === "cpf" ? "numeric" : "text"; }; ph();
+  const tp = el.querySelector(".tp"); if (soCpf) tp.querySelectorAll('option[value="pas"],option[value="dni"]').forEach(o => o.remove());
+  tp.value = tipoDe(p?.doc) === "cri" ? "cri" : soCpf ? "cpf" : tipoDe(p?.doc) || L.tpPadrao || "cpf";
+  const ph = () => { dc.placeholder = { cpf: L.phCpf, pas: L.phPas, dni: L.phDni, cri: L.phCri }[tp.value]; dc.inputMode = tp.value === "cpf" || tp.value === "cri" ? "numeric" : "text"; }; ph();
   const confere = () => { const e = nomeErro(nm.value) || docErro(dc.value, tp.value); er.textContent = e; er.classList.toggle("hide", !e); nm.classList.toggle("bad", !!nomeErro(nm.value)); dc.classList.toggle("bad", !!docErro(dc.value, tp.value)); return !e; };
   nm.addEventListener("blur", () => { if (nm.value.trim()) nm.value = nomeArruma(nm.value); confere(); }); dc.addEventListener("blur", () => { fmtCpf(dc); confere(); }); tp.addEventListener("change", () => { ph(); fmtCpf(dc); if (dc.value.trim()) confere(); });
   el.querySelector(".x").onclick = () => { el.remove(); numera(); if (!$("lista").children.length) $("lista").append(linha()); numera(); };
@@ -185,7 +190,7 @@ function linha(p) {
 }
 function numera() { [...$("lista").children].forEach((e, i) => e.querySelector(".n").textContent = i + 1); }
 function lerLinhas() { return [...$("lista").children].map(e => { const d = e.querySelector(".dc").value.trim(), t = e.querySelector(".tp").value;
-  return { el: e, nome: e.querySelector(".nm").value.trim(), doc: !d ? "" : t === "cpf" ? d : (t === "dni" ? "DNI " : "Passaporte ") + d }; }); }
+  return { el: e, nome: e.querySelector(".nm").value.trim(), doc: t === "cri" ? (d ? `Criança, ${+d} ${+d === 1 ? "ano" : "anos"}` : "Criança") : !d ? "" : t === "cpf" ? d : (t === "dni" ? "DNI " : "Passaporte ") + d }; }); }
 function montar(ps, n) {
   $("lista").innerHTML = "";
   const qt = Math.max(ps.length, Math.min(n || 0, 40), 1);
@@ -196,6 +201,8 @@ function montar(ps, n) {
 function separa(l) {
   const s = l.replace(/^\s*\d+[\).\-:]\s+/, "").replace(/[\t;|,]+/g, " ").replace(/\s+/g, " ").trim();
   if (!s) return null;
+  const k = s.match(/^(.*?)[\s\-:(]*(\d{1,2})\s*(?:anos?|years?(?: old)?|años?|yo|a)\)?$/i);
+  if (k && k[1].trim() && +k[2] <= 17) return { nome: k[1].trim(), doc: `Criança, ${+k[2]} anos` };
   const m = s.match(/^(.*?)[\s\-:]*(?:(?:cpf|rg|dni|passaporte|passport|pasaporte|doc(?:umento)?)\s*[:\-]?\s*)?([A-Za-z]{0,3}[\d][\d .\-\/A-Za-z]*)$/i);
   if (m && /\d/.test(m[2]) && m[1].trim()) return { nome: m[1].replace(/[\s\-:]*(cpf|rg|dni|passaporte|passport|pasaporte|documento|doc)\s*$/i, "").trim(), doc: m[2].trim() };
   return { nome: s, doc: "" };
@@ -210,7 +217,7 @@ async function carregar() {
   if (j.fechada) return erro(L.fechadaT, L.fechadaS);
   dados = j;
   // Rodrigo 31/12: quem reservou com número do Brasil só vê CPF; estrangeiro escolhe CPF, passaporte ou DNI
-  soCpf = j.brasileiro === true && !(j.passageiros || []).some(x => x.doc && tipoDe(x.doc) !== "cpf");
+  soCpf = j.brasileiro === true && !(j.passageiros || []).some(x => x.doc && !["cpf", "cri"].includes(tipoDe(x.doc)));
   $("dados").innerHTML = [[L.lancha, j.lancha], [L.data, dataFmt(j.data)], [L.saida, j.saida], [L.embarque, j.embarque], [L.resp, j.responsavel], [L.tel, j.responsavel_tel]].filter(x => x[1])
     .map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("");
   montar(j.passageiros || [], j.pessoas);
@@ -243,7 +250,7 @@ $("form").onsubmit = async ev => {
   ps.forEach(x => { x.el.querySelector(".nm").value = nomeArruma(x.nome); x.nome = x.el.querySelector(".nm").value; });
   const marcaErro = (x, txt, campo) => { const e = x.el.querySelector(".err"); e.textContent = txt; e.classList.remove("hide"); x.el.querySelector(campo).classList.add("bad"); };
   const vis = new Map(), rep = new Set();
-  ps.forEach(x => (x.doc ? [`d:${x.doc.replace(/[^A-Za-z0-9]/g, "").toUpperCase()}`] : [`n:${semAc(x.nome)}`]).forEach(k => { if (vis.has(k)) { rep.add(vis.get(k)); rep.add(x); } else vis.set(k, x); }));
+  ps.forEach(x => (x.doc && !CRI_RX.test(x.doc) ? [`d:${x.doc.replace(/[^A-Za-z0-9]/g, "").toUpperCase()}`] : [`n:${semAc(x.nome)}`]).forEach(k => { if (vis.has(k)) { rep.add(vis.get(k)); rep.add(x); } else vis.set(k, x); }));
   if (rep.size) { rep.forEach(x => marcaErro(x, L.repetido, ".nm")); fe.textContent = L.repetido; fe.classList.remove("hide"); [...rep][0].el.querySelector(".nm").focus(); return; }
   const semDoc = ps.filter(x => !x.doc).length;
   if (semDoc && !$("enviar").dataset.avisou) { $("enviar").dataset.avisou = "1"; fe.textContent = L.semDoc(semDoc); fe.classList.remove("hide"); return; }

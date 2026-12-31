@@ -71,6 +71,9 @@ function nomeArruma(s: unknown) {
 function docArruma(s: unknown): string | null {
   let t = String(s ?? "").trim().replace(/\s+/g, " ");
   if (!t) return "";
+  // Rodrigo 31/12 (Diovani): criança não tem CPF; vai como "Criança, 6 anos" (0 a 17)
+  const cri = t.match(/^crian[cç]a\b[\s,:]*(?:(\d{1,2})\s*(?:anos?)?)?$/i);
+  if (cri) return !cri[1] ? "Criança" : +cri[1] <= 17 ? `Criança, ${+cri[1]} ${+cri[1] === 1 ? "ano" : "anos"}` : null;
   // Rodrigo 31/12: o cliente escolhe o tipo (CPF, passaporte ou DNI) e a página manda "Passaporte X" / "DNI X";
   // sem tipo, vale o formato (11 números = CPF). Nunca data (30/12). Rótulo igual ao do banco (doc_rotulado)
   const m = t.match(/^(DNI|PAS+APORTE|PASAPORTE|PASSPORT|CPF)[\s:]*/i);
@@ -479,7 +482,7 @@ Deno.serve(async req => {
       const repetidos: number[] = [];
       const visto = new Map<string, number>();
       // homônimos com documentos diferentes podem (mãe e filha); sem documento, o nome não pode repetir
-      for (const p of ps) for (const k of (p.doc ? [`d:${p.doc.replace(/[^A-Z0-9]/gi, "").toUpperCase()}`] : [`n:${semAcento(p.nome)}`])) {
+      for (const p of ps) for (const k of (p.doc && !/^crian/i.test(p.doc) ? [`d:${p.doc.replace(/[^A-Z0-9]/gi, "").toUpperCase()}`] : [`n:${semAcento(p.nome)}`])) {
         if (visto.has(k)) repetidos.push(visto.get(k)!, p.i); else visto.set(k, p.i);
       }
       if (repetidos.length) return json({ erro: "repetido", linhas: [...new Set(repetidos)] }, 400);
