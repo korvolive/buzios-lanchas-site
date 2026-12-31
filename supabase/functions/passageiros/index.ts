@@ -427,7 +427,8 @@ Deno.serve(async req => {
       const p = await passeioDe(L); if (!p) return json({ erro: "passeio" }, 404);
       const { hoje } = agoraBR();
       return json({ lancha: p.lancha, data: p.data, saida: p.saida, embarque: embCurto(p.embarque), pessoas: p.pessoas, lang: p.lang,
-        responsavel: respNome(p.cliente), responsavel_tel: telLeg(p.telefone), passageiros: L.apagada_em ? [] : L.passageiros || [], preenchida: !!L.preenchida_em,
+        responsavel: respNome(p.cliente), responsavel_tel: telLeg(p.telefone), brasileiro: waNum(p.telefone).startsWith("55"), // Rodrigo 31/12: brasileiro só vê CPF
+        passageiros: L.apagada_em ? [] : L.passageiros || [], preenchida: !!L.preenchida_em,
         fechada: !!L.apagada_em || p.data < hoje });
     }
     if (req.method !== "POST") return json({ erro: "método" }, 405);
