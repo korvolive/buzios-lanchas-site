@@ -4887,6 +4887,9 @@
       "supabase_sql_2026_11_30_codigo_vendedor_oseuclube",
       "supabase_sql_2026_11_30_codigo_vendedor_oseuclube_public_vendedor_por_codigo"
     ],
+    "343": [
+      "supabase_sql_2026_12_31_joyce_bubbles_credito"
+    ],
     "344": [
       "supabase_sql_2026_12_26_revisao_diaria_sinal_com_permissao"
     ],
@@ -5312,6 +5315,7 @@
     "340": 0.4,
     "341": 0.6666666666666666,
     "342": 0.6666666666666666,
+    "343": 1.0,
     "344": 1.0,
     "345": 1.0,
     "346": 0.6666666666666666,
@@ -5439,7 +5443,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `oi()` connect `oi` to `sortable.min.js`, `a`, `registros-exportar.mjs`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `I`, `jd`, `l`, `F`, `Jt`?",
-      "why": "High betweenness centrality (0.098) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.100) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -5449,7 +5453,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?",
-      "why": "High betweenness centrality (0.083) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.084) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -5459,7 +5463,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `A()` connect `registros-exportar.mjs` to `oi`?",
-      "why": "High betweenness centrality (0.045) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.046) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
