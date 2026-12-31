@@ -284,7 +284,8 @@ async function rodada() {
   const { data: Ls } = alvos.length ? await db.from("listas_passageiros").select("*").in("bloqueio_id", alvos.map(b => b.id)) : { data: [] as any[] };
   const marca = async (id: number, campo: string) => ((await db.from("listas_passageiros").update({ [campo]: new Date().toISOString() }).eq("id", id).is(campo, null).select("id")).data || []).length > 0;
   for (const L of Ls || []) {
-    if (L.preenchida_em) continue;
+    // lista com nomes (já enviada, ou reaberta só para corrigir um documento) nunca recebe pedido nem lembrete (caso Kaique 30/12)
+    if (L.preenchida_em || (L.passageiros || []).length) continue;
     const b = alvos.find(x => x.id === L.bloqueio_id)!, a = um(b.anotacoes);
     const ini = iniDe(a, b.horario);
     const nome = primeiroNome(a.cliente);
