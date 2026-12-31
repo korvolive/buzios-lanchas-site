@@ -143,6 +143,7 @@ function cpfOk(d) {
 }
 // "" ok, ou o texto do erro
 // Rodrigo 31/12: cada pessoa escolhe o documento (CPF, passaporte ou DNI), sem travar pela nacionalidade; nunca data
+let soCpf = false;
 const TIPO_RX = /^(DNI|PAS+APORTE|PASAPORTE|PASSPORT|CPF)[\s:]*/i;
 function tipoDe(doc) { const s = String(doc || "").trim(), m = s.match(TIPO_RX);
   if (m) return /^dni/i.test(m[1]) ? "dni" : /^cpf/i.test(m[1]) ? "cpf" : "pas";
@@ -150,10 +151,10 @@ function tipoDe(doc) { const s = String(doc || "").trim(), m = s.match(TIPO_RX);
 const semTipo = doc => String(doc || "").trim().replace(TIPO_RX, "");
 function docErro(v, tp) {
   const s = String(v || "").trim(); if (!s) return "";
+  const n = s.replace(/[ .\-]/g, "").toUpperCase();
+  if (tp === "cpf") return /^[\d .\-]+$/.test(s) && /^\d{11}$/.test(n) && cpfOk(n) ? "" : L.cpfRuim;
   if (s.length > 30 || !/^[\p{L}\p{N} .\-]+$/u.test(s)) return L.docRuim;
   if (/^\d{1,2}[ .\-]\d{1,2}[ .\-]\d{2,4}$/.test(s)) return L.docRuim; // data, não documento
-  const n = s.replace(/[ .\-]/g, "").toUpperCase();
-  if (tp === "cpf") return /^\d{11}$/.test(n) && cpfOk(n) ? "" : L.cpfRuim;
   if (n.length === 8 && /^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(19|20)\d\d$/.test(n)) return L.docRuim; // data ddmmaaaa
   if (!/\d/.test(n)) return L.docRuim;
   return tp === "pas" ? (/^[A-Z0-9]{5,15}$/.test(n) ? "" : L.docRuim) : (/^[A-Z0-9]{6,15}$/.test(n) ? "" : L.docRuim);
@@ -174,7 +175,7 @@ function linha(p) {
     <div class="doc-l"><select class="tp" aria-label="${esc(L.doc)}"><option value="cpf">${esc(L.tpCpf)}</option><option value="pas">${esc(L.tpPas)}</option><option value="dni">${esc(L.tpDni)}</option></select><input class="dc" autocomplete="off" maxlength="30" value="${esc(semTipo(p?.doc))}"><button class="x" type="button" aria-label="${esc(L.remover)}">×</button></div>
     <p class="err hide"></p></div>`;
   const nm = el.querySelector(".nm"), dc = el.querySelector(".dc"), er = el.querySelector(".err");
-  const tp = el.querySelector(".tp"); tp.value = tipoDe(p?.doc) || L.tpPadrao || "cpf";
+  const tp = el.querySelector(".tp"); tp.value = soCpf ? "cpf" : tipoDe(p?.doc) || L.tpPadrao || "cpf"; if (soCpf) tp.hidden = true;
   const ph = () => { dc.placeholder = { cpf: L.phCpf, pas: L.phPas, dni: L.phDni }[tp.value]; dc.inputMode = tp.value === "cpf" ? "numeric" : "text"; }; ph();
   const confere = () => { const e = nomeErro(nm.value) || docErro(dc.value, tp.value); er.textContent = e; er.classList.toggle("hide", !e); nm.classList.toggle("bad", !!nomeErro(nm.value)); dc.classList.toggle("bad", !!docErro(dc.value, tp.value)); return !e; };
   nm.addEventListener("blur", () => { if (nm.value.trim()) nm.value = nomeArruma(nm.value); confere(); }); dc.addEventListener("blur", () => { fmtCpf(dc); confere(); }); tp.addEventListener("change", () => { ph(); fmtCpf(dc); if (dc.value.trim()) confere(); });
@@ -208,6 +209,8 @@ async function carregar() {
   if (!r.ok) return erro(L.linkT, L.linkS);
   if (j.fechada) return erro(L.fechadaT, L.fechadaS);
   dados = j;
+  // Rodrigo 31/12: quem reservou com número do Brasil só vê CPF; estrangeiro escolhe CPF, passaporte ou DNI
+  soCpf = j.brasileiro === true && !(j.passageiros || []).some(x => x.doc && tipoDe(x.doc) !== "cpf");
   $("dados").innerHTML = [[L.lancha, j.lancha], [L.data, dataFmt(j.data)], [L.saida, j.saida], [L.embarque, j.embarque], [L.resp, j.responsavel], [L.tel, j.responsavel_tel]].filter(x => x[1])
     .map(([a, b]) => `<div class="row"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("");
   montar(j.passageiros || [], j.pessoas);
