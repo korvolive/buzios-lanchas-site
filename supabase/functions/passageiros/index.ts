@@ -68,19 +68,24 @@ function nomeArruma(s: unknown) {
 }
 // devolve o documento arrumado, "" (vazio) ou null (inválido)
 function docArruma(s: unknown): string | null {
-  const t = String(s ?? "").trim().replace(/\s+/g, " ");
+  let t = String(s ?? "").trim().replace(/\s+/g, " ");
   if (!t) return "";
-  // Rodrigo 30/12 (data de nascimento passou como CPF): só CPF válido, ou documento de estrangeiro (passaporte/DNI); nunca data
-  if (t.length > 30 || !/^[\p{L}\p{N} .\-]+$/u.test(t)) return null;
+  // Rodrigo 31/12: o cliente escolhe o tipo (CPF, passaporte ou DNI) e a página manda "Passaporte X" / "DNI X";
+  // sem tipo, vale o formato (11 números = CPF). Nunca data (30/12). Rótulo igual ao do banco (doc_rotulado)
+  const m = t.match(/^(DNI|PAS+APORTE|PASAPORTE|PASSPORT|CPF)[\s:]*/i);
+  const tipo = m ? (/^dni/i.test(m[1]) ? "dni" : /^cpf/i.test(m[1]) ? "cpf" : "pas") : "";
+  if (m) t = t.slice(m[0].length).trim();
+  if (!t || t.length > 30 || !/^[\p{L}\p{N} .\-]+$/u.test(t)) return null;
   if (/^\d{1,2}[ .\-]\d{1,2}[ .\-]\d{2,4}$/.test(t)) return null; // data, não documento
   const n = t.replace(/[ .\-]/g, "").toUpperCase();
-  if (/^\d+$/.test(n)) {
-    if (n.length === 11) return cpfOk(n) ? `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6, 9)}-${n.slice(9)}` : null;
-    if (/^\d{3}\.\d{3}\.\d{3}$/.test(t)) return null; // CPF sem os 2 últimos dígitos
-    if (n.length === 8 && /^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(19|20)\d\d$/.test(n)) return null; // data ddmmaaaa
-    return n.length >= 7 && n.length <= 10 ? n : null; // passaporte/DNI/cédula só com números
-  }
-  return /^[A-Z0-9]{6,15}$/.test(n) && /\d/.test(n) && /[A-Z]/.test(n) ? n : null;
+  const cpf = () => /^\d{11}$/.test(n) && cpfOk(n) ? `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6, 9)}-${n.slice(9)}` : null;
+  if (tipo === "cpf" || (!tipo && /^\d{11}$/.test(n))) return cpf();
+  if (n.length === 8 && /^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(19|20)\d\d$/.test(n)) return null; // data ddmmaaaa
+  if (!/\d/.test(n)) return null;
+  if (!tipo && /^\d{3}\.\d{3}\.\d{3}$/.test(t)) return null; // CPF sem os 2 últimos dígitos
+  const tp = tipo || (/^\d+$/.test(n) ? "dni" : "pas");
+  if (!/^[A-Z0-9]+$/.test(n) || n.length > 15 || n.length < (tp === "pas" ? 5 : 6)) return null;
+  return (tp === "dni" ? "DNI " : "Passaporte ") + n;
 }
 
 // ---------- WhatsApp oficial (modelos de Utilidade) ----------
