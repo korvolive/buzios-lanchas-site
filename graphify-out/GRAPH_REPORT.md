@@ -996,7 +996,7 @@ Nodes (4): jobs, medir, runs-on, timeout-minutes
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `oi()` connect `oi` to `aviso-aprovacao/index.ts`, `Jt`, `l`, `f`, `a`, `F`, `turf.min.js`?**
+- **Why does `oi()` connect `oi` to `a`, `turf.min.js`, `aviso-aprovacao/index.ts`, `f`, `l`, `F`, `Jt`?**
   _High betweenness centrality (0.107) - this node is a cross-community bridge._
 - **Should `supabase-auth.yml` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
