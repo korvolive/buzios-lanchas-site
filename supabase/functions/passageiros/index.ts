@@ -38,6 +38,7 @@ function waNum(s: unknown) {
 }
 const langCli = (lang: unknown, to: string) => {
   const pt = to.startsWith("55") || PT_DDI.some(d => to.startsWith(d));
+  if (to.startsWith("55")) return "pt"; // 31/12 (Tiago): número do Brasil recebe e vê a lista sempre em português
   const l = String(lang || "");
   if (["pt", "en", "es"].includes(l) && !(l === "pt" && !pt)) return l;
   return pt ? "pt" : ES_DDI.some(d => to.startsWith(d)) ? "es" : "en";
