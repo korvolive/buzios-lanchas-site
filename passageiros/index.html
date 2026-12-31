@@ -146,7 +146,10 @@ function docErro(v) {
   if (s.length > 30 || !/^[\p{L}\p{N} .\-]+$/u.test(s)) return L.docRuim;
   if (/^\d{1,2}[ .\-]\d{1,2}[ .\-]\d{2,4}$/.test(s)) return L.docRuim; // data, não documento
   const n = s.replace(/[ .\-]/g, "").toUpperCase();
-  if (/^\d+$/.test(n)) return n.length === 11 ? (cpfOk(n) ? "" : L.cpfRuim) : n.length >= 7 && n.length <= 9 ? "" : L.docRuim;
+  if (/^\d+$/.test(n)) { if (n.length === 11) return cpfOk(n) ? "" : L.cpfRuim;
+    if (/^\d{3}\.\d{3}\.\d{3}$/.test(s)) return L.cpfRuim; // CPF sem os 2 últimos dígitos
+    if (n.length === 8 && /^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(19|20)\d\d$/.test(n)) return L.docRuim; // data ddmmaaaa
+    return n.length >= 7 && n.length <= 10 ? "" : L.docRuim; }
   return /^[A-Z0-9]{6,15}$/.test(n) && /\d/.test(n) && /[A-Z]/.test(n) ? "" : L.docRuim;
 }
 const nomeErro = v => { const s = String(v || "").trim(); if (!s) return ""; if (s.length < 2 || s.length > 90 || !/^[\p{L}\p{M} .'\-]+$/u.test(s)) return L.nomeRuim;
@@ -228,7 +231,7 @@ $("form").onsubmit = async ev => {
   ps.forEach(x => { x.el.querySelector(".nm").value = nomeArruma(x.nome); x.nome = x.el.querySelector(".nm").value; });
   const marcaErro = (x, txt, campo) => { const e = x.el.querySelector(".err"); e.textContent = txt; e.classList.remove("hide"); x.el.querySelector(campo).classList.add("bad"); };
   const vis = new Map(), rep = new Set();
-  ps.forEach(x => [`n:${semAc(x.nome)}`, ...(x.doc ? [`d:${x.doc.replace(/[^A-Za-z0-9]/g, "").toUpperCase()}`] : [])].forEach(k => { if (vis.has(k)) { rep.add(vis.get(k)); rep.add(x); } else vis.set(k, x); }));
+  ps.forEach(x => (x.doc ? [`d:${x.doc.replace(/[^A-Za-z0-9]/g, "").toUpperCase()}`] : [`n:${semAc(x.nome)}`]).forEach(k => { if (vis.has(k)) { rep.add(vis.get(k)); rep.add(x); } else vis.set(k, x); }));
   if (rep.size) { rep.forEach(x => marcaErro(x, L.repetido, ".nm")); fe.textContent = L.repetido; fe.classList.remove("hide"); [...rep][0].el.querySelector(".nm").focus(); return; }
   const semDoc = ps.filter(x => !x.doc).length;
   if (semDoc && !$("enviar").dataset.avisou) { $("enviar").dataset.avisou = "1"; fe.textContent = L.semDoc(semDoc); fe.classList.remove("hide"); return; }

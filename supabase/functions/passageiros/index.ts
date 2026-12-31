@@ -20,6 +20,8 @@ const LC: Record<string, string> = { pt: "pt_BR", en: "en", es: "es" };
 const INI: Record<string, number> = { manha: 10, tarde: 14, dia: 10, noite: 22 };
 const um = (x: any) => Array.isArray(x) ? x[0] : x;
 const dataBR = (d: string) => d.split("-").reverse().join("/");
+// data na língua do cliente: em inglês MM/DD/AAAA (igual ao exemplo do modelo EN)
+const dataL = (d: string, l: string) => l === "en" ? (([a, m, dd]) => `${m}/${dd}/${a}`)(d.split("-")) : dataBR(d);
 const semAcento = (s: string) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const primeiroNome = (s: unknown) => String(s || "").trim().split(/\s+/)[0] || "";
 const agoraBR = () => { const a = new Date(Date.now() - 3 * 3600e3); return { hoje: a.toISOString().slice(0, 10), amanha: new Date(a.getTime() + 864e5).toISOString().slice(0, 10), hora: a.getUTCHours() + a.getUTCMinutes() / 60 }; };
@@ -72,7 +74,12 @@ function docArruma(s: unknown): string | null {
   if (t.length > 30 || !/^[\p{L}\p{N} .\-]+$/u.test(t)) return null;
   if (/^\d{1,2}[ .\-]\d{1,2}[ .\-]\d{2,4}$/.test(t)) return null; // data, não documento
   const n = t.replace(/[ .\-]/g, "").toUpperCase();
-  if (/^\d+$/.test(n)) return n.length === 11 ? (cpfOk(n) ? `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6, 9)}-${n.slice(9)}` : null) : n.length >= 7 && n.length <= 9 ? n : null;
+  if (/^\d+$/.test(n)) {
+    if (n.length === 11) return cpfOk(n) ? `${n.slice(0, 3)}.${n.slice(3, 6)}.${n.slice(6, 9)}-${n.slice(9)}` : null;
+    if (/^\d{3}\.\d{3}\.\d{3}$/.test(t)) return null; // CPF sem os 2 últimos dígitos
+    if (n.length === 8 && /^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(19|20)\d\d$/.test(n)) return null; // data ddmmaaaa
+    return n.length >= 7 && n.length <= 10 ? n : null; // passaporte/DNI/cédula só com números
+  }
   return /^[A-Z0-9]{6,15}$/.test(n) && /\d/.test(n) && /[A-Z]/.test(n) ? n : null;
 }
 
@@ -295,7 +302,7 @@ async function rodada() {
       if (!(await marca(L.id, "pedida_em"))) continue;
       const p = (await passeioDe(L))!;
       const ola = nome || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[p.lang];
-      const r = await enviar(p.telefone, "passageiros_pedido", p.lang, [ola, p.lancha, dataBR(p.data), embCurto(p.embarque)], `t=${L.token}`);
+      const r = await enviar(p.telefone, "passageiros_pedido", p.lang, [ola, p.lancha, dataL(p.data, p.lang), embCurto(p.embarque)], `t=${L.token}`);
       await db.from("listas_passageiros").update({ pedida_status: r }).eq("id", L.id);
       if (r === "sem_modelo") await db.from("listas_passageiros").update({ pedida_em: null }).eq("id", L.id); // tenta de novo quando a Meta aprovar
       if (r === "ok") out.pedidos++;
@@ -310,8 +317,8 @@ async function rodada() {
       if (!ok?.length) continue;
       const p = (await passeioDe(L))!;
       const ola = nome || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[p.lang];
-      let r = await enviar(p.telefone, "passageiros_vespera", p.lang, [ola, dataBR(p.data), p.lancha, embCurto(p.embarque)], `t=${L.token}`);
-      if (r === "sem_modelo") r = await enviar(p.telefone, "passageiros_pedido", p.lang, [ola, p.lancha, dataBR(p.data), embCurto(p.embarque)], `t=${L.token}`);
+      let r = await enviar(p.telefone, "passageiros_vespera", p.lang, [ola, dataL(p.data, p.lang), p.lancha, embCurto(p.embarque)], `t=${L.token}`);
+      if (r === "sem_modelo") r = await enviar(p.telefone, "passageiros_pedido", p.lang, [ola, p.lancha, dataL(p.data, p.lang), embCurto(p.embarque)], `t=${L.token}`);
       if (r === "ok") out.lembretes++; else console.error("vespera", L.id, r);
       continue;
     }
@@ -329,7 +336,7 @@ async function rodada() {
       if (!(await marca(L.id, "lembrete_em"))) continue;
       const p = (await passeioDe(L))!;
       const ola = nome || ({ pt: "tudo bem", en: "there", es: "cliente" } as Record<string, string>)[p.lang];
-      const r = await enviar(p.telefone, "passageiros_lembrete", p.lang, [ola, dataBR(p.data), p.lancha, embCurto(p.embarque)], `t=${L.token}`);
+      const r = await enviar(p.telefone, "passageiros_lembrete", p.lang, [ola, dataL(p.data, p.lang), p.lancha, embCurto(p.embarque)], `t=${L.token}`);
       if (r === "ok") out.lembretes++; else console.error("lembrete", L.id, r);
       continue;
     }
@@ -452,6 +459,7 @@ Deno.serve(async req => {
       // Rodrigo 30/12: nome arrumado (maiúsculas), pelo menos nome e sobrenome, e nada repetido
       const ps: { nome: string; doc: string; i: number }[] = [], ruins: number[] = [], curtos: number[] = [];
       brutos.forEach((x: any, i: number) => {
+        if ((x?.nome != null && typeof x.nome !== "string") || String(x?.nome ?? "").length > 200 || String(x?.doc ?? "").length > 60) { ruins.push(i); return; }
         const nome = nomeArruma(x?.nome);
         const doc = docArruma(x?.doc);
         if (!nome && !String(x?.doc ?? "").trim()) return; // linha vazia
@@ -463,7 +471,8 @@ Deno.serve(async req => {
       if (curtos.length) return json({ erro: "sobrenome", linhas: curtos }, 400);
       const repetidos: number[] = [];
       const visto = new Map<string, number>();
-      for (const p of ps) for (const k of [`n:${semAcento(p.nome)}`, ...(p.doc ? [`d:${p.doc.replace(/[^A-Z0-9]/gi, "").toUpperCase()}`] : [])]) {
+      // homônimos com documentos diferentes podem (mãe e filha); sem documento, o nome não pode repetir
+      for (const p of ps) for (const k of (p.doc ? [`d:${p.doc.replace(/[^A-Z0-9]/gi, "").toUpperCase()}`] : [`n:${semAcento(p.nome)}`])) {
         if (visto.has(k)) repetidos.push(visto.get(k)!, p.i); else visto.set(k, p.i);
       }
       if (repetidos.length) return json({ erro: "repetido", linhas: [...new Set(repetidos)] }, 400);
