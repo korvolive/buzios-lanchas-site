@@ -4960,6 +4960,9 @@
       "supabase_sql_2026_12_25_revisao_fable_lote1_public_recalcular_repasse",
       "supabase_sql_2026_12_25_revisao_fable_lote1_public_tg_jetski_uso_confere"
     ],
+    "354": [
+      "supabase_sql_2027_01_01_gregory_gratidao_credito"
+    ],
     "358": [
       "supabase_sql_2026_12_30_luisa_ferro_angela_credito"
     ],
@@ -5337,6 +5340,7 @@
     "351": 1.0,
     "352": 0.16666666666666666,
     "353": 0.5,
+    "354": 1.0,
     "358": 1.0,
     "359": 1.0,
     "360": 0.6666666666666666,
@@ -5456,7 +5460,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `oi()` connect `oi` to `aviso-aprovacao/index.ts`, `Jt`, `l`, `f`, `a`, `F`, `turf.min.js`?",
-      "why": "High betweenness centrality (0.104) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.108) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -5466,7 +5470,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `L()` connect `aviso-aprovacao/index.ts` to `oi`?",
-      "why": "High betweenness centrality (0.085) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.088) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -5476,7 +5480,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `A()` connect `oi` to `registros-exportar.mjs`?",
-      "why": "High betweenness centrality (0.043) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.046) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
