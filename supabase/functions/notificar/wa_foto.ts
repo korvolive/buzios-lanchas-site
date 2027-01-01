@@ -111,6 +111,15 @@ export const MODELOS: Record<string, Modelo> = {
     },
     ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "11h às 12h"], en: ["Ana", "Miss Bardot", "20/12/2026", "11 am to 12 pm"], es: ["Ana", "Miss Bardot", "20/12/2026", "11h a 12h"] },
   },
+  // Rodrigo 2027-01-01: confirmação + contato numa mensagem só ao cliente (antes saíam jet_depois_cliente e jet_contato_cliente separadas)
+  jet_confirmado_cliente: {
+    txt: {
+      pt_BR: "Olá, {{1}}! Jet ski confirmado no seu passeio na {{2}} em {{3}}, das {{4}}. Um instrutor da Búzios Jet Ski leva o jet ski até a lancha e acompanha vocês o tempo todo. WhatsApp deles: {{5}}. Fale com eles no dia para combinar em que praia a lancha vai estar. Bom passeio!",
+      en: "Hi {{1}}! Jet ski confirmed for your tour on {{2}} on {{3}}, from {{4}}. An instructor from Búzios Jet Ski brings the jet ski to the boat and stays with you the whole time. Their WhatsApp: {{5}}. Message them on the day to tell them which beach the boat is at. Enjoy your tour!",
+      es: "¡Hola, {{1}}! Jet ski confirmado en tu paseo en {{2}} el {{3}}, de {{4}}. Un instructor de Búzios Jet Ski lleva el jet ski hasta la lancha y los acompaña todo el tiempo. Su WhatsApp: {{5}}. Escríbeles el día del paseo para decirles en qué playa está la lancha. ¡Buen paseo!",
+    },
+    ex: { pt_BR: ["Ana", "Miss Bardot", "20/12/2026", "11h às 12h", "(22) 99999-0000"], en: ["Ana", "Miss Bardot", "20/12/2026", "11 am to 12 pm", "+55 22 99999-0000"], es: ["Ana", "Miss Bardot", "20/12/2026", "11h a 12h", "+55 22 99999-0000"] },
+  },
   // contatos (Rodrigo 2026-12-25): cliente e Búzios Jet Ski combinam em que praia a lancha vai estar
   jet_contato_cliente: {
     txt: {
