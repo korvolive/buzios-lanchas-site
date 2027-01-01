@@ -1395,8 +1395,11 @@ async function jetAvisos() {
     if (!feito.has(`${p.id}|conf`) && !ativos.has(p.id)) continue;
     const info = feito.get(`${p.id}|conf`)?.info || "";
     if (!feito.has(`${p.id}|cli`) && waE) {
-      const r = await cliMsg(p.id, (lg, ola, lancha, q) => ["jet_contato_cliente", [ola, lancha, dataBR(q.data), faixaCli(q, lg), waE]]);
-      if (r === "ok" || r === "fora" || r === "sem_numero") { if (await marca(p, "cli", null, info) && r === "ok") n++; } else log("cli_contato")(r);
+      /* Rodrigo 2027-01-01 (caso Felipe, pedido 306): UMA mensagem ao cliente com a confirmação (com instrutor) e o contato da empresa.
+         Enquanto a Meta não aprova o modelo junto, usa o antigo só de contato. */
+      const junto = await zap.aprovado("jet_confirmado_cliente", "pt_BR").catch(() => false);
+      const r = await cliMsg(p.id, (lg, ola, lancha, q) => [junto ? "jet_confirmado_cliente" : "jet_contato_cliente", [ola, lancha, dataBR(q.data), faixaCli(q, lg), waE]]);
+      if (r === "ok" || r === "fora" || r === "sem_numero") { if (await marca(p, "cli", null, info)) { feito.set(`${p.id}|cli`, { tipo: "cli" } as any); if (r === "ok") n++; } } else log("cli_contato")(r);
     }
     if (!feito.has(`${p.id}|contatos`)) {
       const { data: a } = await db.from("anotacoes").select("cliente, telefone, marinheiro").eq("bloqueio_id", p.bloqueio_id).maybeSingle();
@@ -1417,6 +1420,9 @@ async function jetAvisos() {
   }
   const { data: xps } = await db.from("jetski_extras").select("id, pedido, avisado").eq("status", "pago").gte("pago_em", new Date(Date.now() - 4 * 864e5).toISOString()).limit(30);
   for (const x of (xps || []).filter((x: any) => !String(x.avisado || "").includes("c"))) {
+    /* o cliente já recebeu a mensagem do jet ski com o contato: não manda uma segunda (Rodrigo 2027-01-01, "Pq 2?") */
+    const jaCli = feito.has(`${x.pedido}|cli`) || !!(await db.from("jetski_avisos").select("tipo").eq("pedido_id", x.pedido).eq("tipo", "cli").maybeSingle()).data;
+    if (jaCli) { await db.from("jetski_extras").update({ avisado: String(x.avisado || "") + "c" }).eq("id", x.id); continue; }
     const r = await cliMsg(x.pedido, (lg, ola, lancha, p) => ["jet_depois_cliente", [ola, lancha, dataBR(p.data), faixaCli(p, lg)]]);
     if (r === "ok" || r === "fora" || r === "sem_numero") { await db.from("jetski_extras").update({ avisado: String(x.avisado || "") + "c" }).eq("id", x.id); if (r === "ok") n++; }
     else log("cli_extra")(r);
