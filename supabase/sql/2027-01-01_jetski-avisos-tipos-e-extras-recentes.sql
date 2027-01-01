@@ -21,3 +21,31 @@ begin
 end $$;
 revoke all on function public.extras_recentes_pedidos(text, timestamptz) from public, anon;
 grant execute on function public.extras_recentes_pedidos(text, timestamptz) to authenticated, service_role;
+
+-- 3) Rodrigo 01/01/2027: no app ("Ver meus passeios"), a Búzios Jet Ski vê em cada aluguel o nome e o WhatsApp do cliente e do marinheiro,
+--    o embarque, as pessoas e se é com instrutor ou pilotar sozinho. Só passeios de hoje em diante, só do dono do jet ski (ou admin). Nunca valores do cliente.
+create or replace function public.jetski_passeio_contatos()
+returns table(jetski uuid, data date, ini time, lancha text, cliente text, cliente_tel text, marinheiro text, marinheiro_tel text, embarque text, pessoas integer, solo boolean)
+language sql stable security definer set search_path to 'public' as $$
+  select u.jetski, u.data, u.ini, u.lancha,
+    coalesce(nullif(trim(a.cliente),''), c.nome),
+    coalesce(nullif(trim(a.telefone),''), c.whatsapp),
+    m.nome, m.telefone,
+    coalesce(a.embarque, p.embarque), coalesce(a.pessoas, p.pessoas), coalesce(u.solo, p.jetski_solo, false)
+  from public.jetski_usos u
+  join public.jetskis j on j.id = u.jetski
+  join public.pedidos p on p.id = u.pedido_id and p.status = 'aprovado'
+  left join public.anotacoes a on a.bloqueio_id = p.bloqueio_id
+  left join public.clientes c on c.user_id = p.cliente
+  left join lateral (
+    select x.nome, x.telefone from (
+      select mm.nome, mm.telefone, 1 o from public.marinheiros mm where a.marinheiro is not null and mm.user_id = a.marinheiro and mm.lancha = p.lancha
+      union all select f.nome, f.telefone, 2 from public.freelancers f where a.marinheiro is not null and f.user_id = a.marinheiro
+      union all select mf.nome, mf.telefone, 3 from public.marinheiros mf where mf.lancha = p.lancha and mf.fixo) x order by x.o limit 1) m on true
+  where u.removido_em is null and u.tipo = 'uso'
+    and u.data >= (now() at time zone 'America/Sao_Paulo')::date
+    and (j.dono = auth.uid() or public.e_admin())
+  order by u.data, u.ini
+$$;
+revoke all on function public.jetski_passeio_contatos() from public, anon;
+grant execute on function public.jetski_passeio_contatos() to authenticated, service_role;
