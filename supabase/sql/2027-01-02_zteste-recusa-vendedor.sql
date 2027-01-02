@@ -140,6 +140,8 @@ create or replace function pg_temp.como(uid text) returns void language sql as $
          set_config('role', case when uid = 'a82d0149-8041-4a18-8928-b7c4267fb99e' then 'authenticated' else 'postgres' end, true); $$;
 grant execute on function pg_temp.como(text) to authenticated;
 alter table public.aprovacoes_dono disable trigger a00_aprov_dono_sem_teste;
+update public.clientes set whatsapp_ok_em = coalesce(whatsapp_ok_em, now()) where user_id = 'a82d0149-8041-4a18-8928-b7c4267fb99e';
+update public.pedidos set status = 'cancelado' where cliente = 'a82d0149-8041-4a18-8928-b7c4267fb99e' and status = 'pendente';
 
 do $t$
 declare
