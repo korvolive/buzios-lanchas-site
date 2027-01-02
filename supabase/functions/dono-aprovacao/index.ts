@@ -225,7 +225,7 @@ async function avisarDonos(cfg: any) {
   // lembrete ao dono + aviso à equipe; sem resposta, o cliente recebe "seguimos aguardando" + até 2 opções livres. Nada espera o Rodrigo.
   const PRZ = new Set((todas || []).filter(l => !l.reserva_auto || confirmaDono(l)).map(l => l.slug));
   const prazos = PRZ.size && !noite ? await prazosDono(PRZ, L).catch(e => (console.error("prazos", e), -1)) : 0;
-  const COLS = "id, lancha, data, horario, hora_ini, hora_fim, pessoas, telefone, neto_garantido, grupo, criado_em, criado_por";
+  const COLS = "id, lancha, data, horario, hora_ini, hora_fim, pessoas, telefone, neto_garantido, grupo, criado_em, criado_por, pesca_kits, pesca_neto"; // kits de pesca lançados pelo Lucas (02/01/2027)
   const { data: cs0, error } = await db.from("consultas").select(COLS)
     .not("criado_por", "is", null).is("recusada_em", null).is("virou_pedido_em", null).is("grupo", null)
     .gte("data", hoje).gte("criado_em", new Date(agora - 864e5).toISOString()).order("id").limit(30);
