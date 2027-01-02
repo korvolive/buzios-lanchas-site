@@ -126,7 +126,7 @@ as $function$
      and p.data >= (now() at time zone 'America/Sao_Paulo')::date
      and a.respondido_em > now() - interval '7 days'
      and not exists (select 1 from public.pedidos q where q.cliente = p.cliente and q.id <> p.id and q.data = p.data
-                       and q.criado_em > a.respondido_em and q.status in ('pendente', 'aprovado'))
+                       and q.criado_em >= a.respondido_em and q.status in ('pendente', 'aprovado'))
    order by a.respondido_em desc
    limit 20;
 $function$;

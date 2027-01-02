@@ -125,7 +125,7 @@ as $function$
      and p.data >= (now() at time zone 'America/Sao_Paulo')::date
      and a.respondido_em > now() - interval '7 days'
      and not exists (select 1 from public.pedidos q where q.cliente = p.cliente and q.id <> p.id and q.data = p.data
-                       and q.criado_em > a.respondido_em and q.status in ('pendente', 'aprovado'))
+                       and q.criado_em >= a.respondido_em and q.status in ('pendente', 'aprovado'))
    order by a.respondido_em desc
    limit 20;
 $function$;
@@ -139,6 +139,8 @@ create or replace function pg_temp.como(uid text) returns void language sql as $
          set_config('request.jwt.claim.role', case when uid = 'service' then 'service_role' else 'authenticated' end, true),
          set_config('role', case when uid = 'a82d0149-8041-4a18-8928-b7c4267fb99e' then 'authenticated' else 'postgres' end, true); $$;
 grant execute on function pg_temp.como(text) to authenticated;
+create or replace function pg_temp.res(o jsonb) returns text language sql as $$
+  select coalesce(string_agg(coalesce(e->>'slug','?')||':'||coalesce(e->>'preco','-')||'/'||coalesce(e->>'comissao','-')||coalesce(' '||(e->>'hora_ini')||'-'||(e->>'hora_fim'),'')||case when e ? 'oferta' then '' else ' SEM-OFERTA' end, '; '), '[]') from jsonb_array_elements(coalesce(o,'[]')) e $$;
 alter table public.aprovacoes_dono disable trigger a00_aprov_dono_sem_teste;
 update public.clientes set whatsapp_ok_em = coalesce(whatsapp_ok_em, now()) where user_id = 'a82d0149-8041-4a18-8928-b7c4267fb99e';
 update public.pedidos set status = 'cancelado' where cliente = 'a82d0149-8041-4a18-8928-b7c4267fb99e' and status = 'pendente';
@@ -163,9 +165,9 @@ begin
     perform pg_temp.como('service');
     insert into aprovacoes_dono (token, pedido_id, dono, lancha, data, horario) values (gen_random_uuid(), pid, dono_g, 'gratidao', d, 'manha') returning token into tk;
     r := public.dono_recusar(tk, 'ocupado', null, null);
-    caso := caso || jsonb_build_object('estado', r->'estado', 'opcoes', r->'opcoes', 'st', (select status from pedidos where id = pid));
+    caso := caso || jsonb_build_object('estado', r->'estado', 'opcoes', pg_temp.res(r->'opcoes'), 'st', (select status from pedidos where id = pid));
     perform pg_temp.como(daniel::text);
-    caso := caso || jsonb_build_object('recusas_vend', (select count(*) from public.vendedor_recusas()), 'recusas_vend_ops', (select opcoes from public.vendedor_recusas() limit 1));
+    caso := caso || jsonb_build_object('recusas_vend', (select count(*) from public.vendedor_recusas()), 'recusas_vend_ops', pg_temp.res((select opcoes from public.vendedor_recusas() limit 1)));
     perform pg_temp.como(casa::text);
     caso := caso || jsonb_build_object('recusas_outro_vend', (select count(*) from public.vendedor_recusas()));
     -- cliente reserva pela opção parceira (2ª)
@@ -213,7 +215,7 @@ begin
     perform pg_temp.como('service');
     insert into aprovacoes_dono (token, pedido_id, dono, lancha, data, horario) values (gen_random_uuid(), pid, dono_g, 'gratidao', d, 'manha') returning token into tk;
     r := public.dono_recusar(tk, 'ocupado', null, null);
-    caso := caso || jsonb_build_object('opcoes', r->'opcoes', 'bzred_spartana', public._bz_reducao('spartana', d, 'manha', 70));
+    caso := caso || jsonb_build_object('opcoes', pg_temp.res(r->'opcoes'), 'bzred_spartana', public._bz_reducao('spartana', d, 'manha', 70));
     op := r->'opcoes'->1;
     perform pg_temp.como(cli::text);
     insert into pedidos (lancha, data, horario, pessoas, oferta, vendedor_cod) values (op->>'slug', d, 'manha', 6, (op->>'oferta')::uuid, op->>'vcod') returning id into pid2;
@@ -237,7 +239,7 @@ begin
     perform pg_temp.como('service');
     insert into aprovacoes_dono (token, pedido_id, dono, lancha, data, horario) values (gen_random_uuid(), pid, dono_g, 'gratidao', d, 'tarde') returning token into tk;
     r := public.dono_recusar(tk, 'ocupado', null, null);
-    caso := caso || jsonb_build_object('opcoes', r->'opcoes');
+    caso := caso || jsonb_build_object('opcoes', pg_temp.res(r->'opcoes'));
     op := r->'opcoes'->1;
     perform pg_temp.como(cli::text);
     insert into pedidos (lancha, data, horario, pessoas, oferta, vendedor_cod) values (op->>'slug', d, 'tarde', 6, (op->>'oferta')::uuid, op->>'vcod') returning id into pid2;
@@ -258,7 +260,7 @@ begin
     perform pg_temp.como('service');
     insert into aprovacoes_dono (token, pedido_id, dono, lancha, data, horario) values (gen_random_uuid(), pid, dono_g, 'gratidao', d, 'manha') returning token into tk;
     r := public.dono_recusar(tk, 'ocupado', null, null);
-    caso := caso || jsonb_build_object('opcoes', r->'opcoes');
+    caso := caso || jsonb_build_object('opcoes', pg_temp.res(r->'opcoes'));
     raise exception 'fim';
   exception when others then
     if sqlerrm <> 'fim' then caso := caso || jsonb_build_object('ERRO', sqlerrm); end if;
@@ -275,7 +277,7 @@ begin
     perform pg_temp.como('service');
     insert into aprovacoes_dono (token, pedido_id, dono, lancha, data, horario) values (gen_random_uuid(), pid, dono_g, 'gratidao', d, 'manha') returning token into tk;
     r := public.dono_recusar(tk, 'ocupado', null, null);
-    caso := caso || jsonb_build_object('opcoes', r->'opcoes', 'ofertas_criadas', (select count(*) from ofertas where recusa_pedido = pid));
+    caso := caso || jsonb_build_object('opcoes', pg_temp.res(r->'opcoes'), 'ofertas_criadas', (select count(*) from ofertas where recusa_pedido = pid));
     raise exception 'fim';
   exception when others then
     if sqlerrm <> 'fim' then caso := caso || jsonb_build_object('ERRO', sqlerrm); end if;
@@ -292,7 +294,7 @@ begin
     perform pg_temp.como('service');
     insert into aprovacoes_dono (token, pedido_id, dono, lancha, data, horario) values (gen_random_uuid(), pid, dono_g, 'gratidao', d, 'manha') returning token into tk;
     r := public.dono_recusar(tk, 'ocupado', null, null);
-    caso := caso || jsonb_build_object('opcoes', r->'opcoes');
+    caso := caso || jsonb_build_object('opcoes', pg_temp.res(r->'opcoes'));
     op := (select e from jsonb_array_elements(r->'opcoes') e where e->>'slug' = 'spartana');
     if op is not null then
       perform pg_temp.como(cli::text);
@@ -316,7 +318,7 @@ begin
     perform pg_temp.como('service');
     insert into aprovacoes_dono (token, pedido_id, dono, lancha, data, horario) values (gen_random_uuid(), pid, dono_g, 'gratidao', d, 'manha') returning token into tk;
     r := public.dono_recusar(tk, 'ocupado', null, null);
-    caso := caso || jsonb_build_object('opcoes', r->'opcoes');
+    caso := caso || jsonb_build_object('opcoes', pg_temp.res(r->'opcoes'));
     op := r->'opcoes'->1;
     perform pg_temp.como(cli::text);
     insert into pedidos (lancha, data, horario, pessoas, oferta, vendedor_cod) values (op->>'slug', d, 'manha', 6, (op->>'oferta')::uuid, op->>'vcod') returning id into pid2;
