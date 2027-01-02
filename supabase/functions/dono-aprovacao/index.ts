@@ -72,6 +72,8 @@ const MOD_INDISP_TXT: Record<string, string> = {
 };
 const MOD_INDISP_EX: Record<string, string[]> = { pt_BR: ["Ana", "Midas", "20 de novembro"], en: ["Ana", "Midas", "November 20"], es: ["Ana", "Midas", "20 de noviembre"] };
 const LC: Record<string, string> = { pt: "pt_BR", en: "en", es: "es" };
+// cliente de vendedor recebe as opções direto (true) ou só o vendedor recebe (false) (Rodrigo 02/01/2027)
+const VEND_CLIENTE_AUTO = true;
 
 async function d360Key() {
   const env = Deno.env.get("D360_API_KEY") || "";
@@ -142,7 +144,17 @@ async function enviarId(key: string, corpo: unknown): Promise<{ ok: boolean; id:
 }
 // opções oferecidas ao cliente, no formato gravado em aprovacoes_dono.opcoes / demora_opcoes
 // deno-lint-ignore no-explicit-any
-const opcoesGravar = (ops: any[]) => (ops || []).map(o => ({ lancha: o.lancha ?? o.slug ?? null, nome: o.nome ?? null, cap: o.cap ?? null, preco: o.preco ?? null }));
+const opcoesGravar = (ops: any[]) => (ops || []).map(o => ({ lancha: o.lancha ?? o.slug ?? null, nome: o.nome ?? null, cap: o.cap ?? null, preco: o.preco ?? null,
+  ...(o.oferta ? { oferta: o.oferta, vcod: o.vcod ?? null, comissao: o.comissao ?? null, link: linkOferta("pt", o) } : {}) }));
+// venda do vendedor recusada pelo dono (Rodrigo 02/01/2027): cada opção já é uma venda do mesmo vendedor, com a mesma % de comissão;
+// o cliente reserva pelo link e o pedido chega com o vendedor e a comissão, igual ao link que o próprio vendedor manda
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// código curto do link (o mesmo do app do vendedor: uuid em base 62, 22 letras; o site aceita os dois)
+const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const u2s = (u: string) => { let n = BigInt("0x" + u.replace(/-/g, "")), s = ""; while (n > 0n) { s = B62[Number(n % 62n)] + s; n /= 62n; } return s.padStart(22, "0"); };
+const linkOferta = (l: string, o: any) => UUID_RE.test(String(o?.oferta || "")) && /^[a-z0-9-]+$/.test(String(o?.slug || o?.lancha || ""))
+  ? `${SITE}${l === "pt" ? "" : "/" + l}/lancha/${o.slug || o.lancha}/?o=${u2s(String(o.oferta))}${/^[A-Za-z0-9]+$/.test(String(o.vcod || "")) ? "&v=" + o.vcod : ""}` : "";
+const opcoesVendedor = (ops: any[]) => (ops || []).filter(o => linkOferta("pt", o));
 
 // ---------- celular da equipe (web push e app iOS) ----------
 let vapid = false;
@@ -533,6 +545,18 @@ async function avisarResolvidas() {
 }
 
 // ---------- cliente avisado quando o dono recusa ----------
+// cliente de vendedor: cada opção vai com o link da venda do vendedor (mesma comissão) e o cliente reserva sozinho por ele
+function textoClienteVendedor(l: string, r: any, nomeL: string) {
+  const nome = primeiro(r.nome), quando = `${dataLonga(r.data, l)} (${hora(r, l)})`, ops: any[] = opcoesVendedor(r.opcoes);
+  const neutro = r.motivo === "manutencao" || r.motivo === "outro";
+  const lista = ops.map(o => (l === "en" ? `- ${o.nome}, up to ${o.cap} people, ${brl(o.preco)}` : l === "es" ? `- ${o.nome}, hasta ${o.cap} personas, ${brl(o.preco)}` : `- ${o.nome}, até ${o.cap} pessoas, ${brl(o.preco)}`) + `\n${linkOferta(l, o)}`).join("\n\n");
+  if (l === "en") return `Hello${nome ? " " + nome : ""}. Unfortunately, ${neutro ? `the owner of the ${nomeL} let us know it will not be available on ${quando}.` : `the owner of the ${nomeL} closed ${quando} with another client, and it is no longer available at that time.`} We are sorry for the inconvenience.\n\n` +
+    `These options are available at the same time:\n\n${lista}\n\nTo book, just open the link of the one you prefer and tap *Book online*.`;
+  if (l === "es") return `Hola${nome ? ", " + nome : ""}. Lamentablemente, ${neutro ? `el dueño de la ${nomeL} nos avisó que no estará disponible el ${quando}.` : `el dueño de la ${nomeL} cerró el ${quando} con otro cliente, y ya no está disponible en ese horario.`} Disculpa las molestias.\n\n` +
+    `Tenemos estas opciones libres en el mismo horario:\n\n${lista}\n\nPara reservar, solo abre el enlace de la que prefieras y toca *Reservar online*.`;
+  return `Olá${nome ? ", " + nome : ""}. Infelizmente, ${neutro ? `o dono da ${nomeL} nos avisou que ela não vai estar disponível no dia ${quando}.` : `o dono da ${nomeL} acabou fechando ${quando} com outro cliente, e ela não está mais disponível nesse horário.`} Pedimos desculpas pelo transtorno.\n\n` +
+    `Temos estas opções livres no mesmo horário:\n\n${lista}\n\nPara reservar, é só abrir o link da que preferir e tocar em *Reservar online*.`;
+}
 function textoCliente(l: string, r: any, nomeL: string) {
   const nome = primeiro(r.nome), quando = `${dataLonga(r.data, l)} (${hora(r, l)})`, ops: any[] = r.opcoes || [];
   // manutenção ou outro motivo (Rodrigo 2026-12-01): não diz ao cliente que o dono fechou com outro cliente
@@ -553,7 +577,23 @@ async function gravarEnvioRecusa(t: string, texto: string | null, ops: any[], id
   if (error) console.error("gravar recusa", error.message);
 }
 async function avisarCliente(r: any, nomeL: string, t: string) {
-  if (r.vendedor) return "vendedor"; // cliente de vendedor: quem fala com ele é o vendedor (avisado no celular)
+  // cliente de vendedor (Rodrigo 02/01/2027): com opções livres, ele recebe na hora as lanchas com o link da venda do vendedor
+  // (mesma comissão). Só texto livre, dentro das 24 h: o modelo não leva link, e fora da janela quem manda é o vendedor, pelo
+  // botão pronto na Área do vendedor (assim o cliente não cai numa conversa nova com o atendimento sem a venda do vendedor).
+  if (r.vendedor) {
+    const ops = opcoesVendedor(r.opcoes);
+    if (!VEND_CLIENTE_AUTO || !ops.length) return "vendedor";
+    const to = waNum(r.telefone);
+    if (!to) return "vendedor_sem_telefone";
+    const key = await d360Key();
+    if (!key) return "vendedor_sem_chave";
+    const l = langCli(r, to);
+    const texto = textoClienteVendedor(l, r, nomeL);
+    const e = await enviarId(key, { messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { body: texto, preview_url: false } });
+    if (e.ok) { await gravarEnvioRecusa(t, texto, ops, e.id); return "texto"; }
+    await gravarEnvioRecusa(t, null, ops, null); // o vendedor e o Lucas veem as opções e os links mesmo sem o envio
+    return "vendedor_fora_24h";
+  }
   const to = waNum(r.telefone);
   if (!to) return "sem_telefone";
   const key = await d360Key();
@@ -664,12 +704,21 @@ Deno.serve(async req => {
         await db.from("aprovacoes_dono").update({ envio: "recusa:" + cliente }).eq("token", t);
         const quando = `${dataLonga(r.data, "pt")} (${hora(r, "pt")})`, cli = primeiro(r.nome);
         const avisado = ["texto", "modelo"].includes(cliente);
-        const alvo = [...new Set([...(await admins()), ...(await operadores()), ...(r.vendedor ? [r.vendedor] : [])])];
+        const opsV = r.vendedor ? opcoesVendedor(r.opcoes) : [];
+        // vendedor com opções prontas recebe um aviso só dele (abre a Área do vendedor com o botão de mandar ao cliente)
+        const alvo = [...new Set([...(await admins()), ...(await operadores()), ...(r.vendedor && !opsV.length ? [r.vendedor] : [])])];
+        if (opsV.length) {
+          const nomes = opsV.map(o => `${o.nome} (${brl(o.preco)})`).join(" e ");
+          await push([r.vendedor], () => ({ title: "O dono recusou a sua venda",
+            body: `${nomeL} · ${quando}${cli ? " · " + cli : ""}: não está disponível. Já separamos ${nomes} com a sua mesma comissão. ` +
+              (avisado ? "O cliente já recebeu as opções com o seu link." : "Toque para mandar ao cliente.") }),
+            "/login/?vrec=" + r.pedido, `vend_recusa-${r.pedido}`).catch(e => console.error("push vendedor recusa", e));
+        }
         const porque = r.motivo === "manutencao" ? "Motivo: manutenção. " : r.motivo === "ocupado" ? "Motivo: data ocupada. "
           : r.motivo === "outro" ? `Motivo: ${r.obs ? "\u201c" + r.obs + "\u201d" : "outro"}. ` : "";
         const blq = r.bloqueio === "ok" ? "Lancha bloqueada no horário. " : r.bloqueio === "manutencao" ? `Manutenção marcada até ${String(r.mnt_ate || "").split("-").reverse().join("/")}. ` : "";
         await push(alvo, () => ({ title: "O dono recusou a pré-reserva",
-          body: `${nomeL} · ${quando}${cli ? " · " + cli : ""}: não está disponível. ` + porque + blq + (avisado ? `O cliente já foi avisado${(r.opcoes || []).length ? " com as opções livres" : ""}.` : r.vendedor ? "Avise o cliente." : "O cliente não recebeu o aviso automático: fale com ele.") }),
+          body: `${nomeL} · ${quando}${cli ? " · " + cli : ""}: não está disponível. ` + porque + blq + (avisado ? `O cliente já foi avisado${(r.opcoes || []).length ? " com as opções livres" : ""}${opsV.length ? " e o link do vendedor" : ""}.` : opsV.length ? "O vendedor recebeu as opções livres com a comissão dele para mandar ao cliente." : r.vendedor ? "Avise o cliente." : "O cliente não recebeu o aviso automático: fale com ele.") }),
           "/login/?pedidos=1", `op_pedido-${refDe({ consulta_id: r.consulta ?? null, pedido_id: r.pedido })}`).catch(e => console.error("push recusa", e));
         return json({ estado: "recusou", motivo: r.motivo ?? null, bloqueio: r.bloqueio ?? null, mnt_de: r.mnt_de ?? null, mnt_ate: r.mnt_ate ?? null, passeios: r.passeios ?? 0 });
       }
