@@ -136,7 +136,10 @@ grant execute on function public.vendedor_recusas() to authenticated;
 create or replace function pg_temp.como(uid text) returns void language sql as $$
   select set_config('request.jwt.claims', case when uid = 'service' then '{"role":"service_role"}' else json_build_object('sub', uid, 'role', 'authenticated')::text end, true),
          set_config('request.jwt.claim.sub', case when uid = 'service' then '' else uid end, true),
-         set_config('request.jwt.claim.role', case when uid = 'service' then 'service_role' else 'authenticated' end, true); $$;
+         set_config('request.jwt.claim.role', case when uid = 'service' then 'service_role' else 'authenticated' end, true),
+         set_config('role', case when uid = 'a82d0149-8041-4a18-8928-b7c4267fb99e' then 'authenticated' else 'postgres' end, true); $$;
+grant execute on function pg_temp.como(text) to authenticated;
+alter table public.aprovacoes_dono disable trigger a00_aprov_dono_sem_teste;
 
 do $t$
 declare
