@@ -149,8 +149,11 @@ const opcoesGravar = (ops: any[]) => (ops || []).map(o => ({ lancha: o.lancha ??
 // venda do vendedor recusada pelo dono (Rodrigo 02/01/2027): cada opção já é uma venda do mesmo vendedor, com a mesma % de comissão;
 // o cliente reserva pelo link e o pedido chega com o vendedor e a comissão, igual ao link que o próprio vendedor manda
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// código curto do link (o mesmo do app do vendedor: uuid em base 62, 22 letras; o site aceita os dois)
+const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const u2s = (u: string) => { let n = BigInt("0x" + u.replace(/-/g, "")), s = ""; while (n > 0n) { s = B62[Number(n % 62n)] + s; n /= 62n; } return s.padStart(22, "0"); };
 const linkOferta = (l: string, o: any) => UUID_RE.test(String(o?.oferta || "")) && /^[a-z0-9-]+$/.test(String(o?.slug || o?.lancha || ""))
-  ? `${SITE}${l === "pt" ? "" : "/" + l}/lancha/${o.slug || o.lancha}/?o=${o.oferta}${/^[A-Za-z0-9]+$/.test(String(o.vcod || "")) ? "&v=" + o.vcod : ""}` : "";
+  ? `${SITE}${l === "pt" ? "" : "/" + l}/lancha/${o.slug || o.lancha}/?o=${u2s(String(o.oferta))}${/^[A-Za-z0-9]+$/.test(String(o.vcod || "")) ? "&v=" + o.vcod : ""}` : "";
 const opcoesVendedor = (ops: any[]) => (ops || []).filter(o => linkOferta("pt", o));
 
 // ---------- celular da equipe (web push e app iOS) ----------
